@@ -1,0 +1,8 @@
+<lcgdict>
+  <class name="edm::Wrapper<edmtest::reflection::IntObjectWithoutDictionary>"/>
+  <class name="edm::Wrapper<std::vector<edmtest::reflection::IntObjectWithoutDictionary>>"/>
+  <class name="edmtest::reflection::ObjectWithMemberWithoutDictionary"/>
+  <class name="edm::Wrapper<edmtest::reflection::ObjectWithMemberWithoutDictionary>"/>
+  <class name="edmtest::reflection::TemplatedObject<int>"/>
+  <class name="edm::Wrapper<edmtest::reflection::TemplatedObject<int>>"/>
+</lcgdict>
