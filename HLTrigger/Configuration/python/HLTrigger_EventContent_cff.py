@@ -457,6 +457,7 @@ HLTDebugFEVT = cms.PSet(
         'keep *_hltPhase2L3OIMuonTrackSelectionHighPurity_*_*',
         'keep *_hltPhase2MuonLinksForPF_*_*',
         'keep *_hltPhase2MuonsForPF_*_*',
+        'keep *_hltPhase2MuonIOTrackSelectionHighPurityForest_*_*',
         'keep *_hltPhase2MuonIOTracks_*_*',
         'keep *_hltPhase2MuonPixelTracksHighPurityForest_*_*',
         'keep *_hltPhase2MuonPixelTracks_*_*',
