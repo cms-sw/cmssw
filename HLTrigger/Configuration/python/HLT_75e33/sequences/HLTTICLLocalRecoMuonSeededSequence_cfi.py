@@ -1,13 +1,12 @@
 import FWCore.ParameterSet.Config as cms
 
-from ..modules.hltBarrelLayerClustersEBMuonSeeded_cfi import *
-from ..modules.hltBarrelLayerClustersHB_cfi import *
 from ..modules.hltHGCalRecHitMuonSeeded_cfi import *
 from ..modules.hltHGCalUncalibRecHitMuonSeeded_cfi import *
 from ..modules.hltHgcalDigis_cfi import *
 from ..modules.hltHgcalDigisMuonSeeded_cfi import *
 from ..modules.hltMergeLayerClustersMuonSeeded_cfi import *
 from ..modules.hltParticleFlowRecHitHBHE_cfi import *
+from ..sequences.HLTBarrelLayerClustersMuonSeededSequence_cfi import *
 from ..sequences.HLTEcalPFClusteringMuonSeededSequence_cfi import *
 from ..sequences.HLTHgcalLayerClustersMuonSeededSequence_cfi import *
 
@@ -28,8 +27,7 @@ _HLTTICLLocalRecoMuonSeededSequence_withBarrel = cms.Sequence(
     + HLTHgcalLayerClustersMuonSeededSequence
     + HLTEcalPFClusteringMuonSeededSequence
     + hltParticleFlowRecHitHBHE
-    + hltBarrelLayerClustersEBMuonSeeded
-    + hltBarrelLayerClustersHB
+    + HLTBarrelLayerClustersMuonSeededSequence
     + hltMergeLayerClustersMuonSeeded
 )
 
