@@ -84,3 +84,19 @@
   name="testMPITransientProduct"
   command="testMPITransientProduct.sh ${CMSSW_BASE}/src/HeterogeneousCore/MPICore/test/controller_transient_cfg.py ${CMSSW_BASE}/src/HeterogeneousCore/MPICore/test/follower_transient_cfg.py"
 />
+
+<test
+  name="testMPIConsistencyCheckerDeviceProductsCUDA"
+  command="testMPIConsistencyCheckerDeviceProducts.sh cuda"
+>
+  <!-- dependence only to trigger the unit test when an NVIDIA GPU is (expected to be) present -->
+  <use name="cuda"/>
+</test>
+
+<test
+  name="testMPIConsistencyCheckerDeviceProductsROCm"
+  command="testMPIConsistencyCheckerDeviceProducts.sh rocm"
+>
+  <!-- dependence only to trigger the unit test when an AMD GPU is (expected to be) present -->
+  <use name="rocm"/>
+</test>

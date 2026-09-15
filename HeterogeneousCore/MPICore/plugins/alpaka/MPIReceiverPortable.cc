@@ -2,6 +2,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <TBufferFile.h>
@@ -70,6 +71,11 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
       auto const& products = config.getParameter<std::vector<edm::ParameterSet>>("products");
       products_.reserve(products.size());
+      // the product instance and the type of each data product that this module
+      // puts in the Event. Used by the MPIConsistencyChecker to check, when the
+      // job starts, that every module that consumes a device product from the
+      // MPIReceiverPortable can find it.
+      std::vector<std::pair<std::string, edm::TypeID>> receivedProducts;
       for (auto const& product : products) {
         auto const& type = product.getParameter<std::string>("type");
         // Instance that will be put into the event together with this product,
@@ -139,11 +145,13 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                                               deviceSerialiser->getQueue(),
                                               deviceSerialiser->preTransformDtoH(),
                                               deviceSerialiser->transformDtoH());
+            receivedProducts.emplace_back(produceInstance, edm::TypeID{deviceSerialiser->hostProductTypeID()});
           } else {
             LogDebug("MPIReceiverPortable") << "No D to H transform found for type \"" << type << "\"";
             entry.token =
                 this->producesCollector().template produces<edm::TransitionAction::Event>(typeID, produceInstance);
           }
+          receivedProducts.emplace_back(produceInstance, typeID);
           entry.deviceSerialiser = std::move(deviceSerialiser);
 
           LogDebug("MPIReceiverPortable") << "receive device type \"" << typeID << "\" (" << type << ") for instance \""
@@ -177,11 +185,13 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                                         edm::TypeID{portableSerialiser->productTypeID()},
                                         portableSerialiser->preTransformHtoD(),
                                         portableSerialiser->transformHtoD());
+            receivedProducts.emplace_back(produceInstance, edm::TypeID{portableSerialiser->productTypeID()});
           } else {
             LogDebug("MPIReceiverPortable") << "No H to D transform found for type \"" << type << "\"";
             entry.token =
                 this->producesCollector().template produces<edm::TransitionAction::Event>(typeID, produceInstance);
           }
+          receivedProducts.emplace_back(produceInstance, typeID);
           entry.hostSerialiser = std::move(hostSerialiser);
 
           LogDebug("MPIReceiverPortable") << "receive host type \"" << typeID << "\" (" << type << ") for instance \""
@@ -220,6 +230,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         entry.token =
             this->producesCollector().template produces<edm::TransitionAction::Event>(typeID, produceInstance);
         entry.wrappedType = wrappedTwd;
+        receivedProducts.emplace_back(produceInstance, typeID);
 
         LogDebug("MPIReceiverPortable") << "found ROOT dictionary for type \"" << type << "\"";
         LogDebug("MPIReceiverPortable") << "receive ROOT type \"" << typeID << "\" (" << type << ") for instance \""
@@ -242,6 +253,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       }
       std::call_once(cache->information_recorded_flag, [&]() {
         module_info_service->recordMPIModuleInfo(false, module_label, upstream_label, this->instance_, product_types);
+        // so that the service can check the modules that consume device products from this module
+        module_info_service->recordReceivedProducts(module_label, std::move(receivedProducts));
       });
     }
 

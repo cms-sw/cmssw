@@ -21,7 +21,11 @@ import sys
 
 from FWCore.ParameterSet.processFromFile import processFromFile
 from HeterogeneousCore.MPICore.configuration_splitter.multiple_remotes_option_parser import parse_mpi_style_args
-from HeterogeneousCore.MPICore.configuration_splitter.process_dump import ProcessDump
+from HeterogeneousCore.MPICore.configuration_splitter.process_dump import (
+    ProcessDump,
+    SerialiserTypeGetter,
+    annotate_portable_types,
+)
 from HeterogeneousCore.MPICore.configuration_splitter.split_remote import split_remote
 
 def main():
@@ -46,6 +50,13 @@ def main():
 
     if configs[0].verbose:
         print("Got the product names and the dependency graph")
+
+    if configs[0].use_portable_mpi_modules:
+        if configs[0].verbose:
+            print("Getting the backend-independent names of the Alpaka types...")
+
+        portable_types = SerialiserTypeGetter(local_process, reuse=configs[0].reuse_dumps).run()
+        annotate_portable_types(cpp_names_of_the_products, portable_types, local_process)
 
     for process_args in configs:
         remote_process = split_remote(local_process, process_args, cpp_names_of_the_products, dependency_graph)

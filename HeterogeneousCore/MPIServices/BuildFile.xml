@@ -1,7 +1,10 @@
 <use name="mpi"/>
 <use name="rootrio"/>
+<use name="DataFormats/Provenance"/>
+<use name="FWCore/MessageLogger"/>
 <use name="FWCore/ParameterSet"/>
 <use name="FWCore/ServiceRegistry"/>
+<use name="FWCore/Utilities"/>
 <use name="HeterogeneousCore/CUDAServices"/>
 <use name="HeterogeneousCore/ROCmServices"/>
 <export>
