@@ -1,5 +1,6 @@
 import copy
 import hashlib
+import itertools
 import json
 import os
 import subprocess
@@ -23,7 +24,8 @@ class DumpJob:
 
     def __init__(self, process, reuse=False):
         """
-        With `reuse`, read the json files of an earlier run instead of running
+        `process` is the configuration to split. With `reuse`, read the json
+        files of an earlier run on the same configuration, and do not run
         cmsRun again.
         """
         os.makedirs(self.directory, exist_ok=True)
@@ -35,8 +37,7 @@ class DumpJob:
         self.input_hash = hashlib.sha256(process.dumpPython().encode()).hexdigest()
 
         self.reuse = reuse
-        # deepcopy the original process, so that the original process is not touched
-        self.process = None if reuse else copy.deepcopy(process)
+        self.process = None if reuse else self.job_process(process)
 
         if reuse:
             for json_name in self.json_names:
@@ -53,6 +54,13 @@ class DumpJob:
                         f"the input configuration changed since the dumps in '{self.directory}' were made; run "
                         "without -c/--reuse-dumps"
                     )
+
+    def job_process(self, process):
+        """
+        The process that the job runs. A copy of the configuration to split, so
+        that the original stays unchanged.
+        """
+        return copy.deepcopy(process)
 
     def json_path(self, json_name):
         """The path of one of the json files of the job."""
@@ -139,3 +147,132 @@ class ProcessDump(DumpJob):
             products[entry["module"]].append(entry)
 
         return products, self.load("dependency_graph")
+
+
+class SerialiserTypeGetter(DumpJob):
+    """
+    The job that lists the Alpaka serialisers, which MPISenderPortable and
+    MPIReceiverPortable use to move Alpaka products.
+
+    run() returns a dictionary from each C++ type that a serialiser handles,
+    written without whitespace, to the name of the type in a configuration.
+    For example, it maps
+    "PortableHostCollection<portabletest::TestSoALayout<128,false>>" to
+    "ALPAKA_ACCELERATOR_NAMESPACE::portabletest::TestDeviceCollection". The
+    portable MPI modules replace ALPAKA_ACCELERATOR_NAMESPACE with the
+    namespace of their backend, so the same name works on every backend.
+
+    The job runs the DumpSerialiserTypes analyzer twice, and each run writes
+    one JSON file. The run on serial_sync gives the device type of each
+    serialiser as a configuration writes it (for example
+    "alpaka_serial_sync::portabletest::TestDeviceCollection"), because only
+    the CPU backends register a serialiser under such a name. The run on the
+    default backend gives the C++ types of the products on the current
+    machine, which are the edm::DeviceProduct types when the machine has a GPU.
+    Every backend registers each serialiser also under the mangled host type,
+    so the mangled host type links the entries of the same serialiser in the
+    two JSON files.
+    """
+
+    name = "serialiser_types"
+    json_names = ("serialiser_types", "serialiser_types_serial_sync")
+
+    placeholder_namespace = "ALPAKA_ACCELERATOR_NAMESPACE::"
+    serial_sync_namespace = "alpaka_serial_sync::"
+
+    def job_process(self, process):
+        """A minimal process. Does not need to be complicated because the list
+        of serialisers does not depend on the configuration."""
+        job = cms.Process("DUMPSERIALISERTYPES")
+        job.source = cms.Source("EmptySource")
+        job.load("Configuration.StandardSequences.Accelerators_cff")
+        return job
+
+    def configure(self, process):
+        """Add the two DumpSerialiserTypes analyzers on a new EndPath."""
+        process.dumpSerialiserTypes = cms.EDAnalyzer(
+            "DumpSerialiserTypes@alpaka",
+            outputFile=cms.string(self.json_path("serialiser_types")),
+        )
+        process.dumpSerialiserTypesSerialSync = cms.EDAnalyzer(
+            "DumpSerialiserTypes@alpaka",
+            alpaka=cms.untracked.PSet(backend=cms.untracked.string("serial_sync")),
+            outputFile=cms.string(self.json_path("serialiser_types_serial_sync")),
+        )
+        process.dumpSerialiserTypesPath = cms.EndPath(
+            process.dumpSerialiserTypes + process.dumpSerialiserTypesSerialSync
+        )
+
+    def parse(self):
+        """Return {C++ type without whitespace: name to write in a configuration}."""
+        serial_sync = self.load("serialiser_types_serial_sync")
+        default_backend = self.load("serialiser_types")
+
+        # map every name of a serialiser to its device type
+        device_type_by_name = {}
+        for names in serial_sync.values():
+            device_types = [n.removeprefix(self.serial_sync_namespace) for n in names
+                            if n.startswith(self.serial_sync_namespace)]
+            if device_types:
+                device_type_by_name.update(dict.fromkeys(names, device_types[0]))
+
+        portable_types = {}
+        for product_type, names in itertools.chain(serial_sync.items(), default_backend.items()):
+            device_type = next((device_type_by_name[n] for n in names if n in device_type_by_name), None)
+            if device_type is not None:
+                portable_types[without_whitespace(product_type)] = self.placeholder_namespace + device_type
+
+        return portable_types
+
+
+def without_whitespace(cpp_type):
+    """A C++ type name without whitespace, so that "A<B<C> >" and "A<B<C>>" compare equal."""
+    return "".join(cpp_type.split())
+
+
+def is_device_product(product):
+    """Whether a product dump entry is an Alpaka device product (edm::DeviceProduct<T>)."""
+    return product["type"].startswith("edm::DeviceProduct")
+
+
+def annotate_portable_types(products_by_module, portable_types, process):
+    """
+    Add a "portable_type" key to each Alpaka product, with the type name that
+    MPISenderPortable/MPIReceiverPortable must use. `portable_types` is the
+    result of SerialiserTypeGetter.
+
+    On a GPU, an Alpaka module registers a device product and its host copy,
+    so the product dump lists both, although the framework creates the host
+    copy only when a module consumes it. On a CPU, the module registers only a
+    host product. The portable type names keep the generated configurations
+    the same on both kinds of machine.
+
+    A product gets the key if a serialiser exists for its type, and if it is a
+    device product or comes from an Alpaka module that may run on a GPU.
+
+    A dump on a CPU cannot tell a host copy from a host product that an Alpaka
+    module puts directly, so the second kind gets the key too. On a GPU, the
+    portable MPI modules then move the device product that the framework copies
+    implicitly from the host product. The copy exists only if the host type has
+    a CopyToDevice specialisation, as PortableHostCollection and
+    PortableHostObject do.
+    """
+    for module, products in products_by_module.items():
+        alpaka_module = _may_run_on_gpu(process, module)
+        for product in products:
+            portable_type = portable_types.get(without_whitespace(product["type"]))
+            if portable_type is not None and (alpaka_module or is_device_product(product)):
+                product["portable_type"] = portable_type
+
+
+def _may_run_on_gpu(process, module):
+    """
+    Whether `module` is an Alpaka module ("...@alpaka") that is not forced to
+    run on serial_sync
+    """
+    definition = getattr(process, module, None)
+    if not hasattr(definition, "type_") or not definition.type_().endswith("@alpaka"):
+        return False
+
+    backend = getattr(getattr(definition, "alpaka", None), "backend", None)
+    return backend is None or backend.value() != "serial_sync"

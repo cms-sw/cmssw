@@ -15,6 +15,7 @@ def build_global_parser():
     )
     parser.add_argument("-c", "--reuse-dumps", action="store_true")
     parser.add_argument("-v", "--verbose", action="store_true")
+    parser.add_argument("--use-portable-mpi-modules", action="store_true")
     parser.add_argument(
         "-l",
         "--output-local",
@@ -92,6 +93,10 @@ Optional arguments:
     -v, --verbose
         Print debug outputs
 
+    --use-portable-mpi-modules
+        Use MPISenderPortable/MPIReceiverPortable instead of
+        MPISender/MPIReceiver, for every remote process.
+
 PROCESS OPTIONS (can be passed for different remote processes):
     -m, --remote-modules
         Modules to be offloaded to the remote process.
@@ -148,8 +153,12 @@ Notes:
 • To split a configuration it must be processed with 0 events. That single cmsRun job
     dumps both the C++ product names and the module dependency graph, into the
     '.edmMpiSplitConfig' directory.
-• If the splitter was run before on the same input config, --reuse-dumps skips that job and
-    reads back what it wrote, which makes the script run faster.
+• --use-portable-mpi-modules runs a second short cmsRun job, to list the Alpaka types
+    that the portable MPI modules can move. The configurations then use names for
+    these types that are valid on every backend. The result is the same with or
+    without a GPU on the machine.
+• If the splitter already ran on the same input config, --reuse-dumps skips these jobs
+    and reads back their output. The script then runs faster.
 • Each group of offloaded modules needs a module on a Path or EndPath.
 • For some modules it might be better to run on both processes
     instead of sending their products. Use --duplicate-modules option to specify them.

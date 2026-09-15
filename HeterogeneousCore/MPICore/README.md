@@ -113,6 +113,14 @@ edmMpiSplitConfig hlt.py --remote-modules hltEcalDigisSoA hltEcalUncalibRecHitSo
 
 For more information about input parameters of the script you could run ```edmMpiSplitConfig -h```.
 
+By default, `MPISender`/`MPIReceiver` move the data products. These modules cannot move Alpaka device products, so
+only the host copies are moved. With `--use-portable-mpi-modules`, the splitter uses `MPISenderPortable` and
+`MPIReceiverPortable` instead. These modules also move device products, if their type has an Alpaka serialiser. The
+generated configurations write these types as `ALPAKA_ACCELERATOR_NAMESPACE::<device type>`. Therefore, the
+configurations run on every backend, and do not depend on the presence of a GPU on the machine that runs the
+splitter. To learn these names, the splitter runs a second short cmsRun job. The job writes the
+`serialiser_types*.json` files into the `.edmMpiSplitConfig` directory.
+
 
 ## Current limitations
 
@@ -130,7 +138,10 @@ The automatic configuration splitter has the following limitations:
     with an error;
   - a local module on no `Path` or `EndPath` (e.g. only in a `Task`) whose products an offloaded module reads runs on
     every event, because the `MPISender` prefetches its products before checking whether the offloaded modules run;
-  - run, luminosity block and process block products are not forwarded. The splitter prints a warning.
+  - run, luminosity block and process block products are not forwarded. The splitter prints a warning;
+  - with `--use-portable-mpi-modules`, a device product without an Alpaka serialiser cannot be moved to the other
+    process. On a machine with a GPU, the splitter stops with an error. On a machine without a GPU, the splitter cannot
+    detect the case, and the `MPIConsistencyChecker` stops the job before the first event when it runs on a GPU.
 
 
 ## Notes for future developments

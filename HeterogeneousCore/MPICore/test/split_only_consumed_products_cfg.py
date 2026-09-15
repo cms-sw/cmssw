@@ -44,6 +44,23 @@ import FWCore.ParameterSet.Config as cms
 # The local IntTestAnalyzers check that they read 14. A data product that is not
 # sent, or is sent under the wrong label, makes them fail or throw
 # ProductNotFound.
+#
+# With --use-portable-mpi-modules, the Alpaka modules are offloaded too.
+#
+# The local process should send to the remote one:
+#    - the three collections of localPortable, read by useLocalPortable and
+#      checkLocalPortable. useLocalPortable reads the first collection on the
+#      device, and checkLocalPortable reads the host copies of all three. The
+#      splitter writes each collection once, with its backend-independent device
+#      type. Therefore, on a GPU the three collections move as device products,
+#      and the receiver creates their host copies again.
+#
+# The remote process should send back to the local one:
+#    - the three collections and the object of remotePortable, read by
+#      useRemotePortable, checkRemotePortable and
+#      checkRemotePortableCollections.
+#
+# The generated configurations should be the same with and without a GPU.
 
 process = cms.Process("SPLITPRODUCTS")
 
@@ -54,6 +71,8 @@ process.options.wantSummary = True
 
 process.source = cms.Source("IntSource")
 process.maxEvents.input = 10
+
+process.load("Configuration.StandardSequences.Accelerators_cff")
 
 # local producers
 process.localProducer = cms.EDProducer("IntProducer", ivalue=cms.int32(3))
@@ -99,6 +118,21 @@ process.aliasOfRemoteSum = cms.EDAlias(
 )
 process.remoteViaAlias = cms.EDProducer("AddIntsProducer", labels=cms.VInputTag(cms.InputTag("aliasOfRemoteSum")))
 
+# Alpaka producers, and their consumers in the other process
+process.localPortable = cms.EDProducer(
+    "TestAlpakaProducer@alpaka", size=cms.int32(42), size2=cms.int32(33), size3=cms.int32(61)
+)
+process.remotePortable = process.localPortable.clone()
+process.useLocalPortable = cms.EDProducer(
+    "TestAlpakaGlobalProducerNoOutput@alpaka", source=cms.InputTag("localPortable")
+)
+process.checkLocalPortable = cms.EDAnalyzer("TestAlpakaAnalyzer", source=cms.InputTag("localPortable"))
+process.useRemotePortable = cms.EDProducer(
+    "TestAlpakaGlobalProducerNoOutput@alpaka", source=cms.InputTag("remotePortable")
+)
+process.checkRemotePortable = cms.EDAnalyzer("TestAlpakaObjectAnalyzer", source=cms.InputTag("remotePortable"))
+process.checkRemotePortableCollections = cms.EDAnalyzer("TestAlpakaAnalyzer", source=cms.InputTag("remotePortable"))
+
 # local checks
 process.checkRemoteSum = cms.EDAnalyzer(
     "IntTestAnalyzer", moduleLabel=cms.untracked.InputTag("remoteSum", "other"), valueMustMatch=cms.untracked.int32(14)
@@ -123,3 +157,12 @@ process.path = cms.Path(
     + process.remoteViaAlias
 )
 process.checks = cms.EndPath(process.checkRemoteSum + process.checkAliasOfRemoteSum + process.checkRemoteViaAlias)
+process.portable = cms.Path(
+    process.localPortable
+    + process.remotePortable
+    + process.useLocalPortable
+    + process.useRemotePortable
+)
+process.portableChecks = cms.EndPath(
+    process.checkLocalPortable + process.checkRemotePortable + process.checkRemotePortableCollections
+)

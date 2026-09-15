@@ -2,17 +2,31 @@
 #include <algorithm>
 #include <mutex>
 #include <sstream>
+#include <string>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
+#include "DataFormats/Provenance/interface/BranchType.h"
+#include "DataFormats/Provenance/interface/ModuleDescription.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
+#include "FWCore/ServiceRegistry/interface/ActivityRegistry.h"
+#include "FWCore/ServiceRegistry/interface/ModuleConsumesInfo.h"
+#include "FWCore/ServiceRegistry/interface/PathsAndConsumesOfModulesBase.h"
+#include "FWCore/ServiceRegistry/interface/ProcessContext.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
+#include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/Exception.h"
+#include "FWCore/Utilities/interface/ProductKindOfType.h"
+#include "FWCore/Utilities/interface/TypeID.h"
 #include "HeterogeneousCore/MPIServices/interface/MPIConsistencyChecker.h"
 
-MPIConsistencyChecker::MPIConsistencyChecker(edm::ParameterSet const&) {}
+MPIConsistencyChecker::MPIConsistencyChecker(edm::ParameterSet const&, edm::ActivityRegistry& registry) {
+  registry.watchLookupInitializationComplete(this, &MPIConsistencyChecker::checkDeviceProductConsumers);
+}
 
 void MPIConsistencyChecker::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
@@ -39,6 +53,144 @@ void MPIConsistencyChecker::recordMPIModuleInfo(bool is_sender,
   std::lock_guard<std::mutex> lock(modules_info_mutex_);
   modules_info_.push_back(MPIModuleInfo{is_sender, instance, module_label, product_types});
   module_upstream_labels_.push_back(upstream_label);
+}
+
+void MPIConsistencyChecker::recordReceivedProducts(std::string const& module_label,
+                                                   std::vector<std::pair<std::string, edm::TypeID>> products) {
+  std::lock_guard<std::mutex> lock(modules_info_mutex_);
+  received_products_[module_label] = std::move(products);
+}
+
+namespace {
+  // One entry of an EDAlias: the module it points to, and which of its data
+  // products it covers.
+  struct AliasEntry {
+    std::string module_label;
+    std::string type;
+    std::string from_instance;
+    std::string to_instance;
+  };
+
+  // A product instance parameter of an EDAlias entry, or "*" when the entry
+  // does not set it
+  std::string aliasParameter(edm::ParameterSet const& entry, std::string const& name) {
+    return entry.existsAs<std::string>(name) ? entry.getParameter<std::string>(name) : "*";
+  }
+
+  // Read the EDAliases of the process from its configuration.
+  std::unordered_map<std::string, std::vector<AliasEntry>> readAliases(edm::ParameterSet const& process_pset) {
+    std::unordered_map<std::string, std::vector<AliasEntry>> aliases;
+    if (not process_pset.existsAs<std::vector<std::string>>("@all_aliases")) {
+      return aliases;
+    }
+    for (auto const& alias : process_pset.getParameter<std::vector<std::string>>("@all_aliases")) {
+      auto const& alias_pset = process_pset.getParameterSet(alias);
+      for (auto const& module_label : alias_pset.getParameterNamesForType<std::vector<edm::ParameterSet>>()) {
+        for (auto const& entry : alias_pset.getParameter<std::vector<edm::ParameterSet>>(module_label)) {
+          aliases[alias].push_back(AliasEntry{module_label,
+                                              entry.getParameter<std::string>("type"),
+                                              aliasParameter(entry, "fromProductInstance"),
+                                              aliasParameter(entry, "toProductInstance")});
+        }
+      }
+    }
+    return aliases;
+  }
+}  // namespace
+
+void MPIConsistencyChecker::checkDeviceProductConsumers(edm::PathsAndConsumesOfModulesBase const& paths_and_consumes,
+                                                        edm::ProcessContext const& process_context) {
+  std::lock_guard<std::mutex> lock(modules_info_mutex_);
+  if (received_products_.empty()) {
+    return;
+  }
+
+  // EDAliases are not modules, so the consumes information gives their labels
+  // and not the modules they point to. Resolve them from the configuration.
+  auto const aliases = readAliases(edm::getParameterSet(process_context.parameterSetID()));
+
+  // Whether the receiver `receiver` puts a data product of type `type` under
+  // the product instance `instance`. "*" stands for any product instance.
+  auto receives = [this](std::string const& receiver, std::string const& instance, edm::TypeID const& type) {
+    auto const& products = received_products_.at(receiver);
+    return std::any_of(products.begin(), products.end(), [&](auto const& product) {
+      return (instance == "*" or product.first == instance) and product.second == type;
+    });
+  };
+
+  std::vector<std::string> errors;
+  for (edm::ModuleDescription const* consumer : paths_and_consumes.allModules()) {
+    for (edm::ModuleConsumesInfo const& info : paths_and_consumes.moduleConsumesInfos(consumer->id())) {
+      // Only the device products that the consumer always reads from the
+      // current process. A consumer that uses mayConsume() can do without them.
+      if (info.branchType() != edm::InEvent or info.kindOfType() != edm::PRODUCT_TYPE or not info.alwaysGets() or
+          info.skipCurrentProcess() or
+          (not info.process().empty() and info.process() != process_context.processName()) or
+          not info.type().className().starts_with("edm::DeviceProduct<")) {
+        continue;
+      }
+
+      std::string const label{info.label()};
+      std::string const instance{info.instance()};
+
+      // The receivers that the consumer reads from, either directly or
+      // through an EDAlias. If the EDAlias also points to a module that is
+      // not a receiver, the product may come from that module, so skip it.
+      std::vector<std::string> receivers;
+      bool received = false;
+      bool other_module = false;
+      if (received_products_.contains(label)) {
+        receivers.push_back(label);
+        received = receives(label, instance, info.type());
+      } else if (auto alias = aliases.find(label); alias != aliases.end()) {
+        for (AliasEntry const& entry : alias->second) {
+          // skip the entries that do not cover the consumed type and product instance
+          bool const to_any = entry.to_instance == "*";
+          if (not(entry.type == "*" or entry.type == info.type().friendlyClassName()) or
+              not(entry.to_instance == instance or
+                  (to_any and (entry.from_instance == "*" or entry.from_instance == instance)))) {
+            continue;
+          }
+          if (not received_products_.contains(entry.module_label)) {
+            other_module = true;
+            continue;
+          }
+          receivers.push_back(entry.module_label);
+          // the product instance in the receiver
+          std::string const& from_instance = to_any ? instance : entry.from_instance;
+          if (receives(entry.module_label, from_instance, info.type())) {
+            received = true;
+          }
+        }
+      }
+      if (receivers.empty() or received or other_module) {
+        continue;
+      }
+
+      std::ostringstream error;
+      error << "The module '" << consumer->moduleLabel() << "' (" << consumer->moduleName() << ") consumes '"
+            << info.type().className() << "' from the " << (receivers.front() != label ? "EDAlias" : "module") << " '"
+            << label << "' with the product instance '" << instance
+            << "'. The data product comes from another process through the MPIReceiverPortable '" << receivers.front()
+            << "', which receives only:";
+      for (auto const& product : received_products_.at(receivers.front())) {
+        error << "\n      '" << product.second.className() << "' with the product instance '" << product.first << "'";
+      }
+      errors.push_back(error.str());
+    }
+  }
+
+  if (not errors.empty()) {
+    edm::Exception exception(edm::errors::Configuration);
+    exception << "Some modules consume device products that the MPI receivers do not receive:";
+    for (auto const& error : errors) {
+      exception << "\n  - " << error;
+    }
+    exception << "\nMPISenderPortable and MPIReceiverPortable move a device product only if an Alpaka serialiser is "
+                 "registered for its type. Register one with DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN, or keep the "
+                 "producer and its consumers in the same process.";
+    throw exception;
+  }
 }
 
 void MPIConsistencyChecker::getSerializedMPIModuleInfo(std::vector<char>& buffer, std::string const& origin_name) {
