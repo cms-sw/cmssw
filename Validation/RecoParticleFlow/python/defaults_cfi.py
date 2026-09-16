@@ -71,3 +71,38 @@ offsetVariableType = ["npv", "mu"]
 
 def offset_name( var, ivar, itype ) :
     return "{0}_{1}{2}_{3}".format( offsetPlotBaseName, var, ivar, itype )
+
+# Particle-level validation inspired by CMS-PFT-25-001, Sec. 6.1.
+# Matching is PID-blind: efficiency counts any match; misID counts unmatched reco.
+particleDeltaR = 0.15  # matching cone, exclusive globally-closest-first (see ParticleMatcher.h)
+
+# Apply pT >= 1 GeV before matching; eta plots additionally require pT >= 5 GeV.
+particlePtMin = 1.0
+particlePtMinEtaPlots = 5.0
+
+# Variable-width pT bins; overflow is retained above the last edge.
+particlePtBins = [1, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 60, 80, 100, 150, 200, 300, 500]
+# Coarser binning for electrons/muons -- sparse at low pT, especially in QCD.
+particlePtBinsLepton = [1, 3, 5, 8, 12, 18, 25, 40, 60, 100, 200]
+
+particleEtaBins = etaBinsOffset
+
+# Book misID everywhere (including PU workflows) by default.
+enableMisID = True
+
+# pids=None accepts all types; eta windows are lower-inclusive, upper-exclusive.
+# lepton selects coarser pT bins; decompose splits forward matches by reco HF label.
+# Gen classes have no HF labels, so per-type HF efficiency is disabled.
+particleCategories = [
+    dict(name="chargedHadron",  pids=[211], etaMin=0.0, etaMax=2.4, doEfficiency=True,  doMisID=True, lepton=False, decompose=False),
+    dict(name="neutralHadron",  pids=[130], etaMin=0.0, etaMax=2.4, doEfficiency=True,  doMisID=True, lepton=False, decompose=False),
+    dict(name="photon",         pids=[22],  etaMin=0.0, etaMax=2.4, doEfficiency=True,  doMisID=True, lepton=False, decompose=False),
+    dict(name="electron",       pids=[11],  etaMin=0.0, etaMax=2.4, doEfficiency=True,  doMisID=True, lepton=True,  decompose=False),
+    dict(name="muon",           pids=[13],  etaMin=0.0, etaMax=2.4, doEfficiency=True,  doMisID=True, lepton=True,  decompose=False),
+    dict(name="HF_hadron",      pids=[1],   etaMin=3.0, etaMax=5.0, doEfficiency=False, doMisID=True, lepton=False, decompose=False),
+    dict(name="HF_EM_particle", pids=[2],   etaMin=3.0, etaMax=5.0, doEfficiency=False, doMisID=True, lepton=False, decompose=False),
+    dict(name="AllCandidate",        pids=None, etaMin=0.0, etaMax=2.4, doEfficiency=True, doMisID=True, lepton=False, decompose=False),
+    # Keep the transition region separate; these fixed windows also serve Phase-2.
+    dict(name="AllCandidateTransition", pids=None, etaMin=2.4, etaMax=3.0, doEfficiency=True, doMisID=True, lepton=False, decompose=False),
+    dict(name="AllCandidateForward", pids=None, etaMin=3.0, etaMax=5.0, doEfficiency=True, doMisID=True, lepton=False, decompose=True),
+]

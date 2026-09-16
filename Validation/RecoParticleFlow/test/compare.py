@@ -13,6 +13,7 @@ from Validation.RecoTrack.plotting.plotting import Subtract, FakeDuplicate, CutE
 from Validation.RecoTrack.plotting.html import PlotPurpose
 
 from Validation.RecoParticleFlow.defaults_cfi import ptbins, etabins, response_distribution_name, muLowOffset, muHighOffset, npvLowOffset, npvHighOffset, candidateType, offset_name
+from Validation.RecoParticleFlow.defaults_cfi import particleCategories, particlePtMinEtaPlots
 from offsetStack import offsetStack
 
 def parse_sample_string(ss):
@@ -184,9 +185,15 @@ def doMETPlots(files, plots):
         for JetHistogram in JetHistograms:
             plots += [(JetValFolderDir, "", JetHistogram)]
 
+# Derived fractions use bare histogram names within each category.
+particlePrefixes = ("efficiency_", "misid_", "matched_fraction_")
+
+particleYTitles = {"efficiency_": "Efficiency",
+                   "misid_": "Unmatched candidate fraction",
+                   "matched_fraction_": "Matched fraction"}
+
 # does PFCandidate Plots
 def doPFCandPlots(files, plots):
-    #we are going to hard code the end part of the histogram names because there's only 4
     hist_list = ["Charge", "Eta", "Phi", "Log10Pt", "PtLow","PtMid", "PtHigh"]
     f = ROOT.TFile(files[0])
     d = f.Get("DQMData/Run 1/ParticleFlow/Run summary/PackedCandidates")
@@ -199,6 +206,44 @@ def doPFCandPlots(files, plots):
     for PFFolderName in PFFolderNames:
         for hist in hist_list:
             plots += [(PFFolderName, "", [PFFolderName + hist])]
+
+    doParticleLevelPlots(f, PFFolderNames, plots)
+
+def doParticleLevelPlots(f, PFFolderNames, plots):
+    categories = [cat["name"] for cat in particleCategories]
+
+    for PFFolderName in PFFolderNames:
+        if PFFolderName not in categories:
+            continue
+        d = f.Get("DQMData/Run 1/ParticleFlow/Run summary/PackedCandidates/" + PFFolderName)
+        if not d:
+            continue
+        # Snapshot keys before reading objects from the directory.
+        histNames = [i.GetName() for i in d.GetListOfKeys()]
+
+        for hist in sorted(histNames):
+            if hist.startswith(particlePrefixes):
+                # An empty name avoids the JetResponse efficiency_pt style key.
+                plots += [(PFFolderName, "", [hist])]
+
+
+def particleLevelOpts(h):
+    ytitle = ""
+    for prefix, title in particleYTitles.items():
+        if h.startswith(prefix):
+            ytitle = title
+    #efficiency is filled against the generated particle, misID against the candidate
+    obj = "Gen" if h.startswith("efficiency_") or h.startswith("matched_fraction_") else "Reco"
+
+    if h.endswith("_eta"):
+        xtitle = "{0} particle #eta (p_{{T}} >= {1:g} GeV)".format(obj, particlePtMinEtaPlots)
+        xlog = False
+    else:
+        xtitle = "{0} particle p_{{T}} (GeV)".format(obj)
+        xlog = True
+
+    return {"xlog": xlog, "xgrid": False, "ygrid": False, "ymin": 0.0, "ymax": 1.1,
+            "xtitle": xtitle, "ytitle": ytitle}
 
 
 def addPlots(plotter, folder, name, section, histograms, opts, Offset=False):
@@ -229,10 +274,14 @@ def addPlots(plotter, folder, name, section, histograms, opts, Offset=False):
         plotter.append("JetMET" + section, folders, PlotFolder(*plots, loopSubFolders=False, page="JetMET", section=section))
     if "PackedCandidates" in folder:
         for h in histograms:
-            if ("PtMid" in h or "PtHigh" in h):
-                plots = [PlotGroup(h, [Plot(h, ymin = pow(10,-1), ylog = True)])]
+            # Preserve fractions; normalize only the raw candidate distributions.
+            if h.startswith(particlePrefixes):
+                # Include the category to keep report names unique.
+                plots = [PlotGroup(section + "_" + h, [Plot(h, **particleLevelOpts(h))])]
+            elif ("PtMid" in h or "PtHigh" in h):
+                plots = [PlotGroup(h, [Plot(h, ymin = pow(10,-7), ylog = True, normalizeToUnitArea = True)])]
             else:
-                plots = [PlotGroup(h, [Plot(h, **opts)])]
+                plots = [PlotGroup(h, [Plot(h, normalizeToUnitArea = True, **opts)])]
         for plot in plots:
             plot.setProperties(legendDw=-0.5)
             plot.setProperties(legendDh=0.01)

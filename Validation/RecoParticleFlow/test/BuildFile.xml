@@ -1,0 +1,3 @@
+<bin name="testParticleMatcher" file="testParticleMatcher.cpp,testRunner.cpp">
+  <use name="cppunit"/>
+</bin>

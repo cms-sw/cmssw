@@ -69,6 +69,24 @@ def createRecoJetPlots(ptbins, etabins):
         )]
     return plots
 
+def createParticleCategories(categories):
+    plots = []
+    for cat in categories:
+        pids = cat["pids"]
+        plots += [
+            cms.PSet(
+            name = cms.string(cat["name"]),
+            pids = cms.vint32(pids if pids is not None else []),
+            matchAnyPid = cms.bool(pids is None),
+            etaMin = cms.double(cat["etaMin"]),
+            etaMax = cms.double(cat["etaMax"]),
+            doEfficiency = cms.bool(cat["doEfficiency"]),
+            doMisID = cms.bool(cat["doMisID"]),
+            useLeptonBinning = cms.bool(cat["lepton"]),
+            decomposeForwardMatch = cms.bool(cat["decompose"]),
+        )]
+    return plots
+
 #----- ----- ----- ----- ----- ----- ----- -----
 #
 # Config for analyzer and postprocessor
@@ -117,7 +135,24 @@ PFCandAnalyzerDQM = cms.EDProducer("PFCandidateAnalyzerDQM",
     PFCandType = cms.InputTag("packedPFCandidates"),
     etabins = cms.vdouble( default.etaBinsOffset ),
     pdgKeys = cms.vuint32( default.pdgIDDict.keys() ),
-    pdgStrs = cms.vstring( default.pdgIDDict.values() )
+    pdgStrs = cms.vstring( default.pdgIDDict.values() ),
+
+    genCandType = cms.InputTag("packedGenParticles"),
+    particleDeltaR = cms.double( default.particleDeltaR ),
+    particlePtMin = cms.double( default.particlePtMin ),
+    particlePtMinEtaPlots = cms.double( default.particlePtMinEtaPlots ),
+    particlePtBins = cms.vdouble( default.particlePtBins ),
+    particlePtBinsLepton = cms.vdouble( default.particlePtBinsLepton ),
+    particleEtaBins = cms.vdouble( default.particleEtaBins ),
+    enableMisID = cms.bool( default.enableMisID ),
+    particleCategories = cms.VPSet( createParticleCategories(default.particleCategories) ),
+)
+
+pfCandidateDQMPostProcessor = cms.EDProducer("PFCandidateDQMPostProcessor",
+    baseDir = cms.string("ParticleFlow/PackedCandidates/"),
+    particlePtMin = cms.double( default.particlePtMin ),
+    particlePtMinEtaPlots = cms.double( default.particlePtMinEtaPlots ),
+    particleCategories = cms.VPSet( createParticleCategories(default.particleCategories) ),
 )
 
 

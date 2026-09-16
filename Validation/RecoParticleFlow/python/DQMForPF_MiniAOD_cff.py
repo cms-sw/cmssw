@@ -4,6 +4,7 @@ from Validation.RecoParticleFlow.particleFlowDQM_cff import pfJetAnalyzerDQM
 from Validation.RecoParticleFlow.particleFlowDQM_cff import pfPuppiJetAnalyzerDQM
 from Validation.RecoParticleFlow.particleFlowDQM_cff import pfJetDQMPostProcessor
 from Validation.RecoParticleFlow.particleFlowDQM_cff import PFCandAnalyzerDQM
+from Validation.RecoParticleFlow.particleFlowDQM_cff import pfCandidateDQMPostProcessor
 from Validation.RecoParticleFlow.offsetAnalyzerDQM_cff import offsetAnalyzerDQM
 from Validation.RecoParticleFlow.offsetAnalyzerDQM_cff import offsetDQMPostProcessor
 # Use also other POGs' analyzers for extended checks
@@ -19,7 +20,8 @@ DQMOfflinePF = cms.Sequence(
 
 DQMHarvestPF = cms.Sequence(
   pfJetDQMPostProcessor +
-  offsetDQMPostProcessor
+  offsetDQMPostProcessor +
+  pfCandidateDQMPostProcessor
 )
 
 # MET & Jets sequence
