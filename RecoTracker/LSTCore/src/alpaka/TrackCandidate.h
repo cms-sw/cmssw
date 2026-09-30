@@ -1,6 +1,7 @@
 #ifndef RecoTracker_LSTCore_src_alpaka_TrackCandidate_h
 #define RecoTracker_LSTCore_src_alpaka_TrackCandidate_h
 
+#include <algorithm>
 #include <bit>
 #include <limits>
 
@@ -24,9 +25,10 @@
 
 #include "EtaPhiGrid.h"
 #include "Hit.h"
+#include "HitBuckets.h"
 #include "NeuralNetwork.h"
-#include "TripletAccessors.h"
 #include "PixelQuintupletAccessors.h"
+#include "PixelTripletAccessors.h"
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
   ALPAKA_FN_ACC ALPAKA_FN_INLINE void addpLSTrackCandidateToMemory(TrackCandidatesBase& candsBase,
@@ -156,37 +158,67 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
 #endif
   }
 
+  // Grid fill of the pT5s by the (eta, phi) of their pLS: counts per cell, and fills cellPT5s through the cursor if
+  // requested.
+  struct FillPixelQuintupletSeedGrid {
+    ALPAKA_FN_ACC void operator()(Acc1D const& acc,
+                                  ModulesConst modules,
+                                  ObjectRangesConst ranges,
+                                  PixelSeedsConst pixelSeeds,
+                                  PixelQuintupletsConst pixelQuintuplets,
+                                  EtaPhiGrid grid,
+                                  unsigned int* __restrict__ cellCount,
+                                  unsigned int* __restrict__ cellPT5s) const {
+      const unsigned int prefix = ranges.segmentModuleIndices()[modules.nLowerModules()];
+      // Dup pT5s stay in the grid: dropping them raises the duplicate rate.
+      for (unsigned int i : cms::alpakatools::uniform_elements(acc, pixelQuintuplets.nPixelQuintuplets())) {
+        const unsigned int pLS = pixelQuintuplets.pixelSegmentIndices()[i] - prefix;
+        const int cell = grid.cell(acc, pixelSeeds.eta()[pLS], pixelSeeds.phi()[pLS]);
+        const unsigned int slot = alpaka::atomicAdd(acc, &cellCount[cell], 1u, alpaka::hierarchy::Blocks{});
+        if (cellPT5s != nullptr)
+          cellPT5s[slot] = i;
+      }
+    }
+  };
+
+  // dR2 window of CrossCleanpT3 between the pLS of a pT3 and the pLS of a pT5.
+  constexpr float kCrossCleanpT3DR2 = 1e-5f;
+
   struct CrossCleanpT3 {
     ALPAKA_FN_ACC void operator()(Acc2D const& acc,
                                   ModulesConst modules,
                                   ObjectRangesConst ranges,
                                   PixelTriplets pixelTriplets,
                                   PixelSeedsConst pixelSeeds,
-                                  PixelQuintupletsConst pixelQuintuplets) const {
-      unsigned int nPixelTriplets = pixelTriplets.nPixelTriplets();
-      for (unsigned int pixelTripletIndex : cms::alpakatools::uniform_elements_y(acc, nPixelTriplets)) {
+                                  PixelQuintupletsConst pixelQuintuplets,
+                                  EtaPhiGrid grid,
+                                  unsigned int const* __restrict__ cellStart,
+                                  unsigned int const* __restrict__ cellPT5s) const {
+      const unsigned int prefix = ranges.segmentModuleIndices()[modules.nLowerModules()];
+      for (unsigned int pixelTripletIndex : cms::alpakatools::uniform_elements_y(acc, pixelTriplets.nPixelTriplets())) {
         if (pixelTriplets.isDup()[pixelTripletIndex])
           continue;
 
-        // Cross cleaning step
+        // Cross cleaning step: pT5s whose pLS points the same way, from the 3x3 cells around the pT3's pLS.
         float eta1 = __H2F(pixelTriplets.eta_pix()[pixelTripletIndex]);
         float phi1 = __H2F(pixelTriplets.phi_pix()[pixelTripletIndex]);
+        const int etaBin = grid.etaBin(acc, eta1);
+        const int phiBin = grid.phiBin(acc, phi1);
+        for (int iNeighbour = 0; iNeighbour < EtaPhiGrid::kNeighbourCells; ++iNeighbour) {
+          const int cell = grid.neighbourCell(etaBin, phiBin, iNeighbour);
+          if (cell < 0)
+            continue;
+          for (unsigned int slot : cms::alpakatools::uniform_elements_x(acc, cellStart[cell], cellStart[cell + 1])) {
+            unsigned int pLS_jx = pixelQuintuplets.pixelSegmentIndices()[cellPT5s[slot]];
+            float eta2 = pixelSeeds.eta()[pLS_jx - prefix];
+            float phi2 = pixelSeeds.phi()[pLS_jx - prefix];
+            float dEta = alpaka::math::abs(acc, (eta1 - eta2));
+            float dPhi = cms::alpakatools::deltaPhi(acc, phi1, phi2);
 
-        int pixelModuleIndex = modules.nLowerModules();
-        unsigned int prefix = ranges.segmentModuleIndices()[pixelModuleIndex];
-
-        unsigned int nPixelQuintuplets = pixelQuintuplets.nPixelQuintuplets();
-        // Adding a pixelQuintuplets.isDup() check doubles DR, so dup pT5s remain in loop
-        for (unsigned int pixelQuintupletIndex : cms::alpakatools::uniform_elements_x(acc, nPixelQuintuplets)) {
-          unsigned int pLS_jx = pixelQuintuplets.pixelSegmentIndices()[pixelQuintupletIndex];
-          float eta2 = pixelSeeds.eta()[pLS_jx - prefix];
-          float phi2 = pixelSeeds.phi()[pLS_jx - prefix];
-          float dEta = alpaka::math::abs(acc, (eta1 - eta2));
-          float dPhi = cms::alpakatools::deltaPhi(acc, phi1, phi2);
-
-          float dR2 = dEta * dEta + dPhi * dPhi;
-          if (dR2 < 1e-5f)
-            pixelTriplets.isDup()[pixelTripletIndex] = true;
+            float dR2 = dEta * dEta + dPhi * dPhi;
+            if (dR2 < kCrossCleanpT3DR2)
+              pixelTriplets.isDup()[pixelTripletIndex] = true;
+          }
         }
       }
     }
@@ -277,8 +309,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
               // Shared outer-tracker hits: the pixel object's hits after its pLS slots (for a pT5, its T5's hits).
               unsigned int const* ptOTHits =
                   isPT5 ? quintuplets.hitIndices()[pixelQuintuplets.quintupletIndices()[ptidx]].data()
-                        : pixelTriplets.hitIndices()[ptidx].data() + Params_pLS::kHits;
-              const int nPtOTHits = isPT5 ? Params_T5::kHits : Params_pT3::kHits - Params_pLS::kHits;
+                        : pixelTripletT3Hits(pixelTriplets, ptidx);
+              const int nPtOTHits = isPT5 ? Params_T5::kHits : Params_T3::kHits;
               int nOTMatched = 0;
               for (int i = 0; i < Params_T5::kHits; ++i) {
                 const unsigned int hitI = iT5Hits[i];
@@ -516,58 +548,110 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
     return nShared;
   }
 
-  struct CrossCleanT4 {
-    ALPAKA_FN_ACC void operator()(Acc3D const& acc,
-                                  ModulesConst modules,
-                                  Quadruplets quadruplets,
-                                  QuadrupletsOccupancyConst quadrupletsOccupancy,
+  // The hits CrossCleanT4 compares a T4 with, at most kMaxCrossCleanT4Hits: the T5 hits of a T5/pT5 TC, the T3 hits of
+  // a pT3 TC, none otherwise.
+  constexpr int kMaxCrossCleanT4Hits = std::max(Params_T5::kHits, Params_T3::kHits);
+  ALPAKA_FN_ACC ALPAKA_FN_INLINE int crossCleanT4Hits(LSTObjType type,
+                                                      unsigned int outerTrackletIdx,
+                                                      PixelTripletsConst pixelTriplets,
+                                                      QuintupletsConst quintuplets,
+                                                      unsigned int const*& hits) {
+    if (type == LSTObjType::T5 || type == LSTObjType::pT5) {
+      hits = quintuplets.hitIndices()[outerTrackletIdx].data();
+      return Params_T5::kHits;
+    }
+    if (type == LSTObjType::pT3) {
+      hits = pixelTripletT3Hits(pixelTriplets, outerTrackletIdx);
+      return Params_T3::kHits;
+    }
+    hits = nullptr;
+    return 0;
+  }
+
+  // Bucket fill of the TC hits CrossCleanT4 compares: counts per bucket, and fills bucketTCs / bucketHits through the
+  // cursor if requested. At most nMaxTCs TCs, so the entries fit the nMaxTCs * kMaxCrossCleanT4Hits buffers.
+  struct FillTCHitBuckets {
+    ALPAKA_FN_ACC void operator()(Acc1D const& acc,
                                   PixelTripletsConst pixelTriplets,
                                   QuintupletsConst quintuplets,
-                                  TrackCandidatesBase candsBase,
-                                  TrackCandidatesExtended candsExtended,
-                                  MiniDoubletsConst mds,
-                                  SegmentsConst segments,
-                                  TripletsConst triplets,
-                                  ObjectRangesConst ranges) const {
-      for (int lowmod : cms::alpakatools::uniform_elements_z(acc, modules.nLowerModules())) {
-        if (ranges.quadrupletModuleIndices()[lowmod] == -1)
-          continue;
-
-        unsigned int nQuads = quadrupletsOccupancy.nQuadruplets()[lowmod];
-        for (unsigned int iOff : cms::alpakatools::uniform_elements_y(acc, nQuads)) {
-          unsigned int iT4 = ranges.quadrupletModuleIndices()[lowmod] + iOff;
-
-          // skip already-dup
-          if (quadruplets.isDup()[iT4])
+                                  TrackCandidatesBaseConst candsBase,
+                                  TrackCandidatesExtendedConst candsExtended,
+                                  unsigned int nMaxTCs,
+                                  unsigned int* __restrict__ bucketCount,
+                                  unsigned int* __restrict__ bucketTCs,
+                                  unsigned int* __restrict__ bucketHits) const {
+      // nMaxTCs (the pT5, pT3 and T5 counts of CountSurvivingTCs within the nTotal cap) covers every TC added so far.
+      ALPAKA_ASSERT_ACC(candsBase.nTrackCandidates() <= nMaxTCs);
+      const unsigned int nTCs = alpaka::math::min(acc, candsBase.nTrackCandidates(), nMaxTCs);
+      for (unsigned int tc : cms::alpakatools::uniform_elements(acc, nTCs)) {
+        unsigned int const* hits;
+        const int nHits = crossCleanT4Hits(
+            candsBase.trackCandidateType()[tc], candsExtended.objectIndices()[tc][1], pixelTriplets, quintuplets, hits);
+        for (int iHit = 0; iHit < nHits; ++iHit) {
+          const unsigned int hit = hits[iHit];
+          if (hit == lst::kTCEmptyHitIdx)
             continue;
-
-          unsigned int const* t4Hits = quadruplets.hitIndices()[iT4].data();
-
-          unsigned int nTrackCandidates = candsBase.nTrackCandidates();
-          for (unsigned int trackCandidateIndex : cms::alpakatools::uniform_elements_x(acc, nTrackCandidates)) {
-            short type = candsBase.trackCandidateType()[trackCandidateIndex];
-            unsigned int outerTrackletIdx = candsExtended.objectIndices()[trackCandidateIndex][1];
-            // Deleted when a promoted candidate owns three of its hits, or two for a pixel quintuplet or triplet.
-            // A T5 TC whose T5 is partOfPT5 can only be a demoted pT5, so it keeps the pT5 rule.
-            const bool demotedpT5 = type == LSTObjType::T5 && quintuplets.partOfPT5()[outerTrackletIdx];
-            const int minShared = (type == LSTObjType::pT5 || type == LSTObjType::pT3 || demotedpT5) ? 2 : 3;
-            if (type == LSTObjType::T5 || type == LSTObjType::pT5) {
-              unsigned int const* t5Hits = quintuplets.hitIndices()[outerTrackletIdx].data();
-              if (nSharedHitsT4(t4Hits, t5Hits, Params_T5::kHits) >= minShared)
-                quadruplets.isDup()[iT4] = true;
-            } else if (type == LSTObjType::pT3) {
-              int innerTripletIndex = pixelTriplets.tripletIndices()[outerTrackletIdx];
-              unsigned int t3Hits[Params_T3::kHits];
-              getTripletHitIndices(mds, segments, triplets, innerTripletIndex, t3Hits);
-              if (nSharedHitsT4(t4Hits, t3Hits, Params_T3::kHits) >= minShared)
-                quadruplets.isDup()[iT4] = true;
-            }
+          const unsigned int slot =
+              alpaka::atomicAdd(acc, &bucketCount[HitBuckets::bucket(hit)], 1u, alpaka::hierarchy::Blocks{});
+          if (bucketTCs != nullptr) {
+            bucketTCs[slot] = tc;
+            bucketHits[slot] = hit;
           }
         }
       }
     }
   };
 
+  // One T4 per y element and its hits over x: the TCs listed under each hit, which include every TC that can remove the
+  // T4 (it shares at least two hits).
+  struct CrossCleanT4 {
+    ALPAKA_FN_ACC void operator()(Acc2D const& acc,
+                                  Quadruplets quadruplets,
+                                  PixelTripletsConst pixelTriplets,
+                                  QuintupletsConst quintuplets,
+                                  TrackCandidatesBaseConst candsBase,
+                                  TrackCandidatesExtendedConst candsExtended,
+                                  unsigned int nQuadruplets,
+                                  unsigned int const* __restrict__ bucketStart,
+                                  unsigned int const* __restrict__ bucketTCs,
+                                  unsigned int const* __restrict__ bucketHits) const {
+      for (unsigned int iT4 : cms::alpakatools::uniform_elements_y(acc, nQuadruplets)) {
+        // skip already-dup
+        if (quadruplets.isDup()[iT4])
+          continue;
+
+        unsigned int const* t4Hits = quadruplets.hitIndices()[iT4].data();
+        bool removed = false;
+        for (unsigned int iHit : cms::alpakatools::uniform_elements_x(acc, Params_T4::kHits)) {
+          const unsigned int hit = t4Hits[iHit];
+          const unsigned int bucket = HitBuckets::bucket(hit);
+          for (unsigned int slot = bucketStart[bucket]; slot < bucketStart[bucket + 1]; ++slot) {
+            if (bucketHits[slot] != hit)
+              continue;
+            const unsigned int trackCandidateIndex = bucketTCs[slot];
+            const LSTObjType type = candsBase.trackCandidateType()[trackCandidateIndex];
+            const unsigned int outerTrackletIdx = candsExtended.objectIndices()[trackCandidateIndex][1];
+            unsigned int const* otherHits;
+            const int nOtherHits = crossCleanT4Hits(type, outerTrackletIdx, pixelTriplets, quintuplets, otherHits);
+            // Deleted when a promoted candidate owns three of its hits, or two for a pixel quintuplet or triplet.
+            // A T5 TC whose T5 is partOfPT5 can only be a demoted pT5, so it keeps the pT5 rule.
+            const bool demotedpT5 = type == LSTObjType::T5 && quintuplets.partOfPT5()[outerTrackletIdx];
+            const int minShared = (type == LSTObjType::pT5 || type == LSTObjType::pT3 || demotedpT5) ? 2 : 3;
+            if (nSharedHitsT4(t4Hits, otherHits, nOtherHits) >= minShared) {
+              quadruplets.isDup()[iT4] = true;
+              removed = true;
+              break;
+            }
+          }
+          if (removed)
+            break;
+        }
+      }
+    }
+  };
+
+  // TC counts with the conditions of the Add*TrackCandidate kernels: exact for the pT5s (a demoted one is a T5 TC),
+  // pT3s and T5s (they also size the CrossCleanT4 buckets), upper bounds for the T4s and pLSs.
   struct CountSurvivingTCs {
     ALPAKA_FN_ACC void operator()(Acc1D const& acc,
                                   uint16_t nLowerModules,
