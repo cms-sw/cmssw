@@ -119,5 +119,21 @@
   <class name="ticl::AssociationMapLayout<unsigned int, unsigned int>::OffsetBufferLayout<128, false>"/>
   <class name="ticl::AssociationMapLayout<unsigned int, unsigned int>::ContentBuffersLayout<128, false>"/>
   <class name="edm::Wrapper<ticl::TracksterHostCollection>" splitLevel="0"/>
+  <class name="edm::RefProd<ticl::TracksterHostCollection>"/>
+  <class name="std::vector<edm::RefProd<ticl::TracksterHostCollection>>"/>
+  <class name="edm::Wrapper<std::vector<edm::RefProd<ticl::TracksterHostCollection>>>"/>
+
+  <class name="ticl::LayerClusterMaskHostCollection" rntupleStreamerMode="true"/>
+  <class name="ticl::LayerClusterMaskHostCollection::Layout"/>
+  <class name="ticl::LayerClusterMaskSoA"/>
+  <class name="edm::Wrapper<ticl::LayerClusterMaskHostCollection>" splitLevel="0"/>
+
+  <class name="ticl::TracksterPidHostCollection" rntupleStreamerMode="true"/>
+  <class name="ticl::TracksterPidHostCollection::Layout"/>
+  <class name="ticl::TracksterPidSoA"/>
+  <class name="edm::Wrapper<ticl::TracksterPidHostCollection>" splitLevel="0"/>
+
+  <class name="PortableHostCollection<ticl::AssociationMapLayout<unsigned int, unsigned int>::Layout<128, false>>" rntupleStreamerMode="true"/>
+  <class name="edm::Wrapper<PortableHostCollection<ticl::AssociationMapLayout<unsigned int, unsigned int>::Layout<128, false>>>" splitLevel="0"/>
 
 </lcgdict>
