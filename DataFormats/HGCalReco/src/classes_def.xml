@@ -105,6 +105,11 @@
   <class name="HGCalSoALayerClustersExtra"/>
   <class name="edm::Wrapper<HGCalSoALayerClustersExtraHostCollection>" splitLevel="0"/>
 
+  <class name="ticl::TracksterLinksHostCollection" rntupleStreamerMode="true"/>
+  <!-- ticl::TracksterLinksHostCollection::Layout must be listed before the aliased-to type -->
+  <class name="ticl::TracksterLinksHostCollection::Layout"/>
+  <class name="edm::Wrapper<ticl::TracksterLinksHostCollection>" splitLevel="0"/>
+
   <class name="ticl::TracksterHostCollection" rntupleStreamerMode="true"/>
   <class name="ticl::TracksterHostCollection::Layout"/>
   <class name="ticl::TracksterSoA"/>
@@ -133,8 +138,5 @@
   <class name="ticl::TracksterPidHostCollection::Layout"/>
   <class name="ticl::TracksterPidSoA"/>
   <class name="edm::Wrapper<ticl::TracksterPidHostCollection>" splitLevel="0"/>
-
-  <class name="PortableHostCollection<ticl::AssociationMapLayout<unsigned int, unsigned int>::Layout<128, false>>" rntupleStreamerMode="true"/>
-  <class name="edm::Wrapper<PortableHostCollection<ticl::AssociationMapLayout<unsigned int, unsigned int>::Layout<128, false>>>" splitLevel="0"/>
 
 </lcgdict>
