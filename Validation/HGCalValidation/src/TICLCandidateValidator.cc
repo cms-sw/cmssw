@@ -4,6 +4,7 @@
 
 #include "Validation/HGCalValidation/interface/TICLCandidateValidator.h"
 #include "DataFormats/HGCalReco/interface/Common.h"
+#include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Utilities/interface/Exception.h"
 
 TICLCandidateValidator::TICLCandidateValidator(edm::EDGetTokenT<std::vector<TICLCandidate>> ticlCandidates,
@@ -35,6 +36,12 @@ void TICLCandidateValidator::bookCandidatesHistos(DQMStore::IBooker& ibook,
   histograms.h_candidate_charge = ibook.book1D("Candidates charge", "Candidates charge;Charge", 3, -1.5, 1.5);
   histograms.h_candidate_pdgId = ibook.book1D("Candidates PDG Id", "Candidates PDG ID", 100, -220, 220);
   histograms.h_candidate_partType = ibook.book1D("Candidates type", "Candidates type", 9, -0.5, 8.5);
+  histograms.h_candidate_raw_energy_notValidated =
+      ibook.book1D("Candidates raw energy with trackster not validated",
+                   "Candidates whose trackster is not in the validated tracksters;E (GeV)",
+                   100,
+                   0,
+                   500);
 
   // neutral: photon, pion, hadron
   const std::vector<std::string> neutrals{"photons", "neutral_pions", "neutral_hadrons"};
@@ -466,14 +473,36 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
   chargedCandidates.shrink_to_fit();
   neutralCandidates.shrink_to_fit();
 
-  // Index of a Ptr in the validated tracks or tracksters; -1 for a null Ptr. A Ptr into another product throws.
-  auto indexIn = [](auto const& ptr, auto const& handle) -> int32_t {
+  // The associator maps must index the validated tracksters. A map without a collection is empty: its producer
+  // missed an input.
+  for (auto const& mapTracksters :
+       {mergeTsRecoToSimMap.getCollectionIDs().first, mergeTsSimToRecoMap.getCollectionIDs().second}) {
+    if (mapTracksters.isNull()) {
+      edm::LogWarning("TICLCandidateValidator") << "An associator map has no collection: no association plots.";
+      return;
+    }
+    if (mapTracksters.id() != Tracksters_h.id())
+      throw cms::Exception("Configuration")
+          << "TICLCandidateValidator: an associator map indexes the tracksters " << mapTracksters.id()
+          << ", not the validated tracksters " << Tracksters_h.id();
+  }
+
+  // Index of a track Ptr in the validated tracks; -1 for a null Ptr. A Ptr into another product throws.
+  auto trackIndex = [&recoTracks_h](edm::Ptr<reco::Track> const& ptr) -> int32_t {
     if (ptr.isNull())
       return -1;
-    if (ptr.id() != handle.id())
-      throw cms::Exception("LogicError") << "TICLCandidateValidator: a candidate points to a product that is not "
-                                            "the validated tracks or tracksters";
+    if (ptr.id() != recoTracks_h.id())
+      throw cms::Exception("Configuration")
+          << "TICLCandidateValidator: a candidate track is in the product " << ptr.id()
+          << ", not in the validated tracks " << recoTracks_h.id() << ". Set recoTracks to the candidate tracks.";
     return static_cast<int32_t>(ptr.key());
+  };
+  // Index of the first trackster of a candidate in the validated tracksters; -1 when the candidate has no trackster
+  // or its trackster is in another product, which the associator maps do not cover.
+  auto mergedTracksterIndex = [&Tracksters_h](TICLCandidate const& cand) -> int32_t {
+    if (cand.tracksters().empty() || cand.tracksters()[0].id() != Tracksters_h.id())
+      return -1;
+    return static_cast<int32_t>(cand.tracksters()[0].key());
   };
   for (const auto i : chargedCandidates) {
     const auto& simCand = simTICLCandidates[i];
@@ -495,7 +524,7 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
     std::vector<int32_t> simCandTrackIdx;
     for (const auto& track : simCand.trackPtrs()) {
       if (cutTk(*track))
-        simCandTrackIdx.push_back(indexIn(track, recoTracks_h));
+        simCandTrackIdx.push_back(trackIndex(track));
     }
     if (simCandTrackIdx.empty()) {
       // no track passing cuts
@@ -534,14 +563,14 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
 
     // cand_idx is an index in the merged trackster collection: take the candidate whose first trackster it is.
     auto cand_it = std::find_if(TICLCandidates.begin(), TICLCandidates.end(), [&](TICLCandidate const& cand) {
-      return !cand.tracksters().empty() && indexIn(cand.tracksters()[0], Tracksters_h) == cand_idx;
+      return mergedTracksterIndex(cand) == cand_idx;
     });
     if (cand_it == TICLCandidates.end())
       continue;
     const auto& recoCand = *cand_it;
 
     if (recoCand.trackPtr().get() != nullptr) {
-      const auto candTrackIdx = indexIn(recoCand.trackPtr(), recoTracks_h);
+      const auto candTrackIdx = trackIndex(recoCand.trackPtr());
       if (std::find(simCandTrackIdx.begin(), simCandTrackIdx.end(), candTrackIdx) != simCandTrackIdx.end()) {
         // +1 to track num
         histograms.h_num_chg_energy_candidate_track[index]->Fill(simCand.rawEnergy());
@@ -610,7 +639,7 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
 
     // cand_idx is an index in the merged trackster collection: take the candidate whose first trackster it is.
     auto cand_it = std::find_if(TICLCandidates.begin(), TICLCandidates.end(), [&](TICLCandidate const& cand) {
-      return !cand.tracksters().empty() && indexIn(cand.tracksters()[0], Tracksters_h) == cand_idx;
+      return mergedTracksterIndex(cand) == cand_idx;
     });
     if (cand_it == TICLCandidates.end())
       continue;
@@ -671,18 +700,10 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
      * 13 (type 2) becomes 1
      * 211 (type 4) becomes 2
      */
-    const int32_t candTrackIdx = indexIn(cand.trackPtr(), recoTracks_h);
+    const int32_t candTrackIdx = trackIndex(cand.trackPtr());
 
     if (cand.tracksters().empty())
       continue;
-
-    const auto mergeTs_id = indexIn(cand.tracksters()[0], Tracksters_h);
-
-    // +1 to all denominators
-    histograms.h_den_fake_chg_energy_candidate[index]->Fill(cand.rawEnergy());
-    histograms.h_den_fake_chg_pt_candidate[index]->Fill(cand.pt());
-    histograms.h_den_fake_chg_eta_candidate[index]->Fill(cand.eta());
-    histograms.h_den_fake_chg_phi_candidate[index]->Fill(cand.phi());
 
     // general plots
     histograms.h_chg_tracksters_in_candidate[index]->Fill(cand.tracksters().size());
@@ -691,6 +712,18 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
     histograms.h_chg_candidate_pdgId[index]->Fill(cand.pdgId());
     const auto& arr = cand.idProbabilities();
     histograms.h_chg_candidate_partType[index]->Fill(std::max_element(arr.begin(), arr.end()) - arr.begin());
+
+    const auto mergeTs_id = mergedTracksterIndex(cand);
+    if (mergeTs_id < 0) {
+      histograms.h_candidate_raw_energy_notValidated->Fill(cand.rawEnergy());
+      continue;
+    }
+
+    // +1 to all denominators
+    histograms.h_den_fake_chg_energy_candidate[index]->Fill(cand.rawEnergy());
+    histograms.h_den_fake_chg_pt_candidate[index]->Fill(cand.pt());
+    histograms.h_den_fake_chg_eta_candidate[index]->Fill(cand.eta());
+    histograms.h_den_fake_chg_phi_candidate[index]->Fill(cand.phi());
 
     int32_t simCand_idx = -1;
     const auto& sts_vec = mergeTsRecoToSimMap[mergeTs_id];
@@ -718,7 +751,7 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
 
     std::vector<int32_t> simCandTrackIdx;
     for (const auto& track : simCand.trackPtrs()) {
-      simCandTrackIdx.push_back(indexIn(track, recoTracks_h));
+      simCandTrackIdx.push_back(trackIndex(track));
     }
 
     if (!simCandTrackIdx.empty()) {
@@ -787,14 +820,6 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
     if (cand.tracksters().empty())
       continue;
 
-    const auto mergeTs_id = indexIn(cand.tracksters()[0], Tracksters_h);
-
-    // +1 to all denominators
-    histograms.h_den_fake_neut_energy_candidate[index]->Fill(cand.rawEnergy());
-    histograms.h_den_fake_neut_pt_candidate[index]->Fill(cand.pt());
-    histograms.h_den_fake_neut_eta_candidate[index]->Fill(cand.eta());
-    histograms.h_den_fake_neut_phi_candidate[index]->Fill(cand.phi());
-
     // general plots
     histograms.h_neut_tracksters_in_candidate[index]->Fill(cand.tracksters().size());
     histograms.h_neut_candidate_regressed_energy[index]->Fill(cand.energy());
@@ -802,6 +827,18 @@ void TICLCandidateValidator::fillCandidateHistos(const edm::Event& event,
     histograms.h_neut_candidate_pdgId[index]->Fill(cand.pdgId());
     const auto& arr = cand.idProbabilities();
     histograms.h_neut_candidate_partType[index]->Fill(std::max_element(arr.begin(), arr.end()) - arr.begin());
+
+    const auto mergeTs_id = mergedTracksterIndex(cand);
+    if (mergeTs_id < 0) {
+      histograms.h_candidate_raw_energy_notValidated->Fill(cand.rawEnergy());
+      continue;
+    }
+
+    // +1 to all denominators
+    histograms.h_den_fake_neut_energy_candidate[index]->Fill(cand.rawEnergy());
+    histograms.h_den_fake_neut_pt_candidate[index]->Fill(cand.pt());
+    histograms.h_den_fake_neut_eta_candidate[index]->Fill(cand.eta());
+    histograms.h_den_fake_neut_phi_candidate[index]->Fill(cand.phi());
 
     int32_t simCand_idx = -1;
     const auto& sts_vec = mergeTsRecoToSimMap[mergeTs_id];
