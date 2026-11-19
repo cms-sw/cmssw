@@ -38,7 +38,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           thicknessCorrection_(config.getParameter<std::vector<float>>("thicknessCorrection")),
           noiseMip_(config.getParameter<edm::ParameterSet>("noiseMip").getParameter<double>("noise_MIP")),
           sciThicknessCorrection_(config.getParameter<double>("sciThicknessCorrection")),
-          ticlGeomToken_(consumesCollector().esConsumes<TICLGeomHost, CaloGeometryRecord>(edm::ESInputTag("", ""))),
+          ticlGeomToken_(consumesCollector().esConsumes<TICLGeomHost, CaloGeometryRecord>(
+              config.getParameter<edm::ESInputTag>("ticlGeom"))),
           hits_token_(consumes<HGCRecHitCollection>(config.getParameter<edm::InputTag>("recHits"))),
           deviceToken_{produces()},
           layerSizesToken_{produces("layerSizes")} {}
@@ -137,6 +138,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
     static void fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
       edm::ParameterSetDescription desc;
+      desc.add<edm::ESInputTag>("ticlGeom", edm::ESInputTag("", ""));
       desc.add<std::string>("detector", "EE")->setComment("options EE, FH, BH,  HFNose; other value defaults to EE");
       desc.add<edm::InputTag>("recHits", edm::InputTag("HGCalRecHit", "HGCEERecHits"));
       desc.add<unsigned int>("maxNumberOfThickIndices", 6);
