@@ -25,11 +25,13 @@
  *
  *  - MHT: magnitude of the negative vector sum of all jets' pT in an event,
  *    subject to kinematic selections.
- *    - It is the vector counterpart of HT, the scalar sum of the same jets' pT.
- *    - MHT measures how unbalanced the hadronic activity is in the transverse plane.
- *    - HT measures how much hadronic activity is present.
+ *  - HT, the scalar sum of the same jets' pT.
+ *
+ *  - MHT measures how unbalanced the hadronic activity is in the transverse plane.
+ *  - HT measures how much hadronic activity is present.
  *
  *  MHT can include or exclude the contribution from muons.
+ *  HT always includes the contribution from muons.
  *  HT is stored as `sumet_`, MHT is stored as `p4_` in the output.
  *
  */
@@ -50,8 +52,9 @@ private:
   /// Use pt; otherwise, use et.
   bool usePt_;
 
-  /// Exclude PF muons in the MHT calculation (but not HT)
-  /// Ignored if pfCandidatesLabel_ is empty.
+  /// Exclude PF muons in the MHT calculation (but not HT):
+  /// muons that are constituents of jets passing the MHT selection are added back.
+  /// Requires jets whose daughters are PF candidates (e.g. PFJets).
   bool excludePFMuons_;
 
   /// Minimum number of jets passing pt and eta requirements
@@ -68,19 +71,9 @@ private:
 
   /// Input jet (or any other reco::Candidate-based collection, e.g. CaloTowers) and PFCandidate collections
   edm::InputTag jetsLabel_;
-  edm::InputTag pfCandidatesLabel_;
 
   edm::EDGetTokenT<reco::CandidateView> m_theJetToken;
-  edm::EDGetTokenT<reco::PFCandidateCollection> m_thePFCandidateToken;
 };
-
-/** \class HLTHtMhtProducer
- *
- * See header file for documentation
- *
- *  \author Steven Lowette
- *
- */
 
 // Constructor
 HLTHtMhtProducer::HLTHtMhtProducer(const edm::ParameterSet& iConfig)
@@ -92,16 +85,8 @@ HLTHtMhtProducer::HLTHtMhtProducer(const edm::ParameterSet& iConfig)
       minPtJetMht_(iConfig.getParameter<double>("minPtJetMht")),
       maxEtaJetHt_(iConfig.getParameter<double>("maxEtaJetHt")),
       maxEtaJetMht_(iConfig.getParameter<double>("maxEtaJetMht")),
-      jetsLabel_(iConfig.getParameter<edm::InputTag>("jetsLabel")),
-      pfCandidatesLabel_(iConfig.getParameter<edm::InputTag>("pfCandidatesLabel")) {
+      jetsLabel_(iConfig.getParameter<edm::InputTag>("jetsLabel")) {
   m_theJetToken = consumes<reco::CandidateView>(jetsLabel_);
-  if (pfCandidatesLabel_.label().empty())
-    excludePFMuons_ = false;
-  else if (excludePFMuons_)
-    m_thePFCandidateToken = consumes<reco::PFCandidateCollection>(pfCandidatesLabel_);
-
-  if (excludePFMuons_ and pfCandidatesLabel_.label().empty())
-    throw cms::Exception("Configuration") << "HLTHtMhtProducer: excludePFMuons requires a non-empty pfCandidatesLabel.";
 
   // Register the products
   produces<reco::METCollection>();
@@ -123,7 +108,6 @@ void HLTHtMhtProducer::fillDescriptions(edm::ConfigurationDescriptions& descript
   desc.add<double>("maxEtaJetHt", 3.);
   desc.add<double>("maxEtaJetMht", 5.);
   desc.add<edm::InputTag>("jetsLabel", edm::InputTag("hltCaloJetL1FastJetCorrected"));
-  desc.add<edm::InputTag>("pfCandidatesLabel", edm::InputTag("hltParticleFlow"));
   descriptions.add("hltHtMhtProducer", desc);
 }
 
@@ -134,10 +118,6 @@ void HLTHtMhtProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSetup
 
   edm::Handle<reco::CandidateView> jets;
   iEvent.getByToken(m_theJetToken, jets);
-
-  edm::Handle<reco::PFCandidateCollection> pfCandidates;
-  if (excludePFMuons_)
-    iEvent.getByToken(m_thePFCandidateToken, pfCandidates);
 
   int nj_ht = 0, nj_mht = 0;
   double ht = 0., mhx = 0., mhy = 0.;
@@ -158,14 +138,16 @@ void HLTHtMhtProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSetup
       mhx -= px;
       mhy -= py;
       ++nj_mht;
-    }
-  }
 
-  if (excludePFMuons_) {
-    for (auto const& aCand : *pfCandidates) {
-      if (std::abs(aCand.pdgId()) == 13) {
-        mhx += aCand.px();
-        mhy += aCand.py();
+      // Add back the muons clustered in this (selected) jet
+      if (excludePFMuons_) {
+        for (unsigned int i = 0; i < aJet.numberOfDaughters(); ++i) {
+          auto const& constituent = *aJet.daughter(i);
+          if (std::abs(constituent.pdgId()) == 13) {
+            mhx += constituent.px();
+            mhy += constituent.py();
+          }
+        }
       }
     }
   }
