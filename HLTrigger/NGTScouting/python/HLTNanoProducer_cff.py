@@ -75,6 +75,7 @@ NanoHltTables = cms.Sequence(
     + hltPhase2L3MuonIdTracks
     + hltMuonTable
     + hltPFCandidateTable
+    + hltPFCandidateExtTable
     + hltJetTable
     + hltTauTable
     + hltTauExtTable
@@ -171,6 +172,13 @@ nano_l1_hlt.toReplaceWith(dstValidationNanoFlavour, dstValidationNanoFlavour.cop
 ######################################
 
 def hltNanoCustomize(process):
+
+    # The trigger-object table reads the trigger summary of the "HLT" process by default,
+    # which is right when NANO runs in a later step. When the HLT runs in this same process,
+    # read the summary made here: the process may have another name (e.g. a re-HLT), and the
+    # table producer throws if the summary of "HLT" is not there.
+    if hasattr(process, "hltTriggerObjP4Table") and hasattr(process, "hltTriggerSummaryAOD"):
+        process.hltTriggerObjP4Table.triggerEvent = cms.InputTag("hltTriggerSummaryAOD", "", "@currentProcess")
 
     if hasattr(process, "NANOAODSIMoutput"):
         # process.genJetTable.cut = "pt > 10"
