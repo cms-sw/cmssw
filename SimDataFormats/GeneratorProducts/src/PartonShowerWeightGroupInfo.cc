@@ -3,11 +3,33 @@
 #include <algorithm>
 #include <exception>
 #include <iostream>
+#include <string_view>
 
 namespace gen {
   PartonShowerWeightGroupInfo::PartonShowerWeightGroupInfo(std::string header, std::string name)
       : WeightGroupInfo(header, name) {
     weightType_ = kWeightType;
+  }
+
+  bool PartonShowerWeightGroupInfo::isHerwigVariationName(const std::string& name) {
+    std::string_view suffix(name);
+    if (suffix.starts_with("Con") || suffix.starts_with("Def") || suffix.starts_with("Red"))
+      suffix.remove_prefix(3);
+    else
+      return false;
+    if (suffix.starts_with("High"))
+      suffix.remove_prefix(4);
+    else if (suffix.starts_with("Low"))
+      suffix.remove_prefix(3);
+    else
+      return false;
+    return suffix == "All" || suffix == "Hard" || suffix == "Secondary";
+  }
+
+  bool PartonShowerWeightGroupInfo::nameIsHerwigSyntax() const {
+    return std::any_of(idsContained_.begin(), idsContained_.end(), [](const auto& weight) {
+      return isHerwigVariationName(weight.label);
+    });
   }
 
   int PartonShowerWeightGroupInfo::variationIndex(bool isISR, bool isUp, PSVarType variationType) const {
@@ -18,6 +40,10 @@ namespace gen {
                                                   bool isUp,
                                                   PSVarType variationType,
                                                   PSSplittingType splittingType) const {
+    // Herwig varies ISR and FSR together for All/Hard/Secondary showers.
+    // Its named weights cannot be mapped to Pythia's independent ISR/FSR slots.
+    if (nameIsHerwigSyntax())
+      return -1;
     std::string varName = variationName(isISR, isUp, variationType, splittingType);
     int wgtIdx = weightIndexFromLabel(varName);
     // Pythia >= 8.310 uses '.' rather than ':' as the separator (e.g., isr.murfac=2.0)
@@ -94,6 +120,8 @@ namespace gen {
   }
 
   int PartonShowerWeightGroupInfo::psWeightIdxGuess(const std::string& varName) const {
+    if (nameIsHerwigSyntax())
+      return -1;
     int wgtIdx;
     if (nameIsPythiaSyntax_) {
       auto wgtIter = std::find(expectedOrderPythiaSyntax_.begin(), expectedOrderPythiaSyntax_.end(), varName);
@@ -108,6 +136,11 @@ namespace gen {
   }
 
   void PartonShowerWeightGroupInfo::printVariables() const {
+    if (nameIsHerwigSyntax()) {
+      for (const auto& weight : idsContained_)
+        std::cout << weight.label << " : " << weight.localIndex << "\n";
+      return;
+    }
     const auto& variations = (nameIsPythiaSyntax_) ? expectedOrderPythiaSyntax_ : expectedOrder_;
     for (const auto& varName : variations) {
       int wgtIdx = weightIndexFromLabel(varName);

@@ -379,3 +379,43 @@ TEST_CASE("Flattened MadGraph scales reconstruct the default and dynamical nine-
     REQUIRE_FALSE(gen::weightGroupBase(bad[1]).isWellFormed());
   }
 }
+
+TEST_CASE("Herwig shower names are grouped without assuming Pythia ISR/FSR slots", "[GenWeightHelper][Herwig]") {
+  std::vector<std::string> names{"nominal"};
+  for (const std::string scale : {"Con", "Def", "Red"})
+    for (const std::string direction : {"High", "Low"})
+      for (const std::string shower : {"All", "Hard", "Secondary"})
+        names.push_back(scale + direction + shower);
+  gen::GenWeightHelper helper;
+  auto groups = helper.parseWeightGroupsFromNames(names, false);
+  REQUIRE(groups.size() == 1);
+  REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kPartonShowerWeights);
+  REQUIRE(gen::weightGroupBase(groups[0]).isWellFormed());
+  const auto& ps = std::get<gen::PartonShowerWeightGroupInfo>(groups[0]);
+  REQUIRE(ps.nameIsHerwigSyntax());
+  REQUIRE_FALSE(ps.nameIsPythiaSyntax());
+  REQUIRE(ps.nIdsContained() == 19);
+  for (size_t i = 0; i < names.size(); ++i) {
+    REQUIRE(ps.weightMetaInfo(i).label == names[i]);
+    REQUIRE(ps.weightMetaInfo(i).globalIndex == i);
+    REQUIRE(ps.weightIndexFromLabel(names[i]) == static_cast<int>(i));
+  }
+  gen::PartonShowerWeightGroupInfo::setGuessPSWeightIdx(true);
+  const auto index = ps.isrCombinedUpIndex(gen::PSVarType::def);
+  const auto guessed = ps.psWeightIdxGuess("isrDefHi");
+  gen::PartonShowerWeightGroupInfo::setGuessPSWeightIdx(false);
+  REQUIRE(index == -1);
+  REQUIRE(guessed == -1);
+
+  // A configured subset is valid too; similar arbitrary labels stay unknown.
+  auto subset = helper.parseWeightGroupsFromNames({"nominal", "DefHighAll", "DefLowAll"}, false);
+  REQUIRE(subset.size() == 1);
+  REQUIRE(gen::weightGroupBase(subset[0]).isWellFormed());
+  for (const std::string name : {"ConHighAllExtra", "DefLowPrimary", "RedHigh", "conhighall"}) {
+    CAPTURE(name);
+    REQUIRE_FALSE(gen::PartonShowerWeightGroupInfo::isHerwigVariationName(name));
+    auto other = helper.parseWeightGroupsFromNames({"nominal", name}, false);
+    REQUIRE(other.size() == 2);
+    REQUIRE(gen::weightGroupBase(other[1]).weightType() == gen::WeightType::kUnknownWeights);
+  }
+}

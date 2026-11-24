@@ -23,6 +23,8 @@ namespace gen {
   }
 
   bool WeightHelper::isPartonShowerWeightGroup(const ParsedWeight& weight) const {
+    if (gen::PartonShowerWeightGroupInfo::isHerwigVariationName(weight.content))
+      return true;
     const std::string& groupname = boost::to_lower_copy(weight.groupname);
     std::vector<std::string> psNames = {"isr", "fsr", "nominal", "baseline", "emission"};
     for (const auto& name : psNames) {
@@ -188,7 +190,11 @@ namespace gen {
 
   void WeightHelper::updatePartonShowerInfo(gen::PartonShowerWeightGroupInfo& psGroup,
                                             const ParsedWeight& weight) const {
-    if (psGroup.nIdsContained() == DEFAULT_PSWEIGHT_LENGTH) {
+    if (gen::PartonShowerWeightGroupInfo::isHerwigVariationName(weight.content)) {
+      psGroup.setIsWellFormed(psGroup.weightIndexFromLabel("nominal") >= 0);
+      psGroup.setDescription("Herwig parton-shower variations: Con/Def/Red High/Low for All/Hard/Secondary showers. ");
+    }
+    if (psGroup.nIdsContained() == DEFAULT_PSWEIGHT_LENGTH && !psGroup.nameIsHerwigSyntax()) {
       psGroup.setIsWellFormed(true);
       psGroup.cacheWeightIndicesByLabel();
     }

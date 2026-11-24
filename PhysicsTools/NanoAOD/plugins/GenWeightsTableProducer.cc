@@ -368,7 +368,13 @@ void GenWeightsTableProducer::addWeightGroupToTable(std::vector<nanoaod::FlatTab
       weights = weightsAndLabel.second;
     } else if (weightType == gen::WeightType::kPartonShowerWeights) {
       const auto& psGroup = weightsInfo.weightGroup<gen::PartonShowerWeightGroupInfo>(groupInfo.index);
-      if (!keepAllPSWeights_) {
+      if (psGroup.nameIsHerwigSyntax()) {
+        // GenWeightProduct already stores ratios to the nominal GEN weight.
+        // Preserve Herwig's named variations, including the nominal entry.
+        label = "Herwig PS weights (w_var / w_nominal); ";
+        for (const auto& weight : psGroup.idsContained())
+          label += "[" + std::to_string(weight.localIndex) + "] is " + weight.label + "; ";
+      } else if (!keepAllPSWeights_) {
         auto weightsAndLabel = preferredPSweights(weights, psGroup);
         label.append(weightsAndLabel.first);
         weights = weightsAndLabel.second;
@@ -573,7 +579,8 @@ void GenWeightsTableProducer::fillDescriptions(edm::ConfigurationDescriptions& d
   desc.add<std::vector<std::string>>("unknownOnlyIfEmpty")
       ->setComment("Only store weights in an Unknown WeightGroup if one of the specified groups is empty");
   desc.add<bool>("keepAllPSWeights", false)
-      ->setComment("True: stores all PS weights (usually 45); False: saves preferred 4");
+      ->setComment("True: stores all Pythia PS weights; False: saves the preferred four ISR/FSR variations. "
+                  "Herwig always retains all named shower weights, including nominal.");
   desc.addUntracked<bool>("ignoreLheGroups", false)
       ->setComment("Ignore LHE groups and store the first n weights, regardless of type");
   desc.addUntracked<bool>("ignoreGenGroups", false)
