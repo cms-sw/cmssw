@@ -23,12 +23,7 @@ hltPfHcalGPUComparisonTask = pfHcalGPUComparisonTask.clone(
     pfClusterToken_target = cms.untracked.InputTag('hltParticleFlowClusterHCAL'),
 )
 
-# TODO: use hltParticleFlowClusterHCALSerialSync as reference once defined for Phase-2
-# (until then the reference and the target are the same collection).
 from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
-phase2_common.toModify(hltPfHcalGPUComparisonTask,
-    pfClusterToken_ref = cms.untracked.InputTag('hltParticleFlowClusterHCAL'),
-)
 
 # Tracker
 from DQM.SiPixelHeterogeneous.SiPixelHeterogenousDQM_FirstStep_cff import *
@@ -133,7 +128,7 @@ HLTHeterogeneousMonitoringSequence = cms.Sequence(
 )
 
 _phase2_HLTHeterogeneousMonitoringSequence = HLTHeterogeneousMonitoringSequence.copyAndExclude([
-    # hltPfHcalGPUComparisonTask,
+    hltPfHcalGPUComparisonTask,
     hltSiPixelPhase1CompareDigiErrors,
     hltSiPixelPhase1CompareRecHits,
     hltSiPixelPhase1CompareTracks,
