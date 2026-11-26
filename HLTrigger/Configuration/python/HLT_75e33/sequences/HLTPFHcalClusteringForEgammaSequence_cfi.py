@@ -3,5 +3,12 @@ import FWCore.ParameterSet.Config as cms
 from ..modules.hltParticleFlowClusterHBHE_cfi import *
 from ..modules.hltParticleFlowClusterHCAL_cfi import *
 from ..modules.hltParticleFlowRecHitHBHE_cfi import *
+from ..modules.hltParticleFlowRecHitHBHESoA_cfi import *
+from ..modules.hltParticleFlowClusterHBHESoA_cfi import *
+from Configuration.ProcessModifiers.alpaka_cff import alpaka
+from Configuration.ProcessModifiers.alpakaValidationHLT_cff import alpakaValidationHLT
 
 HLTPFHcalClusteringForEgammaSequence = cms.Sequence(hltParticleFlowRecHitHBHE+hltParticleFlowClusterHBHE+hltParticleFlowClusterHCAL)
+
+_HLTPFHcalClusteringForEgammaSequence_heterogeneous = cms.Sequence(hltParticleFlowRecHitHBHESoA+hltParticleFlowRecHitHBHE+hltParticleFlowClusterHBHESoA+hltParticleFlowClusterHBHE+hltParticleFlowClusterHCAL)
+(alpaka | alpakaValidationHLT).toReplaceWith(HLTPFHcalClusteringForEgammaSequence, _HLTPFHcalClusteringForEgammaSequence_heterogeneous)

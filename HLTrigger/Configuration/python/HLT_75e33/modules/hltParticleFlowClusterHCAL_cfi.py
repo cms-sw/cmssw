@@ -40,3 +40,7 @@ hltParticleFlowClusterHCAL = cms.EDProducer("PFMultiDepthClusterProducer",
     ),
     usePFThresholdsFromDB = cms.bool(True)
 )
+
+hltParticleFlowClusterHCALSerialSync = hltParticleFlowClusterHCAL.clone(
+    clustersSource = "hltParticleFlowClusterHBHESerialSync"
+)
