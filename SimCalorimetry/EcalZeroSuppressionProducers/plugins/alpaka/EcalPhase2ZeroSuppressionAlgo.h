@@ -1,0 +1,15 @@
+#ifndef SimCalorimetry_EcalZeroSuppressionProducers_plugins_alpaka_EcalPhase2ZeroSuppressionAlgo_h
+#define SimCalorimetry_EcalZeroSuppressionProducers_plugins_alpaka_EcalPhase2ZeroSuppressionAlgo_h
+
+#include "DataFormats/EcalDigi/interface/alpaka/EcalDigiPhase2DeviceCollection.h"
+
+namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
+
+  void zeroSuppressor(EcalDigiPhase2DeviceCollection const &inDigis,
+                      EcalDigiPhase2DeviceCollection &outDigis,
+                      EcalDigiPhase2DeviceCollection &suppressedDigis,
+                      Queue &queue);
+
+}  //namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal
+
+#endif  // RSimCalorimetry_EcalZeroSuppressionProducers_plugins_alpaka_EcalPhase2ZeroSuppressionAlgo_h

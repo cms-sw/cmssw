@@ -30,7 +30,7 @@ private:
 void EcalDigisPhase2FromPortableProducer::fillDescriptions(edm::ConfigurationDescriptions& confDesc) {
   edm::ParameterSetDescription desc;
 
-  desc.add<edm::InputTag>("digisInLabel", edm::InputTag{"ecalPhase2ZeroSuppressionProducer", "ebDigis"});
+  desc.add<edm::InputTag>("digisIn", edm::InputTag{"ecalPhase2ZeroSuppressionProducer", "ebDigis"});
   desc.add<std::string>("digisOutLabel", "ebDigis");
 
   confDesc.add("ecalDigisPhase2FromPortableProducer", desc);
@@ -38,7 +38,7 @@ void EcalDigisPhase2FromPortableProducer::fillDescriptions(edm::ConfigurationDes
 
 EcalDigisPhase2FromPortableProducer::EcalDigisPhase2FromPortableProducer(const edm::ParameterSet& ps)
     :  // input digi collections on host in SoA format
-      digisInToken_{consumes(ps.getParameter<edm::InputTag>("digisInLabel"))},
+      digisInToken_{consumes(ps.getParameter<edm::InputTag>("digisIn"))},
 
       // output digi collections in legacy format
       digisOutToken_{produces<EBDigiCollectionPh2>(ps.getParameter<std::string>("digisOutLabel"))} {}

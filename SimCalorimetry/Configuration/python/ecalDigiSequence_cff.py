@@ -21,20 +21,50 @@ from SimCalorimetry.EcalEBTrigPrimProducers.ecalEBTriggerPrimitiveDigis_cff impo
 _phase2_ecalDigiTask = ecalDigiTask.copy()
 _phase2_ecalDigiTask.add(simEcalEBTriggerPrimitiveDigis)
 
-
-
 from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
 phase2_common.toReplaceWith(ecalDigiTask,_phase2_ecalDigiTask)
 
-from Configuration.Eras.Modifier_phase2_ecal_devel_cff import phase2_ecal_devel
-_phase2_ecalDigiTask_devel = cms.Task()
-phase2_ecal_devel.toReplaceWith(ecalDigiTask,_phase2_ecalDigiTask_devel)
+from Configuration.StandardSequences.Accelerators_cff import *
 
+# ECAL Phase 2 Digis Producer running on the accelerator
+from RecoLocalCalo.EcalRecProducers.ecalPhase2DigiToPortableProducer_cfi import ecalPhase2DigiToPortableProducer as _ecalPhase2DigiToPortableProducer
+simEcalUnsuppressedDigisSoA = _ecalPhase2DigiToPortableProducer.clone()
+
+# ECAL Phase 2 ZS module
+from SimCalorimetry.EcalZeroSuppressionProducers.ecalPhase2ZeroSuppressionProducer_cfi import ecalPhase2ZeroSuppressionProducer as _ecalPhase2ZeroSuppressionProducer
+simEcalDigisPhase2SoA = _ecalPhase2ZeroSuppressionProducer.clone(
+    digis = 'simEcalUnsuppressedDigisSoA:ebDigis'
+)
+
+# ECAL Phase 2 SoA digis to digis conversion module
+from EventFilter.EcalRawToDigi.ecalDigisPhase2FromPortableProducer_cfi import ecalDigisPhase2FromPortableProducer as _ecalDigisPhase2FromPortableProducer
+simEcalDigisPhase2 = _ecalDigisPhase2FromPortableProducer.clone(
+    digisIn = 'simEcalDigisPhase2SoA:ebDigis'
+)
+simEcalDigisPhase2Suppressed = _ecalDigisPhase2FromPortableProducer.clone(
+    digisIn = 'simEcalDigisPhase2SoA:suppressedEbDigis',
+    digisOutLabel = 'suppressedEbDigis'
+)
+
+ecalPhase2ZeroSuppressionTask = cms.Task(
+    # convert phase2 digis to Portable Collection
+    simEcalUnsuppressedDigisSoA,
+    # run the zero suppression
+    simEcalDigisPhase2SoA,
+    # Convert the zero suppressed SoA digis to Phase 2 digis
+    simEcalDigisPhase2,
+    simEcalDigisPhase2Suppressed
+)
+
+from Configuration.Eras.Modifier_phase2_ecal_devel_cff import phase2_ecal_devel
+_phase2_ecalDigiTask_devel = cms.Task(ecalPhase2ZeroSuppressionTask)
+phase2_ecal_devel.toReplaceWith(ecalDigiTask, _phase2_ecalDigiTask_devel)
 
 from Configuration.Eras.Modifier_phase2_ecalTP_devel_cff import phase2_ecalTP_devel
 from SimCalorimetry.EcalEBTrigPrimProducers.ecalEBTriggerPrimitivePhase2Digis_cfi import *
 _phase2_ecalDigiTask_devel2 =  cms.Task(simEcalEBTriggerPrimitivePhase2Digis)
-phase2_ecalTP_devel.toReplaceWith(ecalDigiTask,_phase2_ecalDigiTask_devel2)
+(phase2_ecalTP_devel & ~phase2_ecal_devel).toReplaceWith(ecalDigiTask, _phase2_ecalDigiTask_devel2)
+(phase2_ecalTP_devel & phase2_ecal_devel).toModify(ecalDigiTask, _phase2_ecalDigiTask_devel.add(simEcalEBTriggerPrimitivePhase2Digis))
 
 #phase 2 ecal                                                                                                                                                      
 def _modifyEcalForPh2( process ):

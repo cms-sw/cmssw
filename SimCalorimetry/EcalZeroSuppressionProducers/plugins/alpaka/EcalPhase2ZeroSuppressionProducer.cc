@@ -1,0 +1,86 @@
+#include <array>
+#include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
+#include "FWCore/ParameterSet/interface/ParameterSet.h"
+#include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
+#include "FWCore/Framework/interface/Frameworkfwd.h"
+#include "FWCore/Utilities/interface/StreamID.h"
+#include "FWCore/Utilities/interface/InputTag.h"
+
+#include "HeterogeneousCore/AlpakaInterface/interface/config.h"
+#include "HeterogeneousCore/AlpakaCore/interface/alpaka/Event.h"
+#include "HeterogeneousCore/AlpakaCore/interface/alpaka/EventSetup.h"
+#include "HeterogeneousCore/AlpakaCore/interface/alpaka/EDPutToken.h"
+#include "HeterogeneousCore/AlpakaCore/interface/alpaka/global/EDProducer.h"
+#include "HeterogeneousCore/AlpakaCore/interface/alpaka/MakerMacros.h"
+
+#include "DataFormats/EcalDigi/interface/EcalDataFrame_Ph2.h"
+#include "DataFormats/EcalDigi/interface/EcalConstants.h"
+#include "DataFormats/EcalDigi/interface/alpaka/EcalDigiPhase2DeviceCollection.h"
+#include "DataFormats/Portable/interface/PortableObject.h"
+
+#include "EcalPhase2ZeroSuppressionAlgo.h"
+
+namespace ALPAKA_ACCELERATOR_NAMESPACE {
+  class EcalPhase2ZeroSuppressionProducer : public global::EDProducer<> {
+  public:
+    explicit EcalPhase2ZeroSuppressionProducer(edm::ParameterSet const &ps);
+    ~EcalPhase2ZeroSuppressionProducer() override = default;
+    static void fillDescriptions(edm::ConfigurationDescriptions &);
+
+    void produce(edm::StreamID sid, device::Event &, device::EventSetup const &) const override;
+
+  private:
+    using Product = EcalDigiPhase2DeviceCollection;
+    const device::EDGetToken<Product> inDigisToken_;
+    const device::EDPutToken<Product> outDigisToken_;
+    const device::EDPutToken<Product> suppressedDigisToken_;
+  };
+
+  // constructor with initialisation of elements
+  EcalPhase2ZeroSuppressionProducer::EcalPhase2ZeroSuppressionProducer(const edm::ParameterSet &ps)
+      : EDProducer(ps),
+        inDigisToken_{consumes(ps.getParameter<edm::InputTag>("digis"))},
+        outDigisToken_{produces(ps.getParameter<std::string>("outDigisLabel"))},
+        suppressedDigisToken_{produces(ps.getParameter<std::string>("suppressedDigisLabel"))} {}
+
+  void EcalPhase2ZeroSuppressionProducer::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {
+    edm::ParameterSetDescription desc;
+    desc.add<edm::InputTag>("digis", edm::InputTag("ecalPhase2DigiToPortableProducer", "ebDigis"));
+    desc.add<std::string>("outDigisLabel", "ebDigis");
+    desc.add<std::string>("suppressedDigisLabel", "suppressedEbDigis");
+    descriptions.addWithDefaultLabel(desc);
+  }
+
+  void EcalPhase2ZeroSuppressionProducer::produce(edm::StreamID sid,
+                                                  device::Event &event,
+                                                  const device::EventSetup &setup) const {
+    auto &queue = event.queue();
+
+    //get the device collection of digis
+    auto const &inDigis = event.get(inDigisToken_);
+
+    //get size of digis
+    const uint32_t size = inDigis->metadata().size();
+
+    //allocate output products on the device
+    Product outDigis{queue, size};
+    Product suppressedDigis{queue, size};
+    // reset the size scalar of the SoA
+    // memset takes an alpaka view that is created from the scalar in a view to the device collection
+    auto outDigisView = cms::alpakatools::make_device_view<uint32_t>(queue, outDigis.view().size());
+    auto suppressedDigisView = cms::alpakatools::make_device_view<uint32_t>(queue, suppressedDigis.view().size());
+    alpaka::memset(queue, outDigisView, 0);
+    alpaka::memset(queue, suppressedDigisView, 0);
+
+    //do not run the algo if there are no digis
+    if (size > 0) {
+      //launch the asynchronous work
+      ecal::zeroSuppressor(inDigis, outDigis, suppressedDigis, queue);
+    }
+    //put the output collection into the event
+    event.emplace(outDigisToken_, std::move(outDigis));
+    event.emplace(suppressedDigisToken_, std::move(suppressedDigis));
+  }
+
+}  //namespace ALPAKA_ACCELERATOR_NAMESPACE
+DEFINE_FWK_ALPAKA_MODULE(EcalPhase2ZeroSuppressionProducer);
