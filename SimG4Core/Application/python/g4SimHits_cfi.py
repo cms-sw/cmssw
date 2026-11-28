@@ -245,9 +245,14 @@ g4SimHits = cms.EDProducer("OscarMTProducer",
         QuirkMaxRadius       = cms.double(800.),     # cm, quirks killed outside (<= 0: never)
         QuirkMaxZ            = cms.double(1100.),    # cm (<= 0: no envelope kill)
         QuirkKeepStopped     = cms.bool(False),      # keep quirks stopped by dE/dx while the partner moves
-        QuirkStopThreshold   = cms.double(10.),      # MeV, partner below it: pair stopped
+        QuirkStopEnergy      = cms.double(20.),      # GeV, internal energy (string included) of a stopped pair
+        QuirkStopMomentum    = cms.double(2.),       # GeV, momentum of a stopped pair
         QuirkMoveTinySteps   = cms.bool(True),       # move quirks on sub-tolerance steps (head-on crossings)
         QuirkCrossingLength  = cms.double(0.),       # mm, shorter incoming string: restart it (0: never, experimental)
+        QuirkPairProduction  = cms.bool(False),      # e+e- pair production by quirks (G4hPairProduction)
+        QuirkAnnihilation    = cms.bool(False),      # stopped pairs annihilate (implies QuirkKeepStopped)
+        QuirkAnnihilationNIC = cms.int32(2),         # N of the SU(N) infracolor group
+        QuirkAnnihilationPythia = cms.vstring(),     # extra Pythia8 settings for the annihilation final state
         QuirkVerbose         = cms.untracked.int32(0),
         RhadronPhysics       = cms.bool(False),
         DarkMPFactor         = cms.double(1.0),
