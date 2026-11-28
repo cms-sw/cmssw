@@ -24,7 +24,7 @@ actions, and raises the step limit.
 | `annihilation` | `QuirkAnnihilation` | False | stopped pairs annihilate (implies `keepStopped`) |
 | `nIC` | `QuirkAnnihilationNIC` | 2 | N of the SU(N) infracolor group |
 | `pairProduction` | `QuirkPairProduction` | False | e⁺e⁻ pair production by quirks |
-| `maxTrackTime` | Stepping/StackingAction `MaxTrackTime` | unchanged; 100 µs with `annihilation` | time limit of all tracks, ns |
+| `maxTrackTime` | Stepping/StackingAction `MaxTrackTime`, `CaloSD` `TmaxHit(s)` | unchanged; 100 µs with `annihilation` | time limit of tracks (not of the quirks, see below) and calorimeter hits, ns |
 | – | `QuirkStopEnergy` | 20 | GeV, internal energy of a stopped pair |
 | – | `QuirkStopMomentum` | 2 | GeV, momentum of a stopped pair |
 | – | `QuirkAnnihilationPythia` | [] | extra Pythia8 settings for the annihilation final state |
@@ -103,6 +103,9 @@ Eq. 4.3 and Kang, Luty & Nasri (arXiv:0805.4642) Eqs. 5.32–5.35:
   | uū, cc̄, tt̄ | 6.3% each |
   | dd̄, ss̄, bb̄ | 1.9% each |
 
+  A fermion channel is closed when m_Q is below the fermion mass (tt̄ for m_Q < 172.5 GeV); above that threshold
+  the fermion masses are neglected in the rates.
+
 - **Final state:**
   - Two-body, isotropic in the pair rest frame, boosted by p_pair.
   - Quarks and charged leptons get QCD and QED final-state radiation, hadronisation and decays from Pythia8,
@@ -111,13 +114,23 @@ Eq. 4.3 and Kang, Luty & Nasri (arXiv:0805.4642) Eqs. 5.32–5.35:
   - The infracolor glueballs are stable on detector scales, so that channel leaves no secondaries (missing energy).
 - **Seeding:** each annihilation seeds Pythia8 from the Geant4 random engine, so events are reproducible.
 - **Products:** Geant4 secondaries of the quirk, created by `QuirkWatcher` at the quirk's post-step point at
-  the time of the stop test. `StackingAction` (Run 1–3) and `Phase2TrackFilter` (Phase 2) store them as SimTracks
-  like the decay products of a primary (whatever their energy and wherever the pair stopped), so their
-  calorimeter hits are attributed to them. They share one SimVertex, whose parent is the quirk and whose process
-  type is `DECAY_External` (231). Neutrinos are not tracked unless `StackingAction.TrackNeutrino` is set.
+  the time of the stop test. The partner is then at most `QuirkStopEnergy`/F away (2.5 cm at Λ = 400 eV, 40 cm at
+  100 eV); in the tests at 400 and 1000 eV the two quirks ended a median 0.25 and 0.03 mm apart (max 4 mm). The
+  partner is killed at its next step. `StackingAction` (Run 1–3) and `Phase2TrackFilter` (Phase 2) store the
+  products as SimTracks like the decay products of a primary (whatever their energy and wherever the pair
+  stopped), so their calorimeter hits are attributed to them. They share one SimVertex, whose parent is the quirk
+  and whose process type is `DECAY_External` (231). Neutrinos are not tracked unless
+  `StackingAction.TrackNeutrino` is set.
 - **Time limits:** pairs stop after 0.2–3 µs, so `customiseQuirk` raises the SteppingAction and StackingAction
-  time limits to 100 µs when annihilation is on. With the default 500 ns limit most pairs, and all annihilation
-  products, would be killed.
+  time limits, and the time up to which `CaloSD` keeps calorimeter hits (`TmaxHit`, `TmaxHits`), to 100 µs when
+  annihilation is on. With the defaults (500–2000 ns) most pairs would be killed, and the calorimeter hits of
+  annihilations after 500 ns (ECAL barrel, HCAL) or 1000 ns (HGCAL) would be dropped. The raised cut also keeps
+  the late hits of the rest of the event (mostly slow neutrons): 4% more ECAL and HGCAL EE hits, up to 48% more in
+  HCAL and HGCAL HE-back. The digitisation of hits that late is outside the scope of the simulation step.
+- **The quirks themselves are not limited by `MaxTrackTime`:** almost every quirk step ends with the quirk
+  suspended (it has used up its string), and SteppingAction checks the time only of tracks that are still alive.
+  In a test with a 100 µs limit and no stop test, pairs were still tracked at 200 µs. A pair ends when it stops,
+  leaves the envelope, or reaches `SteppingAction.MaxNumberOfSteps`.
 
 Not included: Zγ, ZZ and W⁺W⁻ final states, and the spin-dependent angular distribution.
 

@@ -161,6 +161,15 @@ int main() {
   clear(b);
   clear(c2);
 
+  // 5. kinematic threshold: no tt below m_Q = m_t, all other channels open
+  QuirkAnnihilation light(150. * CLHEP::GeV, 1., 400. * CLHEP::eV, 2, {});
+  bool othersOpen = true;
+  for (int ch = 0; ch < QuirkAnnihilation::kNChannels; ++ch) {
+    othersOpen = othersOpen && (ch == QuirkAnnihilation::kTT || light.Weights()[ch] > 0.);
+  }
+  check(light.Weights()[QuirkAnnihilation::kTT] == 0. && othersOpen && w[QuirkAnnihilation::kTT] > 0.,
+        "tt closed below threshold, open at 1 TeV");
+
   std::cout << (nFail == 0 ? "RESULT OK" : "RESULT FAILED") << " (" << nFail << " failures)" << std::endl;
   return nFail == 0 ? 0 : 1;
 }

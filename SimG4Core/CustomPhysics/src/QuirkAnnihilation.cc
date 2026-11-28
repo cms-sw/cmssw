@@ -24,21 +24,22 @@ namespace {
     double t3;  // weak isospin of the left-handed state
     int nc;     // colours
     bool rightHanded;
+    double mass;  // GeV, for the kinematic threshold only
   };
   // index by channel; gamma gamma and infracolor are not fermion channels
   const Fermion kFermions[QuirkAnnihilation::kNChannels] = {
-      {22, 0., 0., 0, false},       // gamma gamma (unused)
-      {11, -1., -0.5, 1, true},     // e
-      {13, -1., -0.5, 1, true},     // mu
-      {15, -1., -0.5, 1, true},     // tau
-      {12, 0., 0.5, 1, false},      // nu, per flavour (three flavours in the weight)
-      {2, 2. / 3, 0.5, 3, true},    // u
-      {4, 2. / 3, 0.5, 3, true},    // c
-      {6, 2. / 3, 0.5, 3, true},    // t
-      {1, -1. / 3, -0.5, 3, true},  // d
-      {3, -1. / 3, -0.5, 3, true},  // s
-      {5, -1. / 3, -0.5, 3, true},  // b
-      {0, 0., 0., 0, false}};       // infracolor (unused)
+      {22, 0., 0., 0, false, 0.},           // gamma gamma (unused)
+      {11, -1., -0.5, 1, true, 0.000511},   // e
+      {13, -1., -0.5, 1, true, 0.1057},     // mu
+      {15, -1., -0.5, 1, true, 1.777},      // tau
+      {12, 0., 0.5, 1, false, 0.},          // nu, per flavour (three flavours in the weight)
+      {2, 2. / 3, 0.5, 3, true, 0.0022},    // u
+      {4, 2. / 3, 0.5, 3, true, 1.27},      // c
+      {6, 2. / 3, 0.5, 3, true, 172.5},     // t
+      {1, -1. / 3, -0.5, 3, true, 0.0047},  // d
+      {3, -1. / 3, -0.5, 3, true, 0.093},   // s
+      {5, -1. / 3, -0.5, 3, true, 4.18},    // b
+      {0, 0., 0., 0, false, 0.}};           // infracolor (unused)
 
   // gamma*/Z* coupling squared of a weak-isospin singlet quirk to the fermion f, averaged over the
   // fermion helicities and normalised to Q_f^2 for photon exchange only (s >> m_Z^2):
@@ -75,7 +76,10 @@ QuirkAnnihilation::QuirkAnnihilation(
   m_weights[kGammaGamma] = 2. * a2 * e2 * e2;
   for (int ch = kEE; ch <= kBB; ++ch) {
     const Fermion& f = kFermions[ch];
-    m_weights[ch] = a2 * e2 * f.nc * cf2(f) * (ch == kNuNu ? 3. : 1.);
+    // closed below threshold (pair mass 2 m_Q < 2 m_f: tt for m_Q < m_t); fermion masses are neglected above it
+    if (m_mass > f.mass * CLHEP::GeV) {
+      m_weights[ch] = a2 * e2 * f.nc * cf2(f) * (ch == kNuNu ? 3. : 1.);
+    }
   }
   m_weights[kInfracolor] = double(m_nIC * m_nIC - 1) / (2. * m_nIC * m_nIC) * m_alphaIC * m_alphaIC;
   m_sumWeights = 0.;

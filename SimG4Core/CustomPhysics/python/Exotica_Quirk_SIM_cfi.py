@@ -15,7 +15,8 @@ def customiseQuirk(process, mass, lambdaEV, pdgId=17, charge=-1., debugStep=0., 
     annihilation: a stopped pair annihilates (Evans & Luty, arXiv:1811.08903); implies keepStopped,
     nIC: N of the SU(N) infracolor group (annihilation rate into infracolor glueballs),
     pairProduction: e+e- pair production by the quirks (G4hPairProduction),
-    maxTrackTime in ns: time limit of all tracks in SteppingAction and StackingAction (0: unchanged).
+    maxTrackTime in ns: time limit of all tracks in SteppingAction and StackingAction, and of the
+      calorimeter hits kept by CaloSD (TmaxHit, TmaxHits); 0: unchanged, a limit is never lowered.
       Pairs stop after 0.2-3 us, beyond the default limits (500-2000 ns), so with annihilation
       it is raised to 100 us unless given."""
     if not hasattr(process, 'g4SimHits'):
@@ -39,6 +40,9 @@ def customiseQuirk(process, mass, lambdaEV, pdgId=17, charge=-1., debugStep=0., 
         g4.StackingAction.MaxTrackTime = cms.double(maxTrackTime)
         g4.StackingAction.MaxTrackTimeForward = cms.double(max(maxTrackTime, g4.StackingAction.MaxTrackTimeForward.value()))
         g4.StackingAction.MaxTrackTimes = cms.vdouble([max(t, maxTrackTime) for t in g4.StackingAction.MaxTrackTimes])
+        # calorimeter SDs drop hits later than TmaxHit(s) (500-2000 ns) at the end of the event
+        g4.CaloSD.TmaxHit = cms.double(max(maxTrackTime, g4.CaloSD.TmaxHit.value()))
+        g4.CaloSD.TmaxHits = cms.vdouble([max(t, maxTrackTime) for t in g4.CaloSD.TmaxHits])
     # suspend/resume of the two quirks needs the Geant4 event manager
     g4.UseG4EventManager = True
     g4.QuirkTracking = True
