@@ -56,7 +56,7 @@ GenWeightProductProducer::GenWeightProductProducer(const edm::ParameterSet& iCon
       genEventToken_(consumes<GenEventInfoProduct>(iConfig.getParameter<edm::InputTag>("genInfo"))),
       weightInfoTokens_(edm::vector_transform(
           iConfig.getParameter<std::vector<std::string>>("weightProductLabels"),
-          [this](const std::string& tag) { return mayConsume<GenWeightInfoProduct, edm::InLumi>(tag); })),
+          [this](const std::string& tag) { return consumes<GenWeightInfoProduct, edm::InLumi>(tag); })),
       debug_(iConfig.getUntrackedParameter<bool>("debug", false)),
       groupPutToken_(produces<GenWeightInfoProduct, edm::Transition::BeginLuminosityBlock>()),
       allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights", false)) {

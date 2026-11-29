@@ -52,12 +52,12 @@ private:
 LHEWeightProductProducer::LHEWeightProductProducer(const edm::ParameterSet& iConfig)
     : lheLabels_(iConfig.getParameter<std::vector<std::string>>("lheSourceLabels")),
       lheEventTokens_(edm::vector_transform(
-          lheLabels_, [this](const std::string& tag) { return mayConsume<LHEEventProduct>(tag); })),
+          lheLabels_, [this](const std::string& tag) { return consumes<LHEEventProduct>(tag); })),
       lheRunInfoTokens_(edm::vector_transform(
-          lheLabels_, [this](const std::string& tag) { return mayConsume<LHERunInfoProduct, edm::InRun>(tag); })),
+          lheLabels_, [this](const std::string& tag) { return consumes<LHERunInfoProduct, edm::InRun>(tag); })),
       weightInfoTokens_(edm::vector_transform(
           iConfig.getParameter<std::vector<edm::InputTag>>("weightProductLabels"),
-          [this](const edm::InputTag& tag) { return mayConsume<GenWeightInfoProduct, edm::InRun>(tag); })),
+          [this](const edm::InputTag& tag) { return consumes<GenWeightInfoProduct, edm::InRun>(tag); })),
       groupPutToken_(produces<GenWeightInfoProduct, edm::Transition::BeginRun>()),
       allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights", false)) {
   produces<GenWeightProduct>();

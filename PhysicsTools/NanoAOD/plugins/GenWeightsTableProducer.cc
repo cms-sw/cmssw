@@ -159,19 +159,19 @@ protected:
 GenWeightsTableProducer::GenWeightsTableProducer(edm::ParameterSet const& params)
     : lheWeightTokens_(
           edm::vector_transform(params.getParameter<std::vector<edm::InputTag>>("lheWeights"),
-                                [this](const edm::InputTag& tag) { return mayConsume<GenWeightProduct>(tag); })),
+                                [this](const edm::InputTag& tag) { return consumes<GenWeightProduct>(tag); })),
       lheWeightInfoTokens_(edm::vector_transform(
           params.getParameter<std::vector<edm::InputTag>>("lheWeights"),
-          [this](const edm::InputTag& tag) { return mayConsume<GenWeightInfoProduct, edm::InRun>(tag); })),
+          [this](const edm::InputTag& tag) { return consumes<GenWeightInfoProduct, edm::InRun>(tag); })),
       genWeightTokens_(
           edm::vector_transform(params.getParameter<std::vector<edm::InputTag>>("genWeights"),
-                                [this](const edm::InputTag& tag) { return mayConsume<GenWeightProduct>(tag); })),
+                                [this](const edm::InputTag& tag) { return consumes<GenWeightProduct>(tag); })),
       genWeightInfoTokens_(edm::vector_transform(
           params.getParameter<std::vector<edm::InputTag>>("genWeights"),
-          [this](const edm::InputTag& tag) { return mayConsume<GenWeightInfoProduct, edm::InLumi>(tag); })),
+          [this](const edm::InputTag& tag) { return consumes<GenWeightInfoProduct, edm::InLumi>(tag); })),
       genEventInfoToken_(consumes<GenEventInfoProduct>(params.getParameter<edm::InputTag>("genEvent"))),
       genLumiInfoHeadTag_(
-          mayConsume<GenLumiInfoHeader, edm::InLumi>(params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
+          consumes<GenLumiInfoHeader, edm::InLumi>(params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
       weightgroups_(edm::vector_transform(params.getParameter<std::vector<std::string>>("weightgroups"),
                                           [](auto& c) { return gen::WeightType(c.at(0)); })),
       outputnames_(params.getParameter<std::vector<std::string>>("outputNames")),
