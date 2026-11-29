@@ -13,7 +13,9 @@ namespace {
   const Herwig::ShowerHandler* asShowerHandler(ThePEG::tcIBPtr object) {
     if (!object)
       return nullptr;
-    const auto* objectClass = ThePEG::DescriptionList::find(typeid(*object));
+    // Dereference outside typeid: the smart pointer's operator* is a function call
+    const ThePEG::InterfacedBase& objectRef = *object;
+    const auto* objectClass = ThePEG::DescriptionList::find(typeid(objectRef));
     const auto* showerHandlerClass = ThePEG::DescriptionList::find("Herwig::ShowerHandler");
     if (!objectClass || !showerHandlerClass || !objectClass->isA(*showerHandlerClass))
       return nullptr;
