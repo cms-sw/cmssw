@@ -224,7 +224,8 @@ TEST_CASE("Sherpa associated EW corrections are matrix-element variations", "[Ge
       REQUIRE(meta.globalIndex == firstEW + i);
       REQUIRE(meta.localIndex == i);
       REQUIRE(meta.label == names[firstEW + i]);
-      REQUIRE(gen::weightGroupBase(groups[3]).description().find("[" + std::to_string(i) + "] " + meta.label) != std::string::npos);
+      REQUIRE(gen::weightGroupBase(groups[3]).description().find("[" + std::to_string(i) + "] " + meta.label) !=
+              std::string::npos);
     }
     REQUIRE(gen::weightGroupBase(groups[4]).weightType() == gen::WeightType::kUnknownWeights);
     REQUIRE(gen::weightGroupBase(groups[4]).nIdsContained() == 1);
@@ -264,12 +265,12 @@ TEST_CASE("Embedded LHE PDF splitting preserves a returning shower group", "[Gen
   auto groups = helper.parseWeightGroupsFromNames(names, false);
   REQUIRE(groups.size() == (splitPdf ? 4 : 3));
   REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kPartonShowerWeights);
-  const auto&ps = std::get<gen::PartonShowerWeightGroupInfo>(groups[0]);
+  const auto& ps = std::get<gen::PartonShowerWeightGroupInfo>(groups[0]);
   REQUIRE(ps.nIdsContained() == showerNames.size());
   REQUIRE(ps.isWellFormed());
   REQUIRE(ps.nameIsPythiaSyntax());
   for (size_t i = 0; i < showerNames.size(); ++i) {
-    const auto&meta = ps.weightMetaInfo(i);
+    const auto& meta = ps.weightMetaInfo(i);
     REQUIRE(meta.localIndex == i);
     REQUIRE(meta.globalIndex == (i == 0 ? 0 : firstShower + i - 1));
     REQUIRE(meta.label == showerNames[i]);

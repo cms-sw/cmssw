@@ -579,8 +579,9 @@ void GenWeightsTableProducer::fillDescriptions(edm::ConfigurationDescriptions& d
   desc.add<std::vector<std::string>>("unknownOnlyIfEmpty")
       ->setComment("Only store weights in an Unknown WeightGroup if one of the specified groups is empty");
   desc.add<bool>("keepAllPSWeights", false)
-      ->setComment("True: stores all Pythia PS weights; False: saves the preferred four ISR/FSR variations. "
-                  "Herwig always retains all named shower weights, including nominal.");
+      ->setComment(
+          "True: stores all Pythia PS weights; False: saves the preferred four ISR/FSR variations. "
+          "Herwig always retains all named shower weights, including nominal.");
   desc.addUntracked<bool>("ignoreLheGroups", false)
       ->setComment("Ignore LHE groups and store the first n weights, regardless of type");
   desc.addUntracked<bool>("ignoreGenGroups", false)

@@ -51,8 +51,8 @@ private:
 
 LHEWeightProductProducer::LHEWeightProductProducer(const edm::ParameterSet& iConfig)
     : lheLabels_(iConfig.getParameter<std::vector<std::string>>("lheSourceLabels")),
-      lheEventTokens_(edm::vector_transform(
-          lheLabels_, [this](const std::string& tag) { return consumes<LHEEventProduct>(tag); })),
+      lheEventTokens_(
+          edm::vector_transform(lheLabels_, [this](const std::string& tag) { return consumes<LHEEventProduct>(tag); })),
       lheRunInfoTokens_(edm::vector_transform(
           lheLabels_, [this](const std::string& tag) { return consumes<LHERunInfoProduct, edm::InRun>(tag); })),
       weightInfoTokens_(edm::vector_transform(
