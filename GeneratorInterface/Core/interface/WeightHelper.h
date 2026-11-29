@@ -114,6 +114,21 @@ namespace gen {
     std::unique_ptr<gen::UnknownWeightGroupInfo> unassociatedGroup;
     if (unassociatedIdx != -1)
       unassociatedGroup = std::make_unique<gen::UnknownWeightGroupInfo>("unassociated");
+    // Position (group index, entry in the group) of every weight ID in the header. Only filled if
+    // an event weight is not at the position the header gives it
+    std::unordered_map<std::string, std::pair<size_t, int>> positionsById;
+    auto findById = [&weightsInfo, &positionsById](const std::string& id) -> const std::pair<size_t, int>* {
+      if (positionsById.empty()) {
+        for (const auto& data : weightsInfo.allWeightGroupsInfoWithIndices()) {
+          const auto ids = data.group->idsContained();
+          for (size_t entry = 0; entry < ids.size(); entry++)
+            positionsById.emplace(ids[entry].id, std::make_pair(data.index, static_cast<int>(entry)));
+        }
+      }
+      auto it = positionsById.find(id);
+      return it == positionsById.end() ? nullptr : &it->second;
+    };
+
     int i = 0;
     for (const auto& weight : weights) {
       double wgtval;
@@ -125,19 +140,39 @@ namespace gen {
         wgtid = std::to_string(i);
         wgtval = weight;
       }
+      // The weights are expected in the order of the header: find the weight by its position first
+      int entry = -1;
+      bool found = false;
       try {
         groupData = weightsInfo.containingWeightGroupInfo(i, groupData.index);
+        std::string noId;
+        entry = groupData.group->weightVectorEntry(noId, i);
+        found = true;
       } catch (const cms::Exception& e) {
-        if (unassociatedIdx == -1)
-          throw e;
-        if (debug_) {
+        if (debug_)
           std::cout << "WARNING: " << e.what() << std::endl;
+      }
+      // LHE weights have IDs, which are the definitive check. If the header has another ID at this
+      // position (the weights are not in header order), place the weight by its ID instead
+      if constexpr (std::is_same<T, gen::WeightsInfo>::value) {
+        if (!wgtid.empty() && (!found || groupData.group->weightMetaInfo(entry).id != wgtid)) {
+          found = false;
+          if (const auto* position = findById(wgtid)) {
+            groupData = {position->first, weightsInfo.orderedWeightGroupInfo(position->first)};
+            entry = position->second;
+            found = true;
+          }
         }
+      }
+      if (!found) {
+        if (unassociatedIdx == -1)
+          throw cms::Exception("WeightHelper")
+              << "Weight " << i << " (ID '" << wgtid << "') does not match any weight in the header";
         // Access the unassociated group separately so it can be modified
         unassociatedGroup->addContainedId(i, wgtid, wgtid);
         groupData = {static_cast<size_t>(unassociatedIdx), unassociatedGroup.get()};
+        entry = groupData.group->weightVectorEntry(wgtid, i);
       }
-      int entry = groupData.group->weightVectorEntry(wgtid, i);
 
       // TODO: is this too slow?
       if (debug_)

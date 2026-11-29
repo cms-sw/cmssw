@@ -41,7 +41,48 @@ namespace {
     REQUIRE(nameAt(ps.fsrCombinedUpIndex(gen::PSVarType::def)) == std::string("fsr") + sep + "murfac=2.0");
     REQUIRE(nameAt(ps.fsrCombinedDownIndex(gen::PSVarType::def)) == std::string("fsr") + sep + "murfac=0.5");
   }
+
+  // Two groups of two LHE weights each, with the given IDs for the header indices 0-3
+  GenWeightInfoProduct lheWeightInfo(const std::vector<std::string>& ids) {
+    gen::WeightGroupInfoContainer groups;
+    for (int g = 0; g < 2; g++) {
+      auto group = std::make_unique<gen::UnknownWeightGroupInfo>("group" + std::to_string(g));
+      for (int k = 0; k < 2; k++)
+        group->addContainedId(2 * g + k, ids.at(2 * g + k), "");
+      groups.push_back(std::move(group));
+    }
+    return GenWeightInfoProduct(groups);
+  }
 }  // namespace
+
+TEST_CASE("WeightHelper placement of LHE event weights", "[WeightHelper]") {
+  gen::GenWeightHelper helper;
+  const WeightsContainer expected = {{1., 2.}, {3., 4.}};
+
+  SECTION("Weights in header order") {
+    auto info = lheWeightInfo({"1001", "1002", "2001", "2002"});
+    std::vector<gen::WeightsInfo> weights = {{"1001", 1.}, {"1002", 2.}, {"2001", 3.}, {"2002", 4.}};
+    REQUIRE(helper.weightProduct(info, weights, 1.)->weights() == expected);
+  }
+
+  SECTION("Weights out of header order are placed by their ID") {
+    auto info = lheWeightInfo({"1001", "1002", "2001", "2002"});
+    std::vector<gen::WeightsInfo> weights = {{"2002", 4.}, {"1001", 1.}, {"2001", 3.}, {"1002", 2.}};
+    REQUIRE(helper.weightProduct(info, weights, 1.)->weights() == expected);
+  }
+
+  SECTION("IDs that equal the index of another weight (workflow 562)") {
+    auto info = lheWeightInfo({"1", "2", "3", "4"});
+    std::vector<gen::WeightsInfo> weights = {{"1", 1.}, {"2", 2.}, {"3", 3.}, {"4", 4.}};
+    REQUIRE(helper.weightProduct(info, weights, 1.)->weights() == expected);
+  }
+
+  SECTION("A weight ID that is not in the header throws without an unassociated group") {
+    auto info = lheWeightInfo({"1001", "1002", "2001", "2002"});
+    std::vector<gen::WeightsInfo> weights = {{"1001", 1.}, {"9999", 2.}, {"2001", 3.}, {"2002", 4.}};
+    REQUIRE_THROWS_AS(helper.weightProduct(info, weights, 1.), cms::Exception);
+  }
+}
 
 TEST_CASE("GenWeightHelper parsing of generator weight names", "[GenWeightHelper]") {
   SECTION("Pythia PS weights, ':' separator") { checkPythiaPS(pythiaNames(":")); }
