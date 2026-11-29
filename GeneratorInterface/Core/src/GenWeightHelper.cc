@@ -5,6 +5,12 @@
 using namespace tinyxml2;
 
 namespace gen {
+  namespace {
+    const std::regex sherpaEWVariation{
+        R"(MUR([0-9.]+)_MUF([0-9.]+)_PDF([0-9]+)_((?:MULTI|EXP)?ASSEW(?:LO1(?:LO2(?:LO3)?)?)?))"};
+    const std::string sherpaEWGroupName = "Sherpa EW variations";
+  }  // namespace
+
   GenWeightHelper::GenWeightHelper() {}
 
   int GenWeightHelper::sherpaCentralPdf(const std::vector<std::string>& weightNames) const {
@@ -29,6 +35,7 @@ namespace gen {
     int index = 0;
     int groupIndex = -1;
     int showerGroupIndex = -1;
+    std::unordered_map<std::string, size_t> dynamicalScaleIndices;
     std::string curGroup = "";
     // If size is 1, it's just the central weight
     // Still give the opportunity to add an unassociated group
@@ -54,14 +61,43 @@ namespace gen {
             attributes[boost::algorithm::trim_copy(subInfo[0])] = boost::algorithm::trim_copy(subInfo[1]);
           }
         }
-        if (attributes["group"] != curGroup) {
-          curGroup = attributes["group"];
+        const auto groupAttribute = attributes.find("group");
+        const std::string groupName = groupAttribute == attributes.end() || groupAttribute->second.empty()
+                                          ? genericGroupName_
+                                          : groupAttribute->second;
+        if (groupIndex < 0 || groupName != curGroup) {
+          curGroup = groupName;
           groupIndex++;
         }
         // Gen Weights can't have an ID, because they are just a
         // std::vector<float> in the event
         attributes["id"] = "";
         parsedWeights.push_back({attributes["id"], index, curGroup, text, attributes, groupIndex});
+        auto& parsed = parsedWeights.back();
+        if (isScaleWeightGroup(parsed)) {
+          // MadGraph omits factors equal to one from its text labels. Pythia
+          // also drops the XML scale attributes, so reconstruct them here.
+          for (const auto& factor : {"mur", "muf"}) {
+            const auto value = searchAttributes(factor, parsed);
+            parsed.attributes[factor] = value.empty() ? "1" : value;
+          }
+          const auto dynName = searchAttributes("dyn_name", parsed);
+          if (!dynName.empty()) {
+            const auto entry = dynamicalScaleIndices.emplace(dynName, dynamicalScaleIndices.size()).first;
+            parsed.attributes["DYN_SCALE"] = std::to_string(entry->second);
+            parsed.attributes["dyn_scale_choice"] = dynName;
+          }
+        }
+      } else if (std::regex_match(weightName, match, sherpaEWVariation)) {
+        // These vary associated EW contributions and their combination with
+        // the QCD matrix element, even though their labels contain scales/PDFs.
+        std::unordered_map<std::string, std::string> attributes = {
+            {"mur", match.str(1)}, {"muf", match.str(2)}, {"pdf", match.str(3)}};
+        if (curGroup != sherpaEWGroupName) {
+          curGroup = sherpaEWGroupName;
+          groupIndex++;
+        }
+        parsedWeights.push_back({"", index, curGroup, weightName, attributes, groupIndex});
       } else if (std::regex_match(weightName, match, sherpaVariation_)) {
         std::unordered_map<std::string, std::string> attributes = {
             {"mur", match.str(1)}, {"muf", match.str(2)}, {"pdf", match.str(3)}};
@@ -99,6 +135,18 @@ namespace gen {
       }
       index++;
     }
-    return buildGroups(parsedWeights, addUnassociated);
+    auto groups = buildGroups(parsedWeights, addUnassociated);
+    for (auto& group : groups) {
+      if (group->weightType() != gen::WeightType::kMEParamWeights || group->name() != sherpaEWGroupName)
+        continue;
+      std::string description =
+          "Sherpa associated EW matrix-element variations; ASS: additive, MULTIASS: multiplicative, "
+          "EXPASS: exponentiated; ";
+      for (const auto& weight : group->idsContained())
+        description += "[" + std::to_string(weight.localIndex) + "] " + weight.label + "; ";
+      group->setDescription(description);
+      group->setIsWellFormed(true);
+    }
+    return groups;
   }
 }  // namespace gen

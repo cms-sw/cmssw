@@ -136,7 +136,20 @@ namespace gen {
 
     if (!lhaidText.empty()) {
       try {
-        return std::stoi(lhaidText);
+        const int lhaid = std::stoi(lhaidText);
+        // XML PDF attributes already identify an individual member. In the
+        // flattened MadGraph text, PDF instead names the set and MemberID
+        // selects its member. Do not apply the text offset to an XML ID.
+        const auto memberText = searchAttributes("pdf_member", weight);
+        if (searchAttributesByTag("pdf", weight).empty() && !memberText.empty()) {
+          const int member = std::stoi(memberText);
+          const auto setName = LHAPDF::lookupPDF(lhaid).first;
+          if (member < 0 || member >= static_cast<int>(LHAPDF::getPDFSet(setName).size()))
+            throw cms::Exception("InvalidPDFMember")
+                << "MemberID=" << member << " is outside LHAPDF set " << setName << " (PDF=" << lhaid << ").";
+          return LHAPDF::lookupLHAPDFID(setName, member);
+        }
+        return lhaid;
       } catch (std::invalid_argument& e) {
         pdfGroup.setIsWellFormed(false);
       }
@@ -157,7 +170,6 @@ namespace gen {
     if (pdfGroup.parentLhapdfId() < 0) {
       int parentId = lhaid - LHAPDF::lookupPDF(lhaid).second;
       pdfGroup.setParentLhapdfInfo(parentId);
-      pdfGroup.setUncertaintyType(gen::kUnknownUnc);
 
       std::string description = "";
       if (pdfGroup.uncertaintyType() == gen::kHessianUnc)
@@ -321,8 +333,14 @@ namespace gen {
                                                      bool addUnassociated) const {
     WeightGroupInfoContainer weightGroups;
     int groupOffset = 0;
+    std::unordered_map<int, int> resolvedGroupIndices;
     for (auto& weight : parsedWeights) {
-      weight.wgtGroup_idx += groupOffset;
+      const int parsedGroupIndex = weight.wgtGroup_idx;
+      // Generator names can return to an earlier group (nominal, embedded LHE,
+      // then shower variations). Splitting an intervening PDF group must not
+      // shift that earlier group's index.
+      const auto resolved = resolvedGroupIndices.find(parsedGroupIndex);
+      weight.wgtGroup_idx = resolved == resolvedGroupIndices.end() ? parsedGroupIndex + groupOffset : resolved->second;
       if (debug_) {
         std::cout << "Building group for weight " << weight.content << std::endl;
         std::cout << "    group " << weight.groupname << std::endl;
@@ -338,6 +356,7 @@ namespace gen {
       // split PDF groups
       if (splitPdfWeight(weight, weightGroups))
         groupOffset++;
+      resolvedGroupIndices[parsedGroupIndex] = weight.wgtGroup_idx;
 
       auto& group = weightGroups[weight.wgtGroup_idx];
       group->addContainedId(weight.index, weight.id, weight.content);
