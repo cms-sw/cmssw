@@ -376,6 +376,20 @@ namespace gen {
       printWeights(weightGroups);
     }
     cleanupOrphanCentralWeight(weightGroups);
+    for (auto& entry : weightGroups) {
+      auto* reweightGroup = std::get_if<gen::MEParamWeightGroupInfo>(&entry);
+      if (!reweightGroup || reweightGroup->name().find("mg_reweighting") == std::string::npos ||
+          reweightGroup->nIdsContained() == 0)
+        continue;
+      std::string description = "Matrix-element parameter reweighting weights (w_var / w_nominal); ";
+      for (const auto& weight : reweightGroup->idsContained()) {
+        std::string label = boost::algorithm::trim_copy(weight.label);
+        boost::replace_all(label, "\n", " ");
+        description += "[" + std::to_string(weight.localIndex) + "] " + weight.id + ": " + label + "; ";
+      }
+      reweightGroup->setDescription(description);
+      reweightGroup->setIsWellFormed(true);
+    }
     if (addUnassociated) {
       addUnassociatedGroup(weightGroups);
     }

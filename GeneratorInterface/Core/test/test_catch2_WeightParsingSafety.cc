@@ -2,6 +2,25 @@
 #include "GeneratorInterface/Core/interface/GenWeightHelper.h"
 #include "GeneratorInterface/Core/interface/LHEWeightHelper.h"
 
+TEST_CASE("MadGraph parameter reweighting retains named scan points in its description", "[LHEWeightHelper][EFT]") {
+  gen::LHEWeightHelper helper;
+  const auto groups = helper.parseWeights({"<weightgroup name='mg_reweighting'>\n",
+                                           "<weight id='ctz_0_nlo'>set param_card dim62f 1 0</weight>\n",
+                                           "<weight id='ctz_1_nlo'>\nset param_card dim62f 1 1\n</weight>\n",
+                                           "</weightgroup>\n"},
+                                          false);
+  REQUIRE(groups.size() == 1);
+  const auto* group = std::get_if<gen::MEParamWeightGroupInfo>(&groups[0]);
+  REQUIRE(group != nullptr);
+  REQUIRE(group->isWellFormed());
+  REQUIRE(group->nIdsContained() == 2);
+  REQUIRE(group->weightMetaInfo(0).id == "ctz_0_nlo");
+  REQUIRE(group->weightMetaInfo(1).id == "ctz_1_nlo");
+  REQUIRE(group->description().find("[0] ctz_0_nlo: set param_card dim62f 1 0") != std::string::npos);
+  REQUIRE(group->description().find("[1] ctz_1_nlo: set param_card dim62f 1 1") != std::string::npos);
+  REQUIRE(group->description().find('\n') == std::string::npos);
+}
+
 TEST_CASE("Flattened LHE labels without group attributes have valid destinations", "[GenWeightHelper][MissingGroup]") {
   const auto attribute = GENERATE(std::string(""), std::string("group = , "));
   gen::GenWeightHelper helper;
