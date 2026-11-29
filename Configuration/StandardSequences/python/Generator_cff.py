@@ -56,14 +56,15 @@ VertexSmearing = cms.Sequence(cms.SequencePlaceholder("VtxSmeared"))
 GenSmeared = cms.Sequence(generatorSmeared)
 GeneInfo = cms.Sequence(GeneInfoTask)
 genWeightsSeq = cms.Sequence(genWeights*lheWeights)
-# Fail on weights that cannot be associated to a group, or an invalid LHE header, so that problems
-# are fixed at the generator level before samples are produced
+# Fail on weights that cannot be associated to a group, so that problems are fixed at the generator
+# level before samples are produced. Known defects of the LHE header (e.g. the swapped weightgroup tags
+# written by the CMS MadGraph scripts) are repaired. For the strictest check, which also rejects those,
+# set lheWeights.failIfInvalidXML = True
 genWeights.allowUnassociatedWeights = False
-lheWeights.failIfInvalidXML = cms.untracked.bool(True)
 genJetMET = cms.Sequence(genJetMETTask)
 
 from SimPPS.Configuration.GenPPS_cff import *
-pgen = cms.Sequence(cms.SequencePlaceholder("randomEngineStateProducer")+VertexSmearing+GenSmeared+GeneInfo+genJetMET, PPSTransportTask)
+pgen = cms.Sequence(cms.SequencePlaceholder("randomEngineStateProducer")+VertexSmearing+GenSmeared+GeneInfo+genWeightsSeq+genJetMET, PPSTransportTask)
 
 # sequence for bare generator result only, without vertex smearing and analysis objects added
 pgen_genonly = cms.Sequence(cms.SequencePlaceholder("randomEngineStateProducer"))
@@ -82,4 +83,6 @@ genstepfilter = HLTrigger.HLTfilters.triggerResultsFilter_cfi.triggerResultsFilt
     triggerConditions = cms.vstring()
 )
 
-pgenWithWeight = cms.Sequence(cms.SequencePlaceholder("randomEngineStateProducer")+VertexSmearing+GenSmeared+GeneInfo+genWeightsSeq+genJetMET, PPSTransportTask)
+
+from Configuration.ProcessModifiers.skipGenWeights_cff import skipGenWeights
+skipGenWeights.toReplaceWith(pgen, pgen.copyAndExclude([genWeightsSeq]))
