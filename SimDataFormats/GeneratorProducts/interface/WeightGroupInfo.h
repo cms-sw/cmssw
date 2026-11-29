@@ -60,7 +60,6 @@ namespace gen {
     void setDescription(std::string description) { description_ = description; }
     void appendDescription(std::string description) { description_ += description; }
     void setHeaderEntry(std::string header) { headerEntry_ = header; }
-    void setWeightType(WeightType type) { weightType_ = type; }
     void setFirstId(int firstId) { firstId_ = firstId; }
     void setLastId(int lastId) { lastId_ = lastId; }
     // Call before doing lots of searches by label
