@@ -6,14 +6,14 @@
 
 namespace {
   void addPdf(GenWeightInfoProduct& info, int id, const std::vector<int>& members = {0, 1}) {
-    auto group = std::make_unique<gen::PdfWeightGroupInfo>("PDF_variation");
-    group->setParentLhapdfInfo(id);
+    gen::PdfWeightGroupInfo group("PDF_variation");
+    group.setParentLhapdfInfo(id);
     for (size_t i = 0; i < members.size(); ++i) {
       const int index = info.numberOfGroups() * 1000 + i;
-      group->addContainedId(index, std::to_string(index), "member" + std::to_string(members[i]));
-      group->addLhaid(id + members[i]);
+      group.addContainedId(index, std::to_string(index), "member" + std::to_string(members[i]));
+      group.addLhaid(id + members[i]);
     }
-    info.addWeightGroupInfo(std::move(group));
+    info.addWeightGroupInfo(group);
   }
 }  // namespace
 

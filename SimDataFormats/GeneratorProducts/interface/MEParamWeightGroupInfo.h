@@ -6,13 +6,12 @@
 namespace gen {
   class MEParamWeightGroupInfo : public WeightGroupInfo {
   public:
-    MEParamWeightGroupInfo() : WeightGroupInfo() { weightType_ = WeightType::kMEParamWeights; }
+    static constexpr WeightType kWeightType = WeightType::kMEParamWeights;
+    MEParamWeightGroupInfo() : WeightGroupInfo() { weightType_ = kWeightType; }
     MEParamWeightGroupInfo(std::string header, std::string name) : WeightGroupInfo(header, name) {
-      weightType_ = WeightType::kMEParamWeights;
+      weightType_ = kWeightType;
     }
     MEParamWeightGroupInfo(std::string header) : MEParamWeightGroupInfo(header, header) {}
-    ~MEParamWeightGroupInfo() override {}
-    MEParamWeightGroupInfo* clone() const override { return new MEParamWeightGroupInfo(*this); }
   };
 }  // namespace gen
 

@@ -29,13 +29,12 @@ namespace gen {
     int parentLhapdfId(int lhaid) const { return lhaid - LHAPDF::lookupPDF(lhaid).second; }
 
   public:
-    PdfWeightGroupInfo() : WeightGroupInfo() { weightType_ = WeightType::kPdfWeights; }
+    static constexpr WeightType kWeightType = WeightType::kPdfWeights;
+    PdfWeightGroupInfo() : WeightGroupInfo() { weightType_ = kWeightType; }
     PdfWeightGroupInfo(std::string header, std::string name) : WeightGroupInfo(header, name) {
-      weightType_ = WeightType::kPdfWeights;
+      weightType_ = kWeightType;
     }
-    PdfWeightGroupInfo(std::string header) : WeightGroupInfo(header) { weightType_ = WeightType::kPdfWeights; }
-    ~PdfWeightGroupInfo() override {}
-    PdfWeightGroupInfo* clone() const override;
+    PdfWeightGroupInfo(std::string header) : WeightGroupInfo(header) { weightType_ = kWeightType; }
 
     void setUncertaintyType(PdfUncertaintyType uncertaintyType) { uncertaintyType_ = uncertaintyType; }
     void setHasAlphasVariations(bool hasAlphasVars) { hasAlphasVars_ = hasAlphasVars; }

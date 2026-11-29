@@ -28,10 +28,10 @@ namespace {
     gen::GenWeightHelper helper;
     auto groups = helper.parseWeightGroupsFromNames(names, false);
     REQUIRE(groups.size() == 1);
-    REQUIRE(groups[0]->weightType() == gen::WeightType::kPartonShowerWeights);
-    REQUIRE(groups[0]->nIdsContained() == names.size());
-    REQUIRE(groups[0]->isWellFormed());
-    const auto& ps = *static_cast<gen::PartonShowerWeightGroupInfo*>(groups[0].get());
+    REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kPartonShowerWeights);
+    REQUIRE(gen::weightGroupBase(groups[0]).nIdsContained() == names.size());
+    REQUIRE(gen::weightGroupBase(groups[0]).isWellFormed());
+    const auto& ps = std::get<gen::PartonShowerWeightGroupInfo>(groups[0]);
     REQUIRE(ps.nameIsPythiaSyntax());
     auto nameAt = [&names](int idx) { return idx < 0 ? std::string("missing") : names.at(idx); };
     REQUIRE(nameAt(ps.weightIndexFromLabel("Baseline")) == "Baseline");
@@ -46,10 +46,10 @@ namespace {
   GenWeightInfoProduct lheWeightInfo(const std::vector<std::string>& ids) {
     gen::WeightGroupInfoContainer groups;
     for (int g = 0; g < 2; g++) {
-      auto group = std::make_unique<gen::UnknownWeightGroupInfo>("group" + std::to_string(g));
+      gen::UnknownWeightGroupInfo group("group" + std::to_string(g));
       for (int k = 0; k < 2; k++)
-        group->addContainedId(2 * g + k, ids.at(2 * g + k), "");
-      groups.push_back(std::move(group));
+        group.addContainedId(2 * g + k, ids.at(2 * g + k), "");
+      groups.push_back(group);
     }
     return GenWeightInfoProduct(groups);
   }
@@ -105,36 +105,36 @@ TEST_CASE("GenWeightHelper parsing of generator weight names", "[GenWeightHelper
     auto groups = helper.parseWeightGroupsFromNames(names, false);
     REQUIRE(groups.size() == 4);
 
-    REQUIRE(groups[0]->weightType() == gen::WeightType::kUnknownWeights);
-    REQUIRE(groups[0]->nIdsContained() == 4);
+    REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kUnknownWeights);
+    REQUIRE(gen::weightGroupBase(groups[0]).nIdsContained() == 4);
 
-    REQUIRE(groups[1]->weightType() == gen::WeightType::kScaleWeights);
-    const auto& scale = *static_cast<gen::ScaleWeightGroupInfo*>(groups[1].get());
+    REQUIRE(gen::weightGroupBase(groups[1]).weightType() == gen::WeightType::kScaleWeights);
+    const auto& scale = std::get<gen::ScaleWeightGroupInfo>(groups[1]);
     REQUIRE(scale.nIdsContained() == 9);
     REQUIRE(scale.isWellFormed());
     REQUIRE(scale.lhaid() == 303200);
     REQUIRE(scale.centralIndex() == 8);
     REQUIRE(scale.muR2muF1Index() == 6);
 
-    REQUIRE(groups[2]->weightType() == gen::WeightType::kPdfWeights);
-    const auto& pdf = *static_cast<gen::PdfWeightGroupInfo*>(groups[2].get());
+    REQUIRE(gen::weightGroupBase(groups[2]).weightType() == gen::WeightType::kPdfWeights);
+    const auto& pdf = std::get<gen::PdfWeightGroupInfo>(groups[2]);
     REQUIRE(pdf.nIdsContained() == 100);
     REQUIRE(pdf.parentLhapdfId() == 303200);
     // The first weight of the group is the 13th in the event (after 4 Sherpa and 9 scale weights)
     REQUIRE(pdf.weightMetaInfo(0).globalIndex == 13);
 
     // Scale variations with an alternative PDF
-    REQUIRE(groups[3]->weightType() == gen::WeightType::kScaleWeights);
-    REQUIRE(groups[3]->nIdsContained() == 2);
+    REQUIRE(gen::weightGroupBase(groups[3]).weightType() == gen::WeightType::kScaleWeights);
+    REQUIRE(gen::weightGroupBase(groups[3]).nIdsContained() == 2);
   }
 
   SECTION("Unrecognized weight names") {
     gen::GenWeightHelper helper;
     auto groups = helper.parseWeightGroupsFromNames({"central", "foo", "bar"}, true);
     REQUIRE(groups.size() == 2);
-    REQUIRE(groups[0]->weightType() == gen::WeightType::kUnknownWeights);
-    REQUIRE(groups[0]->nIdsContained() == 3);
-    REQUIRE(groups[1]->name() == "unassociated");
+    REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kUnknownWeights);
+    REQUIRE(gen::weightGroupBase(groups[0]).nIdsContained() == 3);
+    REQUIRE(gen::weightGroupBase(groups[1]).name() == "unassociated");
   }
 }
 
@@ -160,8 +160,8 @@ TEST_CASE("PDF uncertainty types and descriptions come from LHAPDF", "[GenWeight
     const auto groups = helper.parseWeightGroupsFromNames(
         {"nominal", "LHE, id = 1001, group = " + name + ", PDF=" + std::to_string(test.lhaid) + " MemberID=0"}, false);
     REQUIRE(groups.size() == 2);
-    REQUIRE(groups[1]->weightType() == gen::WeightType::kPdfWeights);
-    const auto& pdf = *static_cast<const gen::PdfWeightGroupInfo*>(groups[1].get());
+    REQUIRE(gen::weightGroupBase(groups[1]).weightType() == gen::WeightType::kPdfWeights);
+    const auto& pdf = std::get<gen::PdfWeightGroupInfo>(groups[1]);
     REQUIRE(pdf.parentLhapdfId() == test.lhaid);
     REQUIRE(pdf.uncertaintyType() == test.uncertaintyType);
     REQUIRE(pdf.description() == std::string(test.descriptionPrefix) + "Uncertainty sets for LHAPDF set " + name +
@@ -208,34 +208,34 @@ TEST_CASE("Sherpa associated EW corrections are matrix-element variations", "[Ge
     gen::GenWeightHelper helper;
     auto groups = helper.parseWeightGroupsFromNames(names, false);
     REQUIRE(groups.size() == 5);
-    REQUIRE(groups[0]->weightType() == gen::WeightType::kUnknownWeights);
-    REQUIRE(groups[0]->nIdsContained() == 4);
-    REQUIRE(groups[1]->weightType() == gen::WeightType::kScaleWeights);
-    REQUIRE(groups[1]->nIdsContained() == 9);
-    REQUIRE(groups[1]->isWellFormed());
-    REQUIRE(groups[2]->weightType() == gen::WeightType::kPdfWeights);
-    REQUIRE(groups[2]->nIdsContained() == 100);
-    REQUIRE(groups[3]->weightType() == gen::WeightType::kMEParamWeights);
-    REQUIRE(groups[3]->nIdsContained() == corrections.size());
-    REQUIRE(groups[3]->isWellFormed());
-    REQUIRE(groups[3]->description().find("associated EW") != std::string::npos);
+    REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kUnknownWeights);
+    REQUIRE(gen::weightGroupBase(groups[0]).nIdsContained() == 4);
+    REQUIRE(gen::weightGroupBase(groups[1]).weightType() == gen::WeightType::kScaleWeights);
+    REQUIRE(gen::weightGroupBase(groups[1]).nIdsContained() == 9);
+    REQUIRE(gen::weightGroupBase(groups[1]).isWellFormed());
+    REQUIRE(gen::weightGroupBase(groups[2]).weightType() == gen::WeightType::kPdfWeights);
+    REQUIRE(gen::weightGroupBase(groups[2]).nIdsContained() == 100);
+    REQUIRE(gen::weightGroupBase(groups[3]).weightType() == gen::WeightType::kMEParamWeights);
+    REQUIRE(gen::weightGroupBase(groups[3]).nIdsContained() == corrections.size());
+    REQUIRE(gen::weightGroupBase(groups[3]).isWellFormed());
+    REQUIRE(gen::weightGroupBase(groups[3]).description().find("associated EW") != std::string::npos);
     for (size_t i = 0; i < corrections.size(); ++i) {
-      const auto& meta = groups[3]->weightMetaInfo(i);
+      const auto& meta = gen::weightGroupBase(groups[3]).weightMetaInfo(i);
       REQUIRE(meta.globalIndex == firstEW + i);
       REQUIRE(meta.localIndex == i);
       REQUIRE(meta.label == names[firstEW + i]);
-      REQUIRE(groups[3]->description().find("[" + std::to_string(i) + "] " + meta.label) != std::string::npos);
+      REQUIRE(gen::weightGroupBase(groups[3]).description().find("[" + std::to_string(i) + "] " + meta.label) != std::string::npos);
     }
-    REQUIRE(groups[4]->weightType() == gen::WeightType::kUnknownWeights);
-    REQUIRE(groups[4]->nIdsContained() == 1);
+    REQUIRE(gen::weightGroupBase(groups[4]).weightType() == gen::WeightType::kUnknownWeights);
+    REQUIRE(gen::weightGroupBase(groups[4]).nIdsContained() == 1);
   }
 
   SECTION("EW suffix takes precedence over scale and PDF tokens") {
     gen::GenWeightHelper helper;
     auto groups = helper.parseWeightGroupsFromNames({"nominal", "MUR2_MUF0.5_PDF261001_MULTIASSEW"}, false);
     REQUIRE(groups.size() == 2);
-    REQUIRE(groups[1]->weightType() == gen::WeightType::kMEParamWeights);
-    REQUIRE(groups[1]->isWellFormed());
+    REQUIRE(gen::weightGroupBase(groups[1]).weightType() == gen::WeightType::kMEParamWeights);
+    REQUIRE(gen::weightGroupBase(groups[1]).isWellFormed());
   }
 
   SECTION("Unrecognized Sherpa suffixes stay unknown") {
@@ -243,8 +243,8 @@ TEST_CASE("Sherpa associated EW corrections are matrix-element variations", "[Ge
     auto groups = helper.parseWeightGroupsFromNames(
         {"nominal", "MUR1_MUF1_PDF261000_NOTEW", "MUR1_MUF1_PDF261000_ASSEWLO2"}, false);
     REQUIRE(groups.size() == 2);
-    REQUIRE(groups[1]->weightType() == gen::WeightType::kUnknownWeights);
-    REQUIRE(groups[1]->nIdsContained() == 2);
+    REQUIRE(gen::weightGroupBase(groups[1]).weightType() == gen::WeightType::kUnknownWeights);
+    REQUIRE(gen::weightGroupBase(groups[1]).nIdsContained() == 2);
   }
 }
 
@@ -263,8 +263,8 @@ TEST_CASE("Embedded LHE PDF splitting preserves a returning shower group", "[Gen
   gen::GenWeightHelper helper;
   auto groups = helper.parseWeightGroupsFromNames(names, false);
   REQUIRE(groups.size() == (splitPdf ? 4 : 3));
-  REQUIRE(groups[0]->weightType() == gen::WeightType::kPartonShowerWeights);
-  const auto&ps = *static_cast<const gen::PartonShowerWeightGroupInfo *>(groups[0].get());
+  REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kPartonShowerWeights);
+  const auto&ps = std::get<gen::PartonShowerWeightGroupInfo>(groups[0]);
   REQUIRE(ps.nIdsContained() == showerNames.size());
   REQUIRE(ps.isWellFormed());
   REQUIRE(ps.nameIsPythiaSyntax());
@@ -277,12 +277,12 @@ TEST_CASE("Embedded LHE PDF splitting preserves a returning shower group", "[Gen
   REQUIRE(ps.weightMetaInfo(ps.isrCombinedUpIndex(gen::PSVarType::def)).label == "isr" + separator + "murfac=2.0");
   REQUIRE(ps.weightMetaInfo(ps.fsrCombinedDownIndex(gen::PSVarType::def)).label == "fsr" + separator + "murfac=0.5");
   for (size_t i = 1; i + 1 < groups.size(); ++i) {
-    REQUIRE(groups[i]->weightType() == gen::WeightType::kPdfWeights);
-    REQUIRE(groups[i]->nIdsContained() == 1);
+    REQUIRE(gen::weightGroupBase(groups[i]).weightType() == gen::WeightType::kPdfWeights);
+    REQUIRE(gen::weightGroupBase(groups[i]).nIdsContained() == 1);
   }
-  REQUIRE(groups.back()->weightType() == gen::WeightType::kUnknownWeights);
-  REQUIRE(groups.back()->nIdsContained() == 1);
-  REQUIRE(groups.back()->weightMetaInfo(0).globalIndex == names.size() - 1);
+  REQUIRE(gen::weightGroupBase(groups.back()).weightType() == gen::WeightType::kUnknownWeights);
+  REQUIRE(gen::weightGroupBase(groups.back()).nIdsContained() == 1);
+  REQUIRE(gen::weightGroupBase(groups.back()).weightMetaInfo(0).globalIndex == names.size() - 1);
 }
 
 TEST_CASE("MadGraph PDF set and member labels resolve individual LHAPDF IDs", "[GenWeightHelper][PDFMember]") {
@@ -322,10 +322,10 @@ TEST_CASE("MadGraph PDF set and member labels resolve individual LHAPDF IDs", "[
     gen::GenWeightHelper parser;
     const auto groups = parser.parseWeightGroupsFromNames(names, false);
     REQUIRE(groups.size() == 3);
-    REQUIRE(groups[0]->nIdsContained() == 46);
-    REQUIRE(groups[0]->isWellFormed());
+    REQUIRE(gen::weightGroupBase(groups[0]).nIdsContained() == 46);
+    REQUIRE(gen::weightGroupBase(groups[0]).isWellFormed());
     for (size_t i = 1; i < groups.size(); ++i) {
-      auto& group = *static_cast<gen::PdfWeightGroupInfo*>(groups[i].get());
+      auto& group = std::get<gen::PdfWeightGroupInfo>(groups[i]);
       const int base = i == 1 ? 325300 : 14000;
       const size_t count = i == 1 ? 103 : 59;
       REQUIRE(group.parentLhapdfId() == base);
@@ -360,8 +360,8 @@ TEST_CASE("Flattened MadGraph scales reconstruct the default and dynamical nine-
   gen::GenWeightHelper parser;
   const auto groups = parser.parseWeightGroupsFromNames(names, false);
   REQUIRE(groups.size() == 2);
-  REQUIRE(groups[1]->weightType() == gen::WeightType::kScaleWeights);
-  const auto& scale = *static_cast<const gen::ScaleWeightGroupInfo*>(groups[1].get());
+  REQUIRE(gen::weightGroupBase(groups[1]).weightType() == gen::WeightType::kScaleWeights);
+  const auto& scale = std::get<gen::ScaleWeightGroupInfo>(groups[1]);
   REQUIRE(scale.nIdsContained() == 45);
   REQUIRE(scale.isWellFormed());
   const std::vector<size_t> expected{40, 10, 25, 30, 0, 15, 35, 5, 20};
@@ -376,6 +376,6 @@ TEST_CASE("Flattened MadGraph scales reconstruct the default and dynamical nine-
   SECTION("Explicitly malformed factors remain invalid") {
     names.push_back("LHE, id = 1100, group = Central scale variation, MUR=bad MUF=1");
     const auto bad = parser.parseWeightGroupsFromNames(names, false);
-    REQUIRE_FALSE(bad[1]->isWellFormed());
+    REQUIRE_FALSE(gen::weightGroupBase(bad[1]).isWellFormed());
   }
 }

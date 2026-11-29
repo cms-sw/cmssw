@@ -9,11 +9,11 @@ TEST_CASE("Flattened LHE labels without group attributes have valid destinations
     const auto groups = helper.parseWeightGroupsFromNames(
         {"LHE, id = 10, " + attribute + "unrecognizedA", "LHE, id = 20, " + attribute + "unrecognizedB"}, false);
     REQUIRE(groups.size() == 1);
-    REQUIRE(groups[0]->weightType() == gen::WeightType::kUnknownWeights);
-    REQUIRE(groups[0]->nIdsContained() == 2);
-    REQUIRE_FALSE(groups[0]->name().empty());
-    REQUIRE(groups[0]->weightMetaInfo(0).globalIndex == 0);
-    REQUIRE(groups[0]->weightMetaInfo(1).globalIndex == 1);
+    REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kUnknownWeights);
+    REQUIRE(gen::weightGroupBase(groups[0]).nIdsContained() == 2);
+    REQUIRE_FALSE(gen::weightGroupBase(groups[0]).name().empty());
+    REQUIRE(gen::weightGroupBase(groups[0]).weightMetaInfo(0).globalIndex == 0);
+    REQUIRE(gen::weightGroupBase(groups[0]).weightMetaInfo(1).globalIndex == 1);
   }
   SECTION("A nameless group follows shower and named scale weights") {
     const auto groups = helper.parseWeightGroupsFromNames({"nominal",
@@ -22,19 +22,19 @@ TEST_CASE("Flattened LHE labels without group attributes have valid destinations
                                                            "LHE, id = 30, " + attribute + "unrecognizedB"},
                                                           false);
     REQUIRE(groups.size() == 3);
-    REQUIRE(groups[0]->weightType() == gen::WeightType::kPartonShowerWeights);
-    REQUIRE(groups[1]->weightType() == gen::WeightType::kScaleWeights);
-    REQUIRE(groups[2]->weightType() == gen::WeightType::kUnknownWeights);
-    REQUIRE(groups[2]->nIdsContained() == 2);
-    REQUIRE(groups[2]->weightMetaInfo(0).globalIndex == 2);
+    REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kPartonShowerWeights);
+    REQUIRE(gen::weightGroupBase(groups[1]).weightType() == gen::WeightType::kScaleWeights);
+    REQUIRE(gen::weightGroupBase(groups[2]).weightType() == gen::WeightType::kUnknownWeights);
+    REQUIRE(gen::weightGroupBase(groups[2]).nIdsContained() == 2);
+    REQUIRE(gen::weightGroupBase(groups[2]).weightMetaInfo(0).globalIndex == 2);
   }
   SECTION("Existing orphan PDF recognition is retained") {
     const auto groups = helper.parseWeightGroupsFromNames({"LHE, id = 10, " + attribute + "PDF=325300 MemberID=0",
                                                            "LHE, id = 20, " + attribute + "PDF=325300 MemberID=1"},
                                                           false);
     REQUIRE(groups.size() == 1);
-    REQUIRE(groups[0]->weightType() == gen::WeightType::kPdfWeights);
-    auto& pdf = *static_cast<gen::PdfWeightGroupInfo*>(groups[0].get());
+    REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kPdfWeights);
+    auto& pdf = std::get<gen::PdfWeightGroupInfo>(groups[0]);
     REQUIRE(pdf.parentLhapdfId() == 325300);
     REQUIRE(pdf.lhaIds() == std::vector<int>{325300, 325301});
   }
@@ -59,7 +59,7 @@ TEST_CASE("XML weight IDs are checked before constructing strings", "[LHEWeightH
                                              "</weightgroup>\n"},
                                             false);
     REQUIRE(groups.size() == 1);
-    REQUIRE(groups[0]->weightMetaInfo(0).id == "central");
-    REQUIRE(groups[0]->weightMetaInfo(1).id == "2001");
+    REQUIRE(gen::weightGroupBase(groups[0]).weightMetaInfo(0).id == "central");
+    REQUIRE(gen::weightGroupBase(groups[0]).weightMetaInfo(1).id == "2001");
   }
 }

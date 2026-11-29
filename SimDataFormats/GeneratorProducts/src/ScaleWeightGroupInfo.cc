@@ -4,8 +4,6 @@
 #include <stdexcept>
 
 namespace gen {
-  ScaleWeightGroupInfo* ScaleWeightGroupInfo::clone() const { return new ScaleWeightGroupInfo(*this); }
-
   int ScaleWeightGroupInfo::addContainedId(int globalIndex, std::string id, std::string label, float muR, float muF) {
     const size_t position = std::count_if(idsContained_.begin(), idsContained_.end(), [globalIndex](const auto& info) {
       return info.globalIndex < static_cast<size_t>(globalIndex);

@@ -33,16 +33,15 @@ namespace gen {
     };
 
   public:
+    static constexpr WeightType kWeightType = WeightType::kScaleWeights;
     static const unsigned int MIN_SCALE_VARIATIONS = 9;
     ScaleWeightGroupInfo() : ScaleWeightGroupInfo("") {}
     ScaleWeightGroupInfo(std::string header, std::string name)
         : WeightGroupInfo(header, name), muIndices_(MIN_SCALE_VARIATIONS, -1), dynVec_(MIN_SCALE_VARIATIONS) {
-      weightType_ = WeightType::kScaleWeights;
+      weightType_ = kWeightType;
       isFunctionalFormVar_ = false;
     }
     ScaleWeightGroupInfo(std::string header) : ScaleWeightGroupInfo(header, header) {}
-    ~ScaleWeightGroupInfo() override {}
-    ScaleWeightGroupInfo* clone() const override;
     bool containsCentralWeight() const { return containsCentral_; }
     // Return 0 on success, 1 for invalid muR/muF values, 2 if the group is still missing variations
     int addContainedId(int globalIndex, std::string id, std::string label, float muR, float muF);

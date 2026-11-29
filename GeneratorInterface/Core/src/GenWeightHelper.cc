@@ -29,8 +29,8 @@ namespace gen {
     return firstPdf;
   }
 
-  std::vector<std::unique_ptr<gen::WeightGroupInfo>> GenWeightHelper::parseWeightGroupsFromNames(
-      std::vector<std::string> weightNames, bool addUnassociated) const {
+  gen::WeightGroupInfoContainer GenWeightHelper::parseWeightGroupsFromNames(std::vector<std::string> weightNames,
+                                                                            bool addUnassociated) const {
     std::vector<ParsedWeight> parsedWeights;
     int index = 0;
     int groupIndex = -1;
@@ -136,16 +136,17 @@ namespace gen {
       index++;
     }
     auto groups = buildGroups(parsedWeights, addUnassociated);
-    for (auto& group : groups) {
-      if (group->weightType() != gen::WeightType::kMEParamWeights || group->name() != sherpaEWGroupName)
+    for (auto& groupVariant : groups) {
+      auto& group = gen::weightGroupBase(groupVariant);
+      if (group.weightType() != gen::WeightType::kMEParamWeights || group.name() != sherpaEWGroupName)
         continue;
       std::string description =
           "Sherpa associated EW matrix-element variations; ASS: additive, MULTIASS: multiplicative, "
           "EXPASS: exponentiated; ";
-      for (const auto& weight : group->idsContained())
+      for (const auto& weight : group.idsContained())
         description += "[" + std::to_string(weight.localIndex) + "] " + weight.label + "; ";
-      group->setDescription(description);
-      group->setIsWellFormed(true);
+      group.setDescription(description);
+      group.setIsWellFormed(true);
     }
     return groups;
   }
