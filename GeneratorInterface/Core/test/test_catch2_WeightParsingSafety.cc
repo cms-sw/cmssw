@@ -21,6 +21,22 @@ TEST_CASE("MadGraph parameter reweighting retains named scan points in its descr
   REQUIRE(group->description().find('\n') == std::string::npos);
 }
 
+TEST_CASE("Named mass variations retain their point values in the description", "[LHEWeightHelper][MEParam]") {
+  gen::LHEWeightHelper helper;
+  const auto groups = helper.parseWeights({"<weightgroup name='mass_variation'>\n",
+                                           "<weight id='1100'>mass=91.0876</weight>\n",
+                                           "<weight id='1101'>mass=91.0976</weight>\n",
+                                           "</weightgroup>\n"},
+                                          false);
+  REQUIRE(groups.size() == 1);
+  const auto& group = gen::weightGroupBase(groups[0]);
+  REQUIRE(group.weightType() == gen::WeightType::kMEParamWeights);
+  REQUIRE(group.isWellFormed());
+  REQUIRE(group.description().find("mass_variation") != std::string::npos);
+  REQUIRE(group.description().find("[0] 1100: mass=91.0876") != std::string::npos);
+  REQUIRE(group.description().find("[1] 1101: mass=91.0976") != std::string::npos);
+}
+
 TEST_CASE("Flattened LHE labels without group attributes have valid destinations", "[GenWeightHelper][MissingGroup]") {
   const auto attribute = GENERATE(std::string(""), std::string("group = , "));
   gen::GenWeightHelper helper;
