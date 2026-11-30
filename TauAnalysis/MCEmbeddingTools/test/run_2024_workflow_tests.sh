@@ -47,7 +47,8 @@ echo "################ LHE production ################"
 cmsDriver.py \
     --step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask \
     --processName LHEembedding \
-    --data --scenario pp \
+    --data \
+    --scenario pp \
     --conditions auto:run3_data \
     --era Run3_2024 \
     --eventcontent TauEmbeddingCleaning \
