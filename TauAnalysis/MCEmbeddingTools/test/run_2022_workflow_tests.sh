@@ -27,21 +27,25 @@ cmsDriver.py \
     -n 100 \
     --python_filename selection.py || die 'Failure during selecting step' $?
 
-echo "################ LHE production and cleaning ################"
+echo "################ Cleaning ################"
 cmsDriver.py \
-    --step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask,RAW2DIGI,RECO \
-    --processName LHEembeddingCLEAN \
-    --data \
-    --scenario pp \
-    --conditions auto:run3_data \
-    --era Run3 \
-    --eventcontent TauEmbeddingCleaning \
-    --datatier RAWRECO \
-    --procModifiers tau_embedding_cleaning,tau_embedding_mutauh \
-    --filein file:selection.root \
-    --fileout file:lhe_and_cleaned.root \
-    -n -1 \
-    --python_filename lheprodandcleaning.py || die 'Failure during LHE and Cleaning step' $?
+    --step RAW2DIGI,L1Reco,RECO \
+    --processName CLEAN \
+    --data --scenario pp --conditions auto:run3_data --era Run3 \
+    --eventcontent TauEmbeddingCleaning --datatier RAWRECO \
+    --procModifiers tau_embedding_cleaning \
+    --filein file:selection.root --fileout file:cleaned.root \
+    -n -1 --python_filename cleaning.py || die 'Failure during cleaning step' $?
+
+echo "################ LHE production ################"
+cmsDriver.py \
+    --step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask \
+    --processName LHEembedding \
+    --data --scenario pp --conditions auto:run3_data --era Run3 \
+    --eventcontent TauEmbeddingCleaning --datatier RAWRECO \
+    --procModifiers tau_embedding_mutauh \
+    --filein file:cleaned.root --fileout file:lhe.root \
+    -n -1 --python_filename lheproduction.py || die 'Failure during LHE step' $?
 
 # Simulation (MC & Detector)
 echo "################ Simulation (MC & Detector) ################"
@@ -56,7 +60,7 @@ cmsDriver.py TauAnalysis/MCEmbeddingTools/python/Simulation_GEN_cfi.py \
     --eventcontent TauEmbeddingSimGen \
     --datatier RAWSIM \
     --procModifiers tau_embedding_sim,tau_embedding_mutauh \
-    --filein file:lhe_and_cleaned.root \
+    --filein file:lhe.root \
     --fileout file:simulated_and_cleaned_prehlt.root \
     -n -1 \
     --python_filename generator_preHLT.py || die 'Failure during MC & Detector simulation step' $?
@@ -100,6 +104,7 @@ cmsDriver.py \
 echo "################ Merging ################"
 cmsDriver.py \
     --step USER:TauAnalysis/MCEmbeddingTools/Merging_USER_cff.merge_step,PAT \
+    --processName MERGE \
     --data \
     --scenario pp \
     --conditions auto:run3_data \
@@ -117,11 +122,13 @@ cmsDriver.py \
 echo "################ NanoAOD Production ################"
 cmsDriver.py \
     --step NANO:@TauEmbedding \
+    --scenario pp \
     --data \
     --conditions auto:run3_data \
     --era Run3 \
     --eventcontent TauEmbeddingNANOAOD \
     --datatier NANOAODSIM \
+    --procModifiers tau_embedding_merging \
     --filein file:merged.root \
     --fileout file:merged_nano.root \
     -n -1 \
