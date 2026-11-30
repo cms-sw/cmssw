@@ -51,7 +51,8 @@ private:
   std::vector<edm::InputTag> htLabels_;
   std::vector<edm::InputTag> mhtLabels_;
 
-  unsigned int nOrs_;  /// number of pairs of HT and MHT
+  /// number of pairs of HT and MHT
+  const unsigned int nOrs_;
 
   std::vector<edm::EDGetTokenT<reco::METCollection> > m_theHtToken;
   std::vector<edm::EDGetTokenT<reco::METCollection> > m_theMhtToken;
