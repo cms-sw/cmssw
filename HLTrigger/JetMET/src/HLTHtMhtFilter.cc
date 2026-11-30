@@ -8,7 +8,7 @@
 
 #include "HLTrigger/JetMET/interface/HLTHtMhtFilter.h"
 
-#include "FWCore/MessageLogger/interface/MessageLogger.h"
+#include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "DataFormats/Common/interface/Handle.h"
@@ -22,13 +22,12 @@ HLTHtMhtFilter::HLTHtMhtFilter(const edm::ParameterSet& iConfig)
       htLabels_(iConfig.getParameter<std::vector<edm::InputTag> >("htLabels")),
       mhtLabels_(iConfig.getParameter<std::vector<edm::InputTag> >("mhtLabels")),
       nOrs_(htLabels_.size()) {  // number of settings to .OR.
-  if (!(htLabels_.size() == minHt_.size() && htLabels_.size() == minMht_.size() &&
-        htLabels_.size() == mhtLabels_.size()) ||
-      htLabels_.empty()) {
-    nOrs_ = (minHt_.size() < nOrs_ ? minHt_.size() : nOrs_);
-    nOrs_ = (minMht_.size() < nOrs_ ? minMht_.size() : nOrs_);
-    nOrs_ = (mhtLabels_.size() < nOrs_ ? mhtLabels_.size() : nOrs_);
-    edm::LogError("HLTHtMhtFilter") << "inconsistent module configuration!";
+
+  if (nOrs_ == 0 || mhtLabels_.size() != nOrs_ || minHt_.size() != nOrs_ || minMht_.size() != nOrs_) {
+    throw edm::Exception(edm::errors::Configuration)
+        << "HLTHtMhtFilter: inconsistent module configuration, the parameters htLabels, mhtLabels, minHt and minMht "
+           "must be non-empty and have the same size. Sizes found: "
+        << htLabels_.size() << ", " << mhtLabels_.size() << ", " << minHt_.size() << ", " << minMht_.size() << ".";
   }
 
   for (unsigned int i = 0; i < nOrs_; ++i) {
