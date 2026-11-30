@@ -31,21 +31,32 @@ echo "################ Cleaning ################"
 cmsDriver.py \
     --step RAW2DIGI,L1Reco,RECO \
     --processName CLEAN \
-    --data --scenario pp --conditions auto:run3_data --era Run3 \
-    --eventcontent TauEmbeddingCleaning --datatier RAWRECO \
+    --data \
+    --scenario pp \
+    --conditions auto:run3_data \
+    --era Run3 \
+    --eventcontent TauEmbeddingCleaning \
+    --datatier RAWRECO \
     --procModifiers tau_embedding_cleaning \
-    --filein file:selection.root --fileout file:cleaned.root \
+    --filein file:selection.root \
+    --fileout file:cleaned.root \
     -n -1 --python_filename cleaning.py || die 'Failure during cleaning step' $?
 
 echo "################ LHE production ################"
 cmsDriver.py \
     --step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask \
     --processName LHEembedding \
-    --data --scenario pp --conditions auto:run3_data --era Run3 \
-    --eventcontent TauEmbeddingCleaning --datatier RAWRECO \
+    --data \
+    --scenario pp \
+    --conditions auto:run3_data \
+    --era Run3 \
+    --eventcontent TauEmbeddingCleaning \
+    --datatier RAWRECO \
     --procModifiers tau_embedding_mutauh \
-    --filein file:cleaned.root --fileout file:lhe.root \
-    -n -1 --python_filename lheproduction.py || die 'Failure during LHE step' $?
+    --filein file:cleaned.root \
+    --fileout file:lhe.root \
+    -n -1 \
+    --python_filename lheproduction.py || die 'Failure during LHE step' $?
 
 # Simulation (MC & Detector)
 echo "################ Simulation (MC & Detector) ################"
