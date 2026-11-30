@@ -19,7 +19,69 @@ HLTVALIDSEQ="@hltValidation"
 HLTPROC="HLTX"
 
 REDIRECTOR="root://eoscms.cern.ch/" # root://cms-xrd-global.cern.ch
-INPUT="/store/relval/CMSSW_20_1_0_pre5/RelValWprimeToLNu_M2000_14TeV/GEN-SIM-DIGI-RAW/PU_200X_mcRun4_realistic_v1_STD_D128_RegeneratedGS_PU_20261031_202411_RV37-v1/2830000/f4eac0c7-c50a-4488-8ed7-9d14aebff412.root"
+
+# Input file: the latest pre-release with the sample is used if found, otherwise this default
+DEFAULT_INPUT="/store/relval/CMSSW_20_1_0_pre5/RelValWprimeToLNu_M2000_14TeV/GEN-SIM-DIGI-RAW/PU_200X_mcRun4_realistic_v1_STD_D128_RegeneratedGS_PU_20261031_202411_RV37-v1/2830000/f4eac0c7-c50a-4488-8ed7-9d14aebff412.root"
+RELVAL_DIR="/store/relval"
+SAMPLE="RelValWprimeToLNu_M2000_14TeV"
+
+# Looks for the first file of the pileup GEN-SIM-DIGI-RAW sample in the pre-releases CMSSW_X_Y_0_preW of ${RELVAL_DIR}
+# (Z is fixed to 0). It starts at the X_Y of the latest pre-release found, and tries preW, pre(W-1), ..., pre0 of that
+# release. If none of them has the sample, Y is decreased by one (down to 0), with W going again from its highest
+# value (the largest pre-release found for that X_Y_0) down to 0. Within a release, the folder PU_200X_mcRun4* with
+# the largest geometry number (_D<number>_) is used.
+# On success, sets INPUT. Every directory that was tried is printed, with its outcome.
+function find_input {
+    local releases latest x y w i dir pudir sub file
+    releases=$(xrdfs ${REDIRECTOR} ls ${RELVAL_DIR} 2>/dev/null | sed 's|.*/||' \
+                   | grep -E '^CMSSW_[0-9]+_[0-9]+_[0-9]+_pre[0-9]+$' | sort -V)
+    latest=$(echo "${releases}" | tail -n 1)
+    if [ -z "${latest}" ]; then
+        echo "No CMSSW_X_Y_Z_preW release found in ${REDIRECTOR}${RELVAL_DIR}."
+        return 1
+    fi
+    echo "Latest pre-release: ${latest}"
+    x=$(echo "${latest}" | cut -d_ -f2)
+    for ((y=$(echo "${latest}" | cut -d_ -f3); y>=0; y--)); do
+        # highest W available for CMSSW_x_y_0_preW
+        w=$(echo "${releases}" | sed -nE "s/^CMSSW_${x}_${y}_0_pre([0-9]+)$/\1/p" | sort -n | tail -n 1)
+        if [ -z "${w}" ]; then
+            echo "  no pre-release CMSSW_${x}_${y}_0_preW in ${RELVAL_DIR}"
+            continue
+        fi
+        for ((i=w; i>=0; i--)); do
+            dir="${RELVAL_DIR}/CMSSW_${x}_${y}_0_pre${i}/${SAMPLE}/GEN-SIM-DIGI-RAW"
+            pudir=$(xrdfs ${REDIRECTOR} ls ${dir} 2>/dev/null | grep -E '/PU_200X_mcRun4[^/]*$' \
+                        | sed -nE 's|.*_D([0-9]+)_.*|\1 &|p' | sort -n | tail -n 1 | cut -d' ' -f2)
+            if [ -z "${pudir}" ]; then
+                echo "  tried ${dir}: no PU_200X_mcRun4* folder"
+                continue
+            fi
+            for sub in $(xrdfs ${REDIRECTOR} ls ${pudir} 2>/dev/null | sort); do
+                file=$(xrdfs ${REDIRECTOR} ls ${sub} 2>/dev/null | grep -E '\.root$' | head -n 1)
+                if [ -n "${file}" ]; then
+                    echo "  tried ${sub}: found ${file}"
+                    INPUT="${file}"
+                    return 0
+                fi
+                echo "  tried ${sub}: no root file"
+            done
+            echo "  tried ${pudir}: no root file in any sub-folder"
+        done
+    done
+    return 1
+}
+
+INPUT=""
+echo "Looking for the latest input file of ${SAMPLE}."
+if find_input; then
+    INPUT_KIND="found automatically, NOT the default"
+else
+    echo "No input file found, using the default."
+    INPUT="${DEFAULT_INPUT}"
+    INPUT_KIND="the default"
+fi
+echo "Input file used (${INPUT_KIND}): ${REDIRECTOR}${INPUT}"
 
 xrdfs ${REDIRECTOR} locate ${INPUT} > /dev/null 2>&1
 STATUS=$?
