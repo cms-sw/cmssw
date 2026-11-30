@@ -202,6 +202,25 @@ Adds `G4hPairProduction` to the quirks. Geant4 sets its cross section to zero be
 max(0.85 GeV, 8 m) (`G4MuPairProduction`), i.e. 8 TeV for a 1 TeV quirk. In a 250-event test at m_Q = 1 TeV it
 limited no step and produced no secondary. It only matters for light quirks.
 
+## Scope and planned developments
+
+The quirk simulation is not complete. What it does not model:
+- quirks carrying QCD colour: quirk-hadrons, with their hadronic interactions and charge exchange;
+- the de-excitation of the bound pair and its duration. The annihilation is a single step when the stop test
+  fires, so `QuirkStopEnergy` and `QuirkStopMomentum` are effective parameters, and excited pairs do not
+  annihilate during the oscillation;
+- a straight string: the string is the path the quirks travelled, so a stopped pair keeps an unphysical stored
+  energy (see "End of a quirk pair");
+- a fast propagation mode: every quirk step is fully transported, which is too slow at low Λ.
+
+Planned developments:
+- coloured quirks: quirk-hadrons with hadronic interactions and charge exchange;
+- an annihilation model that follows the de-excitation of the bound pair and its duration, including
+  annihilation during the oscillation, and replaces the stop-test step;
+- a hybrid propagator for low Λ, where full transport is too slow;
+- validation against published results;
+- validation with the Phase-2 geometry and Run 4 pile-up.
+
 ## Tests
 
 - `test/testQuirkAnnihilation.cpp` (no cmsRun):
