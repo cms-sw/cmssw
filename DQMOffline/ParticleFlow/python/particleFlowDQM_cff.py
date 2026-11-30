@@ -180,8 +180,8 @@ pfAnalyzerMiniAODDQM = pfAnalyzer.clone(
         binList2D = cms.vstring(
             '[eta;25;-5;5][phi;25;-3.14;3.14]',
             '[eta;25;-5;5][logPt;50;-1.5;4.]',
-            '[eta;25;-5;5][pt;100;0;10.]',
-            '[eta;25;-5;5][energy;50;0;50.]',
+            '[eta;25;-5;5][pt;50;0;10.]',
+            '[eta;25;-5;5][energy;25;0;50.]',
         ),
         cutList = cms.vstring(
             '[pt;1;0;10000]',
