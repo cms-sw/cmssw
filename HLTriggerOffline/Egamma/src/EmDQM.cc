@@ -77,7 +77,6 @@ void EmDQM::dqmBeginRun(edm::Run const &iRun, edm::EventSetup const &iSetup) {
         edm::LogInfo("EmDQM") << "The following filter types are not analyzed: \n"
                               << "\tHLTGlobalSumsMET\n"
                               << "\tHLTHtMhtFilter\n"
-                              << "\tHLTMhtFilter\n"
                               << "\tHLTJetTag\n"
                               << "\tHLT1CaloJet\n"
                               << "\tHLT1CaloMET\n"
@@ -263,9 +262,9 @@ void EmDQM::dqmBeginRun(edm::Run const &iRun, edm::EventSetup const &iSetup) {
             } else if (moduleType == "HLTEgammaDoubleEtDeltaPhiFilter") {
               filterPSet = makePSetForEgammaDoubleEtDeltaPhiFilter(moduleLabel);
             } else if (moduleType == "HLTGlobalSumsMET" || moduleType == "HLTHtMhtFilter" ||
-                       moduleType == "HLTMhtFilter" || moduleType == "HLTJetTag" || moduleType == "HLT1CaloJet" ||
-                       moduleType == "HLT1CaloMET" || moduleType == "HLT1CaloBJet" || moduleType == "HLT1Tau" ||
-                       moduleType == "HLT1PFTau" || moduleType == "PFTauSelector" || moduleType == "HLT1PFJet" ||
+                       moduleType == "HLTJetTag" || moduleType == "HLT1CaloJet" || moduleType == "HLT1CaloMET" ||
+                       moduleType == "HLT1CaloBJet" || moduleType == "HLT1Tau" || moduleType == "HLT1PFTau" ||
+                       moduleType == "PFTauSelector" || moduleType == "HLT1PFJet" ||
                        moduleType == "HLTPFJetCollectionsFilter" || moduleType == "HLTPFJetCollectionsVBFFilter" ||
                        moduleType == "HLTPFJetTag" || moduleType == "EtMinCaloJetSelector" ||
                        moduleType == "EtMinPFJetSelector" || moduleType == "LargestEtCaloJetSelector" ||
