@@ -12,7 +12,8 @@ The input of the first step must be RAW, and the inputs of the other samples are
 
 1. **Selection**
 
-   The FILTER step adds the code to select events with two muons suited for tau embedding and produces a collection where those muons are stored.
+   The FILTER step adds the code to select events with two muons suited for tau embedding and produces a collection where those muons are stored (The selector stores references to the selected PAT muons in *selectedMuonsForEmbedding*).
+
    ```bash
    cmsDriver.py \
       --step RAW2DIGI,L1Reco,RECO,PAT,FILTER:TauAnalysis/MCEmbeddingTools/Selection_FILTER_cff.makePatMuonsZmumuSelection \
@@ -27,32 +28,49 @@ The input of the first step must be RAW, and the inputs of the other samples are
       --fileout ...
    ```
 
-2. **LHE and Cleaning**
+2. **Cleaning**
 
-   In this step two things are done:
-   - The LHEProducer is run to generate the LHE file for the Z -> tau tau events in the USER step.
-   - The energy deposits of the two muons selected in the previous step are removed from the event record. This is done by modifying the RECO sequence by replacing some producers with special cleaning producers. To achieve this the `tau_embedding_cleaning` process modifier has to be used.
-
-   This step can be modified using the following `--procModifiers` options:
-   - `tau_embedding_mu_to_mu`: Muons are simulated instead of a taus. That means this method is replacing a muon with a simulated muon. This is very useful for the validation of the method and for calculating some corrections.
-   - `tau_embedding_mu_to_e`: Electrons are simulated instead of taus. This is used to calculate corrections.
-  
+   Cleaning removes the detector deposits associated with the selected muons. It modifies the RECO sequence to use the embedding cleaning producers. To achieve this the `tau_embedding_cleaning` process modifier has to be used.
+   
    ```bash
    cmsDriver.py \
-      --step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask,RAW2DIGI,RECO \
-      --processName LHEembeddingCLEAN \
+      --step RAW2DIGI,L1Reco,RECO \
+      --processName CLEAN \
       --data \
       --scenario pp \
       --eventcontent TauEmbeddingCleaning \
       --datatier RAWRECO \
-      --procModifiers tau_embedding_cleaning,tau_embedding_mu_to_mu \
-      --conditions ... \
+      --procModifiers tau_embedding_cleaning \
       --era ... \
+      --conditions ... \
       --filein ... \
       --fileout ...
    ```
 
-3. **Simulation**
+3. **LHE production**
+
+   The LHEProducer is run to generate the LHE file for the Z -> tau tau events in the USER step.
+
+   This step can be modified using the following `--procModifiers` options:
+   - `tau_embedding_mu_to_mu`: Muons are simulated instead of a taus. That means this method is replacing a muon with a simulated muon. This is very useful for the validation of the method and for calculating some corrections.
+   - `tau_embedding_mu_to_e`: Electrons are simulated instead of taus. This is used to calculate corrections.
+   
+   ```bash
+   cmsDriver.py \
+      --step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask \
+      --processName LHEembedding \
+      --data \
+      --scenario pp \
+      --eventcontent TauEmbeddingCleaning \
+      --datatier RAWRECO \
+      --procModifiers tau_embedding_mu_to_mu \
+      --era ... \
+      --conditions ... \
+      --filein ... \
+      --fileout ...
+   ```
+
+4. **Simulation**
 
    This step is divided into three different steps to give the possibility to change to an older CMSSW version for the HLT step, if needed. This is needed because we want to run the same HLT menu which was used to record the data.
    For all three steps the beamspot needs to be set to the one measured in the data. For the generation and HLT step the vertex is also set to the one measured in the data.
@@ -122,7 +140,7 @@ The input of the first step must be RAW, and the inputs of the other samples are
       --fileout ...
       ```
 
-4. **Merge**
+5. **Merge**
 
    In the last step the simulated Z -> tau tau events are merged with the cleaned events from the second step. The output is a MINIAODSIM file.
 
@@ -142,7 +160,7 @@ The input of the first step must be RAW, and the inputs of the other samples are
       --fileout ...
    ```
 
-5. **NanoAOD**
+6. **NanoAOD**
 
    If you want to create a NanoAOD file you can use the following command, so that a special table with information about the initial muons and event is included.
 
