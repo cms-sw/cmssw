@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # Usage: test_makeMETValidationPlots.sh [workflow id] (or WORKFLOW=<id> test_makeMETValidationPlots.sh)
+# Runs test for MET and MHT validation for HLT and offline sequences using a 200PU Wprime sample
 
 function die { echo "$1: status $2"; exit $2; }
 
@@ -12,13 +13,13 @@ SCRIPT="makeMETValidationPlots.py"
 DEFAULT_WORKFLOW="38734.101" # RelValWprimeToLNu_M2000_14TeV
 WORKFLOW="${1:-${WORKFLOW:-${DEFAULT_WORKFLOW}}}"
 
-# HLT part: not part of the offline matrix workflow, hence pinned here
+# HLT part
 HLTSEQ="75e33"
 HLTVALIDSEQ="@hltValidation"
 HLTPROC="HLTX"
 
 REDIRECTOR="root://eoscms.cern.ch/" # root://cms-xrd-global.cern.ch
-INPUT="/store/relval/CMSSW_20_0_0_patch1/RelValWprimeToLNu_M2000_14TeV/GEN-SIM-DIGI-RAW/PU_150X_mcRun4_realistic_v1_STD_D128_RegeneratedGS_PU_16Aug26-v2/2590000/feacc96a-1105-475a-8c26-4ea4e0d00354.root"
+INPUT="/store/relval/CMSSW_20_1_0_pre5/RelValWprimeToLNu_M2000_14TeV/GEN-SIM-DIGI-RAW/PU_200X_mcRun4_realistic_v1_STD_D128_RegeneratedGS_PU_20261031_202411_RV37-v1/2830000/f4eac0c7-c50a-4488-8ed7-9d14aebff412.root"
 
 xrdfs ${REDIRECTOR} locate ${INPUT} > /dev/null 2>&1
 STATUS=$?
@@ -47,23 +48,21 @@ GEOM=$(opt "${RECOCMD}" --geometry)
 ERA=$(opt "${RECOCMD}" --era)
 CONDS=$(opt "${RECOCMD}" --conditions)
 AGING=$(opt "${RECOCMD}" --customise)
-RECOSEQ=$(opt "${RECOCMD}" -s)       # RAW2DIGI,RECO,...,VALIDATION:@phase2Validation+...,DQM:...
-# MET harvesting only: the harvesting of the full @phase2Validation expects the histograms of all validations
+RECOSEQ=$(opt "${RECOCMD}" -s) 
+
 HARVSEQ="HARVESTING:METPostProcessor"
-# Only validate MET: the full @phase2Validation also needs inputs this sample does not have (e.g. the truth graph)
-# (cmsDriver.py only accepts a list of sequences joined by '+' if they are '@' aliases)
 RECOSEQ=$(echo "${RECOSEQ}" | sed -E 's/VALIDATION:[^,]*/VALIDATION:METValidation/')
+
 for v in GEOM ERA CONDS AGING RECOSEQ HARVSEQ; do
     [ -n "${!v}" ] || die "could not parse ${v} from workflow ${WORKFLOW}" 1
 done
 
 # MHT cut scan (see addMHTScanHLT/addMHTScanOffline), with the per-pdgId folders of W' -> l nu
+# The scan also supports different kinematic cuts, but those are not run here to reduce test duration
 HLTSCAN="from Validation.RecoMET.hltMETValidation_cff import addMHTScanHLT; addMHTScanHLT(process, genWDecayPdgIds=(11,13,15))"
 OFFSCAN="from Validation.RecoMET.METValidation_cfi import addMHTScanOffline; addMHTScanOffline(process, genWDecayPdgIds=(11,13,15))"
 
-# ---------------------------------------------------------------------------------------------------------
-# HLT: step2 (HLT + validation) and harvesting
-# ---------------------------------------------------------------------------------------------------------
+# HLT
 (cmsDriver.py step2 -s L1P2GT,HLT:"${HLTSEQ}",DQM:trackingMonitorHLT,VALIDATION:"${HLTVALIDSEQ}" \
               --conditions "${CONDS}" \
               --datatier GEN-SIM-DIGI-RAW,DQMIO \
@@ -94,13 +93,11 @@ OFFSCAN="from Validation.RecoMET.METValidation_cfi import addMHTScanOffline; add
               --filein file:hlt_step2_inDQM.root \
               --fileout file:hlt_step3.root \
               --python_filename hlt_step3_cfg.py > hlt_step3.log 2>&1) || die "HLT harvesting failed (see hlt_step3.log)" $?
-# the harvesting names its output DQM_V<version>_R<run>__<dataset>.root: rename it, as the offline one is produced next
+# the HLT harvesting names its output as the offline one is produced next
 HLTDQM="hlt_dqm.root"
 mv DQM_V*.root ${HLTDQM} || die "no HLT DQM file produced (see hlt_step3.log)" 1
 
-# ---------------------------------------------------------------------------------------------------------
-# Offline: RECO + validation and harvesting (the input is already pileup-mixed, hence no --pileup)
-# ---------------------------------------------------------------------------------------------------------
+# Offline
 (cmsDriver.py step3 -s "${RECOSEQ}" \
               --conditions "${CONDS}" \
               --datatier GEN-SIM-RECO,MINIAODSIM,DQMIO \
@@ -129,9 +126,7 @@ mv DQM_V*.root ${HLTDQM} || die "no HLT DQM file produced (see hlt_step3.log)" 1
 OFFDQM="offline_dqm.root"
 mv DQM_V*.root ${OFFDQM} || die "no offline DQM file produced (see offline_step4.log)" 1
 
-# ---------------------------------------------------------------------------------------------------------
 # Plots
-# ---------------------------------------------------------------------------------------------------------
 # collections booked in each DQM file (folders of the METValidation directory), as read from the file itself
 function collections { python3 -I - "$1" "$2" <<'EOF'
 import sys, ROOT
