@@ -209,8 +209,8 @@ The quirk simulation is not complete. What it does not model:
 - the de-excitation of the bound pair and its duration. The annihilation is a single step when the stop test
   fires, so `QuirkStopEnergy` and `QuirkStopMomentum` are effective parameters, and excited pairs do not
   annihilate during the oscillation;
-- a straight string: the string is the path the quirks travelled, so a stopped pair keeps an unphysical stored
-  energy (see "End of a quirk pair");
+- the relaxation of the string: the string is stored as the path the quirks travelled, so a stopped pair keeps
+  an unphysical stored energy (see "End of a quirk pair");
 - a fast propagation mode: every quirk step is fully transported, which is too slow at low Λ.
 
 Planned developments:
