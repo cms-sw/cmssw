@@ -4,7 +4,9 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
+#include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/Utilities/interface/InputTag.h"
+#include "DataFormats/Common/interface/View.h"
 
 #include "DataFormats/VertexReco/interface/Vertex.h"
 #include "DataFormats/Candidate/interface/Candidate.h"
@@ -13,8 +15,11 @@
 #include "DataFormats/ParticleFlowCandidate/interface/PFCandidateFwd.h"
 #include <SimDataFormats/PileupSummaryInfo/interface/PileupSummaryInfo.h>
 
-#include <vector>
+#include <algorithm>
+#include <cmath>
 #include <map>
+#include <string>
+#include <vector>
 
 class OffsetAnalyzerDQM : public DQMEDAnalyzer {
 public:
@@ -44,7 +49,8 @@ private:
     }
 
     virtual void fill(float value) {
-      assert(plot != nullptr);
+      if (plot == nullptr)
+        throw cms::Exception("OffsetAnalyzerDQM") << "Histogram " << name << " was not booked";
       plot->Fill(value);
     }
 
@@ -75,7 +81,8 @@ private:
     //make other booker methods for uniform binning
 
     void fill2D(double value1, double value2) {
-      assert(plot != nullptr);
+      if (plot == nullptr)
+        throw cms::Exception("OffsetAnalyzerDQM") << "Histogram " << name << " was not booked";
       plot->Fill(value1, value2);
     }
   };
@@ -182,9 +189,7 @@ void OffsetAnalyzerDQM::analyze(const edm::Event& iEvent, const edm::EventSetup&
   int npv = goodPVs.size();
   th1dPlots["npv"].fill(npv);
   int npv_in_range = npv;
-  if (npv_in_range < 0)
-    npv_in_range = 0;
-  else if (npv_in_range >= npvHigh)
+  if (npv_in_range >= npvHigh)
     npv_in_range = npvHigh - 1;  // make sure int_mu won't lead to non-existing ME
 
   // Pileup
@@ -195,7 +200,7 @@ void OffsetAnalyzerDQM::analyze(const edm::Event& iEvent, const edm::EventSetup&
     auto it = std::find_if(summary.begin(), summary.end(), [](const auto& s) { return s.getBunchCrossing() == 0; });
 
     if (it == summary.end()) {
-      edm::LogError("OffsetAnalyzerDQM") << "Cannot find the in-time pileup info " << it->getBunchCrossing();
+      edm::LogError("OffsetAnalyzerDQM") << "Cannot find the in-time pileup info.";
     } else {
       float mu = it->getTrueNumInteractions();
       th1dPlots["mu"].fill(mu);
@@ -214,12 +219,20 @@ void OffsetAnalyzerDQM::analyze(const edm::Event& iEvent, const edm::EventSetup&
   //Fill profile histograms with PF transverse energy versus pseudo-rapidity
   auto fillCandidate = [&](double eta, int pdg, double et, auto isAttachedToPV) {
     int etaIndex = getEtaIndex(eta);
-    std::string pftype = pdgMap[abs(pdg)];
-    if (etaIndex == -1 || pftype.empty())
+    if (etaIndex == -1)
       return;
+    const auto pdgIt = pdgMap.find(std::abs(pdg));
+    if (pdgIt == pdgMap.end() || pdgIt->second.empty())
+      return;
+    std::string pftype = pdgIt->second;
     if (pftype == "chm" && !isAttachedToPV())
       pftype = "chu";  // unmatched charged hadron
-    m_pftype_pfEt[pftype][etaIndex] += et;
+    // Look the type up instead of using operator[], which would insert an empty vector
+    // (and then be indexed out of bounds) for a type missing from the 'pftypes' parameter.
+    const auto typeIt = m_pftype_pfEt.find(pftype);
+    if (typeIt == m_pftype_pfEt.end())
+      return;
+    typeIt->second[etaIndex] += et;
   };
 
   edm::Handle<edm::View<reco::Candidate>> pfHandle;
@@ -262,29 +275,22 @@ void OffsetAnalyzerDQM::analyze(const edm::Event& iEvent, const edm::EventSetup&
     });
   }
 
-  for (const auto& pair : m_pftype_pfEt) {
-    std::string pftype = pair.first;
-    std::vector<double> pfEt = pair.second;
-
-    std::string offset_name_npv = offsetPlotBaseName + "_npv" + std::to_string(npv_in_range) + "_" + pftype;
-    if (offsetPlots.find(offset_name_npv) == offsetPlots.end())
-      return;  //npv is out of range ()
-
+  // Fill the offset profile 'name' (if it was booked) with the per-eta-bin energy; an out-of-range
+  // npv or mu simply has no profile, which must not prevent the other profiles from being filled.
+  auto fillOffset = [&](const std::string& name, const std::vector<double>& pfEt) {
+    const auto plotIt = offsetPlots.find(name);
+    if (plotIt == offsetPlots.end())
+      return;
     for (int i = 0; i < nEta; i++) {
       double eta = 0.5 * (etabins[i] + etabins[i + 1]);
-      offsetPlots[offset_name_npv].fill2D(eta, pfEt[i]);
+      plotIt->second.fill2D(eta, pfEt[i]);
     }
+  };
 
-    if (int_mu != -1) {
-      std::string offset_name_mu = offsetPlotBaseName + "_mu" + std::to_string(int_mu) + "_" + pftype;
-      if (offsetPlots.find(offset_name_mu) == offsetPlots.end())
-        return;  //mu is out of range
-
-      for (int i = 0; i < nEta; i++) {
-        double eta = 0.5 * (etabins[i] + etabins[i + 1]);
-        offsetPlots[offset_name_mu].fill2D(eta, pfEt[i]);
-      }
-    }
+  for (const auto& [pftype, pfEt] : m_pftype_pfEt) {
+    fillOffset(offsetPlotBaseName + "_npv" + std::to_string(npv_in_range) + "_" + pftype, pfEt);
+    if (int_mu != -1)
+      fillOffset(offsetPlotBaseName + "_mu" + std::to_string(int_mu) + "_" + pftype, pfEt);
   }
 }
 
