@@ -45,20 +45,22 @@ HLTHtMhtFilter::~HLTHtMhtFilter() = default;
 
 // Fill descriptions
 void HLTHtMhtFilter::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
-  std::vector<edm::InputTag> tmp1(1, edm::InputTag("hltHtMhtProducer"));
-  std::vector<double> tmp2(1, 0.);
   edm::ParameterSetDescription desc;
   makeHLTFilterDescription(desc);
-  desc.add<std::vector<edm::InputTag> >("htLabels", tmp1);
-  desc.add<std::vector<edm::InputTag> >("mhtLabels", tmp1);
-  tmp2[0] = 250;
-  desc.add<std::vector<double> >("minHt", tmp2);
-  tmp2[0] = 70;
-  desc.add<std::vector<double> >("minMht", tmp2);
-  tmp2[0] = 0;
-  desc.add<std::vector<double> >("minMeff", tmp2);
-  tmp2[0] = 1;
-  desc.add<std::vector<double> >("meffSlope", tmp2);
+  // All the vectors below must have the same, non-zero, size: element i of each one defines the i-th set of requirements.
+  // The filter accepts the event if at least one set is satisfied.
+  desc.add<std::vector<edm::InputTag> >("htLabels", {edm::InputTag("hltHtMhtProducer")})
+      ->setComment("Collections providing HT (stored as sumEt of the first element).");
+  desc.add<std::vector<edm::InputTag> >("mhtLabels", {edm::InputTag("hltHtMhtProducer")})
+      ->setComment("Collections providing MHT (stored as pt of the first element).");
+  desc.add<std::vector<double> >("minHt", {250.})
+      ->setComment("Strict lower cut on HT. Use a negative value to disable it.");
+  desc.add<std::vector<double> >("minMht", {70.})
+      ->setComment("Strict lower cut on MHT. Use a negative value to disable it.");
+  desc.add<std::vector<double> >("minMeff", {0.})
+      ->setComment("Strict lower cut on sqrt(MHT + meffSlope * HT). Use a negative value to disable it.");
+  desc.add<std::vector<double> >("meffSlope", {1.})
+      ->setComment("Weight of HT in the effective mass-like variable sqrt(MHT + meffSlope * HT).");
   descriptions.add("hltHtMhtFilter", desc);
 }
 
