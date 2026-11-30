@@ -41,52 +41,34 @@ TauEmbCleaning = cms.PSet(
         'keep *_l1extraParticles_*_SELECT',
         'keep TrajectorySeeds_*_*_*',
         'keep recoElectronSeeds_*_*_*',
-        'keep *_generalTracks_*_LHEembeddingCLEAN',
         'keep *_generalTracks_*_CLEAN',
-        'keep *_cosmicsVetoTracksRaw_*_LHEembeddingCLEAN',
         'keep *_cosmicsVetoTracksRaw_*_CLEAN',
-        'keep *_electronGsfTracks_*_LHEembeddingCLEAN',
         'keep *_electronGsfTracks_*_CLEAN',
-        'keep *_lowPtGsfEleGsfTracks_*_LHEembeddingCLEAN',
         'keep *_lowPtGsfEleGsfTracks_*_CLEAN',
-        'keep *_displacedTracks_*_LHEembeddingCLEAN',
         'keep *_displacedTracks_*_CLEAN',
-        'keep *_ckfOutInTracksFromConversions_*_LHEembeddingCLEAN',
         'keep *_ckfOutInTracksFromConversions_*_CLEAN',
-        'keep *_muons1stStep_*_LHEembeddingCLEAN',
         'keep *_muons1stStep_*_CLEAN',
-        'keep *_displacedMuons1stStep_*_LHEembeddingCLEAN',
         'keep *_displacedMuons1stStep_*_CLEAN',
-        'keep *_conversions_*_LHEembeddingCLEAN',
         'keep *_conversions_*_CLEAN',
-        'keep *_allConversions_*_LHEembeddingCLEAN',
         'keep *_allConversions_*_CLEAN',
-        'keep *_particleFlowTmp_*_LHEembeddingCLEAN',
         'keep *_particleFlowTmp_*_CLEAN',
-        'keep *_ecalDigis_*_LHEembeddingCLEAN',
         'keep *_ecalDigis_*_CLEAN',
-        'keep *_hcalDigis_*_LHEembeddingCLEAN',
         'keep *_hcalDigis_*_CLEAN',
-        'keep *_ecalRecHit_*_LHEembeddingCLEAN',
         'keep *_ecalRecHit_*_CLEAN',
-        'keep *_ecalPreshowerRecHit_*_LHEembeddingCLEAN',
         'keep *_ecalPreshowerRecHit_*_CLEAN',
-        'keep *_hbhereco_*_LHEembeddingCLEAN',
         'keep *_hbhereco_*_CLEAN',
-        'keep *_horeco_*_LHEembeddingCLEAN',
         'keep *_horeco_*_CLEAN',
-        'keep *_hfreco_*_LHEembeddingCLEAN',
         'keep *_hfreco_*_CLEAN',
-        'keep *_standAloneMuons_*_LHEembeddingCLEAN',
-        'keep *_glbTrackQual_*_LHEembeddingCLEAN',
-        'keep *_externalLHEProducer_*_LHEembedding',
-        'keep *_externalLHEProducer_*_LHEembeddingCLEAN'
+        'keep *_standAloneMuons_*_CLEAN',
+        'keep *_glbTrackQual_*_CLEAN',
+        'keep *_externalLHEProducer_*_LHEembedding'
     )
 )
 
 TauEmbSimGen = cms.PSet(
     outputCommands = cms.untracked.vstring(
-        'keep *_*_*_LHEembeddingCLEAN',
+        'keep *_*_*_CLEAN',
+        'keep *_*_*_LHEembedding',
         'keep *_*_*_SELECT',
         'drop *_muonReducedTrackExtras_*_*',
         'drop *_*_uncleanedConversions_*',
@@ -98,7 +80,8 @@ TauEmbSimGen = cms.PSet(
 TauEmbSimHLT = cms.PSet(
     outputCommands = cms.untracked.vstring(
         'keep *_*_*_SELECT',
-        'keep *_*_*_LHEembeddingCLEAN',
+        'keep *_*_*_CLEAN',
+        'keep *_*_*_LHEembedding',
         'keep *_*_unsmeared_SIMembeddingpreHLT',
         'keep DcsStatuss_hltScalersRawToDigi_*_*'
     )
@@ -106,7 +89,8 @@ TauEmbSimHLT = cms.PSet(
 
 TauEmbSimReco = cms.PSet(
     outputCommands = cms.untracked.vstring(
-        'keep *_*_*_LHEembeddingCLEAN',
+        'keep *_*_*_CLEAN',
+        'keep *_*_*_LHEembedding',
         'keep *_*_*_SELECT',
         'keep *_genParticles_*_SIMembedding',
         'keep *_standAloneMuons_*_SIMembedding',
