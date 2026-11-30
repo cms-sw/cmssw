@@ -28,9 +28,8 @@ SAMPLE="RelValWprimeToLNu_M2000_14TeV"
 # Looks for the first file of the pileup GEN-SIM-DIGI-RAW sample in the pre-releases CMSSW_X_Y_0_preW of ${RELVAL_DIR}
 # (Z is fixed to 0). It starts at the X_Y of the latest pre-release found, and tries preW, pre(W-1), ..., pre0 of that
 # release. If none of them has the sample, Y is decreased by one (down to 0), with W going again from its highest
-# value (the largest pre-release found for that X_Y_0) down to 0. Within a release, the folder PU_200X_mcRun4* with
-# the largest geometry number (_D<number>_) is used.
-# On success, sets INPUT. Every directory that was tried is printed, with its outcome.
+# value down to 0. Within a release, the folder PU_200X_mcRun4* with the largest geometry number (_D<number>_) is used.
+# On success, sets INPUT; otherwise uses the default input. Every directory that is tried is printed, with its outcome.
 function find_input {
     local releases latest x y w i dir pudir sub file
     releases=$(xrdfs ${REDIRECTOR} ls ${RELVAL_DIR} 2>/dev/null | sed 's|.*/||' \
@@ -125,6 +124,16 @@ HLTSCAN="from Validation.RecoMET.hltMETValidation_cff import addMHTScanHLT; addM
 OFFSCAN="from Validation.RecoMET.METValidation_cfi import addMHTScanOffline; addMHTScanOffline(process, genWDecayPdgIds=(11,13,15))"
 
 # HLT
+echo "### DEBUG: running the HLT step (cmsDriver.py step2, then HARVESTING)"
+echo "###   input        : ${REDIRECTOR}${INPUT} (${INPUT_KIND})"
+echo "###   workflow     : ${WORKFLOW}"
+echo "###   geometry/era : ${GEOM} / ${ERA}"
+echo "###   conditions   : ${CONDS}"
+echo "###   customise    : ${AGING}"
+echo "###   HLT/valid.   : HLT:${HLTSEQ} / ${HLTVALIDSEQ} (process ${HLTPROC})"
+echo "###   MHT scan     : ${HLTSCAN}"
+echo "###   events/thread: ${NEVENTS} / ${NTHREADS}"
+echo "###   logs         : ${WORKDIR}/hlt_step{2,3}.log"
 (cmsDriver.py step2 -s L1P2GT,HLT:"${HLTSEQ}",DQM:trackingMonitorHLT,VALIDATION:"${HLTVALIDSEQ}" \
               --conditions "${CONDS}" \
               --datatier GEN-SIM-DIGI-RAW,DQMIO \
@@ -160,6 +169,17 @@ HLTDQM="hlt_dqm.root"
 mv DQM_V*.root ${HLTDQM} || die "no HLT DQM file produced (see hlt_step3.log)" 1
 
 # Offline
+echo "### DEBUG: running the offline step (cmsDriver.py step3, then HARVESTING)"
+echo "###   input        : ${REDIRECTOR}${INPUT} (${INPUT_KIND})"
+echo "###   workflow     : ${WORKFLOW}"
+echo "###   geometry/era : ${GEOM} / ${ERA}"
+echo "###   conditions   : ${CONDS}"
+echo "###   customise    : ${AGING}"
+echo "###   RECO seq.    : ${RECOSEQ}"
+echo "###   harvesting   : ${HARVSEQ}"
+echo "###   MHT scan     : ${OFFSCAN}"
+echo "###   events/thread: ${NEVENTS} / ${NTHREADS}"
+echo "###   logs         : ${WORKDIR}/offline_step{3,4}.log"
 (cmsDriver.py step3 -s "${RECOSEQ}" \
               --conditions "${CONDS}" \
               --datatier GEN-SIM-RECO,MINIAODSIM,DQMIO \
@@ -196,7 +216,7 @@ f = ROOT.TFile.Open(sys.argv[1])
 d = f.Get(sys.argv[2])
 print(' '.join(k.GetName() for k in d.GetListOfKeys() if k.IsFolder() and k.GetName() not in ('METvsMHT', 'genMetTrue')))
 EOF
-}
+					 }
 HLTCOLLS=$(collections "${HLTDQM}" "DQMData/Run 1/HLT/Run summary/JetMET/METValidation")
 OFFCOLLS=$(collections "${OFFDQM}" "DQMData/Run 1/JetMET/Run summary/METValidation")
 echo "HLT collections: ${HLTCOLLS}"
@@ -207,5 +227,5 @@ ${SCRIPT} --file ./${HLTDQM} --odir ./hlt --step HLT --sample_label Wprime --ove
 ${SCRIPT} --file ./${OFFDQM} --odir ./offline --step Offline --sample_label Wprime --overlay_scan --met ${OFFCOLLS} \
     || die "failed running ${SCRIPT} on the offline file" $?
 ${SCRIPT} --file ./${HLTDQM} --offline_file ./${OFFDQM} --odir ./comparison --sample_label Wprime \
-    --compare_hlt_offline hltPFPuppiMET:pfMetPuppi hltPFPuppiMHT:pfPuppiMHT hltPFMET:pfMet \
+		  --compare_hlt_offline hltPFPuppiMET:pfMetPuppi hltPFPuppiMHT:pfPuppiMHT hltPFMET:pfMet \
     || die "failed running ${SCRIPT} to compare the HLT and offline files" $?
