@@ -217,6 +217,8 @@ Planned developments:
 - coloured quirks: quirk-hadrons with hadronic interactions and charge exchange;
 - an annihilation model that follows the de-excitation of the bound pair and its duration, including
   annihilation during the oscillation, and replaces the stop-test step;
+- a string that relaxes under its tension, as the physical string does when the tension exceeds the matter
+  forces, so that a stopped pair keeps no unphysical stored energy;
 - a hybrid propagator for low Λ, where full transport is too slow;
 - validation against published results;
 - validation with the Phase-2 geometry and Run 4 pile-up.
