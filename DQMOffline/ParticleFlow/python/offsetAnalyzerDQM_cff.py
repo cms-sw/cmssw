@@ -47,10 +47,10 @@ def createOffsetVPSet():
             )]
     return plots
 
-def createTH1DVPSet():
+def createTH1DVPSet(muHigh=default.muHighOffset, npvHigh=default.npvHighOffset):
     plots = []
     #hname, title, xmax
-    toplot = ( ("mu", "#mu", 0, default.muHighOffset), ("npv", "N_{PV}", 0, default.npvHighOffset),
+    toplot = ( ("mu", "#mu", 0, muHigh), ("npv", "N_{PV}", 0, npvHigh),
             ("pv_z", "z_{PV}", -default.pvzHighOffset, default.pvzHighOffset))
 
     for hname, title, xmin, xmax in toplot :

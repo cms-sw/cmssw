@@ -107,6 +107,12 @@ void OffsetDQMPostProcessor::dqmEndJob(DQMStore::IBooker& ibook_, DQMStore::IGet
 
       // making scaled plot and ME
       mtmp = iget_.get(stitle);
+      if (mtmp == nullptr) {
+        // The offset profiles are only booked for some mu / npv values, and the mean of this run
+        // may fall outside them: skip this type instead of dereferencing a null ME.
+        edm::LogWarning("OffsetDQMPostProcessor") << "Offset plot " << stitle << " was not booked; skipping";
+        continue;
+      }
       hproftmp = (TProfile*)mtmp->getTProfile();
       htmp = (TH1F*)hproftmp->ProjectionX();
       TAxis* xaxis = (TAxis*)htmp->GetXaxis();
