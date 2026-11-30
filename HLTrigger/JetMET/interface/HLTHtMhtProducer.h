@@ -61,7 +61,7 @@ private:
   double maxEtaJetHt_;
   double maxEtaJetMht_;
 
-  /// Input jet, PFCandidate collections
+  /// Input jet (or any other reco::Candidate-based collection, e.g. CaloTowers) and PFCandidate collections
   edm::InputTag jetsLabel_;
   edm::InputTag pfCandidatesLabel_;
 
