@@ -64,7 +64,7 @@ namespace edm {
   class EDConsumerBaseESAdaptor;
   template <TransitionAction Tr>
   class EDConsumerBaseWithTagESAdaptor;
-  template <BranchType B>
+  template <BranchType B, Transition Tr>
   class EDConsumerBaseAdaptor;
   template <typename T, edm::TransitionAction Tr>
   class WillGetIfMatch;
@@ -160,7 +160,7 @@ namespace edm {
     friend class EDConsumerBaseESAdaptor;
     template <TransitionAction Tr>
     friend class EDConsumerBaseWithTagESAdaptor;
-    template <BranchType B>
+    template <BranchType B, Transition Tr>
     friend class EDConsumerBaseAdaptor;
     template <typename T, edm::TransitionAction Tr>
     friend class WillGetIfMatch;
@@ -174,8 +174,8 @@ namespace edm {
     }
 
     template <BranchType B = InEvent>
-    [[nodiscard]] EDConsumerBaseAdaptor<B> consumes(edm::InputTag tag) noexcept {
-      return EDConsumerBaseAdaptor<B>(this, std::move(tag));
+    [[nodiscard]] EDConsumerBaseAdaptor<B, Transition::Event> consumes(edm::InputTag tag) noexcept {
+      return EDConsumerBaseAdaptor<B, Transition::Event>(this, std::move(tag));
     }
 
     template <typename ProductType, BranchType B, TransitionAction Tr>
@@ -185,8 +185,8 @@ namespace edm {
     }
 
     template <BranchType B, TransitionAction Tr>
-    [[nodiscard]] EDConsumerBaseAdaptor<B> consumes(edm::InputTag tag) noexcept {
-      return EDConsumerBaseAdaptor<B>(this, std::move(tag));
+    [[nodiscard]] EDConsumerBaseAdaptor<B, Tr> consumes(edm::InputTag tag) noexcept {
+      return EDConsumerBaseAdaptor<B, Tr>(this, std::move(tag));
     }
 
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) {
@@ -420,12 +420,12 @@ namespace edm {
     ESInputTag const m_tag;
   };
 
-  template <BranchType B>
+  template <BranchType B, Transition TR>
   class EDConsumerBaseAdaptor {
   public:
     template <typename TYPE>
     EDGetTokenT<TYPE> consumes() {
-      return m_consumer->template consumes<TYPE, B>(m_tag);
+      return m_consumer->template consumes<TYPE, B, TR>(m_tag);
     }
 
   private:

@@ -39,7 +39,7 @@ namespace edm {
   class ConsumesCollectorESAdaptor;
   template <TransitionAction TR>
   class ConsumesCollectorWithTagESAdaptor;
-  template <BranchType B>
+  template <BranchType B, Transition TR>
   class ConsumesCollectorAdaptor;
 
   class ConsumesCollector {
@@ -62,13 +62,13 @@ namespace edm {
     }
 
     template <BranchType B = InEvent>
-    [[nodiscard]] ConsumesCollectorAdaptor<B> consumes(edm::InputTag tag) {
-      return ConsumesCollectorAdaptor<B>(*this, std::move(tag));
+    [[nodiscard]] ConsumesCollectorAdaptor<B, Transition::Event> consumes(edm::InputTag tag) {
+      return ConsumesCollectorAdaptor<B, Transition::Event>(*this, std::move(tag));
     }
 
     template <BranchType B, TransitionAction Tr>
-    [[nodiscard]] ConsumesCollectorAdaptor<B> consumes(edm::InputTag tag) {
-      return ConsumesCollectorAdaptor<B>(*this, std::move(tag));
+    [[nodiscard]] ConsumesCollectorAdaptor<B, Tr> consumes(edm::InputTag tag) {
+      return ConsumesCollectorAdaptor<B, Tr>(*this, std::move(tag));
     }
 
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) { return m_consumer->consumes(id, tag); }
@@ -155,12 +155,12 @@ namespace edm {
     ESInputTag const m_tag;
   };
 
-  template <BranchType B>
+  template <BranchType B, Transition TR>
   class ConsumesCollectorAdaptor {
   public:
     template <typename TYPE>
     EDGetTokenT<TYPE> consumes() {
-      return m_consumer.template consumes<TYPE, B>(m_tag);
+      return m_consumer.template consumes<TYPE, B, TR>(m_tag);
     }
 
   private:
