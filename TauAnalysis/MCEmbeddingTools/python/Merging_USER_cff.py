@@ -50,7 +50,7 @@ slimmedPatTrigger.triggerResults = cms.InputTag("TriggerResults::SIMembeddingHLT
 tau_embedding_cosmicsVetoTracksRaw_merger = cms.EDProducer("TrackColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("cosmicsVetoTracksRaw", "", "SIMembedding"),
-        cms.InputTag("cosmicsVetoTracksRaw", "", "LHEembeddingCLEAN")
+        cms.InputTag("cosmicsVetoTracksRaw", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(cosmicsVetoTracksRaw, tau_embedding_cosmicsVetoTracksRaw_merger)
@@ -59,7 +59,7 @@ tau_embedding_merging.toReplaceWith(cosmicsVetoTracksRaw, tau_embedding_cosmicsV
 tau_embedding_lowPtGsfEleGsfTracks_merger = cms.EDProducer("GsfTrackColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("lowPtGsfEleGsfTracks", "", "SIMembedding"),
-        cms.InputTag("lowPtGsfEleGsfTracks", "", "LHEembeddingCLEAN")
+        cms.InputTag("lowPtGsfEleGsfTracks", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(lowPtGsfEleGsfTracks, tau_embedding_lowPtGsfEleGsfTracks_merger)
@@ -68,7 +68,7 @@ tau_embedding_merging.toReplaceWith(lowPtGsfEleGsfTracks, tau_embedding_lowPtGsf
 tau_embedding_displacedTracks_merger = cms.EDProducer("TrackColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("displacedTracks", "", "SIMembedding"),
-        cms.InputTag("displacedTracks", "", "LHEembeddingCLEAN")
+        cms.InputTag("displacedTracks", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(displacedTracks, tau_embedding_displacedTracks_merger)
@@ -77,21 +77,21 @@ tau_embedding_merging.toReplaceWith(displacedTracks, tau_embedding_displacedTrac
 tau_embedding_particleFlowTmp_merger = cms.EDProducer("PFColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("particleFlowTmp", "", "SIMembedding"),
-        cms.InputTag("particleFlowTmp", "", "LHEembeddingCLEAN"),
+        cms.InputTag("particleFlowTmp", "", "CLEAN"),
         cms.InputTag("particleFlowTmp", "CleanedHF", "SIMembedding"),
-        cms.InputTag("particleFlowTmp", "CleanedHF", "LHEembeddingCLEAN"),
+        cms.InputTag("particleFlowTmp", "CleanedHF", "CLEAN"),
         cms.InputTag("particleFlowTmp", "CleanedCosmicsMuons", "SIMembedding"),
-        cms.InputTag("particleFlowTmp", "CleanedCosmicsMuons", "LHEembeddingCLEAN"),
+        cms.InputTag("particleFlowTmp", "CleanedCosmicsMuons", "CLEAN"),
         cms.InputTag("particleFlowTmp", "CleanedTrackerAndGlobalMuons", "SIMembedding"),
-        cms.InputTag("particleFlowTmp", "CleanedTrackerAndGlobalMuons", "LHEembeddingCLEAN"),
+        cms.InputTag("particleFlowTmp", "CleanedTrackerAndGlobalMuons", "CLEAN"),
         cms.InputTag("particleFlowTmp", "CleanedFakeMuons", "SIMembedding"),
-        cms.InputTag("particleFlowTmp", "CleanedFakeMuons", "LHEembeddingCLEAN"),
+        cms.InputTag("particleFlowTmp", "CleanedFakeMuons", "CLEAN"),
         cms.InputTag("particleFlowTmp", "CleanedPunchThroughMuons", "SIMembedding"),
-        cms.InputTag("particleFlowTmp", "CleanedPunchThroughMuons", "LHEembeddingCLEAN"),
+        cms.InputTag("particleFlowTmp", "CleanedPunchThroughMuons", "CLEAN"),
         cms.InputTag("particleFlowTmp", "CleanedPunchThroughNeutralHadrons", "SIMembedding"),
-        cms.InputTag("particleFlowTmp", "CleanedPunchThroughNeutralHadrons", "LHEembeddingCLEAN"),
+        cms.InputTag("particleFlowTmp", "CleanedPunchThroughNeutralHadrons", "CLEAN"),
         cms.InputTag("particleFlowTmp", "AddedMuonsAndHadrons", "SIMembedding"),
-        cms.InputTag("particleFlowTmp", "AddedMuonsAndHadrons", "LHEembeddingCLEAN")
+        cms.InputTag("particleFlowTmp", "AddedMuonsAndHadrons", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(particleFlowTmp, tau_embedding_particleFlowTmp_merger)
@@ -100,7 +100,7 @@ tau_embedding_merging.toReplaceWith(particleFlowTmp, tau_embedding_particleFlowT
 tau_embedding_ecalPreshowerRecHit_merger = cms.EDProducer("EcalRecHitColMerger",
     mergeCollections=cms.VInputTag(
         cms.InputTag("ecalPreshowerRecHit", "EcalRecHitsES", "SIMembedding"),
-        cms.InputTag("ecalPreshowerRecHit", "EcalRecHitsES", "LHEembeddingCLEAN"),
+        cms.InputTag("ecalPreshowerRecHit", "EcalRecHitsES", "CLEAN"),
     )
 )
 tau_embedding_merging.toReplaceWith(ecalPreshowerRecHit, tau_embedding_ecalPreshowerRecHit_merger)
@@ -109,7 +109,7 @@ tau_embedding_merging.toReplaceWith(ecalPreshowerRecHit, tau_embedding_ecalPresh
 tau_embedding_horeco_merger = cms.EDProducer("HORecHitColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("horeco", "", "SIMembedding"),
-        cms.InputTag("horeco", "", "LHEembeddingCLEAN")
+        cms.InputTag("horeco", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(horeco, tau_embedding_horeco_merger)
@@ -118,7 +118,7 @@ tau_embedding_merging.toReplaceWith(horeco, tau_embedding_horeco_merger)
 tau_embedding_hfreco_merger = cms.EDProducer("HFRecHitColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("hfreco", "", "SIMembedding"),
-        cms.InputTag("hfreco", "", "LHEembeddingCLEAN")
+        cms.InputTag("hfreco", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(hfreco, tau_embedding_hfreco_merger)
@@ -127,7 +127,7 @@ tau_embedding_merging.toReplaceWith(hfreco, tau_embedding_hfreco_merger)
 tau_embedding_generalTracks_merger = cms.EDProducer("TrackColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("generalTracks", "", "SIMembedding"),
-        cms.InputTag("generalTracks", "", "LHEembeddingCLEAN")
+        cms.InputTag("generalTracks", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(generalTracks, tau_embedding_generalTracks_merger)
@@ -136,7 +136,7 @@ tau_embedding_merging.toReplaceWith(generalTracks, tau_embedding_generalTracks_m
 tau_embedding_electronGsfTracks_merger = cms.EDProducer("GsfTrackColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("electronGsfTracks", "", "SIMembedding"),
-        cms.InputTag("electronGsfTracks", "", "LHEembeddingCLEAN")
+        cms.InputTag("electronGsfTracks", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(electronGsfTracks, tau_embedding_electronGsfTracks_merger)
@@ -145,7 +145,7 @@ tau_embedding_merging.toReplaceWith(electronGsfTracks, tau_embedding_electronGsf
 tau_embedding_allConversions_merger = cms.EDProducer("ConversionColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("allConversions", "", "SIMembedding"),
-        cms.InputTag("allConversions", "", "LHEembeddingCLEAN")
+        cms.InputTag("allConversions", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(allConversions, tau_embedding_allConversions_merger)
@@ -154,7 +154,7 @@ tau_embedding_merging.toReplaceWith(allConversions, tau_embedding_allConversions
 tau_embedding_ckfOutInTracksFromConversions_merger = cms.EDProducer("TrackColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("ckfOutInTracksFromConversions", "", "SIMembedding"),
-        cms.InputTag("ckfOutInTracksFromConversions", "", "LHEembeddingCLEAN")
+        cms.InputTag("ckfOutInTracksFromConversions", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(ckfOutInTracksFromConversions, tau_embedding_ckfOutInTracksFromConversions_merger)
@@ -163,7 +163,7 @@ tau_embedding_merging.toReplaceWith(ckfOutInTracksFromConversions, tau_embedding
 tau_embedding_conversions_merger = cms.EDProducer("ConversionColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("conversions", "", "SIMembedding"),
-        cms.InputTag("conversions", "", "LHEembeddingCLEAN")
+        cms.InputTag("conversions", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(conversions, tau_embedding_conversions_merger)
@@ -172,7 +172,7 @@ tau_embedding_merging.toReplaceWith(conversions, tau_embedding_conversions_merge
 tau_embedding_muons1stStep_merger = cms.EDProducer("MuonColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("muons1stStep", "", "SIMembedding"),
-        cms.InputTag("muons1stStep", "", "LHEembeddingCLEAN")
+        cms.InputTag("muons1stStep", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(muons1stStep, tau_embedding_muons1stStep_merger)
@@ -181,7 +181,7 @@ tau_embedding_merging.toReplaceWith(muons1stStep, tau_embedding_muons1stStep_mer
 tau_embedding_displacedMuons1stStep_merger = cms.EDProducer("MuonColMerger",
     mergeCollections = cms.VInputTag(
         cms.InputTag("displacedMuons1stStep", "", "SIMembedding"),
-        cms.InputTag("displacedMuons1stStep", "", "LHEembeddingCLEAN")
+        cms.InputTag("displacedMuons1stStep", "", "CLEAN")
     )
 )
 tau_embedding_merging.toReplaceWith(displacedMuons1stStep, tau_embedding_displacedMuons1stStep_merger)
@@ -191,9 +191,9 @@ tau_embedding_ecalRecHit_merger = cms.EDProducer(
     "EcalRecHitColMerger",
     mergeCollections=cms.VInputTag(
         cms.InputTag("ecalRecHit", "EcalRecHitsEB", "SIMembedding"),
-        cms.InputTag("ecalRecHit", "EcalRecHitsEB", "LHEembeddingCLEAN"),
+        cms.InputTag("ecalRecHit", "EcalRecHitsEB", "CLEAN"),
         cms.InputTag("ecalRecHit", "EcalRecHitsEE", "SIMembedding"),
-        cms.InputTag("ecalRecHit", "EcalRecHitsEE", "LHEembeddingCLEAN"),
+        cms.InputTag("ecalRecHit", "EcalRecHitsEE", "CLEAN"),
     ),
 )
 tau_embedding_merging.toReplaceWith(ecalRecHit, tau_embedding_ecalRecHit_merger)
@@ -204,7 +204,7 @@ tau_embedding_ecalDigis_merger = cms.EDProducer(
     "EcalSrFlagColMerger",
     mergeCollections=cms.VInputTag(
         cms.InputTag("ecalDigis", "", "SIMembedding"),
-        cms.InputTag("ecalDigis", "", "LHEembeddingCLEAN"),
+        cms.InputTag("ecalDigis", "", "CLEAN"),
     ),
 )
 tau_embedding_merging.toReplaceWith(ecalDigis, tau_embedding_ecalDigis_merger)
@@ -214,7 +214,7 @@ tau_embedding_hcalDigis_merger = cms.EDProducer(
     "HcalDigiColMerger",
     mergeCollections=cms.VInputTag(
         cms.InputTag("hcalDigis", "", "SIMembedding"),
-        cms.InputTag("hcalDigis", "", "LHEembeddingCLEAN"),
+        cms.InputTag("hcalDigis", "", "CLEAN"),
     ),
 )
 tau_embedding_merging.toReplaceWith(hcalDigis, tau_embedding_hcalDigis_merger)
@@ -223,7 +223,7 @@ tau_embedding_merging.toReplaceWith(hcalDigis, tau_embedding_hcalDigis_merger)
 tau_embedding_hbhereco_merger = cms.EDProducer("HBHERecHitColMerger",
     mergeCollections=cms.VInputTag(
         cms.InputTag("hbhereco", "", "SIMembedding"),
-        cms.InputTag("hbhereco", "", "LHEembeddingCLEAN"),
+        cms.InputTag("hbhereco", "", "CLEAN"),
     )
 )
 tau_embedding_merging.toReplaceWith(hbhereco, tau_embedding_hbhereco_merger)
