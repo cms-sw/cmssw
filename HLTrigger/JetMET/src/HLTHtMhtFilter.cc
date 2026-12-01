@@ -98,7 +98,7 @@ bool HLTHtMhtFilter::hltFilter(edm::Event& iEvent,
     bool const passMht = mht > minMht_[i];
     bool const passHt = !useHt_ || ht > minHt_[i];
     accept = accept || (passMht && passHt);
-	
+
     // In principle we could break if accepted, but in order to save
     // for offline analysis all possible decisions we keep looping here
     // in term of timing this will not matter much; typically 1 or 2 cut-sets
