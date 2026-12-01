@@ -87,6 +87,19 @@ from Configuration.ProcessModifiers.vertex4DTrackSelMVA_cff import vertex4DTrack
 vertex4DTrackSelMVA.toModify(unsortedOfflinePrimaryVertices4D, useMVACut = True)
 vertex4DTrackSelMVA.toModify(unsortedOfflinePrimaryVertices4DwithPID, useMVACut = True)
 
+from Configuration.ProcessModifiers.vertexInBlocksAlpaka_cff import vertexInBlocksAlpaka
+from RecoVertex.PrimaryVertexProducer.OfflinePrimaryVerticesAlpaka_cfi import pvTracksSoA, pvBeamSpotSoA, pvVertexSoA, pvVertexSoAWithBS, unsortedOfflinePrimaryVerticesFromSoA, unsortedOfflinePrimaryVerticesFromSoAWithBS
+
+_alpakaVertexTask = cms.Task(pvTracksSoA, pvBeamSpotSoA, pvVertexSoA, pvVertexSoAWithBS, unsortedOfflinePrimaryVerticesFromSoAWithBS)
+
+vertexInBlocksAlpaka.toReplaceWith(unsortedOfflinePrimaryVertices, unsortedOfflinePrimaryVerticesFromSoA.clone())
+vertexInBlocksAlpaka.toModify(offlinePrimaryVerticesWithBS, vertices = "unsortedOfflinePrimaryVerticesFromSoAWithBS")
+
+# the vertex tasks above are replaced by the timing eras: add the Alpaka modules to each of them
+vertexInBlocksAlpaka.toReplaceWith(vertexrecoTask, cms.Task(vertexrecoTask.copy(), _alpakaVertexTask))
+(vertexInBlocksAlpaka & phase2_timing).toReplaceWith(vertexrecoTask, cms.Task(_phase2_tktiming_vertexrecoTask.copy(), _alpakaVertexTask))
+(vertexInBlocksAlpaka & phase2_timing_layer).toReplaceWith(vertexrecoTask, cms.Task(_phase2_tktiming_layer_vertexrecoTask.copy(), _alpakaVertexTask))
+
 ##
 ## Modify for the tau embedding methods reco sim step
 ##
