@@ -68,9 +68,8 @@ private:
 MuMuForEmbeddingSelector::MuMuForEmbeddingSelector(const edm::ParameterSet &iConfig)
     : ZmumuCandidates_(consumes<edm::View<reco::CompositeCandidate>>(
           iConfig.getParameter<edm::InputTag>("ZmumuCandidatesCollection"))) {
-  produces<edm::RefVector<pat::MuonCollection>>();
-  // Keep references to the selected PAT muons. The source collection must be
-  // retained through merging for the NanoAOD table to dereference these refs.
+  produces<pat::MuonCollection>();
+  // Copies of the two selected PAT muons (self-contained, no refs to other collections).
   produces<float>("initialMETEt");
   produces<float>("initialMETphi");
   produces<float>("initialPuppiMETEt");
@@ -110,10 +109,12 @@ void MuMuForEmbeddingSelector::produce(edm::Event &iEvent, const edm::EventSetup
   const auto &daughter0 = chosenZCand->daughter(0)->masterClone().castTo<pat::MuonRef>();
   const auto &daughter1 = chosenZCand->daughter(1)->masterClone().castTo<pat::MuonRef>();
 
-  std::unique_ptr<edm::RefVector<pat::MuonCollection>> prod(new edm::RefVector<pat::MuonCollection>());
+  // Store copies of the two selected muons instead of references, so that the
+  // product stays valid even if the original muon collection is dropped later on in the merging step.
+  auto prod = std::make_unique<pat::MuonCollection>();
   prod->reserve(2);
-  prod->push_back(daughter0);
-  prod->push_back(daughter1);
+  prod->push_back(*daughter0);
+  prod->push_back(*daughter1);
   iEvent.put(std::move(prod));
 
   iEvent.put(std::make_unique<float>(met->at(0).et()), "initialMETEt");
