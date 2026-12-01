@@ -1,4 +1,3 @@
-#include <array>
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
@@ -13,8 +12,8 @@
 #include "HeterogeneousCore/AlpakaCore/interface/alpaka/global/EDProducer.h"
 #include "HeterogeneousCore/AlpakaCore/interface/alpaka/MakerMacros.h"
 
-#include "CondFormats/DataRecord/interface/EcalLiteDTUPedestalsSoARcd.h"
-#include "CondFormats/EcalObjects/interface/alpaka/EcalLiteDTUPedestalsDevice.h"
+#include "CondFormats/DataRecord/interface/EcalBCPZeroSuppressionThresholdsRcd.h"
+#include "CondFormats/EcalObjects/interface/alpaka/EcalBCPZeroSuppressionThresholdsDevice.h"
 
 #include "DataFormats/EcalDigi/interface/EcalDataFrame_Ph2.h"
 #include "DataFormats/EcalDigi/interface/EcalConstants.h"
@@ -39,7 +38,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     const device::EDPutToken<Product> suppressedDigisToken_;
 
     // conditions tokens
-    const device::ESGetToken<EcalLiteDTUPedestalsDevice, EcalLiteDTUPedestalsSoARcd> pedestalsToken_;
+    const device::ESGetToken<EcalBCPZeroSuppressionThresholdsDevice, EcalBCPZeroSuppressionThresholdsRcd> zsThrToken_;
   };
 
   // constructor with initialisation of elements
@@ -48,7 +47,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         inDigisToken_{consumes(ps.getParameter<edm::InputTag>("digis"))},
         outDigisToken_{produces(ps.getParameter<std::string>("outDigisLabel"))},
         suppressedDigisToken_{produces(ps.getParameter<std::string>("suppressedDigisLabel"))},
-        pedestalsToken_{esConsumes()} {}
+        zsThrToken_{esConsumes()} {}
 
   void EcalPhase2ZeroSuppressionProducer::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {
     edm::ParameterSetDescription desc;
@@ -82,10 +81,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     //do not run the algo if there are no digis
     if (size > 0) {
       // conditions
-      auto const &pedestalsDev = setup.getData(pedestalsToken_);
+      auto const &zsThrDev = setup.getData(zsThrToken_);
 
       //launch the asynchronous work
-      ecal::zeroSuppressor(inDigis, outDigis, suppressedDigis, pedestalsDev, queue);
+      ecal::zeroSuppressor(inDigis, outDigis, suppressedDigis, zsThrDev, queue);
     }
     //put the output collection into the event
     event.emplace(outDigisToken_, std::move(outDigis));

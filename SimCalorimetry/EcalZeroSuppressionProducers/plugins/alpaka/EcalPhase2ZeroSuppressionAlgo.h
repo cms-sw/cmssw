@@ -1,7 +1,7 @@
 #ifndef SimCalorimetry_EcalZeroSuppressionProducers_plugins_alpaka_EcalPhase2ZeroSuppressionAlgo_h
 #define SimCalorimetry_EcalZeroSuppressionProducers_plugins_alpaka_EcalPhase2ZeroSuppressionAlgo_h
 
-#include "CondFormats/EcalObjects/interface/alpaka/EcalLiteDTUPedestalsDevice.h"
+#include "CondFormats/EcalObjects/interface/alpaka/EcalBCPZeroSuppressionThresholdsDevice.h"
 #include "DataFormats/EcalDigi/interface/alpaka/EcalDigiPhase2DeviceCollection.h"
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
@@ -9,7 +9,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
   void zeroSuppressor(EcalDigiPhase2DeviceCollection const &inDigis,
                       EcalDigiPhase2DeviceCollection &outDigis,
                       EcalDigiPhase2DeviceCollection &suppressedDigis,
-                      EcalLiteDTUPedestalsDevice const &pedestalsDev,
+                      EcalBCPZeroSuppressionThresholdsDevice const &zsThrDev,
                       Queue &queue);
 
 }  //namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal

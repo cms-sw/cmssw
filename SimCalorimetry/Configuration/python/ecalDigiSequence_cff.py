@@ -27,10 +27,11 @@ phase2_common.toReplaceWith(ecalDigiTask,_phase2_ecalDigiTask)
 from Configuration.StandardSequences.Accelerators_cff import *
 
 # ECAL Lite-DTU portable pedestals producer ES module
-from SimCalorimetry.EcalZeroSuppressionProducers.ecalLiteDTUPedestalsSoAESProducer_cfi import ecalLiteDTUPedestalsSoAESProducer
+from SimCalorimetry.EcalZeroSuppressionProducers.ecalBCPZeroSuppressionThresholdsESProducer_cfi import ecalBCPZeroSuppressionThresholdsESProducer as _ecalBCPZeroSuppressionThresholdsESProducer
+ecalZSThresholdsESProducerPortable = _ecalBCPZeroSuppressionThresholdsESProducer.clone()
 # Always enclose in a Task to prevent the construction of the
 # ESProducer in the default configuration
-ecalLiteDTUPortablePedestals = cms.Task(ecalLiteDTUPedestalsSoAESProducer)
+ecalZSThresholdsPortable = cms.Task(ecalZSThresholdsESProducerPortable)
 
 # ECAL Phase 2 Digis Producer running on the accelerator
 from RecoLocalCalo.EcalRecProducers.ecalPhase2DigiToPortableProducer_cfi import ecalPhase2DigiToPortableProducer as _ecalPhase2DigiToPortableProducer
@@ -38,30 +39,30 @@ simEcalUnsuppressedDigisSoA = _ecalPhase2DigiToPortableProducer.clone()
 
 # ECAL Phase 2 ZS module
 from SimCalorimetry.EcalZeroSuppressionProducers.ecalPhase2ZeroSuppressionProducer_cfi import ecalPhase2ZeroSuppressionProducer as _ecalPhase2ZeroSuppressionProducer
-simEcalDigisPhase2SoA = _ecalPhase2ZeroSuppressionProducer.clone(
+simEcalDigisSoA = _ecalPhase2ZeroSuppressionProducer.clone(
     digis = 'simEcalUnsuppressedDigisSoA:ebDigis'
 )
 
 # ECAL Phase 2 SoA digis to digis conversion module
 from EventFilter.EcalRawToDigi.ecalDigisPhase2FromPortableProducer_cfi import ecalDigisPhase2FromPortableProducer as _ecalDigisPhase2FromPortableProducer
-simEcalDigisPhase2 = _ecalDigisPhase2FromPortableProducer.clone(
-    digisIn = 'simEcalDigisPhase2SoA:ebDigis'
+simEcalDigis = _ecalDigisPhase2FromPortableProducer.clone(
+    digisIn = 'simEcalDigisSoA:ebDigis'
 )
-simEcalDigisPhase2Suppressed = _ecalDigisPhase2FromPortableProducer.clone(
-    digisIn = 'simEcalDigisPhase2SoA:suppressedEbDigis',
+simEcalDigisSuppressed = _ecalDigisPhase2FromPortableProducer.clone(
+    digisIn = 'simEcalDigisSoA:suppressedEbDigis',
     digisOutLabel = 'suppressedEbDigis'
 )
 
 ecalPhase2ZeroSuppressionTask = cms.Task(
     # conditions
-    ecalLiteDTUPortablePedestals,
+    ecalZSThresholdsPortable,
     # convert phase2 digis to Portable Collection
     simEcalUnsuppressedDigisSoA,
     # run the zero suppression
-    simEcalDigisPhase2SoA,
+    simEcalDigisSoA,
     # Convert the zero suppressed SoA digis to Phase 2 digis
-    simEcalDigisPhase2,
-    simEcalDigisPhase2Suppressed
+    simEcalDigis,
+    simEcalDigisSuppressed
 )
 
 from Configuration.Eras.Modifier_phase2_ecal_devel_cff import phase2_ecal_devel

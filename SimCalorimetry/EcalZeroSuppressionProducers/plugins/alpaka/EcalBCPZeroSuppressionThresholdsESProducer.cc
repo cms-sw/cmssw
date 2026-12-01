@@ -3,9 +3,9 @@
 #include "CondFormats/DataRecord/interface/EcalLiteDTUPedestalsRcd.h"
 #include "CondFormats/EcalObjects/interface/EcalLiteDTUPedestals.h"
 
-#include "CondFormats/EcalObjects/interface/alpaka/EcalLiteDTUPedestalsDevice.h"
-#include "CondFormats/EcalObjects/interface/EcalLiteDTUPedestalsSoA.h"
-#include "CondFormats/DataRecord/interface/EcalLiteDTUPedestalsSoARcd.h"
+#include "CondFormats/EcalObjects/interface/alpaka/EcalBCPZeroSuppressionThresholdsDevice.h"
+#include "CondFormats/EcalObjects/interface/EcalBCPZeroSuppressionThresholdsSoA.h"
+#include "CondFormats/DataRecord/interface/EcalBCPZeroSuppressionThresholdsRcd.h"
 
 #include "DataFormats/EcalDigi/interface/EcalConstants.h"
 
@@ -16,47 +16,45 @@
 #include "HeterogeneousCore/AlpakaInterface/interface/host.h"
 #include "HeterogeneousCore/AlpakaInterface/interface/memory.h"
 
+#include <optional>
+
 namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
-  class EcalLiteDTUPedestalsSoAESProducer : public ESProducer {
+  class EcalBCPZeroSuppressionThresholdsESProducer : public ESProducer {
   public:
-    EcalLiteDTUPedestalsSoAESProducer(edm::ParameterSet const& iConfig) : ESProducer(iConfig) {
+    EcalBCPZeroSuppressionThresholdsESProducer(edm::ParameterSet const& iConfig) : ESProducer(iConfig), zsThr(iConfig.getParameter<int>("zsThreshold")) {
       auto cc = setWhatProduced(this);
       pedToken_ = cc.consumes();
     }
 
     static void fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
       edm::ParameterSetDescription desc;
+      desc.add<int>("zsThreshold", -9999);
       descriptions.addWithDefaultLabel(desc);
     }
 
-    std::unique_ptr<EcalLiteDTUPedestalsHost> produce(EcalLiteDTUPedestalsSoARcd const& iRecord) {
+    std::optional<EcalBCPZeroSuppressionThresholdsHost> produce(EcalBCPZeroSuppressionThresholdsRcd const& iRecord) {
       auto const& pedData = iRecord.get(pedToken_);
-
-      const auto barrelSize = pedData.barrelItems().size();
-
-      auto product = std::make_unique<EcalLiteDTUPedestalsHost>(cms::alpakatools::host(), barrelSize);
-      auto view = product->view();
 
       // barrel conditions
       auto const& pedsEB = pedData.barrelItems();
+      auto const barrelSize = pedsEB.size();
+
+      EcalBCPZeroSuppressionThresholdsHost product(cms::alpakatools::host(), barrelSize);
+      auto view = product.view();
 
       for (unsigned int i = 0; i < barrelSize; ++i) {
-        auto vi = view[i];
-
-        vi.mean_g10() = pedsEB[i].mean(ecalPh2::gainId10);
-        vi.mean_g1() = pedsEB[i].mean(ecalPh2::gainId1);
-        vi.rms_g10() = pedsEB[i].rms(ecalPh2::gainId10);
-        vi.rms_g1() = pedsEB[i].rms(ecalPh2::gainId1);
+        view[i].zsthr_g10() = static_cast<int>(pedsEB[i].mean(ecalPh2::gainId10)) + zsThr;
       }  // end Barrel loop
 
       return product;
     }
 
   private:
+    int const zsThr;
     edm::ESGetToken<EcalLiteDTUPedestalsMap, EcalLiteDTUPedestalsRcd> pedToken_;
   };
 
 }  // namespace ALPAKA_ACCELERATOR_NAMESPACE
 
-DEFINE_FWK_EVENTSETUP_ALPAKA_MODULE(EcalLiteDTUPedestalsSoAESProducer);
+DEFINE_FWK_EVENTSETUP_ALPAKA_MODULE(EcalBCPZeroSuppressionThresholdsESProducer);

@@ -118,7 +118,7 @@ EcalDigisValidationPh2::EcalDigisValidationPh2(const edm::ParameterSet& ps)
 
 void EcalDigisValidationPh2::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
-  desc.add<edm::InputTag>("digiCollection", edm::InputTag("simEcalDigisPhase2:ebDigis"));
+  desc.add<edm::InputTag>("digiCollection", edm::InputTag("simEcalDigis:ebDigis"));
   desc.add<std::string>("moduleLabelMC", std::string("generatorSmeared"));
   desc.add<std::string>("moduleLabelG4", std::string("g4SimHits"));
   desc.add<std::string>("taskName", std::string("EcalDigiTask"));

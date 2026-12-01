@@ -25,11 +25,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
                                   EcalDigiPhase2DeviceCollection::ConstView inDigis,
                                   EcalDigiPhase2DeviceCollection::View outDigis,
                                   EcalDigiPhase2DeviceCollection::View suppressedDigis,
-                                  EcalLiteDTUPedestalsDevice::ConstView pedestalsDev) const {
+                                  EcalBCPZeroSuppressionThresholdsDevice::ConstView zsThrDev) const {
       constexpr int nsamples = ecalPh2::sampleSize;
       auto const nchannels = inDigis.size();
-
-      int const zsThr = 0;
 
       auto* outDigiCtr = &outDigis.size();
       auto* suppressedDigiCtr = &suppressedDigis.size();
@@ -42,7 +40,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
         auto const did = DetId{digiDid[tx]};
         auto const hashedId = ecal::simulation::hashedIndexEB(did.rawId());
 
-        auto const pedestal = static_cast<int>(pedestalsDev.mean_g10()[hashedId]);
+        int const zsThr = zsThrDev.zsthr_g10()[hashedId];
 
         bool pass = false;
         for (int s = 0; s < nsamples; ++s) {
@@ -54,7 +52,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
           }
 
           // need to consider only gain 10 case here
-          auto const trace = std::max(0, static_cast<int>(ecalLiteDTU::adc(sample)) - pedestal);
+          auto const trace = std::max(0, static_cast<int>(ecalLiteDTU::adc(sample)));
           if (trace >= zsThr) {
             pass = true;
             break;
@@ -79,7 +77,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
   void zeroSuppressor(EcalDigiPhase2DeviceCollection const& inDigis,
                       EcalDigiPhase2DeviceCollection& outDigis,
                       EcalDigiPhase2DeviceCollection& suppressedDigis,
-                      EcalLiteDTUPedestalsDevice const& pedestalsDev,
+                      EcalBCPZeroSuppressionThresholdsDevice const& zsThrDev,
                       Queue& queue) {
     // use 64 items per group (arbitrary value, a reasonable starting point)
     uint32_t items = 64;
@@ -94,7 +92,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
                         inDigis.const_view(),
                         outDigis.view(),
                         suppressedDigis.view(),
-                        pedestalsDev.const_view());
+                        zsThrDev.const_view());
   }
 
 }  // namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal
