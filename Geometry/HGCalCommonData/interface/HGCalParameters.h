@@ -28,7 +28,7 @@ public:
              int32_t h4 = 0,
              int32_t h5 = 0,
              int32_t h6 = 0)
-        : type(t), sipm(s) {
+        : type(t), sipm(s), cassette(0) {
       hex[0] = h1;
       hex[1] = h2;
       hex[2] = h3;
