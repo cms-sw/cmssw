@@ -81,6 +81,7 @@
   <class name="MtdSimMergedClusterCollection"/>
   <class name="edm::Wrapper<MtdSimMergedClusterCollection>"/>
   <class name="MtdSimMergedClusterRef"/>
+  <class name="std::vector<MtdSimMergedClusterRef>"/>
   <class name="MtdSimMergedClusterRefVector"/>
   <class name="MtdSimMergedClusterRefProd"/>
   <class name="MtdSimMergedClusterContainer"/>
