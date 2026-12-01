@@ -279,7 +279,7 @@ SplitVertexResolution::SplitVertexResolution(const edm::ParameterSet& iConfig)
       triggerResultsToken_(consumes<edm::TriggerResults>(triggerResultsTag_)),
       transientTrackBuilderToken_(
           esConsumes<TransientTrackBuilder, TransientTrackRecord>(edm::ESInputTag("", "TransientTrackBuilder"))),
-      runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::Transition::BeginRun>()),
+      runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::TransitionAction::BeginRun>()),
       minVtxNdf_(iConfig.getUntrackedParameter<double>("minVertexNdf")),
       minVtxWgt_(iConfig.getUntrackedParameter<double>("minVertexMeanWeight")),
       runControl_(iConfig.getUntrackedParameter<bool>("runControl", false)),

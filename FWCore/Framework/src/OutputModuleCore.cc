@@ -176,13 +176,13 @@ namespace edm {
           break;
         }
         case InLumi: {
-          token = consumes<InLumi, Transition::EndLuminosityBlock>(
+          token = consumes<InLumi, TransitionAction::EndLuminosityBlock>(
               TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
               InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
           break;
         }
         case InRun: {
-          token = consumes<InRun, Transition::EndRun>(
+          token = consumes<InRun, TransitionAction::EndRun>(
               TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
               InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
           break;

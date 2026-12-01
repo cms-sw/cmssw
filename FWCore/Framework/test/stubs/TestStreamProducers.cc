@@ -518,7 +518,7 @@ namespace edmtest {
         : public edm::stream::EDProducer<edm::BeginProcessBlockProducer, edm::GlobalCache<TestGlobalCache>> {
     public:
       explicit TestBeginProcessBlockProducer(edm::ParameterSet const& pset, TestGlobalCache const* testGlobalCache) {
-        testGlobalCache->token_ = produces<unsigned int, edm::Transition::BeginProcessBlock>("begin");
+        testGlobalCache->token_ = produces<unsigned int, edm::TransitionAction::BeginProcessBlock>("begin");
 
         auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
         if (not tag.label().empty()) {
@@ -581,7 +581,7 @@ namespace edmtest {
         : public edm::stream::EDProducer<edm::EndProcessBlockProducer, edm::GlobalCache<TestGlobalCache>> {
     public:
       explicit TestEndProcessBlockProducer(edm::ParameterSet const& pset, TestGlobalCache const* testGlobalCache) {
-        testGlobalCache->token_ = produces<unsigned int, edm::Transition::EndProcessBlock>("end");
+        testGlobalCache->token_ = produces<unsigned int, edm::TransitionAction::EndProcessBlock>("end");
 
         auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
         if (not tag.label().empty()) {
@@ -676,7 +676,7 @@ namespace edmtest {
         trans_ = p.getParameter<int>("transitions");
         cvalue_ = p.getParameter<int>("cachevalue");
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::BeginRun>("a");
+        produces<unsigned int, edm::TransitionAction::BeginRun>("a");
       }
 
       static std::shared_ptr<bool> globalBeginRun(edm::Run const& iRun, edm::EventSetup const&, GlobalCache const*) {
@@ -741,7 +741,7 @@ namespace edmtest {
         trans_ = p.getParameter<int>("transitions");
         cvalue_ = p.getParameter<int>("cachevalue");
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::EndRun>("a");
+        produces<unsigned int, edm::TransitionAction::EndRun>("a");
       }
 
       void produce(edm::Event&, edm::EventSetup const&) override {
@@ -793,7 +793,7 @@ namespace edmtest {
         trans_ = p.getParameter<int>("transitions");
         cvalue_ = p.getParameter<int>("cachevalue");
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::BeginLuminosityBlock>("a");
+        produces<unsigned int, edm::TransitionAction::BeginLuminosityBlock>("a");
       }
 
       void produce(edm::Event&, edm::EventSetup const&) override {
@@ -861,7 +861,7 @@ namespace edmtest {
         trans_ = p.getParameter<int>("transitions");
         cvalue_ = p.getParameter<int>("cachevalue");
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::EndLuminosityBlock>("a");
+        produces<unsigned int, edm::TransitionAction::EndLuminosityBlock>("a");
       }
 
       void produce(edm::Event&, edm::EventSetup const&) override {
@@ -926,7 +926,7 @@ namespace edmtest {
       explicit TestAccumulator(edm::ParameterSet const& p, Count const* iCount) {
         iCount->m_expectedValue = p.getParameter<unsigned int>("expectedCount");
         if (iCount->m_putToken.isUninitialized()) {
-          iCount->m_putToken = produces<unsigned int, edm::Transition::EndLuminosityBlock>();
+          iCount->m_putToken = produces<unsigned int, edm::TransitionAction::EndLuminosityBlock>();
         }
       }
 

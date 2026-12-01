@@ -97,9 +97,9 @@ namespace omtf {
     theFedDataToken = consumes<FEDRawDataCollection>(pset.getParameter<edm::InputTag>("inputLabel"));
 
     if (!theSkipRpc) {
-      theRPCEMapToken = esConsumes<edm::Transition::BeginRun>();
+      theRPCEMapToken = esConsumes<edm::TransitionAction::BeginRun>();
       if (not theConfig.getParameter<bool>("useRpcConnectionFile")) {
-        theAmcMappingToken = esConsumes<edm::Transition::BeginRun>();
+        theAmcMappingToken = esConsumes<edm::TransitionAction::BeginRun>();
       }
     }
   }

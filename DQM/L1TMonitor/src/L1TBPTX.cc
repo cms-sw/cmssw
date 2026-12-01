@@ -37,9 +37,9 @@ L1TBPTX::L1TBPTX(const ParameterSet& pset) {
   m_scalersSource = consumes<Level1TriggerScalersCollection>(pset.getParameter<InputTag>("inputTagScalersResults"));
   m_l1GtDataDaqInputTag = consumes<L1GlobalTriggerReadoutRecord>(pset.getParameter<InputTag>("inputTagL1GtDataDaq"));
   m_l1GtEvmSource = consumes<L1GlobalTriggerEvmReadoutRecord>(pset.getParameter<InputTag>("inputTagtEvmSource"));
-  l1gtMenuToken_ = esConsumes<edm::Transition::BeginRun>();
-  l1GtPfAlgoToken_ = esConsumes<edm::Transition::BeginRun>();
-  l1GtPfTechToken_ = esConsumes<edm::Transition::BeginRun>();
+  l1gtMenuToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  l1GtPfAlgoToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  l1GtPfTechToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   m_verbose = pset.getUntrackedParameter<bool>("verbose", false);
   //  m_refPrescaleSet      = pset.getParameter         <int>     ("refPrescaleSet");
 

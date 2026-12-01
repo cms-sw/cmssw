@@ -197,12 +197,13 @@ CaloTowersCreator::CaloTowersCreator(const edm::ParameterSet& conf)
   tok_ecalSevAlgo_ = esConsumes<EcalSeverityLevelAlgo, EcalSeverityLevelAlgoRcd>();
 
   if (cutsFromDB) {
-    hcalCutsToken_ = esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::Transition::BeginRun>(edm::ESInputTag("", "withTopo"));
+    hcalCutsToken_ =
+        esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::TransitionAction::BeginRun>(edm::ESInputTag("", "withTopo"));
   }
 
   if (ecalRecHitThresh_) {
     ecalPFRechitThresholdsToken_ =
-        esConsumes<EcalPFRecHitThresholds, EcalPFRecHitThresholdsRcd, edm::Transition::BeginRun>();
+        esConsumes<EcalPFRecHitThresholds, EcalPFRecHitThresholdsRcd, edm::TransitionAction::BeginRun>();
   }
 
   const unsigned nLabels = ecalLabels_.size();

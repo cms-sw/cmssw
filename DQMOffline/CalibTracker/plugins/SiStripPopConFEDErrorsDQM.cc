@@ -60,7 +60,7 @@ SiStripPopConFEDErrorsHandlerFromDQM::SiStripPopConFEDErrorsHandlerFromDQM(const
     : SiStripDQMPopConSourceHandler<SiStripBadStrip>(iConfig),
       threshold_(iConfig.getUntrackedParameter<double>("Threshold", 0)),
       debug_(iConfig.getUntrackedParameter<unsigned int>("Debug", 0)),
-      fedCablingToken_(iC.esConsumes<SiStripFedCabling, SiStripFedCablingRcd, edm::Transition::BeginRun>()) {
+      fedCablingToken_(iC.esConsumes<SiStripFedCabling, SiStripFedCablingRcd, edm::TransitionAction::BeginRun>()) {
   edm::LogInfo("SiStripFEDErrorsDQM") << "[SiStripFEDErrorsDQM::SiStripFEDErrorsDQM()]";
 }
 

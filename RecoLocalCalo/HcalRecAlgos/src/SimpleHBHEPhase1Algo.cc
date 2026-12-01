@@ -31,7 +31,7 @@ SimpleHBHEPhase1Algo::SimpleHBHEPhase1Algo(const int firstSampleShift,
                                            std::unique_ptr<HcalDeterministicFit> detFit,
                                            std::unique_ptr<MahiFit> mahi,
                                            edm::ConsumesCollector iC)
-    : delayToken_(iC.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "HBHE"))),
+    : delayToken_(iC.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "HBHE"))),
       pulseCorr_(PulseContainmentFractionalError, applyFixPCC, iC),
       firstSampleShift_(firstSampleShift),
       samplesToAdd_(samplesToAdd),

@@ -16,7 +16,7 @@ ECALRecHitAnalyzer::ECALRecHitAnalyzer(const edm::ParameterSet& iConfig) {
   // Retrieve Information from the Configuration File
   EBRecHitsLabel_ = consumes<EBRecHitCollection>(iConfig.getParameter<edm::InputTag>("EBRecHitsLabel"));
   EERecHitsLabel_ = consumes<EERecHitCollection>(iConfig.getParameter<edm::InputTag>("EERecHitsLabel"));
-  caloGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+  caloGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   FolderName_ = iConfig.getUntrackedParameter<std::string>("FolderName");
   debug_ = iConfig.getParameter<bool>("Debug");
   //  EBRecHitsLabel_= consumes<EcalRecHitCollection>(edm::InputTag(EBRecHitsLabel_));

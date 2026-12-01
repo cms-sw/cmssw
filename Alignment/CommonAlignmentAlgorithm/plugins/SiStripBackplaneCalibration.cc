@@ -156,7 +156,7 @@ SiStripBackplaneCalibration::SiStripBackplaneCalibration(const edm::ParameterSet
       moduleGroupSelector_(nullptr),
       moduleGroupSelCfg_(cfg.getParameter<edm::ParameterSet>("BackplaneModuleGroups")),
       latencyToken_(iC.esConsumes()),
-      lorentzAngleToken_(iC.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", readoutModeName_))),
+      lorentzAngleToken_(iC.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", readoutModeName_))),
       magFieldToken_(iC.esConsumes()),
       backPlaneCorrToken_(iC.esConsumes(edm::ESInputTag("", readoutModeName_))) {
   // SiStripLatency::singleReadOutMode() returns

@@ -143,9 +143,9 @@ L1GtUtilsHelper::L1GtUtilsHelper(edm::ParameterSet const& pset,
   }
   if (useL1GtTriggerMenuLite && !m_l1GtTriggerMenuLiteInputTag.label().empty()) {
     m_l1GtTriggerMenuLiteTokenDuringRun =
-        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::Transition::BeginRun>(m_l1GtTriggerMenuLiteInputTag);
+        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::BeginRun>(m_l1GtTriggerMenuLiteInputTag);
     m_l1GtTriggerMenuLiteTokenDuringEvent =
-        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::Transition::Event>(m_l1GtTriggerMenuLiteInputTag);
+        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::Event>(m_l1GtTriggerMenuLiteInputTag);
   }
 
   // Do we still need to search for each InputTag?

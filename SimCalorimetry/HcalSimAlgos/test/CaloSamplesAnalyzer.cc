@@ -110,8 +110,8 @@ CaloSamplesAnalyzer::CaloSamplesAnalyzer(const edm::ParameterSet& iConfig)
       tok_sim(consumes<std::vector<PCaloHit>>(
           edm::InputTag(iConfig.getParameter<std::string>("hitsProducer"), "HcalHits"))),
       tok_calo(consumes<std::vector<CaloSamples>>(iConfig.getParameter<edm::InputTag>("CaloSamplesTag"))),
-      tokGeom_(esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginRun>()),
-      tokRecCns_(esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>()),
+      tokGeom_(esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginRun>()),
+      tokRecCns_(esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>()),
       tokDB_(esConsumes<HcalDbService, HcalDbRecord>()) {
   usesResource("TFileService");
 }

@@ -16,7 +16,7 @@ RPCMonitorLinkSynchro::RPCMonitorLinkSynchro(const edm::ParameterSet& cfg)
 {
   rpcRawSynchroProdItemTag_ =
       consumes<RPCRawSynchro::ProdItem>(cfg.getParameter<edm::InputTag>("rpcRawSynchroProdItemTag"));
-  rpcEMapToken_ = esConsumes<edm::Transition::BeginRun>();
+  rpcEMapToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 void RPCMonitorLinkSynchro::endLuminosityBlock(const edm::LuminosityBlock& ls, const edm::EventSetup& es) {

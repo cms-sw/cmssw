@@ -93,8 +93,8 @@ namespace edmtest {
     std::vector<edm::EDGetTokenT<IntProduct>> tokensEndProcessBlock3_;
     std::vector<edm::EDGetTokenT<IntProduct>> tokensEndProcessBlock4_;
 
-    edm::GetterOfProducts<IntProduct, edm::Transition::BeginProcessBlock> getterOfProductsBeginProcess_;
-    edm::GetterOfProducts<IntProduct, edm::Transition::EndProcessBlock> getterOfProductsEndProcess_;
+    edm::GetterOfProducts<IntProduct, edm::TransitionAction::BeginProcessBlock> getterOfProductsBeginProcess_;
+    edm::GetterOfProducts<IntProduct, edm::TransitionAction::EndProcessBlock> getterOfProductsEndProcess_;
 
   };  // class TestFindProduct
 
@@ -152,29 +152,34 @@ namespace edmtest {
       tokensUInt64_.push_back(consumes<UInt64Product>(tag));
     }
     for (auto const& tag : inputTagsEndLumi_) {
-      tokensEndLumi_.push_back(consumes<IntProduct, edm::InLumi, edm::Transition::EndLuminosityBlock>(tag));
+      tokensEndLumi_.push_back(consumes<IntProduct, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag));
     }
     for (auto const& tag : inputTagsEndRun_) {
-      tokensEndRun_.push_back(consumes<IntProduct, edm::InRun, edm::Transition::EndRun>(tag));
+      tokensEndRun_.push_back(consumes<IntProduct, edm::InRun, edm::TransitionAction::EndRun>(tag));
     }
     for (auto const& tag : inputTagsBeginProcessBlock_) {
-      tokensBeginProcessBlock_.push_back(consumes<IntProduct, edm::InProcess, edm::Transition::BeginProcessBlock>(tag));
+      tokensBeginProcessBlock_.push_back(
+          consumes<IntProduct, edm::InProcess, edm::TransitionAction::BeginProcessBlock>(tag));
     }
     for (auto const& tag : inputTagsInputProcessBlock_) {
       tokensInputProcessBlock_.push_back(
-          consumes<IntProduct, edm::InProcess, edm::Transition::AccessInputProcessBlock>(tag));
+          consumes<IntProduct, edm::InProcess, edm::TransitionAction::AccessInputProcessBlock>(tag));
     }
     for (auto const& tag : inputTagsEndProcessBlock_) {
-      tokensEndProcessBlock_.push_back(consumes<IntProduct, edm::InProcess, edm::Transition::EndProcessBlock>(tag));
+      tokensEndProcessBlock_.push_back(
+          consumes<IntProduct, edm::InProcess, edm::TransitionAction::EndProcessBlock>(tag));
     }
     for (auto const& tag : inputTagsEndProcessBlock2_) {
-      tokensEndProcessBlock2_.push_back(consumes<IntProduct, edm::InProcess, edm::Transition::EndProcessBlock>(tag));
+      tokensEndProcessBlock2_.push_back(
+          consumes<IntProduct, edm::InProcess, edm::TransitionAction::EndProcessBlock>(tag));
     }
     for (auto const& tag : inputTagsEndProcessBlock3_) {
-      tokensEndProcessBlock3_.push_back(consumes<IntProduct, edm::InProcess, edm::Transition::EndProcessBlock>(tag));
+      tokensEndProcessBlock3_.push_back(
+          consumes<IntProduct, edm::InProcess, edm::TransitionAction::EndProcessBlock>(tag));
     }
     for (auto const& tag : inputTagsEndProcessBlock4_) {
-      tokensEndProcessBlock4_.push_back(consumes<IntProduct, edm::InProcess, edm::Transition::EndProcessBlock>(tag));
+      tokensEndProcessBlock4_.push_back(
+          consumes<IntProduct, edm::InProcess, edm::TransitionAction::EndProcessBlock>(tag));
     }
 
     if (!tokensInputProcessBlock_.empty()) {

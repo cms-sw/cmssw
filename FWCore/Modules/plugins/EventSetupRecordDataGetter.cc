@@ -188,8 +188,8 @@ namespace edm {
       runs.reserve(r.second.size());
       lumis.reserve(r.second.size());
       for (auto const& dk : r.second) {
-        runs.push_back(esConsumes<edm::Transition::BeginRun>(r.first, dk));
-        lumis.push_back(esConsumes<edm::Transition::BeginLuminosityBlock>(r.first, dk));
+        runs.push_back(esConsumes<edm::TransitionAction::BeginRun>(r.first, dk));
+        lumis.push_back(esConsumes<edm::TransitionAction::BeginLuminosityBlock>(r.first, dk));
       }
     }
   }

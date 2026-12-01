@@ -32,7 +32,7 @@ public:
         recHitToken_(cc.consumes<EcalRecHitCollection>(iConfig.getParameter<edm::InputTag>("src"))),
         triggerTowerMap_(nullptr),
         geomToken_(cc.esConsumes()),
-        towerToken_(cc.esConsumes<edm::Transition::BeginRun>()) {
+        towerToken_(cc.esConsumes<edm::TransitionAction::BeginRun>()) {
     auto srF = iConfig.getParameter<edm::InputTag>("srFlags");
     if (not srF.label().empty())
       srFlagToken_ = cc.consumes<EBSrFlagCollection>(srF);

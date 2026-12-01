@@ -27,9 +27,9 @@ using namespace edm;
 
 SiPixelBarycenter::SiPixelBarycenter(const edm::ParameterSet& iConfig)
     : DQMEDHarvester(iConfig),
-      alignmentToken_(esConsumes<edm::Transition::EndRun>()),
-      gprToken_(esConsumes<edm::Transition::EndRun>()),
-      trackerTopologyToken_(esConsumes<edm::Transition::EndRun>()) {
+      alignmentToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      gprToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      trackerTopologyToken_(esConsumes<edm::TransitionAction::EndRun>()) {
   LogInfo("PixelDQM") << "SiPixelBarycenter::SiPixelBarycenter: Got DQM BackEnd interface" << endl;
 }
 

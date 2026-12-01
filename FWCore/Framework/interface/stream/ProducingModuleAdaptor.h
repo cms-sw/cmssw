@@ -131,8 +131,8 @@ namespace edm {
             r.setConsumer(mod);
             ESParentContext parentC(mcc);
             const EventSetup c{info,
-                               static_cast<unsigned int>(Transition::BeginRun),
-                               mod->esGetTokenIndices(Transition::BeginRun),
+                               static_cast<unsigned int>(TransitionAction::BeginRun),
+                               mod->esGetTokenIndices(TransitionAction::BeginRun),
                                parentC};
             static_assert(std::is_base_of_v<impl::WatchRuns, T>,
                           "Should be impossible to have WatchRuns ability without M deriving from WatchRuns");
@@ -146,8 +146,10 @@ namespace edm {
           Run r(info, this->moduleDescription(), mcc, true);
           r.setConsumer(mod);
           ESParentContext parentC(mcc);
-          const EventSetup c{
-              info, static_cast<unsigned int>(Transition::EndRun), mod->esGetTokenIndices(Transition::EndRun), parentC};
+          const EventSetup c{info,
+                             static_cast<unsigned int>(TransitionAction::EndRun),
+                             mod->esGetTokenIndices(TransitionAction::EndRun),
+                             parentC};
           if constexpr (T::HasAbility::kWatchRuns) {
             static_assert(std::is_base_of_v<impl::WatchRuns, T>,
                           "Should be impossible to have WatchRuns ability without M deriving from WatchRuns");
@@ -170,8 +172,8 @@ namespace edm {
             lb.setConsumer(mod);
             ESParentContext parentC(mcc);
             const EventSetup c{info,
-                               static_cast<unsigned int>(Transition::BeginLuminosityBlock),
-                               mod->esGetTokenIndices(Transition::BeginLuminosityBlock),
+                               static_cast<unsigned int>(TransitionAction::BeginLuminosityBlock),
+                               mod->esGetTokenIndices(TransitionAction::BeginLuminosityBlock),
                                parentC};
             static_assert(std::is_base_of_v<impl::WatchLuminosityBlocks, T>,
                           "Should be impossible to have WatchLuminosityBlocks ability without M deriving from "
@@ -188,8 +190,8 @@ namespace edm {
           lb.setConsumer(mod);
           ESParentContext parentC(mcc);
           const EventSetup c{info,
-                             static_cast<unsigned int>(Transition::EndLuminosityBlock),
-                             mod->esGetTokenIndices(Transition::EndLuminosityBlock),
+                             static_cast<unsigned int>(TransitionAction::EndLuminosityBlock),
+                             mod->esGetTokenIndices(TransitionAction::EndLuminosityBlock),
                              parentC};
           if constexpr (T::HasAbility::kWatchLuminosityBlocks) {
             static_assert(std::is_base_of_v<impl::WatchLuminosityBlocks, T>,
@@ -266,8 +268,8 @@ namespace edm {
           RunIndex ri = rp.index();
           ESParentContext parentC(mcc);
           const EventSetup c{info,
-                             static_cast<unsigned int>(Transition::BeginRun),
-                             this->consumer()->esGetTokenIndices(Transition::BeginRun),
+                             static_cast<unsigned int>(TransitionAction::BeginRun),
+                             this->consumer()->esGetTokenIndices(TransitionAction::BeginRun),
                              parentC};
           MyGlobalRun::beginRun(cnstR, c, m_global.get(), m_runs[ri]);
           typename T::RunContext rc(m_runs[ri].get(), m_global.get());
@@ -290,8 +292,8 @@ namespace edm {
           typename T::RunContext rc(m_runs[ri].get(), m_global.get());
           ESParentContext parentC(mcc);
           const EventSetup c{info,
-                             static_cast<unsigned int>(Transition::EndRun),
-                             this->consumer()->esGetTokenIndices(Transition::EndRun),
+                             static_cast<unsigned int>(TransitionAction::EndRun),
+                             this->consumer()->esGetTokenIndices(TransitionAction::EndRun),
                              parentC};
           MyGlobalRunSummary::globalEndRun(r, c, &rc, m_runSummaries[ri].get());
           if constexpr (T::HasAbility::kEndRunProducer) {
@@ -315,8 +317,8 @@ namespace edm {
           typename T::RunContext rc(m_runs[ri].get(), m_global.get());
           ESParentContext parentC(mcc);
           const EventSetup c{info,
-                             static_cast<unsigned int>(Transition::BeginLuminosityBlock),
-                             this->consumer()->esGetTokenIndices(Transition::BeginLuminosityBlock),
+                             static_cast<unsigned int>(TransitionAction::BeginLuminosityBlock),
+                             this->consumer()->esGetTokenIndices(TransitionAction::BeginLuminosityBlock),
                              parentC};
 
           MyGlobalLuminosityBlock::beginLuminosityBlock(cnstLb, c, &rc, m_lumis[li]);
@@ -341,8 +343,8 @@ namespace edm {
           typename T::LuminosityBlockContext lc(m_lumis[li].get(), m_runs[ri].get(), m_global.get());
           ESParentContext parentC(mcc);
           const EventSetup c{info,
-                             static_cast<unsigned int>(Transition::EndLuminosityBlock),
-                             this->consumer()->esGetTokenIndices(Transition::EndLuminosityBlock),
+                             static_cast<unsigned int>(TransitionAction::EndLuminosityBlock),
+                             this->consumer()->esGetTokenIndices(TransitionAction::EndLuminosityBlock),
                              parentC};
           MyGlobalLuminosityBlockSummary::globalEndLuminosityBlock(lb, c, &lc, m_lumiSummaries[li].get());
           if constexpr (T::HasAbility::kEndLuminosityBlockProducer) {

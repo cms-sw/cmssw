@@ -44,8 +44,8 @@ class TFile;
 SiStripTrackingRecHitsValid::SiStripTrackingRecHitsValid(const edm::ParameterSet &ps)
     : m_geomToken(esConsumes()),
       m_topoToken(esConsumes()),
-      m_topoTokenBR(esConsumes<edm::Transition::BeginRun>()),
-      m_SiStripDetCablingToken(esConsumes<edm::Transition::BeginRun>()),
+      m_topoTokenBR(esConsumes<edm::TransitionAction::BeginRun>()),
+      m_SiStripDetCablingToken(esConsumes<edm::TransitionAction::BeginRun>()),
       m_stripCPEToken(esConsumes(edm::ESInputTag("", "SimpleStripCPE"))),
       dbe_(edm::Service<DQMStore>().operator->()),
       conf_(ps),

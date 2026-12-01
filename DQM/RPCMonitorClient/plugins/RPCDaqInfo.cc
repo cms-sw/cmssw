@@ -16,7 +16,7 @@ RPCDaqInfo::RPCDaqInfo(const edm::ParameterSet& ps) {
 
   numberOfDisks_ = ps.getUntrackedParameter<int>("NumberOfEndcapDisks", 4);
 
-  runInfoToken_ = esConsumes<edm::Transition::EndLuminosityBlock>();
+  runInfoToken_ = esConsumes<edm::TransitionAction::EndLuminosityBlock>();
 
   init_ = false;
 }

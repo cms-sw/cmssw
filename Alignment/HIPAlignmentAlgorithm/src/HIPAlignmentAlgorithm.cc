@@ -40,8 +40,8 @@
 // Constructor ----------------------------------------------------------------
 HIPAlignmentAlgorithm::HIPAlignmentAlgorithm(const edm::ParameterSet& cfg, edm::ConsumesCollector& iC)
     : AlignmentAlgorithmBase(cfg, iC),
-      topoToken_(iC.esConsumes<TrackerTopology, IdealGeometryRecord, edm::Transition::EndRun>()),
-      topoToken2_(iC.esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::EndRun>()),
+      topoToken_(iC.esConsumes<TrackerTopology, IdealGeometryRecord, edm::TransitionAction::EndRun>()),
+      topoToken2_(iC.esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::EndRun>()),
       verbose(cfg.getParameter<bool>("verbosity")),
       theMonitorConfig(cfg),
       doTrackHitMonitoring(theMonitorConfig.fillTrackMonitoring || theMonitorConfig.fillTrackHitMonitoring),

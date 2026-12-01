@@ -28,7 +28,7 @@
 #include "boost/date_time/posix_time/posix_time_types.hpp"
 
 // user include files
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/SharedMemory/interface/BufferInfo.h"
 
@@ -100,7 +100,7 @@ namespace edm::shared_memory {
     }
 
     template <typename F>
-    bool doTransition(F&& iF, edm::Transition iTrans, unsigned long long iTransitionID) {
+    bool doTransition(F&& iF, edm::TransitionAction iTrans, unsigned long long iTransitionID) {
       using namespace boost::interprocess;
 
       //std::cout << id_ << " taking from lock" << std::endl;
@@ -114,7 +114,7 @@ namespace edm::shared_memory {
     }
 
     template <typename F, typename FRETRY>
-    bool doTransitionWithRetry(F&& iF, FRETRY&& iRetry, edm::Transition iTrans, unsigned long long iTransitionID) {
+    bool doTransitionWithRetry(F&& iF, FRETRY&& iRetry, edm::TransitionAction iTrans, unsigned long long iTransitionID) {
       using namespace boost::interprocess;
 
       //std::cout << id_ << " taking from lock" << std::endl;
@@ -180,7 +180,7 @@ namespace edm::shared_memory {
     std::string uniqueName(std::string iBase) const;
 
     bool wait(boost::interprocess::scoped_lock<boost::interprocess::named_mutex>& lock,
-              edm::Transition iTrans,
+              edm::TransitionAction iTrans,
               unsigned long long iTransID);
     bool wait(boost::interprocess::scoped_lock<boost::interprocess::named_mutex>& lock);
     bool continueWait(boost::interprocess::scoped_lock<boost::interprocess::named_mutex>& lock);
@@ -228,7 +228,7 @@ namespace edm::shared_memory {
     ConditionRemover cndToMainRemover_;
     boost::interprocess::named_condition cndToMain_;
 
-    edm::Transition* transitionType_;
+    edm::TransitionAction* transitionType_;
     unsigned long long* transitionID_;
     bool* stop_;
     bool* keepEvent_;

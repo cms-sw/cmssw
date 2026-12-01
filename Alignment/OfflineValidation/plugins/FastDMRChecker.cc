@@ -147,8 +147,8 @@ FastDMRChecker::FastDMRChecker(const edm::ParameterSet& iConfig)
       applyVertexCut_(iConfig.getUntrackedParameter<bool>("VertexCut", true)),
       minHitsPerModule_(iConfig.getParameter<int>("minHitsPerModule")),
       offlinePVToken_(consumes<reco::VertexCollection>(iConfig.getParameter<std::string>("VertexCollection"))),
-      trackerTopologyRunToken_{esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>()},
-      trackerGeometryToken_{esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()},
+      trackerTopologyRunToken_{esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()},
+      trackerGeometryToken_{esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()},
       trackerTopologyEventToken_{esConsumes<TrackerTopology, TrackerTopologyRcd>()} {
   usesResource(TFileService::kSharedResource);  // for thread-efficient usage of TFileService
 

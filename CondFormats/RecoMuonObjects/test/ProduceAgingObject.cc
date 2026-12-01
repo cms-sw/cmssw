@@ -77,8 +77,8 @@ private:
 //
 
 ProduceAgingObject::ProduceAgingObject(const edm::ParameterSet& iConfig)
-    : m_dtGeomToken(esConsumes<edm::Transition::BeginRun>()),
-      m_cscGeomToken(esConsumes<edm::Transition::BeginRun>()),
+    : m_dtGeomToken(esConsumes<edm::TransitionAction::BeginRun>()),
+      m_cscGeomToken(esConsumes<edm::TransitionAction::BeginRun>()),
       m_DTRegEx(iConfig.getParameter<std::vector<std::string>>("dtRegEx")),
       m_RPCRegEx(iConfig.getParameter<std::vector<std::string>>("rpcRegEx")),
       m_CSCRegEx(iConfig.getParameter<std::vector<std::string>>("cscRegEx")) {

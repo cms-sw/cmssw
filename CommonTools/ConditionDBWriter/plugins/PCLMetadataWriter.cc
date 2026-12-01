@@ -44,7 +44,7 @@ using namespace std;
 using namespace edm;
 
 PCLMetadataWriter::PCLMetadataWriter(const edm::ParameterSet &pSet)
-    : dropBoxToken_(esConsumes<DropBoxMetadata, DropBoxMetadataRcd, edm::Transition::EndRun>()) {
+    : dropBoxToken_(esConsumes<DropBoxMetadata, DropBoxMetadataRcd, edm::TransitionAction::EndRun>()) {
   readFromDB = pSet.getParameter<bool>("readFromDB");
 
   vector<ParameterSet> recordsToMap = pSet.getParameter<vector<ParameterSet>>("recordsToMap");

@@ -18,7 +18,7 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 
 #include "FWCore/Utilities/interface/ESGetToken.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "CondFormats/SiPixelObjects/interface/SiPixelFedCablingMap.h"
 #include "CondFormats/DataRecord/interface/SiPixelFedCablingMapRcd.h"
 #include "Geometry/TrackerGeometryBuilder/interface/TrackerGeometry.h"
@@ -47,7 +47,7 @@ public:
 
   GeometryInterface(const edm::ParameterSet&,
                     edm::ConsumesCollector&&,
-                    edm::Transition transition = edm::Transition::BeginRun);
+                    edm::TransitionAction transition = edm::TransitionAction::BeginRun);
 
   bool loaded() { return is_loaded; };
 

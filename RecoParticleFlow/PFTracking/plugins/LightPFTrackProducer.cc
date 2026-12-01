@@ -52,7 +52,7 @@ void LightPFTrackProducer::fillDescriptions(edm::ConfigurationDescriptions& desc
 using namespace std;
 using namespace edm;
 LightPFTrackProducer::LightPFTrackProducer(const ParameterSet& iConfig)
-    : pfTransformer_(nullptr), magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : pfTransformer_(nullptr), magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   produces<reco::PFRecTrackCollection>();
 
   std::vector<InputTag> tags = iConfig.getParameter<vector<InputTag>>("TkColList");

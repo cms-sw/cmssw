@@ -51,7 +51,7 @@ using namespace sistrip;
 //
 SiStripCommissioningSource::SiStripCommissioningSource(const edm::ParameterSet& pset)
     : dqm_(nullptr),
-      fedCablingToken_(esConsumes<edm::Transition::BeginRun>()),
+      fedCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       fecCabling_(nullptr),
       inputModuleLabel_(pset.getParameter<std::string>("InputModuleLabel")),
       inputModuleLabelAlt_(pset.existsAs<std::string>("InputModuleLabelAlt")

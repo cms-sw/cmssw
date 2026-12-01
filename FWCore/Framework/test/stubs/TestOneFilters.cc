@@ -319,7 +319,7 @@ namespace edmtest {
     public:
       explicit TestBeginProcessBlockFilter(edm::ParameterSet const& pset)
           : trans_(pset.getParameter<int>("transitions")),
-            token_(produces<unsigned int, edm::Transition::BeginProcessBlock>("begin")) {
+            token_(produces<unsigned int, edm::TransitionAction::BeginProcessBlock>("begin")) {
         produces<unsigned int>();
 
         auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
@@ -371,7 +371,7 @@ namespace edmtest {
     public:
       explicit TestEndProcessBlockFilter(edm::ParameterSet const& pset)
           : trans_(pset.getParameter<int>("transitions")),
-            token_(produces<unsigned int, edm::Transition::EndProcessBlock>("end")) {
+            token_(produces<unsigned int, edm::TransitionAction::EndProcessBlock>("end")) {
         produces<unsigned int>();
 
         auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
@@ -420,7 +420,7 @@ namespace edmtest {
     public:
       explicit BeginRunFilter(edm::ParameterSet const& p) : trans_(p.getParameter<int>("transitions")) {
         produces<int>();
-        produces<unsigned int, edm::Transition::BeginRun>("a");
+        produces<unsigned int, edm::TransitionAction::BeginRun>("a");
       }
       const unsigned int trans_;
       unsigned int m_count = 0;
@@ -455,7 +455,7 @@ namespace edmtest {
         : public edm::one::EDFilter<edm::one::WatchLuminosityBlocks, edm::BeginLuminosityBlockProducer> {
     public:
       explicit BeginLumiBlockFilter(edm::ParameterSet const& p) : trans_(p.getParameter<int>("transitions")) {
-        produces<unsigned int, edm::Transition::BeginLuminosityBlock>("a");
+        produces<unsigned int, edm::TransitionAction::BeginLuminosityBlock>("a");
       }
       const unsigned int trans_;
       unsigned int m_count = 0;
@@ -489,7 +489,7 @@ namespace edmtest {
     class EndRunFilter : public edm::one::EDFilter<edm::one::WatchRuns, edm::EndRunProducer> {
     public:
       explicit EndRunFilter(edm::ParameterSet const& p) : trans_(p.getParameter<int>("transitions")) {
-        produces<unsigned int, edm::Transition::EndRun>("a");
+        produces<unsigned int, edm::TransitionAction::EndRun>("a");
       }
       const unsigned int trans_;
       bool erp = false;
@@ -521,7 +521,7 @@ namespace edmtest {
         : public edm::one::EDFilter<edm::one::WatchLuminosityBlocks, edm::EndLuminosityBlockProducer> {
     public:
       explicit EndLumiBlockFilter(edm::ParameterSet const& p) : trans_(p.getParameter<int>("transitions")) {
-        produces<unsigned int, edm::Transition::EndLuminosityBlock>("a");
+        produces<unsigned int, edm::TransitionAction::EndLuminosityBlock>("a");
       }
       const unsigned int trans_;
       bool elbp = false;

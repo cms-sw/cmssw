@@ -67,7 +67,7 @@ ReducedESRecHitCollectionProducer::ReducedESRecHitCollectionProducer(const edm::
   InputRecHitES_ = consumes<ESRecHitCollection>(ps.getParameter<edm::InputTag>("EcalRecHitCollectionES"));
   InputSuperClusterEE_ =
       consumes<reco::SuperClusterCollection>(ps.getParameter<edm::InputTag>("EndcapSuperClusterCollection"));
-  caloGeometryToken_ = esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginRun>();
+  caloGeometryToken_ = esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginRun>();
 
   OutputLabelES_ = ps.getParameter<std::string>("OutputLabel_ES");
 

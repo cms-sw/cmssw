@@ -26,13 +26,13 @@
 #include "DataFormats/Alignment/interface/AlignmentToken.h"
 
 MillePedeDQMModule::MillePedeDQMModule(const edm::ParameterSet& config)
-    : tTopoToken_(esConsumes<edm::Transition::BeginRun>()),
-      gDetToken_(esConsumes<edm::Transition::BeginRun>()),
-      ptpToken_(esConsumes<edm::Transition::BeginRun>()),
-      ptitpToken_(esConsumes<edm::Transition::BeginRun>()),
-      aliThrToken_(esConsumes<edm::Transition::BeginRun>()),
-      siPixelQualityToken_(esConsumes<edm::Transition::BeginRun>()),
-      geomToken_(esConsumes<edm::Transition::BeginRun>()),
+    : tTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      gDetToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      ptpToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      ptitpToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      aliThrToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      siPixelQualityToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      geomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       outputFolder_(config.getParameter<std::string>("outputFolder")),
       mpReaderConfig_(config.getParameter<edm::ParameterSet>("MillePedeFileReader")),
       isHG_(mpReaderConfig_.getParameter<bool>("isHG")) {

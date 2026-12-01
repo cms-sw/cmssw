@@ -67,7 +67,7 @@ TkVoltageMapCreator::TkVoltageMapCreator(const edm::ParameterSet& iConfig)
       _lvtkmapname(iConfig.getParameter<std::string>("LVTkMapName")),
       _hvfile(iConfig.getParameter<std::string>("HVStatusFile")),
       _hvtkmapname(iConfig.getParameter<std::string>("HVTkMapName")),
-      tkDetMapToken_(esConsumes<edm::Transition::BeginRun>())
+      tkDetMapToken_(esConsumes<edm::TransitionAction::BeginRun>())
 
 {
   //now do what ever initialization is needed

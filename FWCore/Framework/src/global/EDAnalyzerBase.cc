@@ -50,8 +50,10 @@ namespace edm {
       Event e(info, moduleDescription_, mcc);
       e.setConsumer(this);
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::Event), esGetTokenIndices(Transition::Event), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::Event),
+                         esGetTokenIndices(TransitionAction::Event),
+                         parentC};
       this->analyze(e.streamID(), e, c);
       return true;
     }
@@ -95,8 +97,10 @@ namespace edm {
       r.setConsumer(this);
       Run const& cnstR = r;
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::BeginRun), esGetTokenIndices(Transition::BeginRun), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::BeginRun),
+                         esGetTokenIndices(TransitionAction::BeginRun),
+                         parentC};
       this->doBeginRun_(cnstR, c);
       this->doBeginRunSummary_(cnstR, c);
     }
@@ -106,8 +110,10 @@ namespace edm {
       r.setConsumer(this);
       Run const& cnstR = r;
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::EndRun), esGetTokenIndices(Transition::EndRun), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::EndRun),
+                         esGetTokenIndices(TransitionAction::EndRun),
+                         parentC};
       this->doEndRunSummary_(r, c);
       this->doEndRun_(cnstR, c);
     }
@@ -118,8 +124,8 @@ namespace edm {
       LuminosityBlock const& cnstLb = lb;
       ESParentContext parentC(mcc);
       const EventSetup c{info,
-                         static_cast<unsigned int>(Transition::BeginLuminosityBlock),
-                         esGetTokenIndices(Transition::BeginLuminosityBlock),
+                         static_cast<unsigned int>(TransitionAction::BeginLuminosityBlock),
+                         esGetTokenIndices(TransitionAction::BeginLuminosityBlock),
                          parentC};
       this->doBeginLuminosityBlock_(cnstLb, c);
       this->doBeginLuminosityBlockSummary_(cnstLb, c);
@@ -131,8 +137,8 @@ namespace edm {
       LuminosityBlock const& cnstLb = lb;
       ESParentContext parentC(mcc);
       const EventSetup c{info,
-                         static_cast<unsigned int>(Transition::EndLuminosityBlock),
-                         esGetTokenIndices(Transition::EndLuminosityBlock),
+                         static_cast<unsigned int>(TransitionAction::EndLuminosityBlock),
+                         esGetTokenIndices(TransitionAction::EndLuminosityBlock),
                          parentC};
       this->doEndLuminosityBlockSummary_(cnstLb, c);
       this->doEndLuminosityBlock_(cnstLb, c);
@@ -144,16 +150,20 @@ namespace edm {
       Run r(info, moduleDescription_, mcc, false);
       r.setConsumer(this);
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::BeginRun), esGetTokenIndices(Transition::BeginRun), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::BeginRun),
+                         esGetTokenIndices(TransitionAction::BeginRun),
+                         parentC};
       this->doStreamBeginRun_(id, r, c);
     }
     void EDAnalyzerBase::doStreamEndRun(StreamID id, RunTransitionInfo const& info, ModuleCallingContext const* mcc) {
       Run r(info, moduleDescription_, mcc, true);
       r.setConsumer(this);
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::EndRun), esGetTokenIndices(Transition::EndRun), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::EndRun),
+                         esGetTokenIndices(TransitionAction::EndRun),
+                         parentC};
       this->doStreamEndRun_(id, r, c);
       this->doStreamEndRunSummary_(id, r, c);
     }
@@ -164,8 +174,8 @@ namespace edm {
       lb.setConsumer(this);
       ESParentContext parentC(mcc);
       const EventSetup c{info,
-                         static_cast<unsigned int>(Transition::BeginLuminosityBlock),
-                         esGetTokenIndices(Transition::BeginLuminosityBlock),
+                         static_cast<unsigned int>(TransitionAction::BeginLuminosityBlock),
+                         esGetTokenIndices(TransitionAction::BeginLuminosityBlock),
                          parentC};
       this->doStreamBeginLuminosityBlock_(id, lb, c);
     }
@@ -177,8 +187,8 @@ namespace edm {
       lb.setConsumer(this);
       ESParentContext parentC(mcc);
       const EventSetup c{info,
-                         static_cast<unsigned int>(Transition::EndLuminosityBlock),
-                         esGetTokenIndices(Transition::EndLuminosityBlock),
+                         static_cast<unsigned int>(TransitionAction::EndLuminosityBlock),
+                         esGetTokenIndices(TransitionAction::EndLuminosityBlock),
                          parentC};
       this->doStreamEndLuminosityBlock_(id, lb, c);
       this->doStreamEndLuminosityBlockSummary_(id, lb, c);

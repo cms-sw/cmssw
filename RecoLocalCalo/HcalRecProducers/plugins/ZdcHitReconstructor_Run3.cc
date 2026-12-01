@@ -83,8 +83,8 @@ ZdcHitReconstructor_Run3::ZdcHitReconstructor_Run3(edm::ParameterSet const& conf
   reco_.initRatioSubtraction(ootpuRatioHAD_, ootpuFracHAD_, 2);
   reco_.initRatioSubtraction(ootpuRatioRPD_, ootpuFracRPD_, 4);
   // ES tokens
-  htopoToken_ = esConsumes<HcalTopology, HcalRecNumberingRecord, edm::Transition::BeginRun>();
-  paramsToken_ = esConsumes<HcalLongRecoParams, HcalLongRecoParamsRcd, edm::Transition::BeginRun>();
+  htopoToken_ = esConsumes<HcalTopology, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>();
+  paramsToken_ = esConsumes<HcalLongRecoParams, HcalLongRecoParamsRcd, edm::TransitionAction::BeginRun>();
   conditionsToken_ = esConsumes<HcalDbService, HcalDbRecord>();
   qualToken_ = esConsumes<HcalChannelQuality, HcalChannelQualityRcd>(edm::ESInputTag("", "withTopo"));
   sevToken_ = esConsumes<HcalSeverityLevelComputer, HcalSeverityLevelComputerRcd>();

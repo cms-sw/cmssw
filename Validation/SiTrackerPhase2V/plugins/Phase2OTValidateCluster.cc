@@ -115,8 +115,8 @@ Phase2OTValidateCluster::Phase2OTValidateCluster(const edm::ParameterSet& iConfi
       clustersToken_(
           consumes<Phase2TrackerCluster1DCollectionNew>(config_.getParameter<edm::InputTag>("ClusterSource"))),
       pSimHitSrc_(config_.getParameter<std::vector<edm::InputTag>>("PSimHitSource")),
-      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()),
-      topoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>()) {
+      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
+      topoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()) {
   edm::LogInfo("Phase2OTValidateCluster") << ">>> Construct Phase2OTValidateCluster ";
   for (const auto& itag : pSimHitSrc_)
     simHitTokens_.push_back(consumes<edm::PSimHitContainer>(itag));

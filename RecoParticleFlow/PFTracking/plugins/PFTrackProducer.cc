@@ -77,7 +77,7 @@ using namespace edm;
 using namespace reco;
 PFTrackProducer::PFTrackProducer(const ParameterSet& iConfig)
     : transientTrackToken_(esConsumes(edm::ESInputTag("", "TransientTrackBuilder"))),
-      magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()),
+      magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       pfTransformer_() {
   produces<reco::PFRecTrackCollection>();
 

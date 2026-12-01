@@ -10,7 +10,7 @@ SimHitsValidationHcal::SimHitsValidationHcal(const edm::ParameterSet &ps)
       verbose_(ps.getParameter<bool>("Verbose")),
       testNumber_(ps.getParameter<bool>("TestNumber")),
       tok_hits_(consumes<edm::PCaloHitContainer>(edm::InputTag(g4Label_, hcalHits_))),
-      tok_HRNDC_(esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>()) {
+      tok_HRNDC_(esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>()) {
   edm::LogVerbatim("HitsValidationHcal") << "Module Label: " << g4Label_ << "   Hits: " << hcalHits_
                                          << " TestNumbering " << testNumber_;
 }

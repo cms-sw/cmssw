@@ -54,9 +54,9 @@ RPCandIRPCDigiProducer::RPCandIRPCDigiProducer(const edm::ParameterSet& ps) {
   theRPCDigitizer = new RPCDigitizer(ps, true);
   theIRPCDigitizer = new RPCDigitizer(ps, false);
   crossingFrameToken = consumes<CrossingFrame<PSimHit>>(edm::InputTag(mix_, collection_for_XF));
-  geomToken = esConsumes<RPCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
-  noiseToken = esConsumes<RPCStripNoises, RPCStripNoisesRcd, edm::Transition::BeginRun>();
-  clsToken = esConsumes<RPCClusterSize, RPCClusterSizeRcd, edm::Transition::BeginRun>();
+  geomToken = esConsumes<RPCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
+  noiseToken = esConsumes<RPCStripNoises, RPCStripNoisesRcd, edm::TransitionAction::BeginRun>();
+  clsToken = esConsumes<RPCClusterSize, RPCClusterSizeRcd, edm::TransitionAction::BeginRun>();
 }
 
 RPCandIRPCDigiProducer::~RPCandIRPCDigiProducer() {

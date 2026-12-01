@@ -68,7 +68,7 @@ HGCalPartialIDTester::HGCalPartialIDTester(const edm::ParameterSet &iC)
       fileName_(iC.getParameter<std::string>("fileName")),
       invert_(iC.getParameter<bool>("invert")),
       debug_(iC.getParameter<bool>("debug")),
-      tok_hgcal_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tok_hgcal_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})) {
   edm::LogVerbatim("HGCGeom") << "Test DetId from position for " << nameDetector_ << " with inputs from " << fileName_
                               << " and invert set to " << invert_;

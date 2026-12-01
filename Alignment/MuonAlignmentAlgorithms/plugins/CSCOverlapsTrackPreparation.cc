@@ -95,9 +95,9 @@ private:
 //
 CSCOverlapsTrackPreparation::CSCOverlapsTrackPreparation(const edm::ParameterSet& iConfig)
     : m_src(iConfig.getParameter<edm::InputTag>("src")),
-      cscGeomToken_(esConsumes<edm::Transition::BeginRun>()),
-      magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()),
-      globalGeomToken_(esConsumes<edm::Transition::BeginRun>()),
+      cscGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      globalGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       trackToken_(consumes<reco::TrackCollection>(m_src)) {
   produces<std::vector<Trajectory>>();
   produces<TrajTrackAssociationCollection>();

@@ -80,7 +80,7 @@ private:
 
 SiPixelMonitorTrackSoA::SiPixelMonitorTrackSoA(const edm::ParameterSet& iConfig)
     : tokenSoATrack_{consumes<PixelTrackHeterogeneous>(iConfig.getParameter<edm::InputTag>("pixelTrackSrc"))},
-      geomToken_{esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()},
+      geomToken_{esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()},
       topFolderName_{iConfig.getParameter<std::string>("topFolderName")},
       qualityDefinitions_{iConfig.getParameter<std::vector<std::string>>("qualityDefinitions")},
       isPhase2_{false} {}

@@ -38,9 +38,9 @@ private:
 DEFINE_FWK_MODULE(HGCalTriggerNtupleManager);
 
 HGCalTriggerNtupleManager::HGCalTriggerNtupleManager(const edm::ParameterSet& conf)
-    : pdtToken_(esConsumes<HepPDT::ParticleDataTable, PDTRecord, edm::Transition::BeginRun>()),
-      magfieldToken_(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>()),
-      triggerGeomToken_(esConsumes<HGCalTriggerGeometryBase, CaloGeometryRecord, edm::Transition::BeginRun>()) {
+    : pdtToken_(esConsumes<HepPDT::ParticleDataTable, PDTRecord, edm::TransitionAction::BeginRun>()),
+      magfieldToken_(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>()),
+      triggerGeomToken_(esConsumes<HGCalTriggerGeometryBase, CaloGeometryRecord, edm::TransitionAction::BeginRun>()) {
   usesResource("TFileService");
   edm::Service<TFileService> file_service;
   tree_ = file_service->make<TTree>("HGCalTriggerNtuple", "HGCalTriggerNtuple");

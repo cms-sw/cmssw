@@ -110,16 +110,17 @@ HGCMissingRecHit::HGCMissingRecHit(const edm::ParameterSet &cfg)
     : geometrySource_(cfg.getParameter<std::vector<std::string>>("geometrySource")),
       detectors_(cfg.getParameter<std::vector<std::string>>("detectors")),
       ietaExcludeBH_(cfg.getParameter<std::vector<int>>("ietaExcludeBH")),
-      tok_hgcal_{
-          edm::vector_transform(geometrySource_,
-                                [this](const std::string &name) {
-                                  return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
-                                      edm::ESInputTag{"", name});
-                                })},
+      tok_hgcal_{edm::vector_transform(
+          geometrySource_,
+          [this](const std::string &name) {
+            return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+                edm::ESInputTag{"", name});
+          })},
       tok_hgcalg_{edm::vector_transform(
           geometrySource_,
           [this](const std::string &name) {
-            return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name});
+            return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+                edm::ESInputTag{"", name});
           })},
       eeSimHitSource(cfg.getParameter<edm::InputTag>("eeSimHitSource")),
       fhSimHitSource(cfg.getParameter<edm::InputTag>("fhSimHitSource")),

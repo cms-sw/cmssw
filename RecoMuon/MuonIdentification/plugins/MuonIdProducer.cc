@@ -48,7 +48,7 @@ namespace {
 }  // namespace
 
 MuonIdProducer::MuonIdProducer(const edm::ParameterSet& iConfig)
-    : geomTokenRun_(esConsumes<edm::Transition::BeginRun>()),
+    : geomTokenRun_(esConsumes<edm::TransitionAction::BeginRun>()),
       propagatorToken_(esConsumes(edm::ESInputTag("", "SteppingHelixPropagatorAny"))) {
   LogTrace("MuonIdentification") << "RecoMuon/MuonIdProducer :: Constructor called";
 

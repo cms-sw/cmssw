@@ -72,7 +72,7 @@ SiPhase2BadSensorsByHandBuilder::SiPhase2BadSensorsByHandBuilder(const edm::Para
     : ConditionDBWriter<SiPixelQuality>(iConfig),
       printdebug_(iConfig.getUntrackedParameter<bool>("printDebug")),
       tkGeom_(nullptr),
-      geomToken_(esConsumes<edm::Transition::BeginRun>()),
+      geomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       badSensorListFile_(iConfig.getParameter<std::string>("badSensorListFile")),
       targetRecord_(iConfig.getParameter<std::string>("Record")) {
   if (targetRecord_ != "SiPhase2OuterTrackerBadSensorRcd" && targetRecord_ != "SiPhase2InnerTrackerBadSensorRcd") {

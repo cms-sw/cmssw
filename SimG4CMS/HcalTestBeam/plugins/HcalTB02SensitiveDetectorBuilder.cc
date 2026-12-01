@@ -17,9 +17,9 @@
 class HcalTB02SensitiveDetectorBuilder : public SensitiveDetectorMakerBase {
 public:
   explicit HcalTB02SensitiveDetectorBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc)
-      : ebParToken_{cc.esConsumes<HcalTB02Parameters, IdealGeometryRecord, edm::Transition::BeginRun>(
+      : ebParToken_{cc.esConsumes<HcalTB02Parameters, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
             edm::ESInputTag{"", "EcalHitsEB"})},
-        hcParToken_{cc.esConsumes<HcalTB02Parameters, IdealGeometryRecord, edm::Transition::BeginRun>(
+        hcParToken_{cc.esConsumes<HcalTB02Parameters, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
             edm::ESInputTag{"", "HcalHits"})},
         ebPar_{nullptr},
         hcPar_{nullptr} {}

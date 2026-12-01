@@ -54,7 +54,7 @@ public:
   static void fillPSetDescription(edm::ParameterSetDescription& desc);
   static edm::ParameterSetDescription makePSetDescription();
 
-  template <edm::Transition tr = edm::Transition::BeginLuminosityBlock>
+  template <edm::TransitionAction tr = edm::TransitionAction::BeginLuminosityBlock>
   void setTokens(const edm::ParameterSet& iConfig, edm::ConsumesCollector cc);
 
   void setEventSetup(const edm::EventSetup& es);
@@ -79,7 +79,7 @@ private:
   edm::Handle<double> rhoHandle_;
 };
 
-template <edm::Transition esTransition>
+template <edm::TransitionAction esTransition>
 void SCEnergyCorrectorDRN::setTokens(const edm::ParameterSet& iConfig, edm::ConsumesCollector cc) {
   tokenEBRecHits_ = cc.consumes<EcalRecHitCollection>(iConfig.getParameter<edm::InputTag>("ecalRecHitsEB"));
   tokenEERecHits_ = cc.consumes<EcalRecHitCollection>(iConfig.getParameter<edm::InputTag>("ecalRecHitsEE"));

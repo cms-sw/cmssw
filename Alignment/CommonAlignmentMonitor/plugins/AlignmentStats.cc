@@ -129,8 +129,8 @@ private:
 using namespace std;
 
 AlignmentStats::AlignmentStats(const edm::ParameterSet &iConfig)
-    : esTokenTTopoER_(esConsumes<edm::Transition::EndRun>()),
-      esTokenTkGeoER_(esConsumes<edm::Transition::EndRun>()),
+    : esTokenTTopoER_(esConsumes<edm::TransitionAction::EndRun>()),
+      esTokenTkGeoER_(esConsumes<edm::TransitionAction::EndRun>()),
       src_(iConfig.getParameter<edm::InputTag>("src")),
       overlapAM_(iConfig.getParameter<edm::InputTag>("OverlapAssoMap")),
       keepTrackStats_(iConfig.getParameter<bool>("keepTrackStats")),

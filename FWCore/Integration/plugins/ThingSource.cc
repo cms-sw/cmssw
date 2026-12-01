@@ -9,10 +9,10 @@ namespace edmtest {
   ThingSource::ThingSource(edm::ParameterSet const& pset, edm::InputSourceDescription const& desc)
       : ProducerSourceBase(pset, desc, false), alg_() {
     produces<ThingCollection>();
-    produces<ThingCollection, edm::Transition::BeginLuminosityBlock>("beginLumi");
-    produces<ThingCollection, edm::Transition::BeginLuminosityBlock>("endLumi");
-    produces<ThingCollection, edm::Transition::BeginRun>("beginRun");
-    produces<ThingCollection, edm::Transition::BeginRun>("endRun");
+    produces<ThingCollection, edm::TransitionAction::BeginLuminosityBlock>("beginLumi");
+    produces<ThingCollection, edm::TransitionAction::BeginLuminosityBlock>("endLumi");
+    produces<ThingCollection, edm::TransitionAction::BeginRun>("beginRun");
+    produces<ThingCollection, edm::TransitionAction::BeginRun>("endRun");
   }
 
   // Virtual destructor needed.

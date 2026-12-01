@@ -15,7 +15,7 @@ namespace edm {
                                   WaitingTaskHolder,
                                   ServiceToken const&,
                                   RunTransitionInfo const&,
-                                  Transition) noexcept;
+                                  TransitionAction) noexcept;
     };
 
     template <>
@@ -31,7 +31,7 @@ namespace edm {
                                   WaitingTaskHolder,
                                   ServiceToken const&,
                                   RunTransitionInfo const&,
-                                  Transition) noexcept;
+                                  TransitionAction) noexcept;
     };
 
     template <>
@@ -47,7 +47,7 @@ namespace edm {
                                   WaitingTaskHolder,
                                   ServiceToken const&,
                                   LumiTransitionInfo const&,
-                                  Transition) noexcept;
+                                  TransitionAction) noexcept;
     };
 
     template <>
@@ -63,7 +63,7 @@ namespace edm {
                                   WaitingTaskHolder,
                                   ServiceToken const&,
                                   LumiTransitionInfo const&,
-                                  Transition) noexcept;
+                                  TransitionAction) noexcept;
     };
   }  // namespace workerhelper
 
@@ -171,7 +171,7 @@ namespace edm {
         WaitingTaskHolder waitingTask,
         ServiceToken const& token,
         RunTransitionInfo const& info,
-        Transition transition) noexcept {
+        TransitionAction transition) noexcept {
       worker->esPrefetchAsync(waitingTask, info.eventSetupImpl(), transition, token);
     }
 
@@ -212,7 +212,7 @@ namespace edm {
         WaitingTaskHolder waitingTask,
         ServiceToken const& token,
         RunTransitionInfo const& info,
-        Transition transition) noexcept {
+        TransitionAction transition) noexcept {
       worker->esPrefetchAsync(waitingTask, info.eventSetupImpl(), transition, token);
     }
 
@@ -249,7 +249,7 @@ namespace edm {
         WaitingTaskHolder waitingTask,
         ServiceToken const& token,
         LumiTransitionInfo const& info,
-        Transition transition) noexcept {
+        TransitionAction transition) noexcept {
       worker->esPrefetchAsync(waitingTask, info.eventSetupImpl(), transition, token);
     }
 
@@ -290,7 +290,7 @@ namespace edm {
         WaitingTaskHolder waitingTask,
         ServiceToken const& token,
         LumiTransitionInfo const& info,
-        Transition transition) noexcept {
+        TransitionAction transition) noexcept {
       worker->esPrefetchAsync(waitingTask, info.eventSetupImpl(), transition, token);
     }
   }  // namespace workerhelper
