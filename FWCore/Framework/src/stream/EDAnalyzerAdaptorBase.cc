@@ -90,9 +90,10 @@ void EDAnalyzerAdaptorBase::registerProductsAndCallbacks(EDAnalyzerAdaptorBase c
   }
 }
 
-void EDAnalyzerAdaptorBase::itemsToGet(BranchType iType, std::vector<ProductResolverIndexAndSkipBit>& iIndices) const {
+void EDAnalyzerAdaptorBase::calculateItemsToGet(BranchType iType,
+                                                std::vector<ProductResolverIndexAndSkipBit>& iIndices) const {
   assert(not m_streamModules.empty());
-  m_streamModules[0]->itemsToGet(iType, iIndices);
+  m_streamModules[0]->calculateItemsToGet(iType, iIndices);
 }
 
 std::vector<edm::ProductResolverIndexAndSkipBit> const& EDAnalyzerAdaptorBase::itemsToGetFrom(

@@ -153,10 +153,12 @@ namespace edm {
 
     ActivityRegistry* activityRegistry() { return actReg_.get(); }
 
-    virtual void itemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const = 0;
+    virtual void calculateItemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const = 0;
 
     virtual std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction) const = 0;
 
+    //Used for prefetching. The two vectors are parallel. The first vector is the list of ESResolverIndex to get.
+    // The second vector is the list of ESRecordIndex to get from.
     virtual std::vector<ESResolverIndex> const& esItemsToGetFrom(TransitionAction) const = 0;
     virtual std::vector<ESRecordIndex> const& esRecordsToGetFrom(TransitionAction) const = 0;
 
