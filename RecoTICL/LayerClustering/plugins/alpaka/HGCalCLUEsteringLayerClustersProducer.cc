@@ -19,6 +19,7 @@
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "FWCore/ParameterSet/interface/allowedValues.h"
 #include "FWCore/Utilities/interface/EDMException.h"
+#include "FWCore/Utilities/interface/ESInputTag.h"
 #include "FWCore/Utilities/interface/InputTag.h"
 #include "Geometry/Records/interface/CaloGeometryRecord.h"
 #include "HeterogeneousCore/AlpakaCore/interface/alpaka/EDPutToken.h"
@@ -43,7 +44,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           detector_(config.getParameter<std::string>("detector")),
           algo_{makeAlgo(config)} {
       if (config.getParameter<bool>("extremesFromGeometry")) {
-        geometryToken_ = esConsumes();
+        geometryToken_ = esConsumes(config.getParameter<edm::ESInputTag>("ticlGeom"));
       }
     }
 
@@ -85,6 +86,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           ->setComment(
               "Take the ranges of the coordinates from the TICLGeom cells of the component, not from the rechits of "
               "every event.");
+      desc.add<edm::ESInputTag>("ticlGeom", edm::ESInputTag("", ""))
+          ->setComment("TICL geometry, read only if extremesFromGeometry is set");
       descriptions.addWithDefaultLabel(desc);
     }
 

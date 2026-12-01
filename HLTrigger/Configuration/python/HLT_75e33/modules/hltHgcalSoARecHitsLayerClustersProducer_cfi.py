@@ -2,6 +2,7 @@ import FWCore.ParameterSet.Config as cms
 from HeterogeneousCore.AlpakaCore.functions import makeSerialClone
 
 hltHgcalSoARecHitsLayerClustersProducer = cms.EDProducer("HGCalCLUEsteringLayerClustersProducer@alpaka",
+    ticlGeom = cms.ESInputTag('', 'hlt'),
     alpaka = cms.untracked.PSet(
         backend = cms.untracked.string('')
     ),

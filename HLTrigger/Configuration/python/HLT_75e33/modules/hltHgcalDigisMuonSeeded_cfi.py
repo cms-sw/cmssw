@@ -1,6 +1,7 @@
 import FWCore.ParameterSet.Config as cms
 
 hltHgcalDigisMuonSeeded = cms.EDProducer("HLTHGCalDigisInRegionsProducer",
+    ticlGeom = cms.ESInputTag('', 'hlt'),
     etaPhiRegions = cms.VPSet(cms.PSet(
         inputColl = cms.InputTag("hltPhase2L3MuonCandidates"),
         maxDEta = cms.double(0.0),
