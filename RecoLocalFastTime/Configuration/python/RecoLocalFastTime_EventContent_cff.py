@@ -9,6 +9,8 @@ RecoLocalFastTimeAOD = cms.PSet(
 RecoLocalFastTimeRECO = cms.PSet(
     outputCommands = cms.untracked.vstring(
         'keep *_mtdRecHits_*_*',
+        'keep *_btlRecHitsAoS_*_*',
+        'keep *_etlRecHitsAoS_*_*',
         'keep *_mtdClusters_*_*',
         'keep *_mtdMergedClusters_*_*',
 

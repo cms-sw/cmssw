@@ -19,6 +19,24 @@
   <class name="edm::RefVector<FTLRecHitCollection>"/>
   <class name="edm::RefProd<FTLRecHitCollection>"/>
 
+  <class name="btlrechit::BTLRecHit" ClassVersion="3">
+    <version ClassVersion="3" checksum="281984411"/>
+  </class>
+  <class name="std::vector<btlrechit::BTLRecHit>"/>
+  <class name="BTLRecHitCollection"/>
+  <class name="edm::Wrapper<BTLRecHitCollection>"/>
+  <class name="edm::SortedCollection<btlrechit::BTLRecHit,edm::StrictWeakOrdering<btlrechit::BTLRecHit> >"/>
+  <class name="edm::Wrapper<edm::SortedCollection<btlrechit::BTLRecHit,edm::StrictWeakOrdering<btlrechit::BTLRecHit> > >"/>
+
+  <class name="etlrechit::ETLRecHit" ClassVersion="3">
+    <version ClassVersion="3" checksum="2092207503"/>
+  </class>
+  <class name="std::vector<etlrechit::ETLRecHit>"/>
+  <class name="ETLRecHitCollection"/>
+  <class name="edm::Wrapper<ETLRecHitCollection>"/>
+  <class name="edm::SortedCollection<etlrechit::ETLRecHit,edm::StrictWeakOrdering<etlrechit::ETLRecHit> >"/>
+  <class name="edm::Wrapper<edm::SortedCollection<etlrechit::ETLRecHit,edm::StrictWeakOrdering<etlrechit::ETLRecHit> > >"/>
+
   <class name="io_v1::FTLCluster" ClassVersion="3">
   <version ClassVersion="3" checksum="2743481150"/>
   </class>
