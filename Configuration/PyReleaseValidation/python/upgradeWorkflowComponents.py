@@ -3988,7 +3988,11 @@ class UpgradeWorkflow_mtdRawData(UpgradeWorkflow):
     def setup_(self, step, stepName, stepDict, k, properties):
         # packer in step2 (DIGI2RAW), unpacker and BTL SoA local reconstruction in step3 (RAW2DIGI, RECO)
         if 'DigiTrigger' in step or 'RecoGlobal' in step:
-            stepDict[stepName][k] = merge([{'--procModifiers': 'mtdRawData'}, stepDict[step][k]])
+            stepDict[stepName][k] = deepcopy(stepDict[step][k])
+            if '--procModifiers' in stepDict[stepName][k]:
+                stepDict[stepName][k]['--procModifiers'] += ',mtdRawData'
+            else:
+                stepDict[stepName][k]['--procModifiers'] = 'mtdRawData'
     def condition(self, fragment, stepList, key, hasHarvest):
         selected_fragments = ["TTbar_14TeV", "MinBias_14TeV"]
         return any(sf in fragment for sf in selected_fragments) and 'Run4' in key
