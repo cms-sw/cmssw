@@ -9,8 +9,7 @@ function die {
     exit $2
 }
 
-## This is a dataset from the CMSSW integration file catalog (IBEos) from the release validation tests (runTheMatrix.py)
-dataset="root://cmsdcache-kit-disk.gridka.de:1094//store/data/Run2024C/Muon0/RAW/v1/000/380/115/00000/0d211983-8bc1-429d-a2e0-4955b69935aa.root"
+dataset="root://eoscms.cern.ch//store/group/phys_tau/embedding_test_files/2024_C_RAW.root"
 
 echo "################ Selection ################"
 cmsDriver.py \
