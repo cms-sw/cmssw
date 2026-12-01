@@ -1,24 +1,33 @@
 <?xml version="1.0"?>
 <DDDefinition>
   <!--
-      ETL test beam 2026: three single-module planes along z.
+      ETL test beam 2027 at DESY (5 GeV electrons): three single-module planes along z, mounted on
+      aluminium cooling plates as in the ETL discs. From upstream (beam travelling along +z):
+        1) "Front" module, with its thermal pad on cooling plate A (TBplate_Z thick)
+        2) "Back" module, on the downstream side of the same cooling plate A
+        3) "Front" module, TBplane3_z - TBplane1_z downstream of module 1, on its own cooling plate B
+      i.e. the beam crosses: module 1 (electronics, sensors, base plate), plate A, module 2 (base plate,
+      sensors, electronics), then module 3 (electronics, sensors, base plate), plate B.
 
       The module is the ETL v11 one (Geometry/MTDCommonData/data/etl/v11/etl.xml): 2 half modules,
-      each with 2 LGAD sensors of 16x16 pixels (1.3 mm pitch).
-      All the planes use the "Back" flavour of the v11 module, i.e. the base plate (AlN) and the
-      LGAD sensors face -z, so that a beam travelling along +z enters from the sensor side.
+      each with 2 LGAD sensors of 16x16 pixels (1.3 mm pitch). The "Front" and "Back" flavours are the
+      v11 ones: the base plate (AlN) and the thermal pad face +z in the Front module and -z in the Back
+      module, so that in both cases they touch the cooling plate.
 
       The container volumes keep the names and the hierarchy of the ETL v11 geometry, as required by
       ETLNumberingScheme and by the MTD numbering construction:
-        EndcapTimingLayer -> DiscNTiming -> DiscSector_[Front|Back]_N -> module_ServiceHybrid3_Back
-        -> Module_Back -> Half_Module_Back -> LGAD -> LGAD_active
+        EndcapTimingLayer -> DiscNTiming -> DiscSector_[Front|Back]_N -> module_ServiceHybrid3_[Front|Back]
+        -> Module_[Front|Back] -> Half_Module_[Front|Back] -> LGAD -> LGAD_active
       Mapping of the planes:
-        plane 1 (z = TBplane1_z) : Disc1Timing / DiscSector_Front_1
-        plane 2 (z = TBplane2_z) : Disc1Timing / DiscSector_Back_1
-        plane 3 (z = TBplane3_z) : Disc2Timing / DiscSector_Front_2
-      The z positions refer to the centre of the module, in the cms:OCMS frame (the envelopes
-      defined in Geometry/MTDTBCommonData/data/etl/tb2026/cms.xml are centred in the origin and
-      allow |z| up to about 1 m).
+        plane 1 (z = TBplane1_z) : Disc1Timing / DiscSector_Front_1 / Front module
+        plane 2 (z = TBplane2_z) : Disc1Timing / DiscSector_Back_1  / Back module
+        plane 3 (z = TBplane3_z) : Disc2Timing / DiscSector_Front_2 / Front module
+      The cooling plates are placed directly in the DiscNTiming volumes (TBCoolingPlate copy 1 in
+      Disc1Timing, between the two sectors, copy 2 in Disc2Timing). To let the modules touch the plates,
+      the DiscSector and module_ServiceHybrid3 containers have no clearance along z.
+      The z positions refer to the centre of the modules, in the cms:OCMS frame (the envelopes defined in
+      Geometry/MTDTBCommonData/data/etl/etl2027_DESY/cms.xml are centred in the origin and allow |z| up to
+      about 1 m).
       All the containers are boxes filled with air.
   -->
 
@@ -28,13 +37,16 @@
 
   <ConstantsSection label="etl.xml" eval="true">
     <!-- Test beam layout -->
-    <Constant name="TBplane1_z" value="0.*mm"/>
-    <Constant name="TBplane2_z" value="200.*mm"/>
-    <Constant name="TBplane3_z" value="400.*mm"/>
+    <Constant name="TBplate_Z" value="12.*mm"/> <!-- Al cooling plate thickness -->
+    <Constant name="TBplane1_z" value="0.*mm"/> <!-- Front module on plate A -->
+    <Constant name="TBplane2_z" value="[TBplane1_z]+[Module_Z]+[TBplate_Z]"/> <!-- Back module on plate A -->
+    <Constant name="TBplane3_z" value="[TBplane1_z]+100.*mm"/> <!-- Front module on plate B -->
+    <Constant name="TBplateA_z" value="[TBplane1_z]+0.5*[Module_Z]+0.5*[TBplate_Z]"/>
+    <Constant name="TBplateB_z" value="[TBplane3_z]+0.5*[Module_Z]+0.5*[TBplate_Z]"/>
     <Constant name="TBmargin" value="1.*mm"/> <!-- clearance added at each level of the container hierarchy -->
-    <Constant name="ETLcenter_z" value="0.5*([TBplane1_z]+[TBplane3_z])"/>
     <Constant name="Disc1center_z" value="0.5*([TBplane1_z]+[TBplane2_z])"/>
-    <Constant name="Disc2center_z" value="[TBplane3_z]"/>
+    <Constant name="Disc2center_z" value="[TBplane3_z]+0.5*[TBplate_Z]"/>
+    <Constant name="ETLcenter_z" value="0.5*([TBplane1_z]+[TBplane3_z])+0.5*[TBplate_Z]"/>
 
     <!-- Module, from ETL v11 -->
     <Constant name="Module_Y" value="28.75*mm"/>
@@ -104,7 +116,7 @@
 
      <Vector name="Services_Front_Disc_1" type="numeric" nEntries="71">
       3, 7, 7, 6, 7, 6, 3, 6, 6, 6, 7, 6, 6, 7, 7, 7, 7, 7, 7, 7, 6, 6, 7, 7,
-      3, 7, 7, 3, 7, 7, 3, 7, 6, 3, 6, 6, 3, 7, 6, 3, 7, 7, 3, 6, 6, 6, 6, 6, 
+      3, 7, 7, 3, 7, 7, 3, 7, 6, 3, 6, 6, 3, 7, 6, 3, 7, 7, 3, 6, 6, 6, 6, 6,
       6, 7, 7, 6, 7, 6, 6, 3, 7, 7, 6, 7, 6, 6, 7, 7, 3, 6, 6, 3, 6, 6, 7
     </Vector>
 
@@ -146,13 +158,15 @@
   <SolidSection label="etl.xml">
     <!-- Test beam containers (half sizes) -->
     <Box name="EndcapTimingLayer" dx="0.5*[Module_X]+4*[TBmargin]" dy="[Module_Y]+4*[TBmargin]"
-         dz="0.5*([TBplane3_z]-[TBplane1_z])+0.5*[Module_Z]+4*[TBmargin]"/>
+         dz="0.5*([TBplane3_z]-[TBplane1_z])+0.5*([Module_Z]+[TBplate_Z])+4*[TBmargin]"/>
     <Box name="Disc1Timing" dx="0.5*[Module_X]+3*[TBmargin]" dy="[Module_Y]+3*[TBmargin]"
          dz="0.5*([TBplane2_z]-[TBplane1_z])+0.5*[Module_Z]+3*[TBmargin]"/>
     <Box name="Disc2Timing" dx="0.5*[Module_X]+3*[TBmargin]" dy="[Module_Y]+3*[TBmargin]"
-         dz="0.5*[Module_Z]+3*[TBmargin]"/>
-    <Box name="DiscSector" dx="0.5*[Module_X]+2*[TBmargin]" dy="[Module_Y]+2*[TBmargin]" dz="0.5*[Module_Z]+2*[TBmargin]"/>
-    <Box name="module_ServiceHybrid3" dx="0.5*[Module_X]+[TBmargin]" dy="[Module_Y]+[TBmargin]" dz="0.5*[Module_Z]+[TBmargin]"/>
+         dz="0.5*([Module_Z]+[TBplate_Z])+3*[TBmargin]"/>
+    <!-- no clearance along z, so that the modules touch the cooling plates -->
+    <Box name="DiscSector" dx="0.5*[Module_X]+2*[TBmargin]" dy="[Module_Y]+2*[TBmargin]" dz="0.5*[Module_Z]"/>
+    <Box name="module_ServiceHybrid3" dx="0.5*[Module_X]+[TBmargin]" dy="[Module_Y]+[TBmargin]" dz="0.5*[Module_Z]"/>
+    <Box name="TBCoolingPlate" dx="0.5*[Module_X]" dy="[Module_Y]" dz="0.5*[TBplate_Z]"/>
 
     <!-- Module, from ETL v11 -->
     <Box name="Half_Module" dx="0.5*[Module_X]" dy="0.5*[Module_Y]" dz="0.5*[Module_Z]"/>
@@ -199,12 +213,28 @@
       <rSolid name="etl:DiscSector"/>
       <rMaterial name="materials:Air"/>
     </LogicalPart>
+    <LogicalPart name="TBCoolingPlate" category="unspecified">
+      <rSolid name="etl:TBCoolingPlate"/>
+      <rMaterial name="materials:Aluminium"/>
+    </LogicalPart>
+    <LogicalPart name="module_ServiceHybrid3_Front" category="unspecified">
+      <rSolid name="etl:module_ServiceHybrid3"/>
+      <rMaterial name="materials:Air"/>
+    </LogicalPart>
     <LogicalPart name="module_ServiceHybrid3_Back" category="unspecified">
       <rSolid name="etl:module_ServiceHybrid3"/>
       <rMaterial name="materials:Air"/>
     </LogicalPart>
 
     <!-- Module, from ETL v11 -->
+    <LogicalPart name="Module_Front" category="unspecified">
+      <rSolid name="etl:Module"/>
+      <rMaterial name="materials:Air"/>
+    </LogicalPart>
+    <LogicalPart name="Half_Module_Front" category="unspecified">
+      <rSolid name="etl:Half_Module"/>
+      <rMaterial name="materials:Air"/>
+    </LogicalPart>
     <LogicalPart name="Module_Back" category="unspecified">
       <rSolid name="etl:Module"/>
       <rMaterial name="materials:Air"/>
@@ -293,6 +323,11 @@
       <rChild name="etl:DiscSector_Front_1"/>
       <Translation x="0.*mm" y="0.*mm" z="[TBplane1_z]-[Disc1center_z]"/>
     </PosPart>
+    <PosPart copyNumber="1"> <!-- cooling plate A, between the Front and the Back module of Disc1 -->
+      <rParent name="etl:Disc1Timing"/>
+      <rChild name="etl:TBCoolingPlate"/>
+      <Translation x="0.*mm" y="0.*mm" z="[TBplateA_z]-[Disc1center_z]"/>
+    </PosPart>
     <PosPart copyNumber="1">
       <rParent name="etl:Disc1Timing"/>
       <rChild name="etl:DiscSector_Back_1"/>
@@ -303,9 +338,14 @@
       <rChild name="etl:DiscSector_Front_2"/>
       <Translation x="0.*mm" y="0.*mm" z="[TBplane3_z]-[Disc2center_z]"/>
     </PosPart>
+    <PosPart copyNumber="2"> <!-- cooling plate B, downstream of the Front module of Disc2 -->
+      <rParent name="etl:Disc2Timing"/>
+      <rChild name="etl:TBCoolingPlate"/>
+      <Translation x="0.*mm" y="0.*mm" z="[TBplateB_z]-[Disc2center_z]"/>
+    </PosPart>
     <PosPart copyNumber="1">
       <rParent name="etl:DiscSector_Front_1"/>
-      <rChild name="etl:module_ServiceHybrid3_Back"/>
+      <rChild name="etl:module_ServiceHybrid3_Front"/>
     </PosPart>
     <PosPart copyNumber="1">
       <rParent name="etl:DiscSector_Back_1"/>
@@ -313,14 +353,119 @@
     </PosPart>
     <PosPart copyNumber="1">
       <rParent name="etl:DiscSector_Front_2"/>
-      <rChild name="etl:module_ServiceHybrid3_Back"/>
+      <rChild name="etl:module_ServiceHybrid3_Front"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:module_ServiceHybrid3_Front"/>
+      <rChild name="etl:Module_Front"/>
     </PosPart>
     <PosPart copyNumber="1">
       <rParent name="etl:module_ServiceHybrid3_Back"/>
       <rChild name="etl:Module_Back"/>
     </PosPart>
 
-    <!-- Module, from ETL v11 -->
+    <!-- Front module, from ETL v11 -->
+    <PosPart copyNumber="1">
+      <rParent name="etl:Module_Front"/>
+      <rChild name="etl:Half_Module_Front"/>
+      <Translation x="0.*mm" y="0.5*[Module_Y]" z="0.*mm"/>
+      <rRotation name="rotations:000D"/>
+    </PosPart>
+    <PosPart copyNumber="2">
+      <rParent name="etl:Module_Front"/>
+      <rChild name="etl:Half_Module_Front"/>
+      <Translation x="0.*mm" y="-0.5*[Module_Y]" z="0.*mm"/>
+      <rRotation name="rotations:R180"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:ThermalPad"/>
+      <Translation x="0.*mm" y="0.*mm" z="[ThermalPad_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:AlN_Base"/>
+      <Translation x="0.*mm" y="0.*mm" z="[AlN_Base_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:LairdFilm"/>
+      <Translation x="0.*mm" y="-1*[ETROC_translation_y]" z="[LairdFilm_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:glueLGAD"/>
+      <Translation x="-1*[LGAD_translation_x]" y="-1*[LGAD_translation_y]" z="[glueLGAD_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="2">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:glueLGAD"/>
+      <Translation x="[LGAD_translation_x]" y="-1*[LGAD_translation_y]" z="[glueLGAD_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:BumpBonds"/>
+      <Translation x="-1*[LGAD_translation_x]" y="-1*[LGAD_translation_y]" z="[bumpBonds_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="2">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:BumpBonds"/>
+      <Translation x="[LGAD_translation_x]" y="-1*[LGAD_translation_y]" z="[bumpBonds_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:ETROC"/>
+      <Translation x="-1*[ETROC_translation_x]" y="-1*[ETROC_translation_y]" z="[ETROC_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="2">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:ETROC"/>
+      <Translation x="[ETROC_translation_x]" y="-1*[ETROC_translation_y]" z="[ETROC_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:glueETROC"/>
+      <Translation x="-1*[ETROC_translation_x]" y="-1*[ETROC_translation_y]" z="[glueETROC_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="2">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:glueETROC"/>
+      <Translation x="[ETROC_translation_x]" y="-1*[ETROC_translation_y]" z="[glueETROC_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:ModulePCB"/>
+      <Translation x="0.*mm" y="0.*mm" z="[modulePCB_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:connectorsGap"/>
+      <Translation x="0.*mm" y="0." z="[connectorsGap_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:ReadoutBoard"/>
+      <Translation x="0.*mm" y="0." z="[readoutBoard_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:servicesModule"/>
+      <Translation x="0.*mm" y="0." z="[servicesModule_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="1">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:LGAD"/>
+      <rRotation name="rotations:R270"/>
+      <Translation x="-1*[LGAD_translation_x]" y="-1*[LGAD_translation_y]" z="[LGAD_translation_z]"/>
+    </PosPart>
+    <PosPart copyNumber="2">
+      <rParent name="etl:Half_Module_Front"/>
+      <rChild name="etl:LGAD"/>
+      <rRotation name="rotations:R270"/>
+      <Translation x="[LGAD_translation_x]" y="-1*[LGAD_translation_y]" z="[LGAD_translation_z]"/>
+    </PosPart>
+
+    <!-- Back module, from ETL v11 -->
     <PosPart copyNumber="1">
       <rParent name="etl:Module_Back"/>
       <rChild name="etl:Half_Module_Back"/>
@@ -420,6 +565,8 @@
       <rRotation name="etl:RPCD_plus_90CW"/>
       <Translation x="[LGAD_translation_x]" y="-1*[LGAD_translation_y]" z="-1*[LGAD_translation_z]"/>
     </PosPart>
+
+    <!-- LGAD sensor, common to both flavours -->
     <PosPart copyNumber="1">
       <rParent name="etl:LGAD"/>
       <rChild name="etl:LGAD_active"/>
