@@ -60,7 +60,10 @@ edm::InputTag const& EDConsumerBase::checkIfEmpty(edm::InputTag const& iTag) {
   return iTag;
 }
 
-unsigned int EDConsumerBase::recordConsumes(BranchType iBranch, TypeToGet const& iType, edm::InputTag const& iTag) {
+unsigned int EDConsumerBase::recordConsumes(BranchType iBranch,
+                                            Transition iTransition,
+                                            TypeToGet const& iType,
+                                            edm::InputTag const& iTag) {
   if (frozen_) {
     throwConsumesCallAfterFrozen(iType, iTag);
   }
@@ -74,9 +77,10 @@ unsigned int EDConsumerBase::recordConsumes(BranchType iBranch, TypeToGet const&
   unsigned int labelStart = m_tokenLabels.size();
   unsigned short delta1 = labelSize + 1;
   unsigned short delta2 = labelSize + 2 + productInstanceSize;
-  m_tokenInfo.emplace_back(TokenLookupInfo{iType.type(), ProductResolverIndexInvalid, skipCurrentProcess, iBranch},
-                           LabelPlacement{labelStart, delta1, delta2},
-                           iType.kind());
+  m_tokenInfo.emplace_back(
+      TokenLookupInfo{iType.type(), ProductResolverIndexInvalid, skipCurrentProcess, iBranch, iTransition},
+      LabelPlacement{labelStart, delta1, delta2},
+      iType.kind());
 
   const size_t additionalSize = skipCurrentProcess ? labelSize + productInstanceSize + 3
                                                    : labelSize + productInstanceSize + iTag.process().size() + 3;

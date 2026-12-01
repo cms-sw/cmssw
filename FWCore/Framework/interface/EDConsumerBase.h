@@ -173,14 +173,14 @@ namespace edm {
       requires(not std::is_same_v<TR, BranchType> and (BranchTypeForTransition_v<TR> == InEvent))
     EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
       TypeToGet tid = TypeToGet::make<ProductType>();
-      return EDGetTokenT<ProductType, TR>{recordConsumes(BranchTypeForTransition_v<TR>, tid, checkIfEmpty(tag))};
+      return EDGetTokenT<ProductType, TR>{recordConsumes(BranchTypeForTransition_v<TR>, TransitionAction::Event, tid, checkIfEmpty(tag))};
     }
 
     template <typename ProductType, typename TR, TransitionAction TA>
       requires(not std::is_same_v<TR, BranchType> and BranchTypeForTransition_v<TR> < NumBranchTypes)
     EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
       TypeToGet tid = TypeToGet::make<ProductType>();
-      return EDGetTokenT<ProductType, TR>{recordConsumes(BranchTypeForTransition_v<TR>, tid, checkIfEmpty(tag))};
+      return EDGetTokenT<ProductType, TR>{recordConsumes(BranchTypeForTransition_v<TR>, TA, tid, checkIfEmpty(tag))};
     }
 
     template <TransitionAction TA = TransitionAction::Event>
@@ -191,13 +191,13 @@ namespace edm {
     template <typename TR = gettoken::DefaultTransition>
       requires(not std::is_same_v<TR, BranchType> and (BranchTypeForTransition_v<TR> == InEvent))
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) {
-      return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, id, checkIfEmpty(tag))};
+      return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, TransitionAction::Event, id, checkIfEmpty(tag))};
     }
 
     template <typename TR, TransitionAction TA>
       requires(not std::is_same_v<TR, BranchType> and BranchTypeForTransition_v<TR> < NumBranchTypes)
     EDGetToken consumes(TypeToGet const& id, edm::InputTag const& tag) {
-      return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, id, checkIfEmpty(tag))};
+      return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, TA, id, checkIfEmpty(tag))};
     }
 
     // For consuming event-setup products
@@ -253,7 +253,10 @@ namespace edm {
   private:
     virtual void extendUpdateLookup(BranchType iBranchType, ProductResolverIndexHelper const&);
     virtual void registerLateConsumes(eventsetup::ESRecordsToProductResolverIndices const&) {}
-    unsigned int recordConsumes(BranchType iBranch, TypeToGet const& iType, edm::InputTag const& iTag);
+    unsigned int recordConsumes(BranchType iBranch,
+                                TransitionAction iTransition,
+                                TypeToGet const& iType,
+                                edm::InputTag const& iTag);
     std::tuple<ESTokenIndex, char const*> recordESConsumes(TransitionAction,
                                                            eventsetup::EventSetupRecordKey const&,
                                                            eventsetup::heterocontainer::HCTypeTag const&,
@@ -300,11 +303,16 @@ namespace edm {
     // ---------- member data --------------------------------
 
     struct TokenLookupInfo {
-      TokenLookupInfo(edm::TypeID const& iID, ProductResolverIndex iIndex, bool skipCurrentProcess, BranchType iBranch)
-          : m_type(iID), m_index(iIndex, skipCurrentProcess), m_branchType(iBranch) {}
+      TokenLookupInfo(edm::TypeID const& iID,
+                      ProductResolverIndex iIndex,
+                      bool skipCurrentProcess,
+                      BranchType iBranch,
+                      TransitionAction iTransition)
+          : m_type(iID), m_index(iIndex, skipCurrentProcess), m_branchType(iBranch), m_transition(iTransition) {}
       edm::TypeID m_type;
       ProductResolverIndexAndSkipBit m_index;
       BranchType m_branchType;
+      TransitionAction m_transition;
     };
 
     struct LabelPlacement {
@@ -361,6 +369,7 @@ namespace edm {
                                productInstance,
                                process,
                                itInfo->m_branchType,
+                               itInfo->m_transition,
                                *itKind,
                                itInfo->m_index.skipCurrentProcess()));
     }
