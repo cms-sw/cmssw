@@ -13,6 +13,9 @@
 #include "HeterogeneousCore/AlpakaCore/interface/alpaka/global/EDProducer.h"
 #include "HeterogeneousCore/AlpakaCore/interface/alpaka/MakerMacros.h"
 
+#include "CondFormats/DataRecord/interface/EcalLiteDTUPedestalsSoARcd.h"
+#include "CondFormats/EcalObjects/interface/alpaka/EcalLiteDTUPedestalsDevice.h"
+
 #include "DataFormats/EcalDigi/interface/EcalDataFrame_Ph2.h"
 #include "DataFormats/EcalDigi/interface/EcalConstants.h"
 #include "DataFormats/EcalDigi/interface/alpaka/EcalDigiPhase2DeviceCollection.h"
@@ -34,6 +37,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     const device::EDGetToken<Product> inDigisToken_;
     const device::EDPutToken<Product> outDigisToken_;
     const device::EDPutToken<Product> suppressedDigisToken_;
+
+    // conditions tokens
+    const device::ESGetToken<EcalLiteDTUPedestalsDevice, EcalLiteDTUPedestalsSoARcd> pedestalsToken_;
   };
 
   // constructor with initialisation of elements
@@ -41,7 +47,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       : EDProducer(ps),
         inDigisToken_{consumes(ps.getParameter<edm::InputTag>("digis"))},
         outDigisToken_{produces(ps.getParameter<std::string>("outDigisLabel"))},
-        suppressedDigisToken_{produces(ps.getParameter<std::string>("suppressedDigisLabel"))} {}
+        suppressedDigisToken_{produces(ps.getParameter<std::string>("suppressedDigisLabel"))},
+        pedestalsToken_{esConsumes()} {}
 
   void EcalPhase2ZeroSuppressionProducer::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {
     edm::ParameterSetDescription desc;
@@ -74,8 +81,11 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
     //do not run the algo if there are no digis
     if (size > 0) {
+      // conditions
+      auto const &pedestalsDev = setup.getData(pedestalsToken_);
+
       //launch the asynchronous work
-      ecal::zeroSuppressor(inDigis, outDigis, suppressedDigis, queue);
+      ecal::zeroSuppressor(inDigis, outDigis, suppressedDigis, pedestalsDev, queue);
     }
     //put the output collection into the event
     event.emplace(outDigisToken_, std::move(outDigis));

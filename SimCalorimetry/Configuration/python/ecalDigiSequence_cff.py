@@ -26,6 +26,12 @@ phase2_common.toReplaceWith(ecalDigiTask,_phase2_ecalDigiTask)
 
 from Configuration.StandardSequences.Accelerators_cff import *
 
+# ECAL Lite-DTU portable pedestals producer ES module
+from SimCalorimetry.EcalZeroSuppressionProducers.ecalLiteDTUPedestalsSoAESProducer_cfi import ecalLiteDTUPedestalsSoAESProducer
+# Always enclose in a Task to prevent the construction of the
+# ESProducer in the default configuration
+ecalLiteDTUPortablePedestals = cms.Task(ecalLiteDTUPedestalsSoAESProducer)
+
 # ECAL Phase 2 Digis Producer running on the accelerator
 from RecoLocalCalo.EcalRecProducers.ecalPhase2DigiToPortableProducer_cfi import ecalPhase2DigiToPortableProducer as _ecalPhase2DigiToPortableProducer
 simEcalUnsuppressedDigisSoA = _ecalPhase2DigiToPortableProducer.clone()
@@ -47,6 +53,8 @@ simEcalDigisPhase2Suppressed = _ecalDigisPhase2FromPortableProducer.clone(
 )
 
 ecalPhase2ZeroSuppressionTask = cms.Task(
+    # conditions
+    ecalLiteDTUPortablePedestals,
     # convert phase2 digis to Portable Collection
     simEcalUnsuppressedDigisSoA,
     # run the zero suppression
