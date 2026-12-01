@@ -12,7 +12,7 @@ The input of the first step must be RAW, and the inputs of the other samples are
 
 1. **Selection**
 
-   The FILTER step adds the code to select events with two muons suited for tau embedding and produces a collection where those muons are stored (The selector stores references to the selected PAT muons in *selectedMuonsForEmbedding*).
+   The FILTER step adds the code to select events with two muons suited for tau embedding and produces a collection where those muons are stored (The selector stores copies of the two selected PAT muons in *selectedMuonsForEmbedding*).
 
    ```bash
    cmsDriver.py \
