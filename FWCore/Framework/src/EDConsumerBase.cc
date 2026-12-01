@@ -139,7 +139,7 @@ void EDConsumerBase::updateLookup(BranchType iBranchType, ProductResolverIndexHe
 
   m_tokenInfo.shrink_to_fit();
 
-  itemsToGet(iBranchType, itemsToGetFromBranch_[iBranchType]);
+  calculateItemsToGet(iBranchType, itemsToGetFromBranch_[iBranchType]);
 }
 
 void EDConsumerBase::updateLookup(eventsetup::ESRecordsToProductResolverIndices const& iPI) {
@@ -291,7 +291,8 @@ EDGetToken EDConsumerBase::getRegisteredToken(TypeID const& typeID,
   return EDGetToken{EDGetToken::s_uninitializedValue};
 }
 
-void EDConsumerBase::itemsToGet(BranchType iBranch, std::vector<ProductResolverIndexAndSkipBit>& oIndices) const {
+void EDConsumerBase::calculateItemsToGet(BranchType iBranch,
+                                         std::vector<ProductResolverIndexAndSkipBit>& oIndices) const {
   //how many are we adding?
   unsigned int count = 0;
   {

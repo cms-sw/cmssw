@@ -183,7 +183,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint).productResolverIndex());
 
       std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      intConsumer.calculateItemsToGet(edm::InEvent, indices);
 
       REQUIRE(2 == indices.size());
       REQUIRE(indices.end() !=
@@ -205,7 +205,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint).productResolverIndex());
 
       std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      intConsumer.calculateItemsToGet(edm::InEvent, indices);
 
       REQUIRE(2 == indices.size());
       REQUIRE(indices.end() !=
@@ -227,7 +227,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               intConsumerRev.indexFrom(intConsumerRev.m_tokens[1], edm::InEvent, typeID_vint).productResolverIndex());
 
       std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumerRev.itemsToGet(edm::InEvent, indices);
+      intConsumerRev.calculateItemsToGet(edm::InEvent, indices);
 
       REQUIRE(2 == indices.size());
       REQUIRE(indices.end() !=
@@ -249,7 +249,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               intConsumerRev.indexFrom(intConsumerRev.m_tokens[1], edm::InEvent, typeID_vint));
 
       std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumerRev.itemsToGet(edm::InEvent, indices);
+      intConsumerRev.calculateItemsToGet(edm::InEvent, indices);
 
       REQUIRE(2 == indices.size());
       REQUIRE(indices.end() !=
@@ -272,7 +272,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint));
 
       std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      intConsumer.calculateItemsToGet(edm::InEvent, indices);
 
       REQUIRE(1 == indices.size());
       REQUIRE(indices.end() ==
@@ -292,7 +292,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint).productResolverIndex());
 
       std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      intConsumer.calculateItemsToGet(edm::InEvent, indices);
       //nothing to get since not here
       REQUIRE(0 == indices.size());
     }
@@ -308,7 +308,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint).productResolverIndex());
 
       std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      intConsumer.calculateItemsToGet(edm::InEvent, indices);
       //nothing to get since not here
       REQUIRE(0 == indices.size());
     }
@@ -370,7 +370,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
 
       {
         std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-        consumer.itemsToGet(edm::InEvent, indices);
+        consumer.calculateItemsToGet(edm::InEvent, indices);
 
         REQUIRE(2 == indices.size());
         REQUIRE(indices.end() !=
@@ -394,7 +394,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               consumer.indexFrom(consumer.m_tokens[1], edm::InEvent, typeID_Simple));
       {
         std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-        consumer.itemsToGet(edm::InEvent, indices);
+        consumer.calculateItemsToGet(edm::InEvent, indices);
 
         REQUIRE(1 == indices.size());
         REQUIRE(indices.end() !=
@@ -416,7 +416,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               consumer.indexFrom(consumer.m_tokens[0], edm::InEvent, typeID_int).productResolverIndex());
       {
         std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-        consumer.itemsToGet(edm::InEvent, indices);
+        consumer.calculateItemsToGet(edm::InEvent, indices);
 
         REQUIRE(0 == indices.size());
       }

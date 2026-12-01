@@ -102,7 +102,7 @@ namespace edm {
                                   BranchType branchType,
                                   bool skipCurrentProcess) const;
 
-    void itemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const;
+    void calculateItemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const;
 
     //used for prefetching
     std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction iTransition) const {
