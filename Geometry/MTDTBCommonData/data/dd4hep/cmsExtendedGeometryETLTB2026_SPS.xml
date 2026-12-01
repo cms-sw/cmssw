@@ -7,9 +7,9 @@
     <Include ref='Geometry/CMSCommonData/data/materials/2030/v1/materials.xml'/>
     <Include ref='Geometry/CMSCommonData/data/rotations.xml'/>
     <Include ref='Geometry/MTDCommonData/data/mtdMaterial/v4/mtdMaterial.xml'/>
-    <Include ref='Geometry/MTDTBCommonData/data/etl/tb2026_SPS/cms.xml'/>
-    <Include ref='Geometry/MTDTBCommonData/data/etl/tb2026_SPS/etl.xml'/>
-    <Include ref='Geometry/MTDTBCommonData/data/etl/tb2026_SPS/mtdStructureTopology.xml'/>
+    <Include ref='Geometry/MTDTBCommonData/data/etl/etl2026_SPS/cms.xml'/>
+    <Include ref='Geometry/MTDTBCommonData/data/etl/etl2026_SPS/etl.xml'/>
+    <Include ref='Geometry/MTDTBCommonData/data/etl/etl2026_SPS/mtdStructureTopology.xml'/>
     <Include ref='Geometry/MTDCommonData/data/mtdParameters/v9/mtdParameters.xml'/>
     <Include ref='Geometry/MTDSimData/data/v5/mtdsens.xml'/>
     <Include ref='Geometry/MTDSimData/data/v5/mtdProdCuts.xml'/>
