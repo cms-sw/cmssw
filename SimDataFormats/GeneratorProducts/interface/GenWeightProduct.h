@@ -12,6 +12,9 @@
 
 typedef std::vector<std::vector<double>> WeightsContainer;
 
+// Event weights as given by the generator, one vector per weight group (in the order of the
+// GenWeightInfoProduct). centralWeight() is the reference weight of the event (XWGTUP for LHE
+// weights, the nominal generator weight otherwise); normalizedWeights() gives the ratios to it.
 class GenWeightProduct {
 public:
   GenWeightProduct() {
@@ -42,10 +45,17 @@ public:
     if (static_cast<int>(weights.size()) <= weightNum) {
       weights.resize(weightNum + 1);
     }
-    weights[weightNum] = weight / centralWeight_;
+    weights[weightNum] = weight;
   }
   const WeightsContainer& weights() const { return weightsVector_; }
   double centralWeight() const { return centralWeight_; }
+  WeightsContainer normalizedWeights() const {
+    WeightsContainer ratios = weightsVector_;
+    for (auto& group : ratios)
+      for (auto& weight : group)
+        weight /= centralWeight_;
+    return ratios;
+  }
 
 private:
   WeightsContainer weightsVector_;

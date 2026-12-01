@@ -228,7 +228,7 @@ void GenWeightsTableProducer::produce(edm::StreamID id, edm::Event& iEvent, cons
   WeightsContainer lheWeights;
   if (foundLheWeights) {
     const GenWeightProduct* lheWeightProduct = lheWeightHandle.product();
-    lheWeights = lheWeightProduct->weights();
+    lheWeights = lheWeightProduct->normalizedWeights();
   }
 
   edm::Handle<GenWeightProduct> genWeightHandle;
@@ -239,7 +239,7 @@ void GenWeightsTableProducer::produce(edm::StreamID id, edm::Event& iEvent, cons
     }
   }
   const GenWeightProduct* genWeightProduct = genWeightHandle.product();
-  WeightsContainer genWeights = genWeightProduct->weights();
+  WeightsContainer genWeights = genWeightProduct->normalizedWeights();
 
   auto const& weightInfos = *luminosityBlockCache(iEvent.getLuminosityBlock().index());
 
@@ -369,7 +369,7 @@ void GenWeightsTableProducer::addWeightGroupToTable(std::vector<nanoaod::FlatTab
     } else if (weightType == gen::WeightType::kPartonShowerWeights) {
       const auto& psGroup = weightsInfo.weightGroup<gen::PartonShowerWeightGroupInfo>(groupInfo.index);
       if (psGroup.nameIsHerwigSyntax()) {
-        // GenWeightProduct already stores ratios to the nominal GEN weight.
+        // The weights are already normalized to the nominal GEN weight.
         // Preserve Herwig's named variations, including the nominal entry.
         label = "Herwig PS weights (w_var / w_nominal); ";
         for (const auto& weight : psGroup.idsContained())

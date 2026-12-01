@@ -65,6 +65,15 @@ TEST_CASE("WeightHelper placement of LHE event weights", "[WeightHelper]") {
     REQUIRE(helper.weightProduct(info, weights, 1.)->weights() == expected);
   }
 
+  SECTION("Weights are stored as given, with the central weight for the ratios") {
+    auto info = lheWeightInfo({"1001", "1002", "2001", "2002"});
+    std::vector<gen::WeightsInfo> weights = {{"1001", 1.}, {"1002", 2.}, {"2001", 3.}, {"2002", 4.}};
+    auto product = helper.weightProduct(info, weights, 2.);
+    REQUIRE(product->weights() == expected);
+    REQUIRE(product->centralWeight() == 2.);
+    REQUIRE(product->normalizedWeights() == WeightsContainer{{0.5, 1.}, {1.5, 2.}});
+  }
+
   SECTION("Weights out of header order are placed by their ID") {
     auto info = lheWeightInfo({"1001", "1002", "2001", "2002"});
     std::vector<gen::WeightsInfo> weights = {{"2002", 4.}, {"1001", 1.}, {"2001", 3.}, {"1002", 2.}};

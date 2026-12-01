@@ -82,7 +82,7 @@ void GenWeightProductProducer::produce(edm::StreamID, edm::Event& iEvent, const 
   if (!genEventInfo.isValid())
     return;
 
-  float centralWeight = !genEventInfo->weights().empty() ? genEventInfo->weights().at(0) : 1.;
+  double centralWeight = !genEventInfo->weights().empty() ? genEventInfo->weights().at(0) : 1.;
   auto weightProduct = weightHelper_.weightProduct(productInfo.product, genEventInfo->weights(), centralWeight);
   iEvent.put(std::move(weightProduct));
 }
