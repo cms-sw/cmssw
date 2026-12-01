@@ -90,12 +90,6 @@ void EDAnalyzerAdaptorBase::registerProductsAndCallbacks(EDAnalyzerAdaptorBase c
   }
 }
 
-void EDAnalyzerAdaptorBase::calculateItemsToGet(BranchType iType,
-                                                std::vector<ProductResolverIndexAndSkipBit>& iIndices) const {
-  assert(not m_streamModules.empty());
-  m_streamModules[0]->calculateItemsToGet(iType, iIndices);
-}
-
 std::vector<edm::ProductResolverIndexAndSkipBit> const& EDAnalyzerAdaptorBase::itemsToGetFrom(
     TransitionAction iTransition) const {
   assert(not m_streamModules.empty());

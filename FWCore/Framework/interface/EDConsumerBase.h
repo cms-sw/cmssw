@@ -102,8 +102,6 @@ namespace edm {
                                   BranchType branchType,
                                   bool skipCurrentProcess) const;
 
-    void calculateItemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const;
-
     //used for prefetching
     std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction iTransition) const {
       return itemsToGetFromBranch_[convertToBranchType(iTransition)];
@@ -251,6 +249,7 @@ namespace edm {
     void consumedESProducts(F&& iFunct) const;
 
   private:
+    void calculateItemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const;
     virtual void extendUpdateLookup(BranchType iBranchType, ProductResolverIndexHelper const&);
     virtual void registerLateConsumes(eventsetup::ESRecordsToProductResolverIndices const&) {}
     unsigned int recordConsumes(BranchType iBranch,
