@@ -15,7 +15,7 @@ options.register('tol',
 )
 options.parseArguments()
 
-baseName = "etltb2026DD4hep"
+baseName = "etltb2027DD4hep"
 
 from Configuration.ProcessModifiers.dd4hep_cff import dd4hep
 from Configuration.Eras.Era_Phase2C22I13M9_cff import Phase2C22I13M9

@@ -18,6 +18,7 @@ from Configuration.ProcessModifiers.dd4hep_cff import dd4hep
 process = cms.Process('DIGI', Phase2C22I13M9, dd4hep)
 
 process.load('Configuration.StandardSequences.Services_cff')
+process.load('Configuration.StandardSequences.Accelerators_cff')
 process.load('SimGeneral.HepPDTESSource.pythiapdt_cfi')
 process.load('FWCore.MessageService.MessageLogger_cfi')
 process.load('Configuration.EventContent.EventContent_cff')
