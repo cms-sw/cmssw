@@ -17,6 +17,7 @@ struct HGCalROCConfig {
 // @short configuration for ECON-D module
 struct HGCalECONDConfig {
   //std::string typecode;
+  bool passthrough;
   uint32_t headerMarker;  // begin of event marker/identifier for ECON-D
   uint16_t enabledErx;
   std::vector<HGCalROCConfig> rocs;

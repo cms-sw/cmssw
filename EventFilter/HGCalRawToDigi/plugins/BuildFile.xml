@@ -5,3 +5,18 @@
 <use name="FWCore/MessageLogger"/>
 <use name="clhep"/>
 <flags EDM_PLUGIN="1"/>
+
+<!-- HGCAL FED RAW data packer -->
+<use name="FWCore/Utilities"/>
+<use name="DataFormats/ForwardDetId"/>
+<use name="DataFormats/HGCalDigi"/>
+<use name="DataFormats/FEDRawData"/>
+<use name="CondFormats/DataRecord"/>
+<use name="CondFormats/HGCalObjects"/>
+<use name="Geometry/HGCalMapping"/>
+<use name="SimCalorimetry/HGCalSimAlgos"/>
+<use name="boost"/>
+
+<library file="HGCalFEDRawDataPacker.cc" name="HGCalFEDRawDataPackerPlugins">
+  <flags EDM_PLUGIN="1"/>
+</library>
