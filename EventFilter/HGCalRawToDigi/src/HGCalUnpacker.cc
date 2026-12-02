@@ -191,6 +191,10 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
       //save CB flag
       const auto ECONDdenseIdx = moduleIndexer.getIndexForModule(fedId, globalECONDIdx);
       econdPacketInfo.view()[ECONDdenseIdx].cbFlag() = (uint16_t)econd_pkt_status;
+      econdPacketInfo.view()[ECONDdenseIdx].CBBX() = BXCaptureBlock;
+      econdPacketInfo.view()[ECONDdenseIdx].CBL1A() = L1ACaptureBlock;
+      econdPacketInfo.view()[ECONDdenseIdx].CBOrbit() = OrbitCaptureBlock;
+      econdPacketInfo.view()[ECONDdenseIdx].cm().Zero();
       LogDebug("[HGCalUnpacker]") << "fedId = " << fedId << ", captureblockIdx = " << captureblockIdx
                                   << ", econdIdx = " << econdIdx << ", globalECONDIdx = " << (int)globalECONDIdx
                                   << ", econd_pkt_status = " << econd_pkt_status;
@@ -219,9 +223,6 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
       econdPacketInfo.view()[ECONDdenseIdx].BX() = BXECOND;
       econdPacketInfo.view()[ECONDdenseIdx].L1A() = L1AECOND;
       econdPacketInfo.view()[ECONDdenseIdx].Orbit() = OrbitECOND;
-      econdPacketInfo.view()[ECONDdenseIdx].CBBX() = BXCaptureBlock;
-      econdPacketInfo.view()[ECONDdenseIdx].CBL1A() = L1ACaptureBlock;
-      econdPacketInfo.view()[ECONDdenseIdx].CBOrbit() = OrbitCaptureBlock;
       LogDebug("[HGCalUnpacker]") << "ECON-D BX number:" << std::dec << BXECOND << ", L1A number:" << std::dec
                                   << (int)L1AECOND << ", Orbit number:" << std::dec << (int)OrbitECOND;
       // sanity check
