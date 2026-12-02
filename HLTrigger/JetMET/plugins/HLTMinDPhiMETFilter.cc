@@ -39,8 +39,6 @@ private:
   /// Use pt; otherwise, use et.
   bool usePt_;
 
-  //bool excludePFMuons_;  // currently unused
-
   /// Output trigger type
   int triggerType_;
 
@@ -66,22 +64,10 @@ private:
   edm::EDGetTokenT<reco::JetView> m_theJetToken;
 };
 
-/** \class  HLTMinDPhiMETFilter
- *
- *  See header file for more information.
- *  
- *  \author a Jet/MET person
- *
- */
-
-//#include "DataFormats/HLTReco/interface/TriggerTypeDefs.h"
-//#include "DataFormats/HLTReco/interface/TriggerFilterObjectWithRefs.h"
-
 // Constructor
 HLTMinDPhiMETFilter::HLTMinDPhiMETFilter(const edm::ParameterSet& iConfig)
     : HLTFilter(iConfig),
       usePt_(iConfig.getParameter<bool>("usePt")),
-      //excludePFMuons_ (iConfig.getParameter<bool>("excludePFMuons")),
       triggerType_(iConfig.getParameter<int>("triggerType")),
       maxNJets_(iConfig.getParameter<int>("maxNJets")),
       minPt_(iConfig.getParameter<double>("minPt")),
@@ -103,7 +89,6 @@ void HLTMinDPhiMETFilter::fillDescriptions(edm::ConfigurationDescriptions& descr
   edm::ParameterSetDescription desc;
   makeHLTFilterDescription(desc);
   desc.add<bool>("usePt", true);
-  //desc.add<bool>("excludePFMuons", false);
   desc.add<int>("triggerType", trigger::TriggerJet);
   desc.add<int>("maxNJets", 2);
   desc.add<double>("minPt", 30.);
