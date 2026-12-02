@@ -36,7 +36,6 @@ pfPuppiMHT = cms.EDProducer("HLTHtMhtProducer",
     minNJetMht = cms.int32(0),
     minPtJetHt = cms.double(30.0),
     minPtJetMht = cms.double(30.0),
-    pfCandidatesLabel = cms.InputTag(""),
     usePt = cms.bool(False)
 )
 
