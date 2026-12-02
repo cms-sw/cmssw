@@ -6,21 +6,17 @@ from ..modules.hltHGCalRecHitMuonSeeded_cfi import *
 from ..modules.hltHGCalUncalibRecHitMuonSeeded_cfi import *
 from ..modules.hltHgcalDigis_cfi import *
 from ..modules.hltHgcalDigisMuonSeeded_cfi import *
-from ..modules.hltHgcalLayerClustersEEMuonSeeded_cfi import *
-from ..modules.hltHgcalLayerClustersHSciMuonSeeded_cfi import *
-from ..modules.hltHgcalLayerClustersHSiMuonSeeded_cfi import *
 from ..modules.hltMergeLayerClustersMuonSeeded_cfi import *
 from ..modules.hltParticleFlowRecHitHBHE_cfi import *
 from ..sequences.HLTEcalPFClusteringMuonSeededSequence_cfi import *
+from ..sequences.HLTHgcalLayerClustersMuonSeededSequence_cfi import *
 
 HLTTICLLocalRecoMuonSeededSequence = cms.Sequence(
     hltHgcalDigis
     + hltHgcalDigisMuonSeeded
     + hltHGCalUncalibRecHitMuonSeeded
     + hltHGCalRecHitMuonSeeded
-    + hltHgcalLayerClustersEEMuonSeeded
-    + hltHgcalLayerClustersHSciMuonSeeded
-    + hltHgcalLayerClustersHSiMuonSeeded
+    + HLTHgcalLayerClustersMuonSeededSequence
     + hltMergeLayerClustersMuonSeeded
 )
 
@@ -29,9 +25,7 @@ _HLTTICLLocalRecoMuonSeededSequence_withBarrel = cms.Sequence(
     + hltHgcalDigisMuonSeeded
     + hltHGCalUncalibRecHitMuonSeeded
     + hltHGCalRecHitMuonSeeded
-    + hltHgcalLayerClustersEEMuonSeeded
-    + hltHgcalLayerClustersHSciMuonSeeded
-    + hltHgcalLayerClustersHSiMuonSeeded
+    + HLTHgcalLayerClustersMuonSeededSequence
     + HLTEcalPFClusteringMuonSeededSequence
     + hltParticleFlowRecHitHBHE
     + hltBarrelLayerClustersEBMuonSeeded
