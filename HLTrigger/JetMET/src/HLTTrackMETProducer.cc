@@ -6,11 +6,13 @@
  *
  */
 
+#include <cmath>
 #include <memory>
 
 #include "HLTrigger/JetMET/interface/HLTTrackMETProducer.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
+#include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "DataFormats/Common/interface/Handle.h"
@@ -34,6 +36,22 @@ HLTTrackMETProducer::HLTTrackMETProducer(const edm::ParameterSet& iConfig)
   m_theTrackToken = consumes<reco::TrackCollection>(tracksLabel_);
   m_theRecTrackToken = consumes<reco::PFRecTrackCollection>(pfRecTracksLabel_);
   m_thePFCandidateToken = consumes<reco::PFCandidateCollection>(pfCandidatesLabel_);
+
+  // Each input collection overrides the following ones (see the header)
+  if (useTracks_)
+    usePFRecTracks_ = usePFCandidatesCharged_ = usePFCandidates_ = false;
+  else if (usePFRecTracks_)
+    usePFCandidatesCharged_ = usePFCandidates_ = false;
+  else if (usePFCandidatesCharged_)
+    usePFCandidates_ = false;
+
+  if (excludePFMuons_ && (useTracks_ || usePFRecTracks_))
+    throw cms::Exception("Configuration")
+        << "HLTTrackMETProducer: excludePFMuons is not supported with tracks or PF tracks as input.";
+
+  if ((usePFCandidatesCharged_ || usePFCandidates_) && pfCandidatesLabel_.label().empty())
+    throw cms::Exception("Configuration")
+        << "HLTTrackMETProducer: PF (charged) candidates as input require a non-empty pfCandidatesLabel.";
 
   // Register the products
   produces<reco::METCollection>();
@@ -67,9 +85,6 @@ void HLTTrackMETProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
   // Create a pointer to the products
   std::unique_ptr<reco::METCollection> result = std::make_unique<reco::METCollection>();
 
-  if (pfCandidatesLabel_.label().empty())
-    excludePFMuons_ = false;
-
   bool useJets = !useTracks_ && !usePFRecTracks_ && !usePFCandidatesCharged_ && !usePFCandidates_;
   if (!useJets) {
     minNJet_ = 0;
@@ -88,7 +103,7 @@ void HLTTrackMETProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
     iEvent.getByToken(m_theRecTrackToken, pfRecTracks);
 
   edm::Handle<reco::PFCandidateCollection> pfCandidates;
-  if (excludePFMuons_ || usePFCandidatesCharged_ || usePFCandidates_)
+  if (usePFCandidatesCharged_ || usePFCandidates_)
     iEvent.getByToken(m_thePFCandidateToken, pfCandidates);
 
   int nj = 0;
@@ -107,6 +122,17 @@ void HLTTrackMETProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
         mhy -= py;
         sumet += pt;
         ++nj;
+
+        // Add back the muons clustered in this (selected) jet
+        if (excludePFMuons_) {
+          for (unsigned int i = 0; i < j->numberOfDaughters(); ++i) {
+            auto const& constituent = *j->daughter(i);
+            if (std::abs(constituent.pdgId()) == 13) {
+              mhx += constituent.px();
+              mhy += constituent.py();
+            }
+          }
+        }
       }
     }
 
@@ -150,19 +176,13 @@ void HLTTrackMETProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
       double eta = j.eta();
 
       if (pt > minPtJet_ && std::abs(eta) < maxEtaJet_) {
-        mhx -= px;
-        mhy -= py;
+        // Muons are not subtracted from the MHT if they are excluded
+        if (!excludePFMuons_ || std::abs(j.pdgId()) != 13) {
+          mhx -= px;
+          mhy -= py;
+        }
         sumet += pt;
         ++nj;
-      }
-    }
-  }
-
-  if (excludePFMuons_) {
-    for (auto const& j : *pfCandidates) {
-      if (std::abs(j.pdgId()) == 13) {
-        mhx += j.px();
-        mhy += j.py();
       }
     }
   }

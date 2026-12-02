@@ -13,7 +13,11 @@
  *    - PF tracks
  *    - PF charged candidates
  *    - PF candidates
- *  MHT can include or exclude the contribution from muons.
+ *  MHT can include or exclude the contribution from PF muons (excludePFMuons):
+ *    - jets: the muons that are constituents of the jets passing the selection are added back
+ *      (requires jets with PF candidates as daughters, e.g. PFJets)
+ *    - PF (charged) candidates: the muons are not subtracted
+ *    - tracks, PF tracks: not supported
  *
  */
 
@@ -66,7 +70,7 @@ private:
   bool usePFCandidates_;
 
   /// Exclude PF muons in the MHT calculation (but not HT)
-  /// Ignored if pfCandidatesLabel_ is empty.
+  /// Not supported if tracks or PF tracks are used as input.
   bool excludePFMuons_;
 
   /// Minimum number of jets passing pt and eta requirements
@@ -80,6 +84,7 @@ private:
   double maxEtaJet_;
 
   /// Input jet, track, PFRecTrack, PFCandidate collections
+  /// pfCandidatesLabel_ is required if PF (charged) candidates are used as input
   edm::InputTag jetsLabel_;
   edm::InputTag tracksLabel_;
   edm::InputTag pfRecTracksLabel_;
