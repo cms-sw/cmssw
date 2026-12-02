@@ -33,7 +33,7 @@ VertexAssociatorByPositionAndTracks = cms.EDProducer("VertexAssociatorByPosition
     sharedTrackFraction = cms.double(-1),
     sigmaT = cms.double(-1),
     sigmaZ = cms.double(3),
-    trackAssociations = cms.InputTag("trackingParticleRecoTrackAsssociation")
+    trackAssociations = cms.VInputTag("trackingParticleRecoTrackAsssociation")
 )
 
 
