@@ -43,6 +43,10 @@ process.receiver = cms.EDProducer("MPIReceiverPortable@alpaka",
             type = cms.string("ALPAKA_ACCELERATOR_NAMESPACE::portabletest::TestDeviceCollection3"),
             label = cms.string(""),
         ),
+        cms.PSet(
+            type = cms.string("std::vector<int>"),
+            label = cms.string(""),
+        ),
     )
 )
 
