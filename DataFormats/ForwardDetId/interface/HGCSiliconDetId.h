@@ -111,7 +111,7 @@ public:
     int32_t zside = (zp < 0) ? 1 : 0;
     return ((id & KHGCalZsideUnMask) | ((zside & kHGCalZsideMask) << kHGCalZsideOffset));
   }
-  
+
   /// get the layer #
   constexpr int32_t layer() const { return (id_ >> kHGCalLayerOffset) & kHGCalLayerMask; }
 
