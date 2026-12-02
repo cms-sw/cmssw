@@ -36,9 +36,9 @@
 
   <ConstantsSection label="etl.xml" eval="true">
     <!-- Test beam layout -->
-    <Constant name="TBplane1_z" value="0.*mm"/>
-    <Constant name="TBplane2_z" value="200.*mm"/>
-    <Constant name="TBplane3_z" value="400.*mm"/>
+    <Constant name="TBplane1_z" value="50.*mm"/>
+    <Constant name="TBplane2_z" value="150.*mm"/>
+    <Constant name="TBplane3_z" value="250.*mm"/>
     <Constant name="TBmargin" value="1.*mm"/> <!-- clearance added at each level of the container hierarchy -->
     <Constant name="TBplate_Z" value="12.*mm"/> <!-- Al plate upstream of each module -->
     <Constant name="TBassembly_Z" value="[Module_Z]+[TBplate_Z]"/> <!-- Al plate + module -->
