@@ -30,17 +30,17 @@ namespace btlrechit {
           flagsMinus_(0) {}
 
     BTLBaseRecHit(DetId detId,
-              uint8_t row,
-              float time1Plus,
-              float time2Plus,
-              float ampPlus,
-              uint16_t idleTimePlus,
-              uint8_t flagsPlus,
-              float time1Minus,
-              float time2Minus,
-              float ampMinus,
-              uint16_t idleTimeMinus,
-              uint8_t flagsMinus)
+                  uint8_t row,
+                  float time1Plus,
+                  float time2Plus,
+                  float ampPlus,
+                  uint16_t idleTimePlus,
+                  uint8_t flagsPlus,
+                  float time1Minus,
+                  float time2Minus,
+                  float ampMinus,
+                  uint16_t idleTimeMinus,
+                  uint8_t flagsMinus)
         : detId_(detId),
           row_(row),
           time1Plus_(time1Plus),
@@ -51,7 +51,7 @@ namespace btlrechit {
           time1Minus_(time1Plus),
           time2Minus_(time2Plus),
           ampMinus_(ampPlus),
-          idleTimeMinus_(idleTimePlus), 
+          idleTimeMinus_(idleTimePlus),
           flagsMinus_(flagsMinus) {}
 
     DetId const& detId() const { return detId_; }

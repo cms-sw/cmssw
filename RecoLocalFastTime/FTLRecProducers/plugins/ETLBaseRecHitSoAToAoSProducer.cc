@@ -28,7 +28,8 @@ private:
 };
 
 ETLBaseRecHitSoAToAoSProducer::ETLBaseRecHitSoAToAoSProducer(edm::ParameterSet const& ps)
-    : srcToken_(consumes<etlrechit::ETLBaseRecHitHostCollection>(ps.getParameter<edm::InputTag>("etlBaseRecHitsSoATag"))),
+    : srcToken_(
+          consumes<etlrechit::ETLBaseRecHitHostCollection>(ps.getParameter<edm::InputTag>("etlBaseRecHitsSoATag"))),
       rechitCollectionAoS_(ps.getParameter<std::string>("etlBaseRecHitsAoSTag")) {
   produces<ETLBaseRecHitCollection>(rechitCollectionAoS_);
 }
@@ -55,16 +56,15 @@ void ETLBaseRecHitSoAToAoSProducer::produce(edm::Event& event, edm::EventSetup c
   // copy fields
   for (int i = 0; i < size; ++i) {
     auto const hit = view[i];
-    aos->emplace_back(
-        DetId(hit.rawDetId()), hit.row(), hit.column(), hit.toa(), hit.tot(), hit.flags());
+    aos->emplace_back(DetId(hit.rawDetId()), hit.row(), hit.column(), hit.toa(), hit.tot(), hit.flags());
   }
 
 #ifdef EDM_ML_DEBUG
   for (auto const& hit : *aos) {
     LogTrace("ETLBaseRecHitSoAToAoSProducer")
         << "detId " << hit.detId().rawId() << " row " << static_cast<int>(hit.row()) << " column "
-        << static_cast<int>(hit.column()) << " toa " << hit.toa() << " tot " << hit.tot()
-        << " flags " << static_cast<int>(hit.flags());
+        << static_cast<int>(hit.column()) << " toa " << hit.toa() << " tot " << hit.tot() << " flags "
+        << static_cast<int>(hit.flags());
   }
 #endif
 

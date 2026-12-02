@@ -28,7 +28,8 @@ private:
 };
 
 BTLBaseRecHitSoAToAoSProducer::BTLBaseRecHitSoAToAoSProducer(edm::ParameterSet const& ps)
-    : srcToken_(consumes<btlrechit::BTLBaseRecHitHostCollection>(ps.getParameter<edm::InputTag>("btlBaseRecHitsSoATag"))),
+    : srcToken_(
+          consumes<btlrechit::BTLBaseRecHitHostCollection>(ps.getParameter<edm::InputTag>("btlBaseRecHitsSoATag"))),
       rechitCollectionAoS_(ps.getParameter<std::string>("btlBaseRecHitsAoSTag")) {
   produces<BTLBaseRecHitCollection>(rechitCollectionAoS_);
 }
@@ -74,8 +75,8 @@ void BTLBaseRecHitSoAToAoSProducer::produce(edm::Event& event, edm::EventSetup c
     LogTrace("BTLBaseRecHitSoAToAoSProducer")
         << "detId " << hit.detId().rawId() << " row " << static_cast<int>(hit.row()) << " time1Plus " << hit.time1Plus()
         << " time2Plus " << hit.time2Plus() << " ampPlus " << hit.ampPlus() << " idleTimePlus " << hit.idleTimePlus()
-        << " flagsPlus " << static_cast<int>(hit.flagsPlus()) << " time1Minus " << hit.time1Minus()
-        << " time2Minus " << hit.time2Minus() << " ampMinus " << hit.ampMinus() << " idleTimeMinus " << hit.idleTimeMinus()
+        << " flagsPlus " << static_cast<int>(hit.flagsPlus()) << " time1Minus " << hit.time1Minus() << " time2Minus "
+        << hit.time2Minus() << " ampMinus " << hit.ampMinus() << " idleTimeMinus " << hit.idleTimeMinus()
         << " flagsMinus " << static_cast<int>(hit.flagsMinus());
   }
 #endif
