@@ -19,7 +19,6 @@
 HLTMinDPhiMETFilter::HLTMinDPhiMETFilter(const edm::ParameterSet& iConfig)
     : HLTFilter(iConfig),
       usePt_(iConfig.getParameter<bool>("usePt")),
-      //excludePFMuons_ (iConfig.getParameter<bool>("excludePFMuons")),
       triggerType_(iConfig.getParameter<int>("triggerType")),
       maxNJets_(iConfig.getParameter<int>("maxNJets")),
       minPt_(iConfig.getParameter<double>("minPt")),
@@ -41,7 +40,6 @@ void HLTMinDPhiMETFilter::fillDescriptions(edm::ConfigurationDescriptions& descr
   edm::ParameterSetDescription desc;
   makeHLTFilterDescription(desc);
   desc.add<bool>("usePt", true);
-  //desc.add<bool>("excludePFMuons", false);
   desc.add<int>("triggerType", trigger::TriggerJet);
   desc.add<int>("maxNJets", 2);
   desc.add<double>("minPt", 30.);

@@ -12,18 +12,22 @@ L1TPFMetNoMuProducer::L1TPFMetNoMuProducer(const edm::ParameterSet &ps)
 }
 
 void L1TPFMetNoMuProducer::produce(edm::Event &event, const edm::EventSetup &eventSetup) {
+  auto product = std::make_unique<reco::PFMETCollection>();
+
   edm::Handle<reco::PFMETCollection> pfMet;
   event.getByToken(thePFMETCollection_, pfMet);
 
   edm::Handle<reco::MuonCollection> muons;
   event.getByToken(theMuonCollection_, muons);
 
-  if (!pfMet.isValid()) {
-    edm::LogWarning("L1TPFMetNoMuProducer") << "invalid collection for pfMet" << std::endl;
+  if (!pfMet.isValid() || pfMet->empty()) {
+    edm::LogWarning("L1TPFMetNoMuProducer") << "invalid or empty collection for pfMet" << std::endl;
+    event.put(std::move(product));
     return;
   }
   if (!muons.isValid()) {
     edm::LogWarning("L1TPFMetNoMuProducer") << "invalid collection for muons" << std::endl;
+    event.put(std::move(product));
     return;
   }
 
@@ -46,7 +50,6 @@ void L1TPFMetNoMuProducer::produce(edm::Event &event, const edm::EventSetup &eve
 
   thePFMetNoMu.setP4(pfMetNoMuP4);
 
-  std::unique_ptr<reco::PFMETCollection> product = std::make_unique<reco::PFMETCollection>();
   product->emplace_back(thePFMetNoMu.getSpecific(), thePFMetNoMu.sumEt(), thePFMetNoMu.p4(), thePFMetNoMu.vertex());
 
   event.put(std::move(product));

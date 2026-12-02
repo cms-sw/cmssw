@@ -38,8 +38,6 @@ private:
   /// Use pt; otherwise, use et.
   bool usePt_;
 
-  //bool excludePFMuons_;  // currently unused
-
   /// Output trigger type
   int triggerType_;
 
