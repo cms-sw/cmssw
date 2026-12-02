@@ -4,7 +4,7 @@
    * Topology for rectangular pixel detector with BIG pixels.
    */
 // Modified for the large pixles.
-// 2023/11 and 2025/07 - Re-written for phase-2 pixels (IT planar and OT PS-p).
+// 2023/11 and 2026/11 - Re-written for phase-2 pixels (IT planar and OT PS-p).
 // G.Bardelli (UniFI/INFN)
 // F.Luongo (UniTO/INFN)
 // E.Migliore (UniTO/INFN)
@@ -53,31 +53,11 @@ std::pair<float, float> RectangularPixelPhase2Topology::pixel(const LocalPoint& 
   float mpY = ConvertPixelToPitch(
       py, m_COLS_PER_ROC, m_ROCS_Y, m_yoffset, m_pitchy, m_BIG_PIX_PER_ROC_Y, m_BIG_PIX_PITCH_Y, m_BIG_PIX_TWOEDGES_Y);
 
-/*
-#ifdef EDM_ML_DEBUG
-  if (iybin0 > m_COLS_PER_ROC) {
-    LogDebug("RectangularPixelPhase2Topology") << " very bad, newbiny " << iybin0 << "\n"
-                                               << py << " " << m_yoffset << " " << m_pitchy << " " << newybin << " "
-                                               << iybin << " " << fractionY << " " << iybin0 << " " << m_COLS_PER_ROC;
-  }
-#endif  // EDM_ML_DEBUG
-*/
 #ifdef EDM_ML_DEBUG
   if (mpY < 0. - EPSDBG || mpY > m_ROCS_Y * m_COLS_PER_ROC + EPSDBG)
       LogDebug("RectangularPixelPhase2Topology" << " bad pix y " << mpY << " " << py << " " << m_yoffset << " " << m_pitchy;
 #endif  // EDM_ML_DEBUG
 
-/*
-#ifdef EDM_ML_DEBUG
-
-  if (ixbin0 > m_ROWS_PER_ROC || ixbin0 < 0)  //  ixbin < 0 outside range
-  {
-    LogDebug("RectangularPixelPhase2Topology")
-        << " very bad, newbinx " << ixbin << "\n"
-        << px << " " << m_xoffset << " " << m_pitchx << " " << newxbin << " " << ixbin << " " << fractionX;
-  }
-#endif  // EDM_ML_DEBUG
-*/
 
   float mpX = ConvertPixelToPitch(px, m_ROWS_PER_ROC, m_ROCS_X, m_xoffset, m_pitchx, m_BIG_PIX_PER_ROC_X, m_BIG_PIX_PITCH_X, m_BIG_PIX_TWOEDGES_X);
 
@@ -218,7 +198,7 @@ float RectangularPixelPhase2Topology::localCoordinate(const float mp_pos,
   float roc_size = (n_rocrowsorcols - big_pix_per_roc) * pitch + big_pix_per_roc * big_pix_pitch;
 
   int index_roc = (int)(mp_pos / n_rocrowsorcols);          // roc number (strating from 0)
-  float mp_pos_roc = mp_pos - index_roc * n_rocrowsorcols;  // (float) pixel index in the individual ROC
+  float mp_pos_roc = mp_pos - index_roc * n_rocrowsorcols;  // pixel index in the individual ROC
 
   int big_pix_1 = 0;
   int big_pix_2 = 0;

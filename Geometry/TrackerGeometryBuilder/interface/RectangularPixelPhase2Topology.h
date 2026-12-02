@@ -45,11 +45,7 @@ public:
         m_ROCS_X(ROCS_X),  //
         m_ROCS_Y(ROCS_Y)   //
   {
-    // Calculate the edge of the active sensor with respect to the center,
-    // that is simply the half-size.
-    // Take into account large pixels
-    // Inner Tracker: quad planar is 670*0.025 + 2*0.0875; dual planar is 336* 0.025; 3D is 336*0.025; old geom is 672*faxe pitch_x
-
+    // Calculate the edge of the active sensor with respect to the center, which is simply the half-size.
     m_xoffset = m_ROCS_X * ((m_ROWS_PER_ROC - BIG_PIX_PER_ROC_X) * m_pitchx + BIG_PIX_PER_ROC_X * BIG_PIX_PITCH_X);
     m_xoffset *= -0.5;
 
@@ -225,7 +221,7 @@ private:
   bool containsBigPixel(int iMin, int iMax, std::vector<int> m_BIG_PIX_LIST) const {
     // The interval contains no big pixel when either of the following is met:
     // - there are no big pixels
-    // - no BigPixel is encompssed between iMin and iMax
+    // - no BigPixel is encompassed between iMin and iMax
     bool noBigPixel = true;
     for (auto& bpe : m_BIG_PIX_LIST) {
       if (iMin <= bpe && bpe <= iMax)
@@ -254,7 +250,7 @@ private:
       //  BigPixels central - allowed only when exactly 2 ROCs along this coordinate
       if (m_ROCS != 2) {
         edm::LogError("RectangularPixelPhase2Topology")
-            << "ERROR BigPixels only at the center but number of ROCS is: " << m_ROCS;
+            << "ERROR BigPixels only at the center, but number of ROCS is: " << m_ROCS;
         std::cout << "MSG-%E%: " << m_ROCS << std::endl;
       } else {
         for (int ibp = 0; ibp < m_BIG_PIX_PER_ROC; ibp++) {
