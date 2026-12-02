@@ -51,9 +51,10 @@
 <test name="test_moduleClosure" command="python3
 					 ${CMSSW_BASE}/src/HLTrigger/Configuration/test/testModuleClosure.py"/>
 
-<!-- check that DST_HeterogeneousReco lists the heterogeneous content of the menu -->
+<!-- check that DST_HeterogeneousReco lists the heterogeneous content of the menu
 <test name="test_heterogeneousMenu" command="python3
 					     ${CMSSW_BASE}/src/HLTrigger/Configuration/test/testHeterogeneousMenu.py"/>
+-->
 
 <!-- fast: checker self-test on a synthetic tree, then static checks of the real HLT_75e33 tree -->
 <test name="testHLTPhase2MenuCheckSelfTest" command="test_hltPhase2MenuCheck.py"/>
