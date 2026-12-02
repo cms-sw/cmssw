@@ -203,7 +203,6 @@ htMht = cms.EDProducer( "HLTHtMhtProducer",
     maxEtaJetHt = cms.double( 3.0 ),
     minPtJetMht = cms.double( 30.0 ),
     minNJetHt = cms.int32( 0 ),
-    pfCandidatesLabel = cms.InputTag( "" ),
     excludePFMuons = cms.bool( False )
 )
 htSelector = cms.EDFilter(
