@@ -1,8 +1,8 @@
 import FWCore.ParameterSet.Config as cms
 
-from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfJetAnalyzer, pfJetAnalyzerMiniAOD
-from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfPuppiJetAnalyzer, pfPuppiJetAnalyzerMiniAOD
-from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfJetPostProcessor, pfJetPostProcessorMiniAOD
+from Validation.RecoParticleFlow.pfJetAnalyzer_cff import pfJetAnalyzer, pfJetAnalyzerMiniAOD
+from Validation.RecoParticleFlow.pfJetAnalyzer_cff import pfPuppiJetAnalyzer, pfPuppiJetAnalyzerMiniAOD
+from Validation.RecoParticleFlow.pfJetAnalyzer_cff import pfJetPostProcessor, pfJetPostProcessorMiniAOD
 from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfAnalyzerDQM, pfAnalyzerMiniAODDQM
 from DQMOffline.ParticleFlow.offsetAnalyzerDQM_cff import offsetAnalyzerDQM, offsetAnalyzerMiniAODDQM
 from DQMOffline.ParticleFlow.offsetAnalyzerDQM_cff import offsetDQMPostProcessor, offsetDQMPostProcessorMiniAOD
