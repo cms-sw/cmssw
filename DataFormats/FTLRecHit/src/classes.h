@@ -2,6 +2,7 @@
 #include "DataFormats/FTLRecHit/interface/FTLRecHit.h"
 #include "DataFormats/FTLRecHit/interface/FTLRecHitCollections.h"
 #include "DataFormats/FTLRecHit/interface/MTDRecHitCollections.h"
+#include "DataFormats/FTLRecHit/interface/MTDBaseRecHitCollections.h"
 
 #include "DataFormats/FTLRecHit/interface/FTLCluster.h"
 #include "DataFormats/FTLRecHit/interface/FTLClusterCollections.h"
