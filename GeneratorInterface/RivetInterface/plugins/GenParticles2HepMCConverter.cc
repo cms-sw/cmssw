@@ -17,6 +17,9 @@
 #include "SimDataFormats/GeneratorProducts/interface/HepMC3Product.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenRunInfoProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenEventInfoProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightInfoProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightProduct.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "SimGeneral/HepPDTRecord/interface/ParticleDataTable.h"
 
 #include "HepMC3/GenParticle.h"
@@ -40,6 +43,9 @@ public:
 private:
   edm::EDGetTokenT<reco::CandidateView> genParticlesToken_;
   edm::EDGetTokenT<GenEventInfoProduct> genEventInfoToken_;
+  edm::EDGetTokenT<GenEventInfoProduct> slimmedGenEventInfoToken_;
+  edm::EDGetTokenT<GenWeightProduct> genWeightsToken_;
+  edm::EDGetTokenT<GenWeightInfoProduct> genWeightInfoToken_;
   edm::EDGetTokenT<GenRunInfoProduct> genRunInfoToken_;
   edm::ESGetToken<HepPDT::ParticleDataTable, PDTRecord> pTable_;
 
@@ -66,6 +72,11 @@ GenParticles2HepMCConverter::GenParticles2HepMCConverter(const edm::ParameterSet
       outputFile_(pset.getUntrackedParameter<std::string>("outputFile", "events.hepmc")) {
   genParticlesToken_ = consumes<reco::CandidateView>(pset.getParameter<edm::InputTag>("genParticles"));
   genEventInfoToken_ = consumes<GenEventInfoProduct>(pset.getParameter<edm::InputTag>("genEventInfo"));
+  if (pset.getParameter<edm::InputTag>("genEventInfo") == edm::InputTag("generator")) {
+    slimmedGenEventInfoToken_ = consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
+    genWeightsToken_ = consumes<GenWeightProduct>(edm::InputTag("genWeights"));
+    genWeightInfoToken_ = consumes<GenWeightInfoProduct, edm::InLumi>(edm::InputTag("genWeights"));
+  }
   genRunInfoToken_ = consumes<GenRunInfoProduct, edm::InRun, edm::Transition::BeginRun>(
       pset.getParameter<edm::InputTag>("genEventInfo"));
   pTable_ = esConsumes<HepPDT::ParticleDataTable, PDTRecord>();
@@ -104,6 +115,9 @@ void GenParticles2HepMCConverter::produce(edm::Event& event, const edm::EventSet
 
   edm::Handle<GenEventInfoProduct> genEventInfoHandle;
   event.getByToken(genEventInfoToken_, genEventInfoHandle);
+  const bool useSlimmedInfo = !genEventInfoHandle.isValid() && !slimmedGenEventInfoToken_.isUninitialized();
+  if (useSlimmedInfo)
+    event.getByToken(slimmedGenEventInfoToken_, genEventInfoHandle);
 
   auto const& pTableData = eventSetup.getData(pTable_);
 
@@ -116,6 +130,14 @@ void GenParticles2HepMCConverter::produce(edm::Event& event, const edm::EventSet
   hepmc_event.add_attribute("alphaQED", std::make_shared<HepMC3::DoubleAttribute>(genEventInfoHandle->alphaQED()));
 
   hepmc_event.weights() = genEventInfoHandle->weights();
+  if (useSlimmedInfo) {
+    const auto weights = event.getHandle(genWeightsToken_);
+    if (weights.isValid()) {
+      auto ordered = weights->generatorWeightsInInputOrder(event.getLuminosityBlock().get(genWeightInfoToken_));
+      if (!ordered.empty())
+        hepmc_event.weights() = std::move(ordered);
+    }
+  }
   // add dummy weight if necessary
   if (hepmc_event.weights().empty()) {
     hepmc_event.weights().push_back(1.);

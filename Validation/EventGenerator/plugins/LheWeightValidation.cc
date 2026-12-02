@@ -26,7 +26,14 @@ LheWeightValidation::LheWeightValidation(const edm::ParameterSet& iPSet)
       nScaleVar_(iPSet.getParameter<int>("nScaleVar")),
       idxPdfStart_(iPSet.getParameter<int>("idxPdfStart")),
       idxPdfEnd_(iPSet.getParameter<int>("idxPdfEnd")),
-      nPdfVar_(idxPdfEnd_ - idxPdfStart_ + 1) {}
+      nPdfVar_(idxPdfEnd_ - idxPdfStart_ + 1) {
+  if (lheLabel_ == edm::InputTag("externalLHEProducer") || lheLabel_ == edm::InputTag("source") ||
+      lheLabel_ == edm::InputTag("lheWeights")) {
+    slimmedLheToken_ = consumes<LHEEventProduct>(edm::InputTag("lheWeights"));
+    lheWeightsToken_ = consumes<GenWeightProduct>(edm::InputTag("lheWeights"));
+    lheWeightInfoToken_ = consumes<GenWeightInfoProduct, edm::InRun>(edm::InputTag("lheWeights"));
+  }
+}
 
 void LheWeightValidation::bookHistograms(DQMStore::IBooker& iBook, edm::Run const& iRun, edm::EventSetup const&) {
   // check LHE product exists
@@ -167,18 +174,25 @@ void LheWeightValidation::analyze(const edm::Event& iEvent, const edm::EventSetu
   if (!lheEvtToken_.isUninitialized())
     iEvent.getByToken(lheEvtToken_, lheEvt);
 
+  if (!lheEvt.isValid() && !slimmedLheToken_.isUninitialized())
+    iEvent.getByToken(slimmedLheToken_, lheEvt);
   if (!lheEvt.isValid())
-    return;  // do nothing if there is no LHE product
+    return;
 
   orgWgt_ = lheEvt->originalXWGTUP();
   weight_ = orgWgt_ / std::abs(orgWgt_);
   weights_ = lheEvt->weights();
+  if (weights_.empty() && !lheWeightsToken_.isUninitialized()) {
+    const auto weights = iEvent.getHandle(lheWeightsToken_);
+    if (weights.isValid())
+      weights_ = weights->lheWeightsInHeaderOrder(iEvent.getRun().get(lheWeightInfoToken_));
+  }
 
   nEvt_->Fill(0.5, weight_);
-  nlogWgt_->Fill(std::log10(lheEvt->weights().size()), weight_);
+  nlogWgt_->Fill(std::log10(weights_.size()), weight_);
 
-  for (unsigned idx = 0; idx < lheEvt->weights().size(); idx++)
-    wgtVal_->Fill(weights_[idx].wgt / orgWgt_);
+  for (const auto& weight : weights_)
+    wgtVal_->Fill(weight.wgt / orgWgt_);
 
   edm::Handle<reco::GenParticleCollection> ptcls;
   iEvent.getByToken(genParticleToken_, ptcls);

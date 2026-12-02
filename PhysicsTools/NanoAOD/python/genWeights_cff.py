@@ -1,14 +1,14 @@
 import FWCore.ParameterSet.Config as cms
-from GeneratorInterface.Core.genWeights_cfi import genWeights
-from GeneratorInterface.Core.lheWeights_cfi import lheWeights
+from GeneratorInterface.Core.genWeights_cfi import genWeights as _genWeights
+from GeneratorInterface.Core.lheWeights_cfi import lheWeights as _lheWeights
 
-genWeightsNano = genWeights.clone()
+genWeightsNano = _genWeights.clone()
 genWeightsNano.weightProductLabels = ["genWeights"]
 # Existing samples can have more weights in the event than in the GenLumiInfoHeader (cms-sw/cmssw#36705);
 # store them as unassociated instead of failing
 genWeightsNano.allowUnassociatedWeights = True
 
-lheWeightsNano = lheWeights.clone()
+lheWeightsNano = _lheWeights.clone()
 lheWeightsNano.weightProductLabels = ["lheWeights"]
 # fix for crashing for bkg samples
 lheWeightsNano.failIfInvalidXML = cms.untracked.bool(False)

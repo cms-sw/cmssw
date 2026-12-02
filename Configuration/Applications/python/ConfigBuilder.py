@@ -1556,6 +1556,11 @@ class ConfigBuilder(object):
         self.process.generation_step = cms.Path( getattr(self.process,_genSeqName) )
         self.schedule.append(self.process.generation_step)
 
+        if {"genWeights", "lheWeights"}.issubset(self.process.generation_step.moduleNames()):
+            self._options.customisation_file.append(
+                "GeneratorInterface/Configuration/GeneratorInterface_EventContent_cff.replaceGenEventInfoInOutput"
+            )
+
         #register to the genstepfilter the name of the path (static right now, but might evolve)
         self.executeAndRemember('process.genstepfilter.triggerConditions=cms.vstring("generation_step")')
 

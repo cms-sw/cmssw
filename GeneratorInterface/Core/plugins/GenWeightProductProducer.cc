@@ -15,6 +15,7 @@
 #include "FWCore/ParameterSet/interface/FileInPath.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
+#include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/Utilities/interface/transform.h"
 #include "GeneratorInterface/Core/interface/GenWeightHelper.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenEventInfoProduct.h"
@@ -47,6 +48,7 @@ private:
   std::vector<edm::EDGetTokenT<GenWeightInfoProduct>> weightInfoTokens_;
   const bool debug_;
   edm::EDPutTokenT<GenWeightInfoProduct> groupPutToken_;
+  edm::EDPutTokenT<GenEventInfoProduct> genCopyPutToken_;
   GenWeightInfoProduct weightsInfo_;
   bool allowUnassociated_;
 };
@@ -62,6 +64,8 @@ GenWeightProductProducer::GenWeightProductProducer(const edm::ParameterSet& iCon
       allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights", false)) {
   weightHelper_.setDebug(debug_);
   produces<GenWeightProduct>();
+  if (iConfig.getParameter<bool>("produceSlimmedGenEventInfo"))
+    genCopyPutToken_ = produces<GenEventInfoProduct>();
   produces<GenWeightInfoProduct, edm::Transition::BeginLuminosityBlock>();
   weightHelper_.setGuessPSWeightIdx(iConfig.getUntrackedParameter<bool>("guessPSWeightIdx", false));
 }
@@ -82,8 +86,16 @@ void GenWeightProductProducer::produce(edm::StreamID, edm::Event& iEvent, const 
   if (!genEventInfo.isValid())
     return;
 
-  double centralWeight = !genEventInfo->weights().empty() ? genEventInfo->weights().at(0) : 1.;
-  auto weightProduct = weightHelper_.weightProduct(productInfo.product, genEventInfo->weights(), centralWeight);
+  const auto& original = genEventInfo->weights();
+  auto weightProduct = weightHelper_.weightProduct(productInfo.product, original, genEventInfo->weight());
+  if (!genCopyPutToken_.isUninitialized()) {
+    if (original.size() > 1 && weightProduct->generatorWeightsInInputOrder(productInfo.product) != original)
+      throw cms::Exception("GenWeightSlimming") << "The grouped GEN product does not reproduce the source weights.";
+    auto copy = std::make_unique<GenEventInfoProduct>(*genEventInfo);
+    if (copy->weights().size() > 1)
+      copy->weights().resize(1);
+    iEvent.put(genCopyPutToken_, std::move(copy));
+  }
   iEvent.put(std::move(weightProduct));
 }
 
@@ -134,6 +146,8 @@ void GenWeightProductProducer::fillDescriptions(edm::ConfigurationDescriptions& 
           "If they are found, a new one won't be created. Leave this argument "
           "empty if you want to recreate new "
           "products regardless.");
+  desc.add<bool>("produceSlimmedGenEventInfo", false)
+      ->setComment("Produce a generator event record with only the nominal weight.");
   desc.addUntracked<bool>("debug", false)->setComment("Output debug info");
   desc.addUntracked<bool>("guessPSWeightIdx", false)
       ->setComment(

@@ -104,6 +104,7 @@ private:
   MonitorElement* hBottomMassDeltaY;
 
   edm::EDGetTokenT<GenEventInfoProduct> genEventInfoProductTagToken_;
+  edm::EDGetTokenT<GenEventInfoProduct> slimmedGenEventInfoToken_;
   edm::EDGetTokenT<edm::HepMCProduct> hepmcCollectionToken_;
 };
 

@@ -5,8 +5,8 @@ import FWCore.ParameterSet.Config as cms
 #
 from PhysicsTools.HepMCCandAlgos.genParticles_cfi import *
 from GeneratorInterface.Core.generatorSmeared_cfi import *
-from GeneratorInterface.Core.genWeights_cfi import genWeights
-from GeneratorInterface.Core.lheWeights_cfi import lheWeights
+from GeneratorInterface.Core.genWeights_cfi import genWeights as _genWeights
+from GeneratorInterface.Core.lheWeights_cfi import lheWeights as _lheWeights
 from RecoJets.Configuration.RecoGenJets_cff import *
 from RecoMET.Configuration.RecoGenMET_cff import *
 from RecoJets.Configuration.GenJetParticles_cff import *
@@ -55,7 +55,9 @@ genJetMETTask = cms.Task(genJetParticlesTask, recoGenJetsTask, genMETParticlesTa
 VertexSmearing = cms.Sequence(cms.SequencePlaceholder("VtxSmeared"))
 GenSmeared = cms.Sequence(generatorSmeared)
 GeneInfo = cms.Sequence(GeneInfoTask)
-genWeightsSeq = cms.Sequence(genWeights*lheWeights)
+genWeights = _genWeights.clone(produceSlimmedGenEventInfo=True)
+lheWeights = _lheWeights.clone(produceLHEEventCopy=True)
+genWeightsSeq = cms.Sequence(genWeights * lheWeights)
 # Fail on weights that cannot be associated to a group, so that problems are fixed at the generator
 # level before samples are produced. Known defects of the LHE header (e.g. the swapped weightgroup tags
 # written by the CMS MadGraph scripts) are repaired. For the strictest check, which also rejects those,

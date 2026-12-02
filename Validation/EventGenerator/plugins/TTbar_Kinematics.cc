@@ -10,6 +10,8 @@ TTbar_Kinematics::TTbar_Kinematics(const edm::ParameterSet &iConfig)
       genEventInfoProductTag_(iConfig.getParameter<edm::InputTag>("genEventInfoProductTag")) {
   hepmcCollectionToken_ = consumes<HepMCProduct>(hepmcCollection_);
   genEventInfoProductTagToken_ = consumes<GenEventInfoProduct>(genEventInfoProductTag_);
+  if (genEventInfoProductTag_ == edm::InputTag("generator"))
+    slimmedGenEventInfoToken_ = consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
 }
 
 TTbar_Kinematics::~TTbar_Kinematics() {}
@@ -22,7 +24,8 @@ TTbar_Kinematics::~TTbar_Kinematics() {}
 void TTbar_Kinematics::analyze(const edm::Event &iEvent, const edm::EventSetup &iSetup) {
   // --- the MC weights ---
   Handle<GenEventInfoProduct> evt_info;
-  iEvent.getByToken(genEventInfoProductTagToken_, evt_info);
+  if (!iEvent.getByToken(genEventInfoProductTagToken_, evt_info) && !slimmedGenEventInfoToken_.isUninitialized())
+    iEvent.getByToken(slimmedGenEventInfoToken_, evt_info);
   if (!evt_info.isValid())
     return;
   weight = evt_info->weight();

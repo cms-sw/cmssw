@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -13,6 +14,7 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
 #include "FWCore/Utilities/interface/ReusableObjectHolder.h"
+#include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/Utilities/interface/transform.h"
 #include "GeneratorInterface/Core/interface/LHEWeightHelper.h"
 #include "GeneratorInterface/LHEInterface/interface/LHEEvent.h"
@@ -46,6 +48,7 @@ private:
   std::vector<edm::EDGetTokenT<LHERunInfoProduct>> lheRunInfoTokens_;
   std::vector<edm::EDGetTokenT<GenWeightInfoProduct>> weightInfoTokens_;
   edm::EDPutTokenT<GenWeightInfoProduct> groupPutToken_;
+  edm::EDPutTokenT<LHEEventProduct> lheCopyPutToken_;
   bool allowUnassociated_;
 };
 
@@ -61,7 +64,8 @@ LHEWeightProductProducer::LHEWeightProductProducer(const edm::ParameterSet& iCon
       groupPutToken_(produces<GenWeightInfoProduct, edm::Transition::BeginRun>()),
       allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights", false)) {
   produces<GenWeightProduct>();
-  produces<LHEEventProduct>();
+  if (iConfig.getParameter<bool>("produceLHEEventCopy"))
+    lheCopyPutToken_ = produces<LHEEventProduct>();
   weightHelper_.setFailIfInvalidXML(iConfig.getUntrackedParameter<bool>("failIfInvalidXML", false));
   weightHelper_.setDebug(iConfig.getUntrackedParameter<bool>("debug", false));
   weightHelper_.setGuessPSWeightIdx(iConfig.getUntrackedParameter<bool>("guessPSWeightIdx", false));
@@ -75,26 +79,38 @@ void LHEWeightProductProducer::produce(edm::StreamID, edm::Event& iEvent, const 
   if (!productInfo.makeNewProduct)
     return;
 
+  const bool makeCopy = !lheCopyPutToken_.isUninitialized();
   edm::Handle<LHEEventProduct> lheEventInfo;
-  for (auto& token : lheEventTokens_) {
-    iEvent.getByToken(token, lheEventInfo);
-    if (lheEventInfo.isValid()) {
+  for (const auto& token : lheEventTokens_) {
+    const auto candidate = iEvent.getHandle(token);
+    if (!candidate.isValid())
+      continue;
+    if (lheEventInfo.isValid())
+      throw cms::Exception("GenWeightSlimming") << "Multiple source LHE event products cannot be slimmed into one.";
+    lheEventInfo = candidate;
+    if (!makeCopy)
       break;
-    }
   }
 
   if (!lheEventInfo.isValid())
     return;
 
-  auto weightProduct =
-      weightHelper_.weightProduct(productInfo.product, lheEventInfo->weights(), lheEventInfo->originalXWGTUP());
+  const auto& original = lheEventInfo->weights();
+  auto weightProduct = weightHelper_.weightProduct(productInfo.product, original, lheEventInfo->originalXWGTUP());
+  if (makeCopy) {
+    if (!original.empty()) {
+      const auto restored = weightProduct->lheWeightsInHeaderOrder(productInfo.product);
+      if (!std::equal(
+              original.begin(), original.end(), restored.begin(), restored.end(), [](const auto& a, const auto& b) {
+                return a.id == b.id && a.wgt == b.wgt;
+              }))
+        throw cms::Exception("GenWeightSlimming") << "The grouped LHE product does not reproduce the source weights.";
+    }
+    auto copy = std::make_unique<LHEEventProduct>(*lheEventInfo);
+    copy->clearWeights();
+    iEvent.put(lheCopyPutToken_, std::move(copy));
+  }
   iEvent.put(std::move(weightProduct));
-
-  auto newLheEventInfo = std::make_unique<LHEEventProduct>(*lheEventInfo);
-  newLheEventInfo->clearWeights();
-  if (!lheEventInfo->weights().empty())
-    newLheEventInfo->addWeight(lheEventInfo->weights()[0]);
-  iEvent.put(std::move(newLheEventInfo));
 }
 
 std::shared_ptr<GenWeightInfoProdData> LHEWeightProductProducer::globalBeginRun(edm::Run const& run,
@@ -174,6 +190,8 @@ void LHEWeightProductProducer::fillDescriptions(edm::ConfigurationDescriptions& 
           "If they are found, a new one won't be created. Leave this argument "
           "empty if you want to recreate new "
           "products regardless.");
+  desc.add<bool>("produceLHEEventCopy", false)
+      ->setComment("Produce an LHE event record with the weight vector removed.");
   desc.addUntracked<bool>("debug", false)->setComment("Output debug info");
   desc.addUntracked<bool>("failIfInvalidXML", false)
       ->setComment(

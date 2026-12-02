@@ -77,7 +77,14 @@ TEST_CASE("WeightHelper placement of LHE event weights", "[WeightHelper]") {
   SECTION("Weights out of header order are placed by their ID") {
     auto info = lheWeightInfo({"1001", "1002", "2001", "2002"});
     std::vector<gen::WeightsInfo> weights = {{"2002", 4.}, {"1001", 1.}, {"2001", 3.}, {"1002", 2.}};
-    REQUIRE(helper.weightProduct(info, weights, 1.)->weights() == expected);
+    auto product = helper.weightProduct(info, weights, 1.);
+    REQUIRE(product->weights() == expected);
+    auto restored = product->lheWeightsInHeaderOrder(info);
+    REQUIRE(restored.size() == weights.size());
+    REQUIRE(restored[0].id == "1001");
+    REQUIRE(restored[0].wgt == 1.);
+    REQUIRE(restored[3].id == "2002");
+    REQUIRE(restored[3].wgt == 4.);
   }
 
   SECTION("IDs that equal the index of another weight (workflow 562)") {
@@ -91,6 +98,15 @@ TEST_CASE("WeightHelper placement of LHE event weights", "[WeightHelper]") {
     std::vector<gen::WeightsInfo> weights = {{"1001", 1.}, {"9999", 2.}, {"2001", 3.}, {"2002", 4.}};
     REQUIRE_THROWS_AS(helper.weightProduct(info, weights, 1.), cms::Exception);
   }
+}
+
+TEST_CASE("GEN weights without a generator weight header", "[WeightHelper]") {
+  gen::GenWeightHelper helper;
+  const GenWeightInfoProduct info;
+  const std::vector<double> original{-2., 0.5};
+  auto product = helper.weightProduct(info, original, original.front());
+  REQUIRE(product->centralWeight() == -2.);
+  REQUIRE(product->generatorWeightsInInputOrder(info) == original);
 }
 
 TEST_CASE("GenWeightHelper parsing of generator weight names", "[GenWeightHelper]") {

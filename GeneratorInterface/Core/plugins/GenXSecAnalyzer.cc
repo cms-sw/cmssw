@@ -101,6 +101,7 @@ private:
   edm::EDGetTokenT<LHERunInfoProduct> lheRunInfoToken_;
   edm::EDGetTokenT<GenRunInfoProduct> genRunInfoToken_;
   edm::EDGetTokenT<LHEEventProduct> lheEventProductToken_;
+  edm::EDGetTokenT<LHEEventProduct> slimmedLheEventProductToken_;
 
   // details on cross section values and uncertainties from different products
   bool verbose_;
@@ -164,6 +165,7 @@ GenXSecAnalyzer::GenXSecAnalyzer(const edm::ParameterSet &iConfig)
       consumes<LHERunInfoProduct, edm::InRun, edm::Transition::EndRun>(edm::InputTag("externalLHEProducer", ""));
   genRunInfoToken_ = consumes<GenRunInfoProduct, edm::InRun, edm::Transition::EndRun>(edm::InputTag("generator", ""));
   lheEventProductToken_ = consumes<LHEEventProduct, edm::InEvent>(edm::InputTag("externalLHEProducer", ""));
+  slimmedLheEventProductToken_ = consumes<LHEEventProduct>(edm::InputTag("lheWeights"));
 }
 
 GenXSecAnalyzer::~GenXSecAnalyzer() {}
@@ -192,7 +194,8 @@ std::shared_ptr<gxsec::LumiCache> GenXSecAnalyzer::globalBeginLuminosityBlock(ed
 void GenXSecAnalyzer::analyze(edm::StreamID, const edm::Event &iEvent, const edm::EventSetup &) const {
   if (verbose_) {
     edm::Handle<LHEEventProduct> lheEvent;
-    iEvent.getByToken(lheEventProductToken_, lheEvent);
+    if (!iEvent.getByToken(lheEventProductToken_, lheEvent))
+      iEvent.getByToken(slimmedLheEventProductToken_, lheEvent);
 
     if (!lheEvent.isValid())
       return;

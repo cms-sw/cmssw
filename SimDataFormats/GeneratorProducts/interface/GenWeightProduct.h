@@ -10,6 +10,8 @@
 #include "SimDataFormats/GeneratorProducts/interface/LesHouches.h"
 #include "SimDataFormats/GeneratorProducts/interface/WeightsInfo.h"
 
+class GenWeightInfoProduct;
+
 typedef std::vector<std::vector<double>> WeightsContainer;
 
 // Event weights as given by the generator, one vector per weight group (in the order of the
@@ -48,6 +50,14 @@ public:
     weights[weightNum] = weight;
   }
   const WeightsContainer& weights() const { return weightsVector_; }
+  // With no GEN weight groups, a second GEN weight can still accompany the nominal.
+  // Preserve both in an unnamed group, which is invisible to group-based selection.
+  void setGeneratorWeightsWithoutHeader(std::vector<double> weights) {
+    weightsVector_.clear();
+    weightsVector_.push_back(std::move(weights));
+  }
+  std::vector<double> generatorWeightsInInputOrder(const GenWeightInfoProduct& info) const;
+  std::vector<gen::WeightsInfo> lheWeightsInHeaderOrder(const GenWeightInfoProduct& info) const;
   double centralWeight() const { return centralWeight_; }
   WeightsContainer normalizedWeights() const {
     WeightsContainer ratios = weightsVector_;

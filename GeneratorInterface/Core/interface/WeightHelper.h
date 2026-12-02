@@ -102,9 +102,13 @@ namespace gen {
     // that that setting always be true for workflows without the GenLumiInfoProduct (which can reasonably not exist
     // for special GEN workflows)
     if (!weightsInfo.numberOfGroups()) {
-      if (weights.size() <= 2)
+      if (weights.size() <= 2) {
+        if constexpr (std::is_same_v<T, double>) {
+          if (weights.size() == 2)
+            weightProduct->setGeneratorWeightsWithoutHeader(std::move(weights));
+        }
         return weightProduct;
-      else
+      } else
         throw cms::Exception("WeightHelper")
             << "Found more than 2 weights in the event, but found no weight groups in the header.";
     }

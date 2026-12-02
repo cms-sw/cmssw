@@ -139,6 +139,7 @@ protected:
   const std::vector<edm::EDGetTokenT<GenWeightProduct>> genWeightTokens_;
   const std::vector<edm::EDGetTokenT<GenWeightInfoProduct>> genWeightInfoTokens_;
   const edm::EDGetTokenT<GenEventInfoProduct> genEventInfoToken_;
+  const edm::EDGetTokenT<GenEventInfoProduct> slimmedGenEventInfoToken_;
   const edm::EDGetTokenT<GenLumiInfoHeader> genLumiInfoHeadTag_;
   const std::vector<gen::WeightType> weightgroups_;
   const std::vector<std::string> outputnames_;
@@ -170,6 +171,7 @@ GenWeightsTableProducer::GenWeightsTableProducer(edm::ParameterSet const& params
           params.getParameter<std::vector<edm::InputTag>>("genWeights"),
           [this](const edm::InputTag& tag) { return consumes<GenWeightInfoProduct, edm::InLumi>(tag); })),
       genEventInfoToken_(consumes<GenEventInfoProduct>(params.getParameter<edm::InputTag>("genEvent"))),
+      slimmedGenEventInfoToken_(consumes<GenEventInfoProduct>(params.getParameter<edm::InputTag>("slimmedGenEvent"))),
       genLumiInfoHeadTag_(
           consumes<GenLumiInfoHeader, edm::InLumi>(params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
       weightgroups_(edm::vector_transform(params.getParameter<std::vector<std::string>>("weightgroups"),
@@ -211,12 +213,12 @@ void GenWeightsTableProducer::produce(edm::StreamID id, edm::Event& iEvent, cons
     }
   }
 
-  auto const& genInfo = iEvent.get(genEventInfoToken_);
-  const double genWeight = genInfo.weight();
+  const auto genInfo = iEvent.getHandle(genEventInfoToken_);
+  const double genWeight = genInfo.isValid() ? genInfo->weight() : iEvent.get(slimmedGenEventInfoToken_).weight();
   // table for gen info, always available
   auto outGeninfo = std::make_unique<nanoaod::FlatTable>(1, "genWeight", true);
   outGeninfo->setDoc("generator weight");
-  outGeninfo->addColumnValue<float>("", genInfo.weight(), "generator weight");
+  outGeninfo->addColumnValue<float>("", genWeight, "generator weight");
   iEvent.put(std::move(outGeninfo), "GENWeight");
   //this will take care of sum of genWeights
   counter.incGenOnly(genWeight);
@@ -565,6 +567,7 @@ void GenWeightsTableProducer::fillDescriptions(edm::ConfigurationDescriptions& d
   desc.add<std::vector<edm::InputTag>>("genWeights", std::vector<edm::InputTag>{{"genWeights"}});
   desc.add<edm::InputTag>("genEvent", edm::InputTag("generator"))
       ->setComment("tag for the GenEventInfoProduct, to get the main weight");
+  desc.add<edm::InputTag>("slimmedGenEvent", edm::InputTag("genWeights"));
   desc.add<edm::InputTag>("genLumiInfoHeader", edm::InputTag("generator"))
       ->setComment("tag for the GenLumiInfoProduct, to get the model string");
   desc.add<std::vector<std::string>>("weightgroups");

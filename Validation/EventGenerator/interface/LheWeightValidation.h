@@ -22,6 +22,8 @@
 
 #include "Validation/EventGenerator/interface/DQMHelper.h"
 
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightInfoProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHEEventProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHERunInfoProduct.h"
 
@@ -83,6 +85,9 @@ private:
   const edm::InputTag lheLabel_;
   const edm::EDGetTokenT<reco::GenParticleCollection> genParticleToken_;
   const edm::EDGetTokenT<LHEEventProduct> lheEvtToken_;
+  edm::EDGetTokenT<LHEEventProduct> slimmedLheToken_;
+  edm::EDGetTokenT<GenWeightProduct> lheWeightsToken_;
+  edm::EDGetTokenT<GenWeightInfoProduct> lheWeightInfoToken_;
   const edm::EDGetTokenT<LHERunInfoProduct> lheRunToken_;
   const edm::EDGetTokenT<reco::GenJetCollection> genJetToken_;
 

@@ -1,5 +1,7 @@
 #include "PhysicsTools/TagAndProbe/interface/BaseTreeFiller.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/Run.h"
 #include "CommonTools/UtilAlgos/interface/TFileService.h"
 
 #include <TList.h>
@@ -44,7 +46,13 @@ tnp::BaseTreeFiller::BaseTreeFiller(const char *name, const edm::ParameterSet &i
     weight_ = iConfig.getParameter<double>("eventWeight");
   } else if (iConfig.existsAs<edm::InputTag>("eventWeight")) {
     weightMode_ = External;
-    weightSrcToken_ = iC.consumes<GenEventInfoProduct>(iConfig.getParameter<edm::InputTag>("eventWeight"));
+    const auto src = iConfig.getParameter<edm::InputTag>("eventWeight");
+    weightSrcToken_ = iC.consumes<GenEventInfoProduct>(src);
+    if (src == edm::InputTag("generator")) {
+      slimmedGenToken_ = iC.consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
+      genWeightsToken_ = iC.consumes<GenWeightProduct>(edm::InputTag("genWeights"));
+      genWeightInfoToken_ = iC.consumes<GenWeightInfoProduct, edm::InLumi>(edm::InputTag("genWeights"));
+    }
     tree_->Branch("psWeight", &psWeight_, "psWeight[5]/F");
   } else {
     weightMode_ = None;
@@ -56,7 +64,14 @@ tnp::BaseTreeFiller::BaseTreeFiller(const char *name, const edm::ParameterSet &i
 
   LHEinfo_ = iConfig.existsAs<edm::InputTag>("LHEWeightSrc");
   if (LHEinfo_) {
-    _LHECollection = iC.consumes<LHEEventProduct>(iConfig.getParameter<edm::InputTag>("LHEWeightSrc"));
+    const auto src = iConfig.getParameter<edm::InputTag>("LHEWeightSrc");
+    _LHECollection = iC.consumes<LHEEventProduct>(src);
+    if (src == edm::InputTag("externalLHEProducer") || src == edm::InputTag("source") ||
+        src == edm::InputTag("lheWeights")) {
+      slimmedLheToken_ = iC.consumes<LHEEventProduct>(edm::InputTag("lheWeights"));
+      lheWeightsToken_ = iC.consumes<GenWeightProduct>(edm::InputTag("lheWeights"));
+      lheWeightInfoToken_ = iC.consumes<GenWeightInfoProduct, edm::InRun>(edm::InputTag("lheWeights"));
+    }
     tree_->Branch("lheWeight", &lheWeight_, "lheWeight[9]/F");
     tree_->Branch("lhe_ht", &lhe_ht_, "lhe_ht/F");
   }
@@ -211,13 +226,21 @@ void tnp::BaseTreeFiller::init(const edm::Event &iEvent) const {
     //        weight_ = *weight;
     edm::Handle<GenEventInfoProduct> weight;
     iEvent.getByToken(weightSrcToken_, weight);
+    const bool useSlimmedInfo = !weight.isValid() && !slimmedGenToken_.isUninitialized();
+    if (useSlimmedInfo)
+      iEvent.getByToken(slimmedGenToken_, weight);
     weight_ = weight->weight();
     totWeight_ *= weight_;
-    if (weight->weights().size() >= 10) {
+    std::vector<double> restored;
+    if (useSlimmedInfo)
+      restored = iEvent.get(genWeightsToken_)
+                     .generatorWeightsInInputOrder(iEvent.getLuminosityBlock().get(genWeightInfoToken_));
+    const auto &variations = useSlimmedInfo ? restored : weight->weights();
+    if (variations.size() >= 10) {
       int k = 1;
       for (int i = 6; i < 10; i++) {
         // hardcoded Pythia 8 isrDefHi,fsrDefHi,isrDefLo,fsrDefLo
-        psWeight_[k] = weight->weights().at(i) / weight->weight();
+        psWeight_[k] = variations.at(i) / weight->weight();
         k++;
       }
     }
@@ -230,9 +253,18 @@ void tnp::BaseTreeFiller::init(const edm::Event &iEvent) const {
   if (LHEinfo_ and !_LHECollection.isUninitialized()) {
     edm::Handle<LHEEventProduct> lheEventHandle;
     iEvent.getByToken(_LHECollection, lheEventHandle);
-    for (unsigned int i = 0; i < 9; i++) {
-      lheWeight_[i] = lheEventHandle->weights().at(i).wgt / lheEventHandle->originalXWGTUP();
+    if (!lheEventHandle.isValid() && !slimmedLheToken_.isUninitialized())
+      iEvent.getByToken(slimmedLheToken_, lheEventHandle);
+    std::vector<LHEEventProduct::WGT> restored;
+    const auto *variations = &lheEventHandle->weights();
+    if (variations->empty() && !lheWeightsToken_.isUninitialized()) {
+      if (const auto weights = iEvent.getHandle(lheWeightsToken_); weights.isValid()) {
+        restored = weights->lheWeightsInHeaderOrder(iEvent.getRun().get(lheWeightInfoToken_));
+        variations = &restored;
+      }
     }
+    for (unsigned int i = 0; i < 9; ++i)
+      lheWeight_[i] = variations->at(i).wgt / lheEventHandle->originalXWGTUP();
     for (int i = 0; i < lheEventHandle->hepeup().NUP; i++) {
       int id = lheEventHandle->hepeup().IDUP[i];
       int st = lheEventHandle->hepeup().ISTUP[i];
