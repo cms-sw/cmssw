@@ -140,17 +140,17 @@ void HGCalNeighbourTester::beginRun(edm::Run const &iRun, edm::EventSetup const 
       static constexpr uint32_t mask1 = 0xF3FFFFFF;
       std::vector<DetId> allIds = geom->getValidDetIds(dets_);
       for (auto const &id : detIds_) {
-	bool found(false);
+        bool found(false);
         for (auto const &idz : allIds) {
           if ((id & mask0) == (idz & mask0)) {
             detIds.emplace_back(idz);
             edm::LogVerbatim("HGCGeom") << "Finds " << HGCSiliconDetId(idz) << " for " << HGCSiliconDetId(id);
-	    found = true;
+            found = true;
             break;
           }
-	}
-	if (!found)
-	  printId(id & mask1);
+        }
+        if (!found)
+          printId(id & mask1);
       }
       nskip = 1;
     }
@@ -173,7 +173,9 @@ void HGCalNeighbourTester::beginRun(edm::Run const &iRun, edm::EventSetup const 
           if (idZ != 0) {
             HGCSiliconDetId idx(idZ);
             if (geom->validDetId(idx)) {
-              edm::LogVerbatim("HGCalGeom") << "[" << k1 << "] " << idx.waferTypeX() << " zside " << idx.zside() << " Layer " << idx.layer() << " Wafer " << idx.waferU() << ":" << idx.waferV() << " Cell " << idx.cellU() << ":" << idx.cellV();
+              edm::LogVerbatim("HGCalGeom")
+                  << "[" << k1 << "] " << idx.waferTypeX() << " zside " << idx.zside() << " Layer " << idx.layer()
+                  << " Wafer " << idx.waferU() << ":" << idx.waferV() << " Cell " << idx.cellU() << ":" << idx.cellV();
               ++k1;
             }
           }
@@ -195,9 +197,14 @@ void HGCalNeighbourTester::printId(uint32_t id) {
   int layer = (id >> HGCSiliconDetId::kHGCalLayerOffset) & HGCSiliconDetId::kHGCalLayerMask;
   int cellU = (id >> HGCSiliconDetId::kHGCalCellUOffset) & HGCSiliconDetId::kHGCalCellUMask;
   int cellV = (id >> HGCSiliconDetId::kHGCalCellVOffset) & HGCSiliconDetId::kHGCalCellVMask;
-  int waferU = (((id >> HGCSiliconDetId::kHGCalWaferUSignOffset) & HGCSiliconDetId::kHGCalWaferUSignMask) ? -((id >> HGCSiliconDetId::kHGCalWaferUOffset) & HGCSiliconDetId::kHGCalWaferUMask) : ((id >> HGCSiliconDetId::kHGCalWaferUOffset) & HGCSiliconDetId::kHGCalWaferUMask));
-  int waferV = (((id >> HGCSiliconDetId::kHGCalWaferVSignOffset) & HGCSiliconDetId::kHGCalWaferVSignMask) ? -((id >> HGCSiliconDetId::kHGCalWaferVOffset) & HGCSiliconDetId::kHGCalWaferVMask) : ((id >> HGCSiliconDetId::kHGCalWaferVOffset) & HGCSiliconDetId::kHGCalWaferVMask));
-  edm::LogVerbatim("HGCalGeom") << "Cannot find a valid ID for " << det << " Zside " << zside << " Layer " << layer << " Wafer (" << waferU << ":" << waferV << ") Cell (" << cellU << ":" << cellV << ")";
+  int waferU = (((id >> HGCSiliconDetId::kHGCalWaferUSignOffset) & HGCSiliconDetId::kHGCalWaferUSignMask)
+                    ? -((id >> HGCSiliconDetId::kHGCalWaferUOffset) & HGCSiliconDetId::kHGCalWaferUMask)
+                    : ((id >> HGCSiliconDetId::kHGCalWaferUOffset) & HGCSiliconDetId::kHGCalWaferUMask));
+  int waferV = (((id >> HGCSiliconDetId::kHGCalWaferVSignOffset) & HGCSiliconDetId::kHGCalWaferVSignMask)
+                    ? -((id >> HGCSiliconDetId::kHGCalWaferVOffset) & HGCSiliconDetId::kHGCalWaferVMask)
+                    : ((id >> HGCSiliconDetId::kHGCalWaferVOffset) & HGCSiliconDetId::kHGCalWaferVMask));
+  edm::LogVerbatim("HGCalGeom") << "Cannot find a valid ID for " << det << " Zside " << zside << " Layer " << layer
+                                << " Wafer (" << waferU << ":" << waferV << ") Cell (" << cellU << ":" << cellV << ")";
 }
 
 // define this as a plug-in
