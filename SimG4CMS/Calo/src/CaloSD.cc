@@ -800,15 +800,15 @@ void CaloSD::update(const ::EndOfEvent*) {
   endEvent();
   for (int k = 0; k < nHC_; ++k) {
 #ifdef EDM_ML_DEBUG
-    edm::LogVerbatim("CaloSim") << "CaloSD: " << k << ":" << slave[k]->name() << " pointer " << slave[k].get();
+    edm::LogVerbatim("CaloSim") << "CaloSD: " << k << "  pointer " << slave[k].get();
 #endif
     if (nullptr == slave[k].get()) {
       continue;
     }
     slave[k].get()->ReserveMemory(theHC[k]->entries());
-    //#ifdef EDM_ML_DEBUG
+#ifdef EDM_ML_DEBUG
     edm::LogVerbatim("CaloSim") << "CaloSD:" << slave[k]->name() << " Entries " << theHC[k]->entries();
-    //#endif
+#endif
     int count(0);
     double eEM(0.0);
     double eHAD(0.0);
