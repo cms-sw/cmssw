@@ -182,9 +182,8 @@
  <class name="GenWeightProduct" ClassVersion="3">
   <version ClassVersion="3" checksum="1132025970"/>
  </class>
- <class name="GenWeightInfoProduct" ClassVersion="4">
-  <version ClassVersion="3" checksum="4241667216"/>
-  <version ClassVersion="4" checksum="1147517844"/>
+ <class name="GenWeightInfoProduct" ClassVersion="3">
+  <version ClassVersion="3" checksum="1147517844"/>
  </class>
  <class name="io_v1::LHEXMLStringProduct" ClassVersion="3">
   <version ClassVersion="3" checksum="3553897172"/>
