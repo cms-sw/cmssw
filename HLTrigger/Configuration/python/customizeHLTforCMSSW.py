@@ -473,6 +473,7 @@ def customizeHLTfor52688(process):
             jetsLabel = old.towersLabel,
             pfCandidatesLabel = cms.InputTag('')
         ))
+    return process
 
 def customizeHLTfor52689(process):
     """The HLTHtMhtProducer does not take the pfCandidatesLabel parameter anymore:
