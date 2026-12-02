@@ -453,7 +453,6 @@ def customizeHLTfor52289(process):
                 delattr(prod, par)
     return process
 
-
 def customizeHLTfor52688(process):
     """HLTCaloTowerHtMhtProducer is replaced by HLTHtMhtProducer, which accepts any candidate collection as input"""
     for old in list(producers_by_type(process, 'HLTCaloTowerHtMhtProducer')):
@@ -469,6 +468,13 @@ def customizeHLTfor52688(process):
             jetsLabel = old.towersLabel,
             pfCandidatesLabel = cms.InputTag('')
         ))
+
+def customizeHLTfor52689(process):
+    """The HLTHtMhtProducer does not take the pfCandidatesLabel parameter anymore:
+       the PF muons are taken from the constituents of the jets"""
+    for prod in producers_by_type(process, 'HLTHtMhtProducer'):
+        if hasattr(prod, 'pfCandidatesLabel'):
+            delattr(prod, 'pfCandidatesLabel')
     return process
 
 
@@ -484,5 +490,6 @@ def customizeHLTforCMSSW(process, menuType="GRun"):
     process = customizeHLTfor52006(process)
     process = customizeHLTfor52289(process)
     process = customizeHLTfor52688(process)
+    process = customizeHLTfor52689(process)
 
     return process
