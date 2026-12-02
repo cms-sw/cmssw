@@ -87,7 +87,7 @@ def createRecoJetPlots(ptbins, etabins):
 genjetDirMiniAOD = 'ParticleFlow/MiniAOD/GenJets/'
 
 def createJetAnalyzer(recoJets, genJets, genjetDir, hasJEC, genJetsOn=True):
-    return DQMEDAnalyzer("PFJetAnalyzerDQM",
+    return DQMEDAnalyzer("PFJetAnalyzer",
         #match these reco-jets to the gen-jets and compute jet response
         recoJetCollection = cms.InputTag(recoJets),
         genJetCollection = cms.InputTag(genJets),
@@ -107,7 +107,7 @@ def createJetPostProcessor(recoJets, hasJEC, offsetDir, genjetDir):
     dirs = [jetResponseDir + jets + "/" + corr + "/"
             for jets in recoJets
             for corr in (["JEC", "noJEC"] if hasJEC else ["noJEC"])]
-    return DQMEDHarvester("PFJetDQMPostProcessor",
+    return DQMEDHarvester("PFJetPostProcessor",
         jetResponseDir = cms.vstring( dirs ),
         genjetDir = cms.string(genjetDir),
         offsetDir = cms.string(offsetDir),
@@ -117,14 +117,14 @@ def createJetPostProcessor(recoJets, hasJEC, offsetDir, genjetDir):
     )
 
 # RECO/AOD
-pfJetAnalyzerDQM = createJetAnalyzer('ak4PFJets', 'ak4GenJets', genjetDir, hasJEC = False)
-pfPuppiJetAnalyzerDQM = createJetAnalyzer('ak4PFJetsPuppi', 'ak4GenJets', genjetDir, hasJEC = False, genJetsOn = False)
-pfJetDQMPostProcessor = createJetPostProcessor(['ak4PFJets', 'ak4PFJetsPuppi'], hasJEC = False, offsetDir = 'ParticleFlow/Offset/', genjetDir = genjetDir)
+pfJetAnalyzer = createJetAnalyzer('ak4PFJets', 'ak4GenJets', genjetDir, hasJEC = False)
+pfPuppiJetAnalyzer = createJetAnalyzer('ak4PFJetsPuppi', 'ak4GenJets', genjetDir, hasJEC = False, genJetsOn = False)
+pfJetPostProcessor = createJetPostProcessor(['ak4PFJets', 'ak4PFJetsPuppi'], hasJEC = False, offsetDir = 'ParticleFlow/Offset/', genjetDir = genjetDir)
 
 # miniAOD
-pfJetAnalyzerMiniAODDQM = createJetAnalyzer('slimmedJets', 'slimmedGenJets', genjetDirMiniAOD, hasJEC = True)
-pfPuppiJetAnalyzerMiniAODDQM = createJetAnalyzer('slimmedJetsPuppi', 'slimmedGenJets', genjetDirMiniAOD, hasJEC = True, genJetsOn = False)
-pfJetDQMPostProcessorMiniAOD = createJetPostProcessor(['slimmedJets', 'slimmedJetsPuppi'], hasJEC = True, offsetDir = 'ParticleFlow/MiniAOD/Offset/', genjetDir = genjetDirMiniAOD)
+pfJetAnalyzerMiniAOD = createJetAnalyzer('slimmedJets', 'slimmedGenJets', genjetDirMiniAOD, hasJEC = True)
+pfPuppiJetAnalyzerMiniAOD = createJetAnalyzer('slimmedJetsPuppi', 'slimmedGenJets', genjetDirMiniAOD, hasJEC = True, genJetsOn = False)
+pfJetPostProcessorMiniAOD = createJetPostProcessor(['slimmedJets', 'slimmedJetsPuppi'], hasJEC = True, offsetDir = 'ParticleFlow/MiniAOD/Offset/', genjetDir = genjetDirMiniAOD)
 
 # Particle Flow Candidates
 from DQMOffline.ParticleFlow.pfAnalyzer_cfi import pfAnalyzer

@@ -1,8 +1,8 @@
 import FWCore.ParameterSet.Config as cms
 
-from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfJetAnalyzerDQM, pfJetAnalyzerMiniAODDQM
-from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfPuppiJetAnalyzerDQM, pfPuppiJetAnalyzerMiniAODDQM
-from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfJetDQMPostProcessor, pfJetDQMPostProcessorMiniAOD
+from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfJetAnalyzer, pfJetAnalyzerMiniAOD
+from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfPuppiJetAnalyzer, pfPuppiJetAnalyzerMiniAOD
+from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfJetPostProcessor, pfJetPostProcessorMiniAOD
 from DQMOffline.ParticleFlow.particleFlowDQM_cff import pfAnalyzerDQM, pfAnalyzerMiniAODDQM
 from DQMOffline.ParticleFlow.offsetAnalyzerDQM_cff import offsetAnalyzerDQM, offsetAnalyzerMiniAODDQM
 from DQMOffline.ParticleFlow.offsetAnalyzerDQM_cff import offsetDQMPostProcessor, offsetDQMPostProcessorMiniAOD
@@ -16,25 +16,25 @@ DQMOfflinePFAnalyzer = cms.Sequence(
 
 DQMOfflinePFMiniAOD = cms.Sequence(
   pfAnalyzerMiniAODDQM +
-  pfJetAnalyzerMiniAODDQM +
-  pfPuppiJetAnalyzerMiniAODDQM +
+  pfJetAnalyzerMiniAOD +
+  pfPuppiJetAnalyzerMiniAOD +
   offsetAnalyzerMiniAODDQM
 )
 
 DQMOfflinePF = cms.Sequence(
   pfAnalyzerDQM +
-  pfJetAnalyzerDQM +
-  pfPuppiJetAnalyzerDQM +
+  pfJetAnalyzer +
+  pfPuppiJetAnalyzer +
   offsetAnalyzerDQM
 )
 
 DQMHarvestPF = cms.Sequence(
-  pfJetDQMPostProcessor +
+  pfJetPostProcessor +
   offsetDQMPostProcessor
 )
 
 DQMHarvestPFMiniAOD = cms.Sequence(
-  pfJetDQMPostProcessorMiniAOD +
+  pfJetPostProcessorMiniAOD +
   offsetDQMPostProcessorMiniAOD
 )
 

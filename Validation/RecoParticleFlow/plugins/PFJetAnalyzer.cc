@@ -18,9 +18,9 @@
 #include <vector>
 #include <memory>
 
-class PFJetAnalyzerDQM : public DQMEDAnalyzer {
+class PFJetAnalyzer : public DQMEDAnalyzer {
 public:
-  PFJetAnalyzerDQM(const edm::ParameterSet&);
+  PFJetAnalyzer(const edm::ParameterSet&);
   void analyze(const edm::Event&, const edm::EventSetup&) override;
 
 protected:
@@ -150,7 +150,7 @@ private:
   void prepareRecoJetUnmatchedPlots(const std::vector<edm::ParameterSet>& recojet_plots_pset);
 };
 
-void PFJetAnalyzerDQM::prepareJetResponsePlots(const std::vector<edm::ParameterSet>& response_plots) {
+void PFJetAnalyzer::prepareJetResponsePlots(const std::vector<edm::ParameterSet>& response_plots) {
   for (auto& pset : response_plots) {
     //Low and high edges of the pt and eta bins for jets to pass to be filled into this histogram
     const auto ptbin_low = pset.getParameter<double>("ptBinLow");
@@ -180,7 +180,7 @@ void PFJetAnalyzerDQM::prepareJetResponsePlots(const std::vector<edm::ParameterS
   }
 }
 
-void PFJetAnalyzerDQM::prepareGenJetPlots(const std::vector<edm::ParameterSet>& genjet_plots_pset) {
+void PFJetAnalyzer::prepareGenJetPlots(const std::vector<edm::ParameterSet>& genjet_plots_pset) {
   for (auto& pset : genjet_plots_pset) {
     const auto name = pset.getParameter<std::string>("name");
     const auto title = pset.getParameter<std::string>("title");
@@ -203,7 +203,7 @@ void PFJetAnalyzerDQM::prepareGenJetPlots(const std::vector<edm::ParameterSet>& 
   }
 }
 
-void PFJetAnalyzerDQM::prepareGenJetMatchedPlots(const std::vector<edm::ParameterSet>& genjet_plots_pset) {
+void PFJetAnalyzer::prepareGenJetMatchedPlots(const std::vector<edm::ParameterSet>& genjet_plots_pset) {
   for (auto& pset : genjet_plots_pset) {
     const auto name = pset.getParameter<std::string>("name") + "_matched";
     const auto title = "Matched " + pset.getParameter<std::string>("title");
@@ -226,7 +226,7 @@ void PFJetAnalyzerDQM::prepareGenJetMatchedPlots(const std::vector<edm::Paramete
   }
 }
 
-void PFJetAnalyzerDQM::prepareGenJetUnmatchedPlots(const std::vector<edm::ParameterSet>& genjet_plots_pset) {
+void PFJetAnalyzer::prepareGenJetUnmatchedPlots(const std::vector<edm::ParameterSet>& genjet_plots_pset) {
   for (auto& pset : genjet_plots_pset) {
     const auto name = pset.getParameter<std::string>("name") + "_unmatched";
     const auto title = "Unmatched " + pset.getParameter<std::string>("title");
@@ -249,7 +249,7 @@ void PFJetAnalyzerDQM::prepareGenJetUnmatchedPlots(const std::vector<edm::Parame
   }
 }
 
-void PFJetAnalyzerDQM::prepareRecoJetPlots(const std::vector<edm::ParameterSet>& recojet_plots_pset) {
+void PFJetAnalyzer::prepareRecoJetPlots(const std::vector<edm::ParameterSet>& recojet_plots_pset) {
   for (auto& pset : recojet_plots_pset) {
     const auto name = pset.getParameter<std::string>("name");
     const auto title = pset.getParameter<std::string>("title");
@@ -272,7 +272,7 @@ void PFJetAnalyzerDQM::prepareRecoJetPlots(const std::vector<edm::ParameterSet>&
   }
 }
 
-void PFJetAnalyzerDQM::prepareRecoJetMatchedPlots(const std::vector<edm::ParameterSet>& recojet_plots_pset) {
+void PFJetAnalyzer::prepareRecoJetMatchedPlots(const std::vector<edm::ParameterSet>& recojet_plots_pset) {
   for (auto& pset : recojet_plots_pset) {
     const auto name = pset.getParameter<std::string>("name") + "_matched";
     const auto title = "Matched " + pset.getParameter<std::string>("title");
@@ -295,7 +295,7 @@ void PFJetAnalyzerDQM::prepareRecoJetMatchedPlots(const std::vector<edm::Paramet
   }
 }
 
-void PFJetAnalyzerDQM::prepareRecoJetUnmatchedPlots(const std::vector<edm::ParameterSet>& recojet_plots_pset) {
+void PFJetAnalyzer::prepareRecoJetUnmatchedPlots(const std::vector<edm::ParameterSet>& recojet_plots_pset) {
   for (auto& pset : recojet_plots_pset) {
     const auto name = pset.getParameter<std::string>("name") + "_unmatched";
     const auto title = "Unmatched " + pset.getParameter<std::string>("title");
@@ -318,7 +318,7 @@ void PFJetAnalyzerDQM::prepareRecoJetUnmatchedPlots(const std::vector<edm::Param
   }
 }
 
-PFJetAnalyzerDQM::PFJetAnalyzerDQM(const edm::ParameterSet& iConfig) {
+PFJetAnalyzer::PFJetAnalyzer(const edm::ParameterSet& iConfig) {
   recoJetsLabel = iConfig.getParameter<edm::InputTag>("recoJetCollection");
   genJetsLabel = iConfig.getParameter<edm::InputTag>("genJetCollection");
 
@@ -355,8 +355,7 @@ PFJetAnalyzerDQM::PFJetAnalyzerDQM(const edm::ParameterSet& iConfig) {
   genJetsToken = consumes<edm::View<reco::Jet>>(genJetsLabel);
 }
 
-void PFJetAnalyzerDQM::fillJetResponse(edm::View<reco::Jet>& recoJetCollection,
-                                       edm::View<reco::Jet>& genJetCollection) {
+void PFJetAnalyzer::fillJetResponse(edm::View<reco::Jet>& recoJetCollection, edm::View<reco::Jet>& genJetCollection) {
   //match gen jets to reco jets, require minimum jetDeltaR, choose closest, do not try to match charge
   std::vector<int> matchIndices;
   std::vector<int> matchIndicesReco;
@@ -452,7 +451,7 @@ void PFJetAnalyzerDQM::fillJetResponse(edm::View<reco::Jet>& recoJetCollection,
   }
 }
 
-void PFJetAnalyzerDQM::bookHistograms(DQMStore::IBooker& booker, edm::Run const&, edm::EventSetup const&) {
+void PFJetAnalyzer::bookHistograms(DQMStore::IBooker& booker, edm::Run const&, edm::EventSetup const&) {
   const std::string jecDir = "ParticleFlow/JetResponse/" + jetCollectionName + "/JEC/";
   const std::string noJecDir = "ParticleFlow/JetResponse/" + jetCollectionName + "/noJEC/";
 
@@ -498,7 +497,7 @@ void PFJetAnalyzerDQM::bookHistograms(DQMStore::IBooker& booker, edm::Run const&
   }
 }
 
-void PFJetAnalyzerDQM::analyze(const edm::Event& iEvent, const edm::EventSetup&) {
+void PFJetAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSetup&) {
   edm::Handle<edm::View<reco::Jet>> recoJetCollectionHandle;
   iEvent.getByToken(recoJetsToken, recoJetCollectionHandle);
   auto recoJetCollection = *recoJetCollectionHandle;
@@ -515,4 +514,4 @@ void PFJetAnalyzerDQM::analyze(const edm::Event& iEvent, const edm::EventSetup&)
 }
 
 #include "FWCore/Framework/interface/MakerMacros.h"
-DEFINE_FWK_MODULE(PFJetAnalyzerDQM);
+DEFINE_FWK_MODULE(PFJetAnalyzer);
