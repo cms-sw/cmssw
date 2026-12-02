@@ -107,7 +107,11 @@ public:
 
   /// get the z-side of the cell (1/-1)
   constexpr int32_t zside() const { return (((id_ >> kHGCalZsideOffset) & kHGCalZsideMask) ? -1 : 1); }
-
+  static constexpr uint32_t zsideSet(const uint32_t id, const int32_t zp) {
+    int32_t zside = (zp < 0) ? 1 : 0;
+    return ((id & KHGCalZsideUnMask) | ((zside & kHGCalZsideMask) << kHGCalZsideOffset));
+  }
+  
   /// get the layer #
   constexpr int32_t layer() const { return (id_ >> kHGCalLayerOffset) & kHGCalLayerMask; }
 
@@ -217,6 +221,7 @@ public:
   static constexpr uint32_t kHGCalTypeOffset = 26;
   static constexpr uint32_t kHGCalTypeMask = 0x3;
   static constexpr uint32_t KHGCalWaferUVMask = 0xFFF003FF;
+  static constexpr uint32_t KHGCalZsideUnMask = 0xFDFFFFFF;
 
 private:
   static constexpr std::string_view waferTypes[4] = {"HD120", "LD200", "LD300", "HD200"};
