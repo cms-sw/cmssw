@@ -12,6 +12,7 @@
 #include "SimG4Core/Physics/interface/PhysicsListFactory.h"
 #include "SimG4Core/PhysicsLists/interface/CMSMonopolePhysics.h"
 #include "SimG4Core/CustomPhysics/interface/CMSExoticaPhysics.h"
+#include "SimG4Core/CustomPhysics/interface/CMSQuirkPhysics.h"
 
 #include "SimG4Core/Watcher/interface/SimWatcherFactory.h"
 
@@ -65,6 +66,9 @@ RunManagerMT::RunManagerMT(edm::ParameterSet const& p)
       m_StorePhysicsTables(p.getUntrackedParameter<bool>("StorePhysicsTables", false)),
       m_RestorePhysicsTables(p.getUntrackedParameter<bool>("RestorePhysicsTables", false)),
       m_check(p.getUntrackedParameter<bool>("CheckGeometry")),
+      m_quirkTracking(p.getParameter<bool>("QuirkTracking") &&
+                      p.getParameter<edm::ParameterSet>("StackingAction").getParameter<bool>("QuirkTracking") &&
+                      p.getParameter<edm::ParameterSet>("TrackingAction").getParameter<bool>("QuirkTracking")),
       m_addRegions(p.getUntrackedParameter<bool>("AddRegions")),
       m_geoFromDD4hep(p.getParameter<bool>("g4GeometryDD4hepSource")),
       m_score(p.getParameter<bool>("UseCommandBaseScorer")),
@@ -86,6 +90,10 @@ RunManagerMT::RunManagerMT(edm::ParameterSet const& p)
   if (m_check) {
     m_CheckOverlap = p.getUntrackedParameter<edm::ParameterSet>("G4CheckOverlap");
   }
+  // The GPU transport of FTFP_BERT_EMA must apply the kills of the stepping action and track filter itself,
+  // so its physics constructor needs their final configuration.
+  m_pPhysics.addParameter<edm::ParameterSet>("SteppingAction", p.getParameter<edm::ParameterSet>("SteppingAction"));
+  m_pPhysics.addParameter<edm::ParameterSet>("StackingAction", p.getParameter<edm::ParameterSet>("StackingAction"));
   m_UIsession = new CustomUIsession();
   G4UImanager::GetUIpointer()->SetCoutDestination(m_UIsession);
   G4UImanager::GetUIpointer()->SetMasterUIManager(true);
@@ -175,6 +183,14 @@ void RunManagerMT::initG4(const DDCompactView* pDD,
   bool exotica = m_pPhysics.getUntrackedParameter<bool>("ExoticaTransport", false);
   if (exotica) {
     CMSExoticaPhysics exo(phys, m_pPhysics);
+  }
+  double quirkMass = m_pPhysics.getParameter<double>("QuirkMass");
+  if (quirkMass > 0.0) {
+    if (!m_quirkTracking) {
+      throw cms::Exception("Configuration")
+          << "RunManagerMT: QuirkMass > 0 needs QuirkTracking = True in g4SimHits, StackingAction and TrackingAction";
+    }
+    phys->RegisterPhysics(new CMSQuirkPhysics(m_pPhysics));
   }
 
   // adding GFlash, Russian Roulette for eletrons and gamma,

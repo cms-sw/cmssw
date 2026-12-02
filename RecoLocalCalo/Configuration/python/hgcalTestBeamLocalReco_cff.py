@@ -19,10 +19,8 @@ def setupLocalInputsForRelVal(local_daq : str = 'local_daq'):
         os.system(f'xrdcp --silent -f root://cms-xrd-global.cern.ch//{inputdir}/{f} {localdir}')
 
 
-def runRecoForSep2024TB(process):
+def setupConditionsForSep2024TB(process):
 
-    local_daq = setupLocalInputsForRelVal()
-    
     process.load('Configuration.StandardSequences.Accelerators_cff')
 
     process.load(f"Configuration.Geometry.GeometryExtendedRun4D104Reco_cff")
@@ -30,7 +28,26 @@ def runRecoForSep2024TB(process):
     from Geometry.HGCalMapping.hgcalmapping_cff import customise_hgcalmapper
     process = customise_hgcalmapper(
         process, modules='Geometry/HGCalMapping/data/ModuleMaps/modulelocator_P5v1.txt')
+
+    process.hgcalConfigESProducer = cms.ESSource(
+        "HGCalConfigurationESProducer", bePassthroughMode=cms.int32(-1),
+        cbHeaderMarker=cms.int32(-1),
+        charMode=cms.int32(-1),
+        econdHeaderMarker=cms.int32(-1),
+        fedjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/config_feds_v1.json'),
+        indexSource=cms.ESInputTag("hgCalMappingESProducer", ""),
+        modjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam//config_econds_v1.json'),
+        slinkHeaderMarker=cms.int32(-1))
+
+    return process
+
+
+def runRecoForSep2024TB(process):
+
+    local_daq = setupLocalInputsForRelVal()
     
+    process = setupConditionsForSep2024TB(process)
+
     process.EvFDaqDirector = cms.Service("EvFDaqDirector",
                                          baseDir=cms.untracked.string('local_daq/fu'),
                                          buBaseDir=cms.untracked.string('local_daq/ramdisk'),
@@ -63,16 +80,6 @@ def runRecoForSep2024TB(process):
                                                 sleepTime=cms.untracked.int32(1)
                                                 )
 
-    process.hgcalConfigESProducer = cms.ESSource(
-        "HGCalConfigurationESProducer", bePassthroughMode=cms.int32(-1),
-        cbHeaderMarker=cms.int32(-1),
-        charMode=cms.int32(-1),
-        econdHeaderMarker=cms.int32(-1),
-        fedjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/config_feds_v1.json'),
-        indexSource=cms.ESInputTag("hgCalMappingESProducer", ""),
-        modjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam//config_econds_v1.json'),
-        slinkHeaderMarker=cms.int32(-1))
-
     # Setup HGCal unpacker
     process.hgcalDigis = cms.EDProducer("HGCalRawToDigi",
                                         src=cms.InputTag("rawDataCollector")
@@ -95,33 +102,52 @@ def runRecoForSep2024TB(process):
                                              k_noise=cms.double(5.)
                                              )
 
-    from RecoTICL.LayerClustering.hgCalSoARecHitsLayerClustersProducer_cfi import hgCalSoARecHitsLayerClustersProducer
-    process.hgcalSoARecHitsLayerClusters = hgCalSoARecHitsLayerClustersProducer.clone(
-        hgcalRecHitsSoA="hgcalSoARecHits"
+    # The layer clusters: the rechits grouped by layer, clustered with CLUEstering, then converted to reco::CaloCluster
+    process.hgcalSoARecHitsByLayer = cms.EDProducer('HGCalSoARecHitsByLayerProducer@alpaka',
+                                                    recHits=cms.InputTag('hgcalSoARecHits')
+                                                    )
+
+    from RecoTICL.LayerClustering.hgCalCLUEsteringLayerClustersProducer_cfi import hgCalCLUEsteringLayerClustersProducer
+    process.hgcalSoARecHitsLayerClusters = hgCalCLUEsteringLayerClustersProducer.clone(
+        hgcalRecHitsSoA="hgcalSoARecHitsByLayer",
+        extremesFromGeometry=False
     )
 
     from RecoTICL.LayerClustering.hgCalSoALayerClustersProducer_cfi import hgCalSoALayerClustersProducer
     process.hgcalSoALayerClusters = hgCalSoALayerClustersProducer.clone(
         hgcalRecHitsLayerClustersSoA="hgcalSoARecHitsLayerClusters",
-        hgcalRecHitsSoA="hgcalSoARecHits"
+        hgcalRecHitsSoA="hgcalSoARecHitsByLayer"
     )
 
     from RecoTICL.LayerClustering.hgCalLayerClustersFromSoAProducer_cfi import hgCalLayerClustersFromSoAProducer
     process.hgcalMergeLayerClusters = hgCalLayerClustersFromSoAProducer.clone(
         hgcalRecHitsLayerClustersSoA="hgcalSoARecHitsLayerClusters",
-        hgcalRecHitsSoA="hgcalSoARecHits",
+        hgcalRecHitsSoA="hgcalSoARecHitsByLayer",
         src="hgcalSoALayerClusters"
     )
 
     process.reco_task = cms.Task(
         process.hgcalDigis,
         process.hgcalSoARecHits,
+        process.hgcalSoARecHitsByLayer,
         process.hgcalSoARecHitsLayerClusters,
         process.hgcalSoALayerClusters,
         process.hgcalMergeLayerClusters
     )
     process.hgcalTestBeamLocalRecoSequence = cms.Path(process.reco_task)
     process.schedule.insert(0, process.hgcalTestBeamLocalRecoSequence)
+
+    # HGCal DQM clients, saved as DQMIO
+    process.load('DQMServices.Core.DQMStore_cfi')
+    process.load('DQM.HGCAL.hgcalDQM_cff')
+    process.hgcalrechitdqm.RecHits = 'hgcalSoARecHits'
+    process.hgcallayerclusterdqm.RecHits = 'hgcalSoARecHitsByLayer'
+    process.hgcalTestBeamDQMPath = cms.Path(process.hgcalDQMSources + process.hgcalRecoDQMSources)
+    process.schedule.insert(1, process.hgcalTestBeamDQMPath)
+    process.DQMoutput = cms.OutputModule('DQMRootOutputModule',
+                                         fileName=cms.untracked.string('step1_inDQM.root'))
+    process.DQMoutput_step = cms.EndPath(process.DQMoutput)
+    process.schedule.append(process.DQMoutput_step)
 
     # Keep HGCal output
     process.FEVTDEBUGoutput.outputCommands = ['keep *_hgcal*_*_*']

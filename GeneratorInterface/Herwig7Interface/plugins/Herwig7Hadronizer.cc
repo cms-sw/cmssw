@@ -25,6 +25,7 @@
 #include "GeneratorInterface/LHEInterface/interface/LHEProxy.h"
 
 #include "GeneratorInterface/Herwig7Interface/interface/Herwig7Interface.h"
+#include "GeneratorInterface/Herwig7Interface/interface/Herwig7Weights.h"
 
 #include <Herwig/API/HerwigAPI.h>
 #include "CLHEP/Random/RandomEngine.h"
@@ -70,8 +71,10 @@ private:
   edm::ParameterSet paramSettings;
   const std::string runFileName;
 
-  unsigned int firstLumiBlock = 0;
-  unsigned int currentLumiBlock = 0;
+  // Names of the shower variation weights, which follow the nominal weight in the GenEventInfoProduct
+  std::vector<std::string> variationNames_;
+
+  bool repositoryInitialized_ = false;
 };
 
 Herwig7Hadronizer::Herwig7Hadronizer(const edm::ParameterSet& pset)
@@ -80,38 +83,31 @@ Herwig7Hadronizer::Herwig7Hadronizer(const edm::ParameterSet& pset)
       eventsToPrint(pset.getUntrackedParameter<unsigned int>("eventsToPrint", 0)),
       handlerDirectory_(pset.getParameter<std::string>("eventHandlers")),
       runFileName(pset.getParameter<std::string>("run")) {
-  initRepository(pset);
   paramSettings = pset;
 }
 
 Herwig7Hadronizer::~Herwig7Hadronizer() {}
 
 bool Herwig7Hadronizer::initializeForInternalPartons() {
-  if (currentLumiBlock == firstLumiBlock) {
-    std::ifstream runFile(runFileName + ".run");
-    if (runFile.fail())  //required for showering of LHE files
-    {
-      initRepository(paramSettings);
-    }
+  if (!repositoryInitialized_) {
+    initRepository(paramSettings);
     if (!initGenerator()) {
-      edm::LogInfo("Generator|Herwig7Hadronizer") << "No run step for Herwig chosen. Program will be aborted.";
-      exit(0);
+      throw cms::Exception("Herwig7Hadronizer").format("No run step for Herwig chosen. Program will be aborted.");
     }
+    variationNames_ = herwig7::showerVariationNames(eg_);
+    repositoryInitialized_ = true;
   }
   return true;
 }
 
 bool Herwig7Hadronizer::initializeForExternalPartons() {
-  if (currentLumiBlock == firstLumiBlock) {
-    std::ifstream runFile(runFileName + ".run");
-    if (runFile.fail())  //required for showering of LHE files
-    {
-      initRepository(paramSettings);
-    }
+  if (!repositoryInitialized_) {
+    initRepository(paramSettings);
     if (!initGenerator()) {
-      edm::LogInfo("Generator|Herwig7Hadronizer") << "No run step for Herwig chosen. Program will be aborted.";
-      exit(0);
+      throw cms::Exception("Herwig7Hadronizer").format("No run step for Herwig chosen. Program will be aborted.");
     }
+    variationNames_ = herwig7::showerVariationNames(eg_);
+    repositoryInitialized_ = true;
   }
   return true;
 }
@@ -191,6 +187,7 @@ bool Herwig7Hadronizer::hadronize() {
 
 void Herwig7Hadronizer::finalizeEvent() {
   eventInfo() = std::make_unique<GenEventInfoProduct>(event().get());
+  eventInfo()->setWeights(herwig7::eventWeights(*thepegEvent, variationNames_));
   eventInfo()->setBinningValues(std::vector<double>(1, pthat(thepegEvent)));
 
   if (eventsToPrint) {
@@ -211,17 +208,11 @@ bool Herwig7Hadronizer::residualDecay() { return true; }
 std::unique_ptr<GenLumiInfoHeader> Herwig7Hadronizer::getGenLumiInfoHeader() const {
   auto genLumiInfoHeader = BaseHadronizer::getGenLumiInfoHeader();
 
-  if (thepegEvent) {
-    int weights_number = thepegEvent->optionalWeights().size();
-
-    if (weights_number > 1) {
-      genLumiInfoHeader->weightNames().reserve(weights_number + 1);
-      genLumiInfoHeader->weightNames().push_back("nominal");
-      std::map<std::string, double> weights_map = thepegEvent->optionalWeights();
-      for (std::map<std::string, double>::iterator it = weights_map.begin(); it != weights_map.end(); it++) {
-        genLumiInfoHeader->weightNames().push_back(it->first);
-      }
-    }
+  if (!variationNames_.empty()) {
+    genLumiInfoHeader->weightNames().reserve(variationNames_.size() + 1);
+    genLumiInfoHeader->weightNames().push_back("nominal");
+    for (const auto& name : variationNames_)
+      genLumiInfoHeader->weightNames().push_back(name);
   }
 
   return genLumiInfoHeader;
@@ -229,11 +220,6 @@ std::unique_ptr<GenLumiInfoHeader> Herwig7Hadronizer::getGenLumiInfoHeader() con
 
 void Herwig7Hadronizer::randomizeIndex(edm::LuminosityBlock const& lumi, CLHEP::HepRandomEngine* rengine) {
   BaseHadronizer::randomizeIndex(lumi, rengine);
-
-  if (firstLumiBlock == 0) {
-    firstLumiBlock = lumi.id().luminosityBlock();
-  }
-  currentLumiBlock = lumi.id().luminosityBlock();
 }
 
 #include "GeneratorInterface/ExternalDecays/interface/ExternalDecayDriver.h"

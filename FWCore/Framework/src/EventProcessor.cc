@@ -755,15 +755,14 @@ namespace edm {
     }
     if (looper_ && !firstException) {
       CMS_SA_ALLOW try {
-        constexpr bool mustPrefetchMayGet = true;
         auto const processBlockLookup = preg_->productLookup(InProcess);
         auto const runLookup = preg_->productLookup(InRun);
         auto const lumiLookup = preg_->productLookup(InLumi);
         auto const eventLookup = preg_->productLookup(InEvent);
-        looper_->updateLookup(InProcess, *processBlockLookup, mustPrefetchMayGet);
-        looper_->updateLookup(InRun, *runLookup, mustPrefetchMayGet);
-        looper_->updateLookup(InLumi, *lumiLookup, mustPrefetchMayGet);
-        looper_->updateLookup(InEvent, *eventLookup, mustPrefetchMayGet);
+        looper_->updateLookup(InProcess, *processBlockLookup);
+        looper_->updateLookup(InRun, *runLookup);
+        looper_->updateLookup(InLumi, *lumiLookup);
+        looper_->updateLookup(InEvent, *eventLookup);
         looper_->updateLookup(esRecordsToProductResolverIndices);
       } catch (...) {
         firstException = std::current_exception();
@@ -775,8 +774,8 @@ namespace edm {
         if (rng.isAvailable()) {
           auto consumer = rng->consumer();
           if (consumer) {
-            consumer->updateLookup(InLumi, *preg_->productLookup(InLumi), true);
-            consumer->updateLookup(InEvent, *preg_->productLookup(InEvent), true);
+            consumer->updateLookup(InLumi, *preg_->productLookup(InLumi));
+            consumer->updateLookup(InEvent, *preg_->productLookup(InEvent));
           }
         }
       } catch (...) {
@@ -1589,6 +1588,7 @@ namespace edm {
   namespace {
     void prefetchForRandomNumberGeneratorAsync(edm::WaitingTaskHolder const& iTask,
                                                edm::Principal const& iPrincipal,
+                                               edm::Transition iTransition,
                                                edm::ServiceToken const& iServiceToken) {
       edm::ServiceRegistry::Operate operate(iServiceToken);
       Service<edm::RandomNumberGenerator> rng;
@@ -1596,7 +1596,7 @@ namespace edm {
         auto consumer = rng->consumer();
         if (consumer) {
           // Prefetch products the module declares it consumes
-          std::vector<ProductResolverIndexAndSkipBit> const& items = consumer->itemsToGetFrom(iPrincipal.branchType());
+          std::vector<ProductResolverIndexAndSkipBit> const& items = consumer->itemsToGetFrom(iTransition);
 
           for (auto const& item : items) {
             ProductResolverIndex productResolverIndex = item.productResolverIndex();
@@ -1670,7 +1670,8 @@ namespace edm {
                   //handle RandomNumberGenerator prefetching and preBeginLumi
                   assert(status->lumiPrincipal() != nullptr);
                   auto& lumiPrincipal = *status->lumiPrincipal();
-                  prefetchForRandomNumberGeneratorAsync(std::move(nextTask), lumiPrincipal, serviceToken_);
+                  prefetchForRandomNumberGeneratorAsync(
+                      std::move(nextTask), lumiPrincipal, Transition::BeginLuminosityBlock, serviceToken_);
                 }) | ifThen(rng.isAvailable() and rng->consumer() != nullptr, [this, status](auto nextTask) {
                   ServiceRegistry::Operate operate(serviceToken_);
                   Service<RandomNumberGenerator> rng;
@@ -2091,7 +2092,7 @@ namespace edm {
     chain::firstIf(rng.isAvailable() and rng->consumer() != nullptr, [this, pep](auto nextTask) {
       //handle RandomNumberGenerator prefetching and postEventRead
       chain::first([this, pep](auto nextTask) {
-        prefetchForRandomNumberGeneratorAsync(std::move(nextTask), *pep, serviceToken_);
+        prefetchForRandomNumberGeneratorAsync(std::move(nextTask), *pep, Transition::Event, serviceToken_);
       }) | then([this, pep](auto nextTask) {
         ServiceRegistry::Operate operate(serviceToken_);
         Service<RandomNumberGenerator> rng;

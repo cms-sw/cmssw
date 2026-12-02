@@ -20,6 +20,7 @@ from HLTrigger.NGTScouting.hltPhotons_cfi import *
 from HLTrigger.NGTScouting.hltElectrons_cfi import *
 from HLTrigger.NGTScouting.hltMuons_cfi import *
 from HLTrigger.NGTScouting.hltTracks_cfi import *
+from HLTrigger.NGTScouting.hltV0s_cfi import *
 from HLTrigger.NGTScouting.hltGsfTracks_cfi import *
 from HLTrigger.NGTScouting.hltJets_cfi import *
 from HLTrigger.NGTScouting.hltTaus_cfi import *
@@ -64,6 +65,8 @@ NanoHltTables = cms.Sequence(
     + hltPixelVertexTable
     + hltGeneralTrackTable
     + hltGeneralTrackExtTable
+    + hltKshortTable
+    + hltLambdaTable
     + hltGsfTracksL1SeededTable
     + hltGsfTracksUnseededTable
     + hltEgammaPacker
@@ -95,6 +98,18 @@ NanoPixelTables = cms.Sequence(
     + hltPixelTrackRecHitsTable
 )
 
+# The pixel-track SoA table is added only under phase2CAVectorHits.
+from Configuration.ProcessModifiers.phase2CAVectorHits_cff import phase2CAVectorHits
+from Configuration.ProcessModifiers.ngtScouting_cff import ngtScouting
+_NanoPixelTablesCAVectorHits = cms.Sequence(
+    pixelTrackAssoc
+    + hltPixelTrackTable
+    + hltPixelTrackExtTable
+    + hltPixelTrackRecHitsTable
+    + hltPixelTrackSoATable
+)
+(phase2CAVectorHits | ngtScouting).toReplaceWith(NanoPixelTables, _NanoPixelTablesCAVectorHits)
+
 # Store variables and associators for validation purposes
 NanoValTables = cms.Sequence(
     hltTiclAssociationsTableSequence
@@ -104,6 +119,9 @@ NanoValTables = cms.Sequence(
     + hltLayerClustersTableSequence
     + hltTrackingParticleRecoTrackAssociationTable
     + hltRecoTrackTrackingParticleAssociationTable
+    + generalTrackAssoc
+    + hltGeneralTrackTPTable
+    + hltGenV0Table
 )
 
 ######################################

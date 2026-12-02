@@ -1,8 +1,8 @@
 import FWCore.ParameterSet.Config as cms
 
-from ..modules.hltAK4PFJetsForTaus_cfi import *
 from ..modules.hltL1GTAcceptFilter_cfi import *
 from ..modules.hltFixedGridRhoFastjetAllCaloForEGamma_cfi import *
+from ..modules.hltGeneralV0Candidates_cfi import *
 from ..modules.hltPFPuppiHT_cfi import *
 from ..modules.hltPFPuppiMETTypeOneCorrector_cfi import *
 from ..modules.hltPFPuppiMETTypeOne_cfi import *
@@ -20,16 +20,13 @@ from ..modules.hltEgammaHcalPFClusterIsoUnseeded_cfi import *
 from ..sequences.HLTAK4PFJetsReconstruction_cfi import *
 from ..sequences.HLTAK4PFPuppiJetsReconstruction_cfi import *
 from ..sequences.HLTBeginSequence_cfi import *
-from ..sequences.HLTBtagDeepCSVSequencePFPuppi_cfi import *
 from ..sequences.HLTBtagDeepFlavourSequencePFPuppi_cfi import *
 from ..sequences.HLTEndSequence_cfi import *
-from ..sequences.HLTHPSDeepTauPFTauSequence_cfi import *
 from ..sequences.HLTTICLLocalRecoSequence_cfi import *
 from ..sequences.HLTHgcalTiclPFClusteringForEgammaUnseededSequence_cfi import *
 from ..sequences.HLTLocalrecoSequence_cfi import *
 from ..sequences.HLTMuonsSequence_cfi import *
 from ..sequences.HLTPFPuppiMETReconstruction_cfi import *
-from ..sequences.HLTPFTauHPS_cfi import *
 from ..sequences.HLTParticleFlowSequence_cfi import *
 from ..sequences.HLTElePixelMatchUnseededSequence_cfi import *
 from ..sequences.HLTGsfElectronUnseededSequence_cfi import *
@@ -49,6 +46,7 @@ DST_NGTScouting = cms.Path(
     + HLTTrackingSequence
     + HLTMuonsSequence
     + HLTParticleFlowSequence
+    + hltGeneralV0Candidates
     + hltParticleFlowRecHitECALUnseeded
     + hltParticleFlowClusterECALUncorrectedUnseeded
     + hltParticleFlowClusterECALUnseeded
@@ -70,7 +68,6 @@ DST_NGTScouting = cms.Path(
     + HLTJetFlavourTagParticleTransformerSequencePF
     + hltPFPuppiHT
     + hltPFPuppiMHT
-    + HLTBtagDeepCSVSequencePFPuppi
     + HLTBtagDeepFlavourSequencePFPuppi
     + HLTPFPuppiMETReconstruction
     + hltPFPuppiMETTypeOneCorrector

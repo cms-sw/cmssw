@@ -466,14 +466,17 @@ void Phase2TrackerMonitorDigi::bookHistograms(DQMStore::IBooker& ibooker,
                                        Parameters.getParameter<double>("ymin"),
                                        Parameters.getParameter<double>("ymax"));
     if (CrackOverview->getTH2Poly()->GetNumberOfBins() == 0) {
-      double yOffset = 0;
+      double y1, y2;
       for (int layer = 1; layer < 7; layer++) {
         for (int module = 1; module < 13; module++) {
-          if (module % 2 == 1)
-            yOffset = -0.1;
-          else
-            yOffset = 0;
-          CrackOverview->addBin(module - 0.7, layer + yOffset, module + 0.7, layer + yOffset + 0.1);
+          if (module % 2 == 1) {
+            y1 = layer - 0.2;
+            y2 = layer;
+          } else {
+            y1 = layer;
+            y2 = layer + 0.2;
+          }
+          CrackOverview->addBin(module - 0.75, y1, module + 0.75, y2);
         }
       }
     }
@@ -517,8 +520,7 @@ void Phase2TrackerMonitorDigi::bookLayerHistos(DQMStore::IBooker& ibooker, unsig
 
       std::string folderKey = phase2tkutil::getHistoId(det_id, tTopo_, detPos.phi(), bookingDepth, false);
       std::string prettyName = phase2tkutil::getHistoId(det_id, tTopo_, detPos.phi(), bookingDepth, true);
-      // For endCap: P-type sensors are present only upto ring 10 for discs 1&2
-      // (TEDD-1) and upto ring 7 for discs 3,4&5 (TEDD-2)
+      // For endCap: P-type sensors are present only upto ring 10
       bool isPtypeSensor = (pixelFlag_ || moduleType == TrackerGeometry::ModuleType::Ph2PSP);
 
       ibooker.cd();

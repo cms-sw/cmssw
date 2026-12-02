@@ -23,6 +23,7 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "Geometry/MuonNumbering/interface/MuonGeometryConstants.h"
 
+#include <map>
 #include <string>
 
 class MuonSlaveSD;
@@ -71,6 +72,8 @@ private:
   void createHit(const G4Step*);
   void updateHit(const G4Step*);
   void saveHit();
+  void switchTrack(int trackID);
+  void flushHits();
 
   /**
    * Transform from local coordinates of a volume to local coordinates of a parent volume
@@ -85,8 +88,16 @@ private:
   uint32_t theDetUnitId;
   uint32_t newDetUnitId;
   int theTrackID;
+  // open hits of suspended tracks (quirk pairs alternate, secondaries start in between), by track ID
+  struct OpenHit {
+    UpdatablePSimHit* hit;
+    const G4VPhysicalVolume* pv;
+    uint32_t detUnitId;
+  };
+  std::map<int, OpenHit> openHits_;
 
   bool printHits_;
+  bool quirkTracking_;
   SimHitPrinter* thePrinter;
 
   //--- SimTracks cuts

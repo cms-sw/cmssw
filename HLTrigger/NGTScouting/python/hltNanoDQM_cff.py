@@ -2,6 +2,19 @@ import FWCore.ParameterSet.Config as cms
 from PhysicsTools.NanoAOD.nanoDQM_tools_cff import *
 
 from DQMServices.Core.DQMEDAnalyzer import DQMEDAnalyzer
+
+# TrackingParticle matching columns (validation flavours only; Plot1D skips missing columns).
+# Unmatched tracks carry tpPt = -1 and tpEta/tpPhi = -10, so they end up in the underflow.
+_tpMatchPlots = [
+    Plot1D('matched', 'matched', 2, 0, 2, 'track matched to a TrackingParticle'),
+    Plot1D('duplicate', 'duplicate', 2, 0, 2, 'matched TrackingParticle shared by several tracks'),
+    Plot1D('tpPdgId', 'tpPdgId', 4601, -2300.5, 2300.5, 'matched TrackingParticle pdgId'),
+    Plot1D('tpCharge', 'tpCharge', 5, -2, 3, 'matched TrackingParticle charge'),
+    Plot1D('tpPt', 'tpPt', 20, 0, 400, 'matched TrackingParticle pt'),
+    Plot1D('tpEta', 'tpEta', 20, -4., 4., 'matched TrackingParticle eta'),
+    Plot1D('tpPhi', 'tpPhi', 20, -3.14159, 3.14159, 'matched TrackingParticle phi'),
+]
+
 hltNanoDQM = DQMEDAnalyzer("NanoAODDQM",
     folder = cms.string("HLT/NanoAODDQM"),
     vplots = cms.PSet(
@@ -23,7 +36,8 @@ hltNanoDQM = DQMEDAnalyzer("NanoAODDQM",
                 Plot1D('nPixelHits', 'nPixelHits', 10, 0, 10, 'track # pixel hits'),
                 Plot1D('nTrkLays', 'nTrkLays', 20, 0, 20, 'track # tracker layers'),
                 Plot1D('charge', 'charge', 5, -2, 3, 'track charge'),
-                Plot1D('t0', 't0', 40, -1, 1, 'track t0')
+                Plot1D('t0', 't0', 40, -1, 1, 'track t0'),
+                *_tpMatchPlots
             )
         ),
         hltGeneralTrack = cms.PSet(
@@ -44,7 +58,8 @@ hltNanoDQM = DQMEDAnalyzer("NanoAODDQM",
                 Plot1D('nPixelHits', 'nPixelHits', 10, 0, 10, 'track # pixel hits'),
                 Plot1D('nTrkLays', 'nTrkLays', 20, 0, 20, 'track # tracker layers'),
                 Plot1D('charge', 'charge', 5, -2, 3, 'track charge'),
-                Plot1D('t0', 't0', 40, -1, 1, 'track t0')
+                Plot1D('t0', 't0', 40, -1, 1, 'track t0'),
+                *_tpMatchPlots
             )
         ),
         hltPixelVertex = cms.PSet(
@@ -64,6 +79,40 @@ hltNanoDQM = DQMEDAnalyzer("NanoAODDQM",
                 Plot1D('y', 'y', 50, -0.1, 0.1, 'vertex y'),
                 Plot1D('chi2', 'chi2', 20, 0, 50, 'vertex chi2'),
                 Plot1D('isGood', 'isGood', 2, 0, 2, 'vertex isGood')
+            )
+        ),
+        hltKshort = cms.PSet(
+            sels = cms.PSet(),
+            plots = cms.VPSet(
+                Plot1D('mass', 'mass', 100, 0.40, 0.60, 'K0s mass'),
+                Plot1D('pt', 'pt', 50, 0, 50, 'K0s pt'),
+                Plot1D('eta', 'eta', 20, -4., 4., 'K0s eta'),
+                Plot1D('phi', 'phi', 20, -3.14159, 3.14159, 'K0s phi'),
+                Plot1D('chi2', 'chi2', 30, 0, 7, 'K0s vertex reduced chi2'),
+                Plot1D('lxy', 'lxy', 70, 0, 70, 'K0s transverse decay length wrt beamspot'),
+                Plot1D('lxySig', 'lxySig', 50, 0, 500, 'K0s transverse decay length significance wrt beamspot'),
+                Plot1D('cosThetaXY', 'cosThetaXY', 50, 0.998, 1.0, 'K0s cos(transverse pointing angle)'),
+                Plot1D('l3d', 'l3d', 70, 0, 70, 'K0s 3D decay length wrt leading PV'),
+                Plot1D('cosTheta3D', 'cosTheta3D', 50, -1., 1., 'K0s cos(3D pointing angle)'),
+                Plot1D('posPt', 'posPt', 50, 0, 25, 'K0s positive daughter pt'),
+                Plot1D('negPt', 'negPt', 50, 0, 25, 'K0s negative daughter pt'),
+            )
+        ),
+        hltLambda = cms.PSet(
+            sels = cms.PSet(),
+            plots = cms.VPSet(
+                Plot1D('mass', 'mass', 100, 1.05, 1.25, 'Lambda mass'),
+                Plot1D('pt', 'pt', 50, 0, 50, 'Lambda pt'),
+                Plot1D('eta', 'eta', 20, -4., 4., 'Lambda eta'),
+                Plot1D('phi', 'phi', 20, -3.14159, 3.14159, 'Lambda phi'),
+                Plot1D('chi2', 'chi2', 30, 0, 7, 'Lambda vertex reduced chi2'),
+                Plot1D('lxy', 'lxy', 70, 0, 70, 'Lambda transverse decay length wrt beamspot'),
+                Plot1D('lxySig', 'lxySig', 50, 0, 500, 'Lambda transverse decay length significance wrt beamspot'),
+                Plot1D('cosThetaXY', 'cosThetaXY', 50, 0.998, 1.0, 'Lambda cos(transverse pointing angle)'),
+                Plot1D('l3d', 'l3d', 70, 0, 70, 'Lambda 3D decay length wrt leading PV'),
+                Plot1D('cosTheta3D', 'cosTheta3D', 50, -1., 1., 'Lambda cos(3D pointing angle)'),
+                Plot1D('posPt', 'posPt', 50, 0, 25, 'Lambda positive daughter pt'),
+                Plot1D('negPt', 'negPt', 50, 0, 25, 'Lambda negative daughter pt'),
             )
         ),
         hltPrimaryVertex = cms.PSet(
@@ -345,7 +394,6 @@ hltNanoDQM = DQMEDAnalyzer("NanoAODDQM",
                 Plot1D('HLT_Ele30_WPTight_L1Seeded_LooseDeepTauPFTauHPS30_eta2p1_CrossL1', 'HLT_Ele30_WPTight_L1Seeded_LooseDeepTauPFTauHPS30_eta2p1_CrossL1', 2, 0, 2, 'matched HLT_Ele30_WPTight_L1Seeded_LooseDeepTauPFTauHPS30_eta2p1_CrossL1'),
                 Plot1D('HLT_DoublePFPuppiJets128_DoublePFPuppiBTagDeepFlavour_2p4', 'HLT_DoublePFPuppiJets128_DoublePFPuppiBTagDeepFlavour_2p4', 2, 0, 2, 'matched HLT_DoublePFPuppiJets128_DoublePFPuppiBTagDeepFlavour_2p4'),
                 Plot1D('HLT_IsoMu20_eta2p1_LooseDeepTauPFTauHPS27_eta2p1_CrossL1', 'HLT_IsoMu20_eta2p1_LooseDeepTauPFTauHPS27_eta2p1_CrossL1', 2, 0, 2, 'matched HLT_IsoMu20_eta2p1_LooseDeepTauPFTauHPS27_eta2p1_CrossL1'),
-                Plot1D('HLT_DoublePFPuppiJets128_DoublePFPuppiBTagDeepCSV_2p4', 'HLT_DoublePFPuppiJets128_DoublePFPuppiBTagDeepCSV_2p4', 2, 0, 2, 'matched HLT_DoublePFPuppiJets128_DoublePFPuppiBTagDeepCSV_2p4'),
                 Plot1D('HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_FromL1TkMuon', 'HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_FromL1TkMuon', 2, 0, 2, 'matched HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_FromL1TkMuon'),
                 Plot1D('HLT_DoubleMediumChargedIsoPFTauHPS40_eta2p1', 'HLT_DoubleMediumChargedIsoPFTauHPS40_eta2p1', 2, 0, 2, 'matched HLT_DoubleMediumChargedIsoPFTauHPS40_eta2p1'),
                 Plot1D('HLT_Photon108EB_TightID_TightIso_Unseeded', 'HLT_Photon108EB_TightID_TightIso_Unseeded', 2, 0, 2, 'matched HLT_Photon108EB_TightID_TightIso_Unseeded'),
@@ -357,6 +405,18 @@ hltNanoDQM = DQMEDAnalyzer("NanoAODDQM",
                 Plot1D('HLT_Diphoton30_23_IsoCaloId_Unseeded', 'HLT_Diphoton30_23_IsoCaloId_Unseeded', 2, 0, 2, 'matched HLT_Diphoton30_23_IsoCaloId_Unseeded'),
                 Plot1D('HLT_Diphoton30_23_IsoCaloId_L1Seeded', 'HLT_Diphoton30_23_IsoCaloId_L1Seeded', 2, 0, 2, 'matched HLT_Diphoton30_23_IsoCaloId_L1Seeded'),
                 Plot1D('HLT_TriMu_10_5_5_DZ_FromL1TkMuon', 'HLT_TriMu_10_5_5_DZ_FromL1TkMuon', 2, 0, 2, 'matched HLT_TriMu_10_5_5_DZ_FromL1TkMuon'),
+                Plot1D('HLT_DoubleMu4_3_LowMass_FromL1TkMuon', 'HLT_DoubleMu4_3_LowMass_FromL1TkMuon', 2, 0, 2, 'matched HLT_DoubleMu4_3_LowMass_FromL1TkMuon'),
+                Plot1D('HLT_DoubleMu4_3_Bs_FromL1TkMuon', 'HLT_DoubleMu4_3_Bs_FromL1TkMuon', 2, 0, 2, 'matched HLT_DoubleMu4_3_Bs_FromL1TkMuon'),
+                Plot1D('HLT_DoubleMu4_3_Jpsi_FromL1TkMuon', 'HLT_DoubleMu4_3_Jpsi_FromL1TkMuon', 2, 0, 2, 'matched HLT_DoubleMu4_3_Jpsi_FromL1TkMuon'),
+                Plot1D('HLT_Dimuon0_Upsilon_FromL1TkMuon', 'HLT_Dimuon0_Upsilon_FromL1TkMuon', 2, 0, 2, 'matched HLT_Dimuon0_Upsilon_FromL1TkMuon'),
+                Plot1D('HLT_Mu9_Barrel_IP6_FromL1TkMuon', 'HLT_Mu9_Barrel_IP6_FromL1TkMuon', 2, 0, 2, 'matched HLT_Mu9_Barrel_IP6_FromL1TkMuon'),
+                Plot1D('HLT_VBF_DiPFPuppiJet145_70_Mjj1000', 'HLT_VBF_DiPFPuppiJet145_70_Mjj1000', 2, 0, 2, 'matched HLT_VBF_DiPFPuppiJet145_70_Mjj1000'),
+                Plot1D('HLT_VBF_DiPFPuppiJet118_83_Mjj600_PFPuppiMETTypeOne176', 'HLT_VBF_DiPFPuppiJet118_83_Mjj600_PFPuppiMETTypeOne176', 2, 0, 2, 'matched HLT_VBF_DiPFPuppiJet118_83_Mjj600_PFPuppiMETTypeOne176'),
+                Plot1D('HLT_VBF_DiPFPuppiJet145_70_Mjj1000_DoubleMediumPFPuppiParTTauh20_eta2p1', 'HLT_VBF_DiPFPuppiJet145_70_Mjj1000_DoubleMediumPFPuppiParTTauh20_eta2p1', 2, 0, 2, 'matched HLT_VBF_DiPFPuppiJet145_70_Mjj1000_DoubleMediumPFPuppiParTTauh20_eta2p1'),
+                Plot1D('HLT_VBF_DiPFPuppiJet93_Mjj600_MediumPFPuppiParTTauh61_eta2p1', 'HLT_VBF_DiPFPuppiJet93_Mjj600_MediumPFPuppiParTTauh61_eta2p1', 2, 0, 2, 'matched HLT_VBF_DiPFPuppiJet93_Mjj600_MediumPFPuppiParTTauh61_eta2p1'),
+                Plot1D('HLT_VBF_DiPFPuppiJet93_Mjj550_Ele24_eta2p1_WPTight_L1Seeded', 'HLT_VBF_DiPFPuppiJet93_Mjj550_Ele24_eta2p1_WPTight_L1Seeded', 2, 0, 2, 'matched HLT_VBF_DiPFPuppiJet93_Mjj550_Ele24_eta2p1_WPTight_L1Seeded'),
+                Plot1D('HLT_VBF_DiPFPuppiJet133_83_Mjj700_Mu5_TrkIsoVVL', 'HLT_VBF_DiPFPuppiJet133_83_Mjj700_Mu5_TrkIsoVVL', 2, 0, 2, 'matched HLT_VBF_DiPFPuppiJet133_83_Mjj700_Mu5_TrkIsoVVL'),
+                Plot1D('HLT_VBF_DiPFPuppiJet145_70_Mjj1000_Photon22_L1Seeded', 'HLT_VBF_DiPFPuppiJet145_70_Mjj1000_Photon22_L1Seeded', 2, 0, 2, 'matched HLT_VBF_DiPFPuppiJet145_70_Mjj1000_Photon22_L1Seeded'),
                 Plot1D('HLT_DoubleEle23_12_Iso_L1Seeded', 'HLT_DoubleEle23_12_Iso_L1Seeded', 2, 0, 2, 'matched HLT_DoubleEle23_12_Iso_L1Seeded'),
                 Plot1D('HLT_Mu37_Mu27_FromL1TkMuon', 'HLT_Mu37_Mu27_FromL1TkMuon', 2, 0, 2, 'matched HLT_Mu37_Mu27_FromL1TkMuon'),
                 Plot1D('HLT_Ele32_WPTight_Unseeded', 'HLT_Ele32_WPTight_Unseeded', 2, 0, 2, 'matched HLT_Ele32_WPTight_Unseeded'),

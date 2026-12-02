@@ -2,7 +2,7 @@ import FWCore.ParameterSet.Config as cms
 
 hltPfTICL = cms.EDProducer("PFTICLProducer",
     mightGet = cms.optional.untracked.vstring,
-    muonSrc = cms.InputTag("hltPhase2L3Muons"),
+    muonSrc = cms.InputTag("hltPhase2MuonsForPF"),
     pfMuonAlgoParameters = cms.PSet(
         cosmicRejectionDistance = cms.double(1),
         eventFactorForCosmics = cms.double(10),
@@ -25,14 +25,4 @@ hltPfTICL = cms.EDProducer("PFTICLProducer",
         trackQuality = cms.string('highPurity')
     ),
     ticlCandidateSrc = cms.InputTag("hltTiclCandidate"),
-    timingQualityThreshold = cms.float(0.5),
-    trackTimeErrorMap = cms.InputTag("hltTofPID","sigmat0"),
-    trackTimeQualityMap = cms.InputTag("hltMtdTrackQualityMVA","mtdQualMVA"),
-    trackTimeValueMap = cms.InputTag("hltTofPID","t0"),
-    useMTDTiming = cms.bool(False),
-    useTimingAverage = cms.bool(False)
 )
-
-from Configuration.ProcessModifiers.mtd_at_hlt_cff import mtd_at_hlt
-mtd_at_hlt.toModify(hltPfTICL,
-                    useMTDTiming = True)
