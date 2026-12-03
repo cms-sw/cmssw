@@ -132,9 +132,9 @@ autoDQM = {'DQMMessageLogger': ['DQMMessageLoggerSeq',
                             'PostDQMOffline',
                             'DQMHarvestOuterTracker'],
 
-           'pfDQM': ['DQMOfflinePF+DQMOfflinePFExtended',
+           'pfDQM': ['DQMOfflinePFMiniAOD+DQMOfflinePFExtended',
                      'PostDQMOffline',
-                     'DQMHarvestPF'],
+                     'DQMHarvestPFMiniAOD'],
 
            'physics': ['DQMOfflinePhysics', 'PostDQMOffline', 'DQMNone'],
 
