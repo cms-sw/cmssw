@@ -177,8 +177,8 @@ DiamondSampicCalibrationDQMSource::DiamondSampicCalibrationDQMSource(const edm::
           consumes<edm::DetSetVector<TotemTimingDigi>>(ps.getUntrackedParameter<edm::InputTag>("totemTimingDigiTag"))),
       tokenRecHit_(
           consumes<edm::DetSetVector<TotemTimingRecHit>>(ps.getUntrackedParameter<edm::InputTag>("tagRecHits"))),
-      timingCalibrationToken_(esConsumes<edm::Transition::BeginRun>()),
-      geomEsToken_(esConsumes<edm::Transition::BeginRun>()),
+      timingCalibrationToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      geomEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       verbosity_(ps.getUntrackedParameter<unsigned int>("verbosity", 0)),
       timeOfPreviousEvent_(0) {}
 

@@ -22,7 +22,7 @@
 // using namespace edm;
 
 SiPixelDigiValid::SiPixelDigiValid(const edm::ParameterSet &ps)
-    : m_geomToken(esConsumes<edm::Transition::BeginRun>()),
+    : m_geomToken(esConsumes<edm::TransitionAction::BeginRun>()),
       m_topoToken(esConsumes()),
       outputFile_(ps.getUntrackedParameter<std::string>("outputFile", "pixeldigihisto.root")),
       runStandalone(ps.getParameter<bool>("runStandalone")),

@@ -65,8 +65,8 @@ FastTSGFromPropagation::FastTSGFromPropagation(const edm::ParameterSet& iConfig,
       beamSpot_(iC.consumes<reco::BeamSpot>(iConfig.getParameter<edm::InputTag>("beamSpot"))),
       theMeasurementTrackerEventToken_(
           iC.consumes<MeasurementTrackerEvent>(iConfig.getParameter<edm::InputTag>("MeasurementTrackerEvent"))),
-      theGeometryToken(iC.esConsumes<edm::Transition::BeginRun>()),
-      theTTRHBuilderToken(iC.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "WithTrackAngle"))),
+      theGeometryToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
+      theTTRHBuilderToken(iC.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "WithTrackAngle"))),
       theTrackerToken(iC.esConsumes()) {}
 
 FastTSGFromPropagation::~FastTSGFromPropagation() { LogTrace(theCategory) << " FastTSGFromPropagation dtor called "; }

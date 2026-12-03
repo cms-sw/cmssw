@@ -107,7 +107,7 @@ There are some variants for special cases
 #include "FWCore/Framework/interface/RunForOutput.h"
 #include "FWCore/Framework/interface/WillGetIfMatch.h"
 #include "FWCore/Utilities/interface/BranchType.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/TypeID.h"
 
@@ -147,7 +147,7 @@ namespace edm {
     static constexpr BranchType branchType = InProcess;
   };
 
-  template <typename T, edm::Transition Tr = edm::Transition::Event>
+  template <typename T, edm::TransitionAction Tr = edm::TransitionAction::Event>
   class GetterOfProducts {
   public:
     GetterOfProducts() : branchType_(edm::InEvent) {}

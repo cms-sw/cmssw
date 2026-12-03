@@ -96,18 +96,19 @@ void EDAnalyzerAdaptorBase::itemsToGet(BranchType iType, std::vector<ProductReso
 }
 
 std::vector<edm::ProductResolverIndexAndSkipBit> const& EDAnalyzerAdaptorBase::itemsToGetFrom(
-    Transition iTransition) const {
+    TransitionAction iTransition) const {
   assert(not m_streamModules.empty());
   return m_streamModules[0]->itemsToGetFrom(iTransition);
 }
 
-std::vector<edm::ESResolverIndex> const& EDAnalyzerAdaptorBase::esGetTokenIndicesVector(edm::Transition iTrans) const {
+std::vector<edm::ESResolverIndex> const& EDAnalyzerAdaptorBase::esGetTokenIndicesVector(
+    edm::TransitionAction iTrans) const {
   assert(not m_streamModules.empty());
   return m_streamModules[0]->esGetTokenIndicesVector(iTrans);
 }
 
 std::vector<edm::ESRecordIndex> const& EDAnalyzerAdaptorBase::esGetTokenRecordIndicesVector(
-    edm::Transition iTrans) const {
+    edm::TransitionAction iTrans) const {
   assert(not m_streamModules.empty());
   return m_streamModules[0]->esGetTokenRecordIndicesVector(iTrans);
 }
@@ -155,8 +156,10 @@ bool EDAnalyzerAdaptorBase::doEvent(EventTransitionInfo const& info, ModuleCalli
   Event e(ep, moduleDescription_, mcc);
   e.setConsumer(mod);
   ESParentContext parentC(mcc);
-  const EventSetup c{
-      info, static_cast<unsigned int>(Transition::Event), mod->esGetTokenIndices(Transition::Event), parentC};
+  const EventSetup c{info,
+                     static_cast<unsigned int>(TransitionAction::Event),
+                     mod->esGetTokenIndices(TransitionAction::Event),
+                     parentC};
   mod->analyze(e, c);
   return true;
 }

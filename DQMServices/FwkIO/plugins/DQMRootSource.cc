@@ -467,8 +467,8 @@ DQMRootSource::DQMRootSource(edm::ParameterSet const& iPSet, const edm::InputSou
         std::make_shared<TreeObjectReader<TProfile2D>>(MonitorElementData::Kind::TPROFILE2D, m_rescope);
   }
 
-  produces<DQMToken, edm::Transition::BeginRun>("DQMGenerationRecoRun");
-  produces<DQMToken, edm::Transition::BeginLuminosityBlock>("DQMGenerationRecoLumi");
+  produces<DQMToken, edm::TransitionAction::BeginRun>("DQMGenerationRecoRun");
+  produces<DQMToken, edm::TransitionAction::BeginLuminosityBlock>("DQMGenerationRecoLumi");
 }
 
 DQMRootSource::~DQMRootSource() {

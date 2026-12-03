@@ -26,7 +26,7 @@ namespace edmtest {
   class PedestalsAnalyzer : public edm::one::EDAnalyzer<edm::one::WatchRuns> {
   public:
     explicit PedestalsAnalyzer(edm::ParameterSet const& p)
-        : thePedestalToken_(esConsumes()), theBeginRunPedestalToken_(esConsumes<edm::Transition::BeginRun>()) {
+        : thePedestalToken_(esConsumes()), theBeginRunPedestalToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
       edm::LogPrint("PedestalsAnalyzer") << "PedestalsAnalyzer";
     }
     explicit PedestalsAnalyzer(int i) { edm::LogPrint("PedestalsAnalyzer") << "PedestalsAnalyzer " << i; }

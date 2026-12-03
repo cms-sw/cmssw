@@ -71,7 +71,8 @@ HGCalMissingID::HGCalMissingID(const edm::ParameterSet &iC)
       nFirst_(iC.getParameter<int>("first")),
       nTot_(iC.getParameter<int>("total")),
       tok_hgcal_{edm::vector_transform(nameDetectors_, [this](const std::string &name) {
-        return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name});
+        return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+            edm::ESInputTag{"", name});
       })} {
   std::ostringstream st1;
   for (const auto &name : nameDetectors_)

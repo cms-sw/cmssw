@@ -38,7 +38,7 @@ RPCMonitorDigi::RPCMonitorDigi(const edm::ParameterSet& pset)
   noiseFolder_ = pset.getUntrackedParameter<std::string>("NoiseFolder", "AllHits");
   muonFolder_ = pset.getUntrackedParameter<std::string>("MuonFolder", "Muon");
 
-  rpcGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+  rpcGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 void RPCMonitorDigi::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& r, edm::EventSetup const& iSetup) {

@@ -105,7 +105,7 @@ private:
 
 PPSAlignmentWorker::PPSAlignmentWorker(const edm::ParameterSet& iConfig)
     : esTokenBookHistograms_(
-          esConsumes<PPSAlignmentConfiguration, PPSAlignmentConfigurationRcd, edm::Transition::BeginRun>(
+          esConsumes<PPSAlignmentConfiguration, PPSAlignmentConfigurationRcd, edm::TransitionAction::BeginRun>(
               edm::ESInputTag("", iConfig.getParameter<std::string>("label")))),
       esTokenAnalyze_(esConsumes<PPSAlignmentConfiguration, PPSAlignmentConfigurationRcd>(
           edm::ESInputTag("", iConfig.getParameter<std::string>("label")))),

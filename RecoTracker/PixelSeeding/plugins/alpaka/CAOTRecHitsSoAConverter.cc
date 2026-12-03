@@ -89,7 +89,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       : stream::EDProducer<edm::stream::WatchRuns>(iConfig),
         recHitToken_(consumes(iConfig.getParameter<edm::InputTag>("otRecHitSource"))),
         beamSpotToken_(consumes(iConfig.getParameter<edm::InputTag>("beamSpot"))),
-        geomToken_(esConsumes<edm::Transition::BeginRun>()),
+        geomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
         geomTokenEvent_(esConsumes()),
         trackerGeomToken_(esConsumes()),
         topoToken_(esConsumes()),

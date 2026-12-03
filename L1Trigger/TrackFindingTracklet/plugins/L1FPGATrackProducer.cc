@@ -229,13 +229,13 @@ L1FPGATrackProducer::L1FPGATrackProducer(edm::ParameterSet const& iConfig)
       // book ED output token for TTTracks
       putTokenTTTracks_(produces<tt::TTTracks>("Level1TTTracks")),
       // book ES products
-      esGetTokenBfield_(esConsumes<edm::Transition::BeginRun>()),
+      esGetTokenBfield_(esConsumes<edm::TransitionAction::BeginRun>()),
       esGetTokenTGeom_(esConsumes()),
       esGetTokenTTopo_(esConsumes()),
-      esGetTokenSetup_(esConsumes<edm::Transition::BeginRun>()),
-      esGetTokenChannelAssignment_(esConsumes<edm::Transition::BeginRun>()),
-      esGetTokenTrackQuality_(esConsumes<edm::Transition::BeginRun>()),
-      esGetTokenHPH_(esConsumes<edm::Transition::BeginRun>()) {
+      esGetTokenSetup_(esConsumes<edm::TransitionAction::BeginRun>()),
+      esGetTokenChannelAssignment_(esConsumes<edm::TransitionAction::BeginRun>()),
+      esGetTokenTrackQuality_(esConsumes<edm::TransitionAction::BeginRun>()),
+      esGetTokenHPH_(esConsumes<edm::TransitionAction::BeginRun>()) {
   if (readMoreMcTruth_) {
     getTokenTTClusterMCTruth_ = consumes<TTClusterAssociationMap<Ref_Phase2TrackerDigi_>>(MCTruthClusterInputTag);
     getTokenTrackingParticle_ = consumes<std::vector<TrackingParticle>>(TrackingParticleInputTag);

@@ -184,7 +184,7 @@ PFProducer::PFProducer(const edm::ParameterSet& iConfig)
 
   if (useCalibrationsFromDB_) {
     calibrationsLabel_ = iConfig.getParameter<std::string>("calibrationsLabel");
-    perfToken_ = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", calibrationsLabel_));
+    perfToken_ = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", calibrationsLabel_));
   }
   // Secondary tracks and displaced vertices parameters
   pfAlgo_.setDisplacedVerticesParameters(

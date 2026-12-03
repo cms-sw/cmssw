@@ -139,7 +139,7 @@ DTTrigPhase2ShowerProd::DTTrigPhase2ShowerProd(const ParameterSet& pset)
   showerBuilder = std::make_unique<ShowerBuilder>(pset, consumesColl, dump_digis_ ? m_dumped_digis_tree : nullptr);
 
   // Load geometry
-  dtGeomH = esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  dtGeomH = esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 
   if (debug_) {
     LogDebug("DTTrigPhase2ShowerProd") << "DTTrigPhase2ShowerProd: constructor";

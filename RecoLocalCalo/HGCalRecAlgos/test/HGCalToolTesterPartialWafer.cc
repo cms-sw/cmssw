@@ -56,7 +56,7 @@ HGCalToolTesterPartialWafer::HGCalToolTesterPartialWafer(const edm::ParameterSet
       caloHitSource_(ps.getParameter<std::string>("caloHitSource")),
       nameSense_(ps.getParameter<std::string>("nameSense")),
       tok_calo_(consumes<edm::PCaloHitContainer>(edm::InputTag(g4Label_, caloHitSource_))),
-      geomToken_(esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginRun>()),
+      geomToken_(esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginRun>()),
       geom_(nullptr) {
   edm::LogVerbatim("HGCalSim") << "Test Hit ID using SimHits for " << nameSense_ << " with module Label: " << g4Label_
                                << "   Hits: " << caloHitSource_;

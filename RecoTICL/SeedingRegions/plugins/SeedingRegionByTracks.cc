@@ -19,11 +19,11 @@ SeedingRegionByTracks::SeedingRegionByTracks(const edm::ParameterSet &conf, edm:
       cutTk_(conf.getParameter<std::string>("cutTk")),
       detector_(conf.getParameter<std::string>("detector")),
       propName_(conf.getParameter<std::string>("propagator")),
-      bfield_token_(sumes.esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>()),
-      propagator_token_(sumes.esConsumes<Propagator, TrackingComponentsRecord, edm::Transition::BeginRun>(
+      bfield_token_(sumes.esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>()),
+      propagator_token_(sumes.esConsumes<Propagator, TrackingComponentsRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag("", propName_))) {
   std::string detectorName_ = (detector_ == "HFNose") ? "HGCalHFNoseSensitive" : "HGCalEESensitive";
-  hdc_token_ = sumes.esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
+  hdc_token_ = sumes.esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
       edm::ESInputTag("", detectorName_));
 }
 

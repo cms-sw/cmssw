@@ -7,7 +7,7 @@
 #include "FWCore/Framework/interface/Event.h"
 
 #include "FWCore/Utilities/interface/ESInputTag.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
@@ -72,18 +72,22 @@ private:
 
 public:
   explicit HcalDigiSortedTableProducer(const edm::ParameterSet& iConfig)
-      : tokenHBDetIdList_(consumes<edm::InRun, edm::Transition::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
-            "HBDetIdList", edm::InputTag("hcalDetIdTable", "HBDetIdList")))),
-        tokenHEDetIdList_(consumes<edm::InRun, edm::Transition::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
-            "HEDetIdList", edm::InputTag("hcalDetIdTable", "HEDetIdList")))),
-        tokenHFDetIdList_(consumes<edm::InRun, edm::Transition::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
-            "HFDetIdList", edm::InputTag("hcalDetIdTable", "HFDetIdList")))),
-        tokenHODetIdList_(consumes<edm::InRun, edm::Transition::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
-            "HODetIdList", edm::InputTag("hcalDetIdTable", "HODetIdList")))),
+      : tokenHBDetIdList_(
+            consumes<edm::InRun, edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
+                "HBDetIdList", edm::InputTag("hcalDetIdTable", "HBDetIdList")))),
+        tokenHEDetIdList_(
+            consumes<edm::InRun, edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
+                "HEDetIdList", edm::InputTag("hcalDetIdTable", "HEDetIdList")))),
+        tokenHFDetIdList_(
+            consumes<edm::InRun, edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
+                "HFDetIdList", edm::InputTag("hcalDetIdTable", "HFDetIdList")))),
+        tokenHODetIdList_(
+            consumes<edm::InRun, edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
+                "HODetIdList", edm::InputTag("hcalDetIdTable", "HODetIdList")))),
         tagQIE11_(iConfig.getUntrackedParameter<edm::InputTag>("tagQIE11", edm::InputTag("hcalDigis"))),
         tagQIE10_(iConfig.getUntrackedParameter<edm::InputTag>("tagQIE10", edm::InputTag("hcalDigis"))),
         tagHO_(iConfig.getUntrackedParameter<edm::InputTag>("tagHO", edm::InputTag("hcalDigis"))),
-        tokenHcalDbService_(esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()),
+        tokenHcalDbService_(esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()),
         nTS_HB_(iConfig.getUntrackedParameter<unsigned int>("nTS_HB", 8)),
         nTS_HE_(iConfig.getUntrackedParameter<unsigned int>("nTS_HE", 8)),
         nTS_HF_(iConfig.getUntrackedParameter<unsigned int>("nTS_HF", 3)),

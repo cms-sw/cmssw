@@ -94,7 +94,7 @@ PrintGeomSummary::PrintGeomSummary(const edm::ParameterSet& p) : theTopPV_(nullp
 }
 
 void PrintGeomSummary::registerConsumes(edm::ConsumesCollector cc) {
-  ddcompToken_ = cc.esConsumes<DDCompactView, IdealGeometryRecord, edm::Transition::BeginRun>();
+  ddcompToken_ = cc.esConsumes<DDCompactView, IdealGeometryRecord, edm::TransitionAction::BeginRun>();
   G4cout << "PrintGeomSummary::Initialize ESGetToken for DDCompactView" << G4endl;
 }
 

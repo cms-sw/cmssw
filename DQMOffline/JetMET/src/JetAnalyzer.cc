@@ -298,9 +298,9 @@ JetAnalyzer::JetAnalyzer(const edm::ParameterSet& pSet)
   isL1Tstage2_ = pSet.getParameter<bool>("stage2L1");
 
   if (!isL1Tstage2_) {
-    l1gtTrigMenuToken_ = esConsumes<edm::Transition::BeginRun>();
+    l1gtTrigMenuToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   } else {
-    lutmTrigMenuToken_ = esConsumes<edm::Transition::BeginRun>();
+    lutmTrigMenuToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
 }
 

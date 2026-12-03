@@ -38,8 +38,8 @@ ZdcSimpleReconstructor::ZdcSimpleReconstructor(edm::ParameterSet const& conf)
   hcalTimeSlew_delay_ = nullptr;
 
   // ES tokens
-  htopoToken_ = esConsumes<HcalTopology, HcalRecNumberingRecord, edm::Transition::BeginRun>();
-  paramsToken_ = esConsumes<HcalLongRecoParams, HcalLongRecoParamsRcd, edm::Transition::BeginRun>();
+  htopoToken_ = esConsumes<HcalTopology, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>();
+  paramsToken_ = esConsumes<HcalLongRecoParams, HcalLongRecoParamsRcd, edm::TransitionAction::BeginRun>();
   conditionsToken_ = esConsumes<HcalDbService, HcalDbRecord>();
   timeSlewToken_ = esConsumes<HcalTimeSlew, HcalTimeSlewRecord>(edm::ESInputTag("", "HBHE"));
 }

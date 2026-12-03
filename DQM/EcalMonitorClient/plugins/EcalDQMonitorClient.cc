@@ -23,8 +23,8 @@ EcalDQMonitorClient::EcalDQMonitorClient(edm::ParameterSet const& _ps)
     : DQMEDHarvester(_ps),
       ecaldqm::EcalDQMonitor(_ps),
       iEvt_(0),
-      cStHndl(esConsumes<edm::Transition::BeginRun>()),
-      tStHndl(esConsumes<edm::Transition::BeginRun>()),
+      cStHndl(esConsumes<edm::TransitionAction::BeginRun>()),
+      tStHndl(esConsumes<edm::TransitionAction::BeginRun>()),
       statusManager_() {
   edm::ConsumesCollector collector(consumesCollector());
   executeOnWorkers_(

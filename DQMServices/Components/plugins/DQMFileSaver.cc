@@ -64,8 +64,8 @@ private:
   // needed only for the harvesting step when saving in the endJob
   int irun_;
 
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndProcessBlock> jobmegetter_;
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndRun> runmegetter_;
+  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndProcessBlock> jobmegetter_;
+  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun> runmegetter_;
 };
 
 //--------------------------------------------------------

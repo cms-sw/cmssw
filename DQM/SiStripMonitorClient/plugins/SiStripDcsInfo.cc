@@ -90,15 +90,15 @@ private:
 // -- Contructor
 //
 SiStripDcsInfo::SiStripDcsInfo(edm::ParameterSet const& pSet)
-    : tTopoToken0_(esConsumes<edm::Transition::BeginLuminosityBlock>()),
-      tTopoToken1_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      tTopoToken2_(esConsumes<edm::Transition::EndRun>()),
-      tTopoToken3_(esConsumes<edm::Transition::BeginRun>()),
-      detVOffToken0_(esConsumes<edm::Transition::BeginLuminosityBlock>()),
-      detVOffToken1_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      detVOffToken2_(esConsumes<edm::Transition::EndRun>()),
-      detCablingToken_(esConsumes<edm::Transition::BeginRun>()),
-      runInfoToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : tTopoToken0_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>()),
+      tTopoToken1_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      tTopoToken2_(esConsumes<edm::TransitionAction::EndRun>()),
+      tTopoToken3_(esConsumes<edm::TransitionAction::BeginRun>()),
+      detVOffToken0_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>()),
+      detVOffToken1_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      detVOffToken2_(esConsumes<edm::TransitionAction::EndRun>()),
+      detCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      runInfoToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   usesResource("DQMStore");
   LogDebug("SiStripDcsInfo") << "SiStripDcsInfo::Deleting SiStripDcsInfo ";
 }

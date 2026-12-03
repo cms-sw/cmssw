@@ -97,8 +97,8 @@ private:
 
   // private statistics information
   std::map<int, int> iCount;
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndLuminosityBlock> lumigetter_;
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndRun> rungetter_;
+  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock> lumigetter_;
+  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun> rungetter_;
 
 };  // end class declaration
 
@@ -148,42 +148,42 @@ MEtoEDMConverter::MEtoEDMConverter(const edm::ParameterSet& iPSet) : fName(""), 
   // create persistent objects
 
   sName = fName + "Run";
-  produces<MEtoEDM<TH1F>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH1S>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH1D>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH1I>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH2F>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH2S>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH2D>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH2I>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH2Poly>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TH3F>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TProfile>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TProfile2D>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<double>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<long long>, edm::Transition::EndRun>(sName);
-  produces<MEtoEDM<TString>, edm::Transition::EndRun>(sName);
+  produces<MEtoEDM<TH1F>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH1S>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH1D>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH1I>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH2F>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH2S>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH2D>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH2I>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH2Poly>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TH3F>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TProfile>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TProfile2D>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<double>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<long long>, edm::TransitionAction::EndRun>(sName);
+  produces<MEtoEDM<TString>, edm::TransitionAction::EndRun>(sName);
 
   sName = fName + "Lumi";
-  produces<MEtoEDM<TH1F>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH1S>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH1D>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH1I>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH2F>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH2S>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH2D>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH2I>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH2Poly>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TH3F>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TProfile>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TProfile2D>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<double>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<long long>, edm::Transition::EndLuminosityBlock>(sName);
-  produces<MEtoEDM<TString>, edm::Transition::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH1F>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH1S>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH1D>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH1I>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH2F>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH2S>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH2D>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH2I>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH2Poly>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TH3F>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TProfile>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TProfile2D>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<double>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<long long>, edm::TransitionAction::EndLuminosityBlock>(sName);
+  produces<MEtoEDM<TString>, edm::TransitionAction::EndLuminosityBlock>(sName);
 
-  lumigetter_ =
-      edm::GetterOfProducts<DQMToken, edm::Transition::EndLuminosityBlock>(edm::ProcessMatch("*"), this, edm::InLumi);
-  rungetter_ = edm::GetterOfProducts<DQMToken, edm::Transition::EndRun>(edm::ProcessMatch("*"), this, edm::InRun);
+  lumigetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock>(
+      edm::ProcessMatch("*"), this, edm::InLumi);
+  rungetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun>(edm::ProcessMatch("*"), this, edm::InRun);
   callWhenNewProductsRegistered([this](edm::ProductDescription const& bd) {
     this->lumigetter_(bd);
     this->rungetter_(bd);

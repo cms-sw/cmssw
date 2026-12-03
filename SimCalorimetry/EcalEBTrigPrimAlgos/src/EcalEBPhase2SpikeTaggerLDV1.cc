@@ -5,7 +5,7 @@
 #include "SimCalorimetry/EcalEBTrigPrimAlgos/interface/EcalEBPhase2SpikeTaggerLDV1.h"
 
 EcalEBPhase2SpikeTaggerLDV1::EcalEBPhase2SpikeTaggerLDV1(edm::ConsumesCollector& cc, bool debug)
-    : EcalEBPhase2SpikeTagger(cc, debug), spikeTaggerParamsToken_(cc.esConsumes<edm::Transition::BeginRun>()) {}
+    : EcalEBPhase2SpikeTagger(cc, debug), spikeTaggerParamsToken_(cc.esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 void EcalEBPhase2SpikeTaggerLDV1::getRecords(edm::EventSetup const& setup) {
   auto const& spikeTaggerParams = setup.getData(spikeTaggerParamsToken_);

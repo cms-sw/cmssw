@@ -40,7 +40,7 @@ SiStripPopConBadComponentsHandlerFromDQM::SiStripPopConBadComponentsHandlerFromD
     : SiStripDQMPopConSourceHandler<SiStripBadStrip>(iConfig),
       fp_{iConfig.getUntrackedParameter<edm::FileInPath>("file",
                                                          edm::FileInPath(SiStripDetInfoFileReader::kDefaultFile))},
-      tTopoToken_(iC.esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>()) {
+      tTopoToken_(iC.esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()) {
   edm::LogInfo("SiStripBadComponentsDQMService") << "[SiStripBadComponentsDQMService::SiStripBadComponentsDQMService]";
 }
 

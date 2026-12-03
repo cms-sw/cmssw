@@ -18,7 +18,7 @@
 */
 class test_AnalyzeCabling : public edm::one::EDAnalyzer<edm::one::WatchRuns> {
 public:
-  test_AnalyzeCabling(const edm::ParameterSet&) : cablingToken_(esConsumes<edm::Transition::BeginRun>()) {}
+  test_AnalyzeCabling(const edm::ParameterSet&) : cablingToken_(esConsumes<edm::TransitionAction::BeginRun>()) {}
   ~test_AnalyzeCabling() override = default;
   void beginRun(const edm::Run&, const edm::EventSetup&) override;
   void analyze(const edm::Event&, const edm::EventSetup&) override;

@@ -187,10 +187,10 @@ private:
 
 //------------------------------------------------------------------------------
 SiPixelLorentzAnglePCLHarvesterMCS::SiPixelLorentzAnglePCLHarvesterMCS(const edm::ParameterSet& iConfig)
-    : geomEsToken_(esConsumes<edm::Transition::BeginRun>()),
-      topoEsTokenBR_(esConsumes<edm::Transition::BeginRun>()),
-      topoEsTokenER_(esConsumes<edm::Transition::EndRun>()),
-      siPixelLAEsToken_(esConsumes<edm::Transition::BeginRun>()),
+    : geomEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      topoEsTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
+      topoEsTokenER_(esConsumes<edm::TransitionAction::EndRun>()),
+      siPixelLAEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       dqmDir_(iConfig.getParameter<std::string>("dqmDir")),
       newmodulelist_(iConfig.getParameter<std::vector<std::string>>("newmodulelist")),
       fitRange_(iConfig.getParameter<std::vector<double>>("fitRange")),

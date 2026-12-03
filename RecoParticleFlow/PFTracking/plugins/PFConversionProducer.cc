@@ -54,7 +54,7 @@ using namespace edm;
 PFConversionProducer::PFConversionProducer(const ParameterSet& iConfig)
     : pfTransformer_(nullptr),
       transientTrackToken_(esConsumes(edm::ESInputTag("", "TransientTrackBuilder"))),
-      magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()) {
+      magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   produces<reco::PFRecTrackCollection>();
   produces<reco::PFConversionCollection>();
 

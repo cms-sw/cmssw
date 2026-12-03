@@ -140,9 +140,9 @@ LogErrorEventFilter::LogErrorEventFilter(const edm::ParameterSet &iConfig)
       veryVerbose_(iConfig.getUntrackedParameter<bool>("veryVerbose", false)),
       taggedMode_(iConfig.getUntrackedParameter<bool>("taggedMode", false)),
       forcedValue_(iConfig.getUntrackedParameter<bool>("forcedValue", true)) {
-  produces<ErrorList, edm::Transition::EndLuminosityBlock>();
-  produces<int, edm::Transition::EndLuminosityBlock>("pass");
-  produces<int, edm::Transition::EndLuminosityBlock>("fail");
+  produces<ErrorList, edm::TransitionAction::EndLuminosityBlock>();
+  produces<int, edm::TransitionAction::EndLuminosityBlock>("pass");
+  produces<int, edm::TransitionAction::EndLuminosityBlock>("fail");
   //produces<ErrorList, edm::InRun>();
   produces<bool>();
 

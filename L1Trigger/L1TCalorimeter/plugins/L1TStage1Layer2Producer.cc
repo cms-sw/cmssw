@@ -124,17 +124,17 @@ L1TStage1Layer2Producer::L1TStage1Layer2Producer(const ParameterSet& iConfig) {
   m_params = new CaloParamsHelper;
 
   paramsToken =
-      esConsumes<CaloParams, L1TCaloParamsRcd, edm::Transition::BeginRun>(edm::ESInputTag("", m_conditionsLabel));
+      esConsumes<CaloParams, L1TCaloParamsRcd, edm::TransitionAction::BeginRun>(edm::ESInputTag("", m_conditionsLabel));
   configToken =
-      esConsumes<CaloConfig, L1TCaloConfigRcd, edm::Transition::BeginRun>(edm::ESInputTag("", m_conditionsLabel));
-  emScaleToken =
-      esConsumes<L1CaloEtScale, L1EmEtScaleRcd, edm::Transition::BeginRun>(edm::ESInputTag("", m_conditionsLabel));
-  jetScaleToken =
-      esConsumes<L1CaloEtScale, L1JetEtScaleRcd, edm::Transition::BeginRun>(edm::ESInputTag("", m_conditionsLabel));
-  htMissScaleToken =
-      esConsumes<L1CaloEtScale, L1HtMissScaleRcd, edm::Transition::BeginRun>(edm::ESInputTag("", m_conditionsLabel));
-  hfRingScaleToken =
-      esConsumes<L1CaloEtScale, L1HfRingEtScaleRcd, edm::Transition::BeginRun>(edm::ESInputTag("", m_conditionsLabel));
+      esConsumes<CaloConfig, L1TCaloConfigRcd, edm::TransitionAction::BeginRun>(edm::ESInputTag("", m_conditionsLabel));
+  emScaleToken = esConsumes<L1CaloEtScale, L1EmEtScaleRcd, edm::TransitionAction::BeginRun>(
+      edm::ESInputTag("", m_conditionsLabel));
+  jetScaleToken = esConsumes<L1CaloEtScale, L1JetEtScaleRcd, edm::TransitionAction::BeginRun>(
+      edm::ESInputTag("", m_conditionsLabel));
+  htMissScaleToken = esConsumes<L1CaloEtScale, L1HtMissScaleRcd, edm::TransitionAction::BeginRun>(
+      edm::ESInputTag("", m_conditionsLabel));
+  hfRingScaleToken = esConsumes<L1CaloEtScale, L1HfRingEtScaleRcd, edm::TransitionAction::BeginRun>(
+      edm::ESInputTag("", m_conditionsLabel));
 
   // set cache id to zero, will be set at first beginRun:
   m_paramsCacheId = 0;

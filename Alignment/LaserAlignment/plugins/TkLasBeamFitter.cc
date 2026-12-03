@@ -208,8 +208,8 @@ bool TkLasBeamFitter::gIsInnerBarrel = false;
 // constructors and destructor
 //
 TkLasBeamFitter::TkLasBeamFitter(const edm::ParameterSet &iConfig)
-    : magFieldToken_(esConsumes<edm::Transition::EndRun>()),
-      geomToken_(esConsumes<edm::Transition::EndRun>()),
+    : magFieldToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      geomToken_(esConsumes<edm::TransitionAction::EndRun>()),
       src_(iConfig.getParameter<edm::InputTag>("src")),
       fitBeamSplitters_(iConfig.getParameter<bool>("fitBeamSplitters")),
       nAtParameters_(iConfig.getParameter<unsigned int>("numberOfFittedAtParameters")),
@@ -236,8 +236,8 @@ TkLasBeamFitter::TkLasBeamFitter(const edm::ParameterSet &iConfig)
       h_resVsHitTecMinus(nullptr),
       h_resVsHitAt(nullptr) {
   // declare the products to produce
-  this->produces<TkFittedLasBeamCollection, edm::Transition::EndRun>();
-  this->produces<TsosVectorCollection, edm::Transition::EndRun>();
+  this->produces<TkFittedLasBeamCollection, edm::TransitionAction::EndRun>();
+  this->produces<TsosVectorCollection, edm::TransitionAction::EndRun>();
 
   //now do what ever other initialization is needed
 }

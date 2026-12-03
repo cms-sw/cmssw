@@ -28,7 +28,7 @@ using namespace std;
 using namespace CLHEP;
 
 BaseFlatGunProducer::BaseFlatGunProducer(const ParameterSet& pset)
-    : fPDGTableToken(esConsumes<Transition::BeginRun>()),
+    : fPDGTableToken(esConsumes<TransitionAction::BeginRun>()),
       fEvt(nullptr)
 // fPDGTable( new DefaultConfig::ParticleDataTable("PDG Table") )
 {
@@ -76,7 +76,7 @@ BaseFlatGunProducer::BaseFlatGunProducer(const ParameterSet& pset)
 
   fAddAntiParticle = pset.getParameter<bool>("AddAntiParticle");
 
-  produces<GenRunInfoProduct, Transition::EndRun>();
+  produces<GenRunInfoProduct, TransitionAction::EndRun>();
 }
 
 BaseFlatGunProducer::~BaseFlatGunProducer() {

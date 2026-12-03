@@ -146,10 +146,11 @@ private:
 // -------------------------------- DQMEDHarvester methods --------------------------------
 
 PPSAlignmentHarvester::PPSAlignmentHarvester(const edm::ParameterSet& iConfig)
-    : esTokenTest_(esConsumes<PPSAlignmentConfiguration, PPSAlignmentConfigurationRcd, edm::Transition::EndRun>(
+    : esTokenTest_(esConsumes<PPSAlignmentConfiguration, PPSAlignmentConfigurationRcd, edm::TransitionAction::EndRun>(
           edm::ESInputTag("", ""))),
-      esTokenReference_(esConsumes<PPSAlignmentConfiguration, PPSAlignmentConfigurationRcd, edm::Transition::EndRun>(
-          edm::ESInputTag("", "reference"))),
+      esTokenReference_(
+          esConsumes<PPSAlignmentConfiguration, PPSAlignmentConfigurationRcd, edm::TransitionAction::EndRun>(
+              edm::ESInputTag("", "reference"))),
       dqmDir_(iConfig.getParameter<std::string>("dqm_dir")),
       sequence_(iConfig.getParameter<std::vector<std::string>>("sequence")),
       overwriteShX_(iConfig.getParameter<bool>("overwrite_sh_x")),

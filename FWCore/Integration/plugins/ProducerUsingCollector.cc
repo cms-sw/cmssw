@@ -23,7 +23,7 @@ than to test them all.
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/TypeID.h"
 
 namespace edmtest {
@@ -51,18 +51,18 @@ namespace edmtest {
   ProducerHelperUsingCollector::ProducerHelperUsingCollector(edm::ProducesCollector&& producesCollector)
       : eventToken_(producesCollector.produces<IntProduct>()),
         eventWithInstanceToken_(producesCollector.produces<IntProduct>("event")),
-        eventWithTransitionToken_(producesCollector.produces<UInt64Product, edm::Transition::Event>()),
+        eventWithTransitionToken_(producesCollector.produces<UInt64Product, edm::TransitionAction::Event>()),
         eventUsingTypeIDToken_(producesCollector.produces(edm::TypeID(typeid(IntProduct)), "eventOther")),
-        brToken_(producesCollector.produces<IntProduct, edm::Transition::BeginRun>("beginRun")),
-        blToken_(producesCollector.produces<edm::Transition::BeginLuminosityBlock>(edm::TypeID(typeid(IntProduct)),
-                                                                                   "beginLumi")) {
+        brToken_(producesCollector.produces<IntProduct, edm::TransitionAction::BeginRun>("beginRun")),
+        blToken_(producesCollector.produces<edm::TransitionAction::BeginLuminosityBlock>(
+            edm::TypeID(typeid(IntProduct)), "beginLumi")) {
     edm::ProducesCollector copy(producesCollector);
-    erToken_ = copy.produces<IntProduct, edm::Transition::EndRun>("endRun");
+    erToken_ = copy.produces<IntProduct, edm::TransitionAction::EndRun>("endRun");
 
     copy = producesCollector;
     edm::ProducesCollector copy2(producesCollector);
     copy2 = std::move(copy);
-    elToken_ = copy.produces<edm::Transition::EndLuminosityBlock>(edm::TypeID(typeid(IntProduct)), "endLumi");
+    elToken_ = copy.produces<edm::TransitionAction::EndLuminosityBlock>(edm::TypeID(typeid(IntProduct)), "endLumi");
   }
 
   void ProducerHelperUsingCollector::putEventProducts(edm::Event& event) const {

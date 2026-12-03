@@ -132,7 +132,7 @@ TestOutliers::TestOutliers(const edm::ParameterSet &iConfig)
           iConfig.getUntrackedParameter<edm::InputTag>("TrackAssociatorByHitsOld"))),
       theAssociatorOutToken(consumes<reco::TrackToTrackingParticleAssociator>(
           iConfig.getUntrackedParameter<edm::InputTag>("TrackAssociatorByHitsOut"))),
-      theGToken(esConsumes<edm::Transition::BeginRun>()),
+      theGToken(esConsumes<edm::TransitionAction::BeginRun>()),
       theTopoToken(esConsumes()),
       theMFToken(esConsumes()),
       out(iConfig.getParameter<std::string>("out")) {

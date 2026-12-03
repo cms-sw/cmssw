@@ -53,7 +53,7 @@ the worker is reset().
 #include "FWCore/Utilities/interface/propagate_const.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 #include "FWCore/Utilities/interface/ESIndices.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/make_sentry.h"
 #include "FWCore/Utilities/interface/SignalSentry.h"
 
@@ -155,10 +155,10 @@ namespace edm {
 
     virtual void itemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const = 0;
 
-    virtual std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(Transition) const = 0;
+    virtual std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction) const = 0;
 
-    virtual std::vector<ESResolverIndex> const& esItemsToGetFrom(Transition) const = 0;
-    virtual std::vector<ESRecordIndex> const& esRecordsToGetFrom(Transition) const = 0;
+    virtual std::vector<ESResolverIndex> const& esItemsToGetFrom(TransitionAction) const = 0;
+    virtual std::vector<ESRecordIndex> const& esRecordsToGetFrom(TransitionAction) const = 0;
 
     virtual TaskQueueAdaptor serializeRunModule() = 0;
 
@@ -184,11 +184,12 @@ namespace edm {
       return cached_exception_;
     }
 
-    void esPrefetchAsync(WaitingTaskHolder, EventSetupImpl const&, Transition, ServiceToken const&) noexcept;
-    void edPrefetchAsync(WaitingTaskHolder, Principal const&, Transition, ServiceToken const&) const noexcept;
+    void esPrefetchAsync(WaitingTaskHolder, EventSetupImpl const&, TransitionAction, ServiceToken const&) noexcept;
+    void edPrefetchAsync(WaitingTaskHolder, Principal const&, TransitionAction, ServiceToken const&) const noexcept;
 
-    bool needsESPrefetching(Transition iTrans) const noexcept {
-      return iTrans < edm::Transition::NumberOfEventSetupTransitions ? not esItemsToGetFrom(iTrans).empty() : false;
+    bool needsESPrefetching(TransitionAction iTrans) const noexcept {
+      return iTrans < edm::TransitionAction::NumberOfEventSetupTransitions ? not esItemsToGetFrom(iTrans).empty()
+                                                                           : false;
     }
 
     void emitPostModuleEventPrefetchingSignal() {

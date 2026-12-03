@@ -97,8 +97,8 @@ const int EcalSelectiveReadoutValidation::nDccRus_[nDccs_] = {
 
 EcalSelectiveReadoutValidation::EcalSelectiveReadoutValidation(const ParameterSet& ps)
     : geoToken(esConsumes()),
-      ecalmapping(esConsumes<edm::Transition::BeginRun>()),
-      hTriggerTowerMap(esConsumes<edm::Transition::BeginRun>()),
+      ecalmapping(esConsumes<edm::TransitionAction::BeginRun>()),
+      hTriggerTowerMap(esConsumes<edm::TransitionAction::BeginRun>()),
       physHandle(esConsumes()),
       lutGrpHandle(esConsumes()),
       lutMapHandle(esConsumes()),

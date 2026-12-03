@@ -44,14 +44,14 @@ namespace tmtt {
     using namespace edm;
 
     // Get tokens for ES data access.
-    magneticFieldToken_ =
-        esConsumes<MagneticField, IdealMagneticFieldRecord, Transition::BeginRun>(settings_.magneticFieldInputTag());
-    trackerGeometryToken_ = esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, Transition::BeginRun>(
+    magneticFieldToken_ = esConsumes<MagneticField, IdealMagneticFieldRecord, TransitionAction::BeginRun>(
+        settings_.magneticFieldInputTag());
+    trackerGeometryToken_ = esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, TransitionAction::BeginRun>(
         settings_.trackerGeometryInputTag());
-    trackerTopologyToken_ =
-        esConsumes<TrackerTopology, TrackerTopologyRcd, Transition::BeginRun>(settings_.trackerTopologyInputTag());
+    trackerTopologyToken_ = esConsumes<TrackerTopology, TrackerTopologyRcd, TransitionAction::BeginRun>(
+        settings_.trackerTopologyInputTag());
     ttStubAlgoToken_ =
-        esConsumes<StubAlgorithm, TTStubAlgorithmRecord, Transition::BeginRun>(settings_.ttStubAlgoInputTag());
+        esConsumes<StubAlgorithm, TTStubAlgorithmRecord, TransitionAction::BeginRun>(settings_.ttStubAlgoInputTag());
 
     // Get tokens for ED data access.
     stubToken_ = consumes<TTStubDetSetVec>(settings_.stubInputTag());

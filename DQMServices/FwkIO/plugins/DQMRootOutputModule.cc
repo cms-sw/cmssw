@@ -239,8 +239,8 @@ private:
   edm::ProcessHistoryRegistry m_processHistoryRegistry;
   edm::JobReport::Token m_jrToken;
 
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndLuminosityBlock> m_getterOfProductsLumi;
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndRun> m_getterOfProductsRun;
+  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock> m_getterOfProductsLumi;
+  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun> m_getterOfProductsRun;
 };
 
 //

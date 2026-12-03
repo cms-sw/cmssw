@@ -74,9 +74,9 @@ DeDxHitCalibrator::DeDxHitCalibrator(const edm::ParameterSet& iConfig)
       MeVPerElectron_(iConfig.getParameter<double>("MeVPerElectron")),
       tracksToken_(consumes<reco::TrackCollection>(iConfig.getParameter<edm::InputTag>("trackProducer"))),
       dedxHitInfoToken_(consumes<reco::DeDxHitInfoAss>(iConfig.getParameter<edm::InputTag>("dedxHitInfo"))),
-      dedxCalibToken_(esConsumes<DeDxCalibration, DeDxCalibrationRcd, edm::Transition::BeginRun>()),
-      tkGeomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()),
-      tkTopoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>()),
+      dedxCalibToken_(esConsumes<DeDxCalibration, DeDxCalibrationRcd, edm::TransitionAction::BeginRun>()),
+      tkGeomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
+      tkTopoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()),
       pixelCalib_(iConfig, consumesCollector()) {
   produces<reco::TrackDeDxHitsCollection>("PixelHits");
   produces<reco::TrackDeDxHitsCollection>("StripHits");

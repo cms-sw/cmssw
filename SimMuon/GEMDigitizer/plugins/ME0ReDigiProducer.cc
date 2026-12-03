@@ -279,7 +279,7 @@ ME0ReDigiProducer::ME0ReDigiProducer(const edm::ParameterSet& ps)
       layerReadout(ps.getParameter<std::vector<int>>("layerReadout")),
       mergeDigis(ps.getParameter<bool>("mergeDigis")),
       token(consumes<ME0DigiPreRecoCollection>(edm::InputTag(ps.getParameter<std::string>("inputCollection")))),
-      geom_token_(esConsumes<ME0Geometry, MuonGeometryRecord, edm::Transition::BeginRun>()) {
+      geom_token_(esConsumes<ME0Geometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>()) {
   produces<ME0DigiPreRecoCollection>();
   produces<ME0DigiPreRecoMap>();
 

@@ -282,19 +282,19 @@ namespace deDxTools {
 
   ESGetTokenH3DDVariant esConsumes(std::string const& Record, edm::ConsumesCollector& iCC) {
     if (Record == "SiStripDeDxMip_3D_Rcd") {
-      return iCC.esConsumes<H3DD, SiStripDeDxMip_3D_Rcd, edm::Transition::BeginRun>();
+      return iCC.esConsumes<H3DD, SiStripDeDxMip_3D_Rcd, edm::TransitionAction::BeginRun>();
     }
     if (Record == "SiStripDeDxPion_3D_Rcd") {
-      return iCC.esConsumes<H3DD, SiStripDeDxPion_3D_Rcd, edm::Transition::BeginRun>();
+      return iCC.esConsumes<H3DD, SiStripDeDxPion_3D_Rcd, edm::TransitionAction::BeginRun>();
     }
     if (Record == "SiStripDeDxKaon_3D_Rcd") {
-      return iCC.esConsumes<H3DD, SiStripDeDxKaon_3D_Rcd, edm::Transition::BeginRun>();
+      return iCC.esConsumes<H3DD, SiStripDeDxKaon_3D_Rcd, edm::TransitionAction::BeginRun>();
     }
     if (Record == "SiStripDeDxProton_3D_Rcd") {
-      return iCC.esConsumes<H3DD, SiStripDeDxProton_3D_Rcd, edm::Transition::BeginRun>();
+      return iCC.esConsumes<H3DD, SiStripDeDxProton_3D_Rcd, edm::TransitionAction::BeginRun>();
     }
     if (Record == "SiStripDeDxElectron_3D_Rcd") {
-      return iCC.esConsumes<H3DD, SiStripDeDxElectron_3D_Rcd, edm::Transition::BeginRun>();
+      return iCC.esConsumes<H3DD, SiStripDeDxElectron_3D_Rcd, edm::TransitionAction::BeginRun>();
     }
     throw cms::Exception("WrongRecord for dEdx") << "The record : " << Record << "is unknown\n";
   }

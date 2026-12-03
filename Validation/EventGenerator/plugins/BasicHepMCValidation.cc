@@ -14,7 +14,7 @@ using namespace edm;
 BasicHepMCValidation::BasicHepMCValidation(const edm::ParameterSet &iPSet)
     : wmanager_(iPSet, consumesCollector()), hepmcCollection_(iPSet.getParameter<edm::InputTag>("hepmcCollection")) {
   hepmcCollectionToken_ = consumes<HepMCProduct>(hepmcCollection_);
-  fPDGTableToken = esConsumes<edm::Transition::BeginRun>();
+  fPDGTableToken = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 BasicHepMCValidation::~BasicHepMCValidation() {}
