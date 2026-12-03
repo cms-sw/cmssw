@@ -791,7 +791,7 @@ namespace edmtest {
 
       void globalEndRun(edm::Run const& iRun, edm::EventSetup const&) const override {}
 
-      ~TestEndRunProducer() {
+      void endJob() {
         if (m_count != trans_) {
           throw cms::Exception("transitions")
               << "TestEndRunProducer transitions " << m_count << " but it was supposed to be " << trans_;
