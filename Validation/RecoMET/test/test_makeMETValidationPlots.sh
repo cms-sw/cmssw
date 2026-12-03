@@ -25,28 +25,47 @@ DEFAULT_INPUT="/store/relval/CMSSW_20_1_0_pre5/RelValWprimeToLNu_M2000_14TeV/GEN
 RELVAL_DIR="/store/relval"
 SAMPLE="RelValWprimeToLNu_M2000_14TeV"
 
+# Input files cannot be read by a release older than the one that produced them, so the search is capped at the running
+# release ${CMSSW_VERSION}: CUR_X, CUR_Y are its X, Y and, for a pre-release CMSSW_X_Y_0_preW, CUR_W is its W (empty for
+# a full release or an IB, which have no cap on W within CMSSW_X_Y).
+CUR_X=""; CUR_Y=""; CUR_W=""
+if [[ "${CMSSW_VERSION}" =~ ^CMSSW_([0-9]+)_([0-9]+)_ ]]; then
+    CUR_X="${BASH_REMATCH[1]}"
+    CUR_Y="${BASH_REMATCH[2]}"
+    if [[ "${CMSSW_VERSION}" =~ ^CMSSW_[0-9]+_[0-9]+_0_pre([0-9]+) ]]; then
+        CUR_W="${BASH_REMATCH[1]}"
+    fi
+fi
+
 # Looks for the first file of the pileup GEN-SIM-DIGI-RAW sample in the pre-releases CMSSW_X_Y_0_preW of ${RELVAL_DIR}
-# (Z is fixed to 0). It starts at the X_Y of the latest pre-release found, and tries preW, pre(W-1), ..., pre0 of that
-# release. If none of them has the sample, Y is decreased by one (down to 0), with W going again from its highest
-# value down to 0. Within a release, the folder PU_200X_mcRun4* with the largest geometry number (_D<number>_) is used.
+# (Z is fixed to 0) that are not newer than the running release. It starts at X_Y of the running release, with W going
+# from min(highest W available, CUR_W) down to 0 (from the highest W available if CUR_W is empty). If none of them has
+# the sample, Y is decreased by one (down to 0), with W going again from its highest value down to 0. Within a release,
+# the folder PU_200X_mcRun4* with the largest geometry number (_D<number>_) is used.
 # On success, sets INPUT; otherwise uses the default input. Every directory that is tried is printed, with its outcome.
 function find_input {
-    local releases latest x y w i dir pudir sub file
+    local releases x y w i dir pudir sub file
+    if [ -z "${CUR_X}" ] || [ -z "${CUR_Y}" ]; then
+        echo "Cannot parse the running release from CMSSW_VERSION='${CMSSW_VERSION}'."
+        return 1
+    fi
     releases=$(xrdfs ${REDIRECTOR} ls ${RELVAL_DIR} 2>/dev/null | sed 's|.*/||' \
                    | grep -E '^CMSSW_[0-9]+_[0-9]+_[0-9]+_pre[0-9]+$' | sort -V)
-    latest=$(echo "${releases}" | tail -n 1)
-    if [ -z "${latest}" ]; then
+    if [ -z "${releases}" ]; then
         echo "No CMSSW_X_Y_Z_preW release found in ${REDIRECTOR}${RELVAL_DIR}."
         return 1
     fi
-    echo "Latest pre-release: ${latest}"
-    x=$(echo "${latest}" | cut -d_ -f2)
-    for ((y=$(echo "${latest}" | cut -d_ -f3); y>=0; y--)); do
-        # highest W available for CMSSW_x_y_0_preW
+    echo "Running release: ${CMSSW_VERSION}, searching CMSSW_${CUR_X}_${CUR_Y}_0_preW and older."
+    x=${CUR_X}
+    for ((y=CUR_Y; y>=0; y--)); do
+        # highest W available for CMSSW_x_y_0_preW, capped at the running pre-release
         w=$(echo "${releases}" | sed -nE "s/^CMSSW_${x}_${y}_0_pre([0-9]+)$/\1/p" | sort -n | tail -n 1)
         if [ -z "${w}" ]; then
             echo "  no pre-release CMSSW_${x}_${y}_0_preW in ${RELVAL_DIR}"
             continue
+        fi
+        if [ ${y} -eq ${CUR_Y} ] && [ -n "${CUR_W}" ] && [ ${w} -gt ${CUR_W} ]; then
+            w=${CUR_W}
         fi
         for ((i=w; i>=0; i--)); do
             dir="${RELVAL_DIR}/CMSSW_${x}_${y}_0_pre${i}/${SAMPLE}/GEN-SIM-DIGI-RAW"
