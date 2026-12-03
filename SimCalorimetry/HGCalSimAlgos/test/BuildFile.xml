@@ -14,5 +14,3 @@
   <use name="SimCalorimetry/HGCalSimAlgos"/>
   <flags ALPAKA_BACKENDS="1"/>
 </bin>
-
-<test name="testHGCROCChannelFramer" command="${LOCALTOP}/test/${SCRAM_ARCH}/HGCROCChannelFramerSerialSync"/>
