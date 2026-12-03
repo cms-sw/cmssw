@@ -57,7 +57,8 @@ HGCalGeometryCheck::HGCalGeometryCheck(const edm::ParameterSet& iC)
       geomTokens_{edm::vector_transform(
           nameDetectors_,
           [this](const std::string& name) {
-            return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name});
+            return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+                edm::ESInputTag{"", name});
           })},
       rmin_(iC.getUntrackedParameter<double>("rMin", 0.0)),
       rmax_(iC.getUntrackedParameter<double>("rMax", 300.0)),

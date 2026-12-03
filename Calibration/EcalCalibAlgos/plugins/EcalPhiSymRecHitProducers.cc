@@ -415,19 +415,19 @@ private:
 //----------IMPLEMENTATION----------------------------------------------------------------
 EcalPhiSymRecHitProducerLumi::EcalPhiSymRecHitProducerLumi(const edm::ParameterSet& pSet)
     : EcalPhiSymRecHitProducerBase(pSet, consumesCollector()),
-      lhcInfoToken_(!useNewLHCInfo_ ? esConsumes<LHCInfo, LHCInfoRcd, edm::Transition::BeginLuminosityBlock>()
+      lhcInfoToken_(!useNewLHCInfo_ ? esConsumes<LHCInfo, LHCInfoRcd, edm::TransitionAction::BeginLuminosityBlock>()
                                     : edm::ESGetToken<LHCInfo, LHCInfoRcd>()),
       lhcInfoPerLSToken_(useNewLHCInfo_
-                             ? esConsumes<LHCInfoPerLS, LHCInfoPerLSRcd, edm::Transition::BeginLuminosityBlock>()
+                             ? esConsumes<LHCInfoPerLS, LHCInfoPerLSRcd, edm::TransitionAction::BeginLuminosityBlock>()
                              : edm::ESGetToken<LHCInfoPerLS, LHCInfoPerLSRcd>()),
-      lhcInfoPerFillToken_(useNewLHCInfo_
-                               ? esConsumes<LHCInfoPerFill, LHCInfoPerFillRcd, edm::Transition::BeginLuminosityBlock>()
-                               : edm::ESGetToken<LHCInfoPerFill, LHCInfoPerFillRcd>()),
-      chStatusTokenLumi_(esConsumes<edm::Transition::BeginLuminosityBlock>()),
-      geoTokenLumi_(esConsumes<edm::Transition::BeginLuminosityBlock>()) {
-  produces<EcalPhiSymInfo, edm::Transition::EndLuminosityBlock>();
-  produces<EcalPhiSymRecHitCollection, edm::Transition::EndLuminosityBlock>("EB");
-  produces<EcalPhiSymRecHitCollection, edm::Transition::EndLuminosityBlock>("EE");
+      lhcInfoPerFillToken_(
+          useNewLHCInfo_ ? esConsumes<LHCInfoPerFill, LHCInfoPerFillRcd, edm::TransitionAction::BeginLuminosityBlock>()
+                         : edm::ESGetToken<LHCInfoPerFill, LHCInfoPerFillRcd>()),
+      chStatusTokenLumi_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>()),
+      geoTokenLumi_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>()) {
+  produces<EcalPhiSymInfo, edm::TransitionAction::EndLuminosityBlock>();
+  produces<EcalPhiSymRecHitCollection, edm::TransitionAction::EndLuminosityBlock>("EB");
+  produces<EcalPhiSymRecHitCollection, edm::TransitionAction::EndLuminosityBlock>("EE");
 }
 
 std::shared_ptr<ConfigCache> EcalPhiSymRecHitProducerLumi::globalBeginLuminosityBlock(
@@ -550,19 +550,19 @@ private:
 //----------IMPLEMENTATION----------------------------------------------------------------
 EcalPhiSymRecHitProducerRun::EcalPhiSymRecHitProducerRun(const edm::ParameterSet& pSet)
     : EcalPhiSymRecHitProducerBase(pSet, consumesCollector()),
-      lhcInfoToken_(!useNewLHCInfo_ ? esConsumes<LHCInfo, LHCInfoRcd, edm::Transition::BeginLuminosityBlock>()
+      lhcInfoToken_(!useNewLHCInfo_ ? esConsumes<LHCInfo, LHCInfoRcd, edm::TransitionAction::BeginLuminosityBlock>()
                                     : edm::ESGetToken<LHCInfo, LHCInfoRcd>()),
       lhcInfoPerLSToken_(useNewLHCInfo_
-                             ? esConsumes<LHCInfoPerLS, LHCInfoPerLSRcd, edm::Transition::BeginLuminosityBlock>()
+                             ? esConsumes<LHCInfoPerLS, LHCInfoPerLSRcd, edm::TransitionAction::BeginLuminosityBlock>()
                              : edm::ESGetToken<LHCInfoPerLS, LHCInfoPerLSRcd>()),
-      lhcInfoPerFillToken_(useNewLHCInfo_
-                               ? esConsumes<LHCInfoPerFill, LHCInfoPerFillRcd, edm::Transition::BeginLuminosityBlock>()
-                               : edm::ESGetToken<LHCInfoPerFill, LHCInfoPerFillRcd>()),
-      chStatusTokenRun_(esConsumes<edm::Transition::BeginRun>()),
-      geoTokenRun_(esConsumes<edm::Transition::BeginRun>()) {
-  produces<EcalPhiSymInfo, edm::Transition::EndRun>();
-  produces<EcalPhiSymRecHitCollection, edm::Transition::EndRun>("EB");
-  produces<EcalPhiSymRecHitCollection, edm::Transition::EndRun>("EE");
+      lhcInfoPerFillToken_(
+          useNewLHCInfo_ ? esConsumes<LHCInfoPerFill, LHCInfoPerFillRcd, edm::TransitionAction::BeginLuminosityBlock>()
+                         : edm::ESGetToken<LHCInfoPerFill, LHCInfoPerFillRcd>()),
+      chStatusTokenRun_(esConsumes<edm::TransitionAction::BeginRun>()),
+      geoTokenRun_(esConsumes<edm::TransitionAction::BeginRun>()) {
+  produces<EcalPhiSymInfo, edm::TransitionAction::EndRun>();
+  produces<EcalPhiSymRecHitCollection, edm::TransitionAction::EndRun>("EB");
+  produces<EcalPhiSymRecHitCollection, edm::TransitionAction::EndRun>("EE");
 }
 
 std::shared_ptr<ConfigCache> EcalPhiSymRecHitProducerRun::globalBeginRun(edm::Run const& run,

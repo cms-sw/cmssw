@@ -25,30 +25,31 @@ namespace edmtest {
         labelsToGet_(pset.getUntrackedParameter<std::vector<std::string>>("labelsToGet", std::vector<std::string>())),
         noPut_(pset.getUntrackedParameter<bool>("noPut", false)) {
     produces<Thing>("event");
-    produces<Thing, edm::Transition::BeginLuminosityBlock>("beginLumi");
-    produces<Thing, edm::Transition::EndLuminosityBlock>("endLumi");
-    produces<Thing, edm::Transition::BeginRun>("beginRun");
-    produces<Thing, edm::Transition::EndRun>("endRun");
+    produces<Thing, edm::TransitionAction::BeginLuminosityBlock>("beginLumi");
+    produces<Thing, edm::TransitionAction::EndLuminosityBlock>("endLumi");
+    produces<Thing, edm::TransitionAction::BeginRun>("beginRun");
+    produces<Thing, edm::TransitionAction::EndRun>("endRun");
 
     produces<ThingWithMerge>("event");
-    produces<ThingWithMerge, edm::Transition::BeginLuminosityBlock>("beginLumi");
-    produces<ThingWithMerge, edm::Transition::EndLuminosityBlock>("endLumi");
-    produces<ThingWithMerge, edm::Transition::BeginRun>("beginRun");
-    produces<ThingWithMerge, edm::Transition::EndRun>("endRun");
+    produces<ThingWithMerge, edm::TransitionAction::BeginLuminosityBlock>("beginLumi");
+    produces<ThingWithMerge, edm::TransitionAction::EndLuminosityBlock>("endLumi");
+    produces<ThingWithMerge, edm::TransitionAction::BeginRun>("beginRun");
+    produces<ThingWithMerge, edm::TransitionAction::EndRun>("endRun");
 
     produces<ThingWithIsEqual>("event");
-    produces<ThingWithIsEqual, edm::Transition::BeginLuminosityBlock>("beginLumi");
-    produces<ThingWithIsEqual, edm::Transition::EndLuminosityBlock>("endLumi");
-    produces<ThingWithIsEqual, edm::Transition::BeginRun>("beginRun");
-    produces<ThingWithIsEqual, edm::Transition::EndRun>("endRun");
+    produces<ThingWithIsEqual, edm::TransitionAction::BeginLuminosityBlock>("beginLumi");
+    produces<ThingWithIsEqual, edm::TransitionAction::EndLuminosityBlock>("endLumi");
+    produces<ThingWithIsEqual, edm::TransitionAction::BeginRun>("beginRun");
+    produces<ThingWithIsEqual, edm::TransitionAction::EndRun>("endRun");
 
     const std::string s_prod("PROD");
     for (auto const& label : labelsToGet_) {
       consumes<Thing>(edm::InputTag(label, "event", s_prod));
-      consumes<Thing, edm::InLumi, edm::Transition::BeginLuminosityBlock>(edm::InputTag(label, "beginLumi", s_prod));
-      consumes<Thing, edm::InLumi, edm::Transition::EndLuminosityBlock>(edm::InputTag(label, "endLumi", s_prod));
-      consumes<Thing, edm::InRun, edm::Transition::BeginRun>(edm::InputTag(label, "beginRun", s_prod));
-      consumes<Thing, edm::InRun, edm::Transition::EndRun>(edm::InputTag(label, "endRun", s_prod));
+      consumes<Thing, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(
+          edm::InputTag(label, "beginLumi", s_prod));
+      consumes<Thing, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(edm::InputTag(label, "endLumi", s_prod));
+      consumes<Thing, edm::InRun, edm::TransitionAction::BeginRun>(edm::InputTag(label, "beginRun", s_prod));
+      consumes<Thing, edm::InRun, edm::TransitionAction::EndRun>(edm::InputTag(label, "endRun", s_prod));
     }
   }
 

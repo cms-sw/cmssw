@@ -65,8 +65,8 @@ Phase2TrackerValidateDigi::Phase2TrackerValidateDigi(const edm::ParameterSet& iC
       itPixelDigiSimLinkToken_(consumes<edm::DetSetVector<PixelDigiSimLink>>(itPixelDigiSimLinkSrc_)),
       simTrackToken_(consumes<edm::SimTrackContainer>(simTrackSrc_)),
       simVertexToken_(consumes<edm::SimVertexContainer>(simVertexSrc_)),
-      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()),
-      topoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>()),
+      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
+      topoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()),
       GeVperElectron(3.61E-09),  // 1 electron(3.61eV, 1keV(277e, mod 9/06 d.k.
       cval(30.) {
   for (const auto& itag : pSimHitSrc_)

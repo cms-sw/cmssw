@@ -109,7 +109,7 @@ PixelTrackProducerFromSoAAlpaka::PixelTrackProducerFromSoAAlpaka(const edm::Para
       pixelHMSToken_(consumes<HMSstorage>(iConfig.getParameter<edm::InputTag>("pixelRecHitLegacySrc"))),
       idealMagneticFieldToken_(esConsumes()),
       trackerTopologyToken_(esConsumes()),
-      trackerGeometryTokenRun_(esConsumes<edm::Transition::BeginRun>()),
+      trackerGeometryTokenRun_(esConsumes<edm::TransitionAction::BeginRun>()),
       minNumberOfHits_(iConfig.getParameter<int>("minNumberOfHits")),
       minNumberOfPixelHits_(iConfig.getParameter<int>("minNumberOfPixelHits")),
       minQuality_(pixelTrack::qualityByName(iConfig.getParameter<std::string>("minQuality"))),

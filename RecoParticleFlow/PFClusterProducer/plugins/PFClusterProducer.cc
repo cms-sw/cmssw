@@ -230,7 +230,8 @@ PFClusterProducer::PFClusterProducer(const edm::ParameterSet& conf)
   edm::ConsumesCollector cc = consumesCollector();
 
   if (cutsFromDB) {
-    hcalCutsToken_ = esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::Transition::BeginRun>(edm::ESInputTag("", "withTopo"));
+    hcalCutsToken_ =
+        esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::TransitionAction::BeginRun>(edm::ESInputTag("", "withTopo"));
   }
 
   //setup rechit cleaners

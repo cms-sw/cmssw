@@ -26,7 +26,7 @@ ProducePFCalibrationObject::ProducePFCalibrationObject(const edm::ParameterSet& 
       write(pSet.getUntrackedParameter<bool>("write")),
       fToWrite(pSet.getParameter<vector<ParameterSet> >("toWrite")),
       fToRead(pSet.getUntrackedParameter<vector<string> >("toRead")),
-      perfToken(esConsumes<edm::Transition::BeginRun>()) {}
+      perfToken(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 ProducePFCalibrationObject::~ProducePFCalibrationObject() {}
 

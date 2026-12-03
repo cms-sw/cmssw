@@ -180,7 +180,7 @@ HcalRaddamMuon::HcalRaddamMuon(const edm::ParameterSet& iConfig)
   }
   tok_muon_ = consumes<reco::MuonCollection>(muonsrc_);
 
-  tok_ddrec_ = esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>();
+  tok_ddrec_ = esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>();
   tok_geom_ = esConsumes<CaloGeometry, CaloGeometryRecord>();
   tok_caloTopology_ = esConsumes<CaloTopology, CaloTopologyRecord>();
   tok_topo_ = esConsumes<HcalTopology, HcalRecNumberingRecord>();

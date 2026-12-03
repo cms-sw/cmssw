@@ -50,14 +50,14 @@
 class LHCInfoProducer : public edm::global::EDProducer<edm::BeginLuminosityBlockProducer> {
 public:
   LHCInfoProducer(edm::ParameterSet const& iConfig)
-      : lhcinfoToken_(esConsumes<edm::Transition::BeginLuminosityBlock>(
+      : lhcinfoToken_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>(
             edm::ESInputTag("", iConfig.getParameter<std::string>("lhcInfoLabel")))),
-        lhcinfoPerLSToken_(esConsumes<edm::Transition::BeginLuminosityBlock>(
+        lhcinfoPerLSToken_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>(
             edm::ESInputTag("", iConfig.getParameter<std::string>("lhcInfoPerLSLabel")))),
-        lhcinfoPerFillToken_(esConsumes<edm::Transition::BeginLuminosityBlock>(
+        lhcinfoPerFillToken_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>(
             edm::ESInputTag("", iConfig.getParameter<std::string>("lhcInfoPerFillLabel")))),
         useNewLHCInfo_(iConfig.getParameter<bool>("useNewLHCInfo")) {
-    produces<nanoaod::MergeableCounterTable, edm::Transition::BeginLuminosityBlock>();
+    produces<nanoaod::MergeableCounterTable, edm::TransitionAction::BeginLuminosityBlock>();
   }
   ~LHCInfoProducer() override {}
 

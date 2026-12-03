@@ -184,9 +184,9 @@ SiStripGainsCalibTreeWorker::SiStripGainsCalibTreeWorker(const edm::ParameterSet
   calibTreeFileNames_ = iConfig.getUntrackedParameter<std::vector<std::string>>("CalibTreeFiles");
 
   tTopoToken_ = esConsumes();
-  tkGeomTokenBR_ = esConsumes<edm::Transition::BeginRun>();
-  gainToken_ = esConsumes<edm::Transition::BeginRun>();
-  qualityToken_ = esConsumes<edm::Transition::BeginRun>();
+  tkGeomTokenBR_ = esConsumes<edm::TransitionAction::BeginRun>();
+  gainToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  qualityToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 //********************************************************************************//

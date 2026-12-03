@@ -45,7 +45,7 @@ DTRunConditionVar::DTRunConditionVar(const ParameterSet& pSet)
       nMinHitsPhi(pSet.getUntrackedParameter<int>("nMinHitsPhi")),
       maxAnglePhiSegm(pSet.getUntrackedParameter<double>("maxAnglePhiSegm")),
       dt4DSegmentsToken_(consumes<DTRecSegment4DCollection>(pSet.getUntrackedParameter<InputTag>("recoSegments"))),
-      muonGeomToken_(esConsumes<edm::Transition::BeginRun>()),
+      muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       readLegacyVDriftDB(pSet.getParameter<bool>("readLegacyVDriftDB")) {
   if (readLegacyVDriftDB) {
     mTimeToken_ = esConsumes();

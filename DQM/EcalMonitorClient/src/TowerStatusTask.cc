@@ -36,8 +36,8 @@ namespace ecaldqm {
   }
 
   void TowerStatusTask::setTokens(edm::ConsumesCollector& _collector) {
-    daqHndlToken = _collector.esConsumes<edm::Transition::EndLuminosityBlock>();
-    dcsHndlToken = _collector.esConsumes<edm::Transition::EndLuminosityBlock>();
+    daqHndlToken = _collector.esConsumes<edm::TransitionAction::EndLuminosityBlock>();
+    dcsHndlToken = _collector.esConsumes<edm::TransitionAction::EndLuminosityBlock>();
   }
 
   void TowerStatusTask::endLuminosityBlock(edm::LuminosityBlock const&, edm::EventSetup const& _es) {

@@ -187,7 +187,7 @@ void EDConsumerBase::updateLookup(eventsetup::ESRecordsToProductResolverIndices 
 void EDConsumerBase::releaseMemoryPostLookupSignal() { esDataThatCanBeDeletedEarly_.reset(); }
 
 std::tuple<ESTokenIndex, char const*> EDConsumerBase::recordESConsumes(
-    Transition iTrans,
+    TransitionAction iTrans,
     eventsetup::EventSetupRecordKey const& iRecord,
     eventsetup::heterocontainer::HCTypeTag const& iDataType,
     edm::ESInputTag const& iTag) {
@@ -213,7 +213,7 @@ std::tuple<ESTokenIndex, char const*> EDConsumerBase::recordESConsumes(
   esDataThatCanBeDeletedEarly_->esTokenLookupInfoContainer_.emplace_back(
       ESTokenLookupInfo{iRecord, eventsetup::DataKey{iDataType, iTag.data().c_str()}, startOfComponentName},
       ESResolverIndex{-1});
-  if (iTrans >= edm::Transition::NumberOfEventSetupTransitions) {
+  if (iTrans >= edm::TransitionAction::NumberOfEventSetupTransitions) {
     throwESConsumesInProcessBlock();
   }
   auto indexForToken = esItemsToGetFromTransition_[static_cast<unsigned int>(iTrans)].size();

@@ -56,7 +56,7 @@ the worker is reset().
 #include "FWCore/Utilities/interface/propagate_const.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 #include "FWCore/Utilities/interface/ESIndices.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/make_sentry.h"
 #include "FWCore/Utilities/interface/SignalSentry.h"
 
@@ -124,7 +124,7 @@ namespace edm {
                        ServiceToken const&,
                        ParentContext const&,
                        InputProcessBlockTransitionInfo const&,
-                       Transition) noexcept;
+                       TransitionAction) noexcept;
 
     void emitPostModuleGlobalPrefetchingSignal();
 

@@ -37,7 +37,7 @@
 #include "FWCore/Utilities/interface/RunIndex.h"
 #include "FWCore/Utilities/interface/LuminosityBlockIndex.h"
 #include "FWCore/Utilities/interface/ESIndices.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 // forward declarations
 
@@ -108,10 +108,10 @@ namespace edm {
 
       //Same interface as EDConsumerBase
       void itemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const;
-      std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(Transition) const;
+      std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction) const;
 
-      std::vector<ESResolverIndex> const& esGetTokenIndicesVector(edm::Transition iTrans) const;
-      std::vector<ESRecordIndex> const& esGetTokenRecordIndicesVector(edm::Transition iTrans) const;
+      std::vector<ESResolverIndex> const& esGetTokenIndicesVector(edm::TransitionAction iTrans) const;
+      std::vector<ESRecordIndex> const& esGetTokenRecordIndicesVector(edm::TransitionAction iTrans) const;
 
       void updateLookup(BranchType iBranchType, ProductResolverIndexHelper const&);
       void updateLookup(eventsetup::ESRecordsToProductResolverIndices const&);

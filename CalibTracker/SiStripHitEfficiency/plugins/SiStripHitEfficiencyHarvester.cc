@@ -116,10 +116,10 @@ SiStripHitEfficiencyHarvester::SiStripHitEfficiencyHarvester(const edm::Paramete
       tkMapMin_(conf.getUntrackedParameter<double>("TkMapMin", 0.9)),
       title_(conf.getParameter<std::string>("Title")),
       record_(conf.getParameter<std::string>("Record")),
-      tTopoToken_(esConsumes<edm::Transition::EndRun>()),
-      tkDetMapToken_(esConsumes<edm::Transition::EndRun>()),
-      stripQualityToken_(esConsumes<edm::Transition::EndRun>()),
-      tkGeomToken_(esConsumes<edm::Transition::EndRun>()) {
+      tTopoToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      tkDetMapToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      stripQualityToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      tkGeomToken_(esConsumes<edm::TransitionAction::EndRun>()) {
   // zero in all counts
   for (int l = 0; l < bounds::k_END_OF_LAYS_AND_RINGS; l++) {
     goodlayertotal[l] = 0;

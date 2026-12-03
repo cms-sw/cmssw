@@ -439,7 +439,8 @@ namespace edm {
   }
 
   std::vector<eventsetup::ComponentDescription const*> const&
-  PathsAndConsumesOfModules::doESModulesWhoseProductsAreConsumedBy(unsigned int moduleID, Transition transition) const {
+  PathsAndConsumesOfModules::doESModulesWhoseProductsAreConsumedBy(unsigned int moduleID,
+                                                                   TransitionAction transition) const {
     checkEventSetupInitialization();
     return esModulesWhoseProductsAreConsumedBy_[static_cast<unsigned int>(transition)].at(moduleIndex(moduleID));
   }

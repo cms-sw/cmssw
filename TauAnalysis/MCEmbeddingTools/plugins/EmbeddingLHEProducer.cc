@@ -105,7 +105,7 @@ private:
 EmbeddingLHEProducer::EmbeddingLHEProducer(const edm::ParameterSet &iConfig) {
   // register your products
   produces<LHEEventProduct>();
-  produces<LHERunInfoProduct, edm::Transition::BeginRun>();
+  produces<LHERunInfoProduct, edm::TransitionAction::BeginRun>();
   produces<math::XYZTLorentzVectorD>("vertexPosition");
 
   muonsCollection_ = consumes<edm::View<pat::Muon>>(iConfig.getParameter<edm::InputTag>("src"));

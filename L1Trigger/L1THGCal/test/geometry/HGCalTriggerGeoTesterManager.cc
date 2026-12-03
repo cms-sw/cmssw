@@ -33,7 +33,7 @@ private:
 DEFINE_FWK_MODULE(HGCalTriggerGeoTesterManager);
 
 HGCalTriggerGeoTesterManager::HGCalTriggerGeoTesterManager(const edm::ParameterSet& conf)
-    : triggerGeomToken_(esConsumes<HGCalTriggerGeometryBase, CaloGeometryRecord, edm::Transition::BeginRun>()) {
+    : triggerGeomToken_(esConsumes<HGCalTriggerGeometryBase, CaloGeometryRecord, edm::TransitionAction::BeginRun>()) {
   usesResource("TFileService");
   edm::Service<TFileService> file_service;
   const std::vector<edm::ParameterSet>& tester_cfgs = conf.getParameterSetVector("Testers");

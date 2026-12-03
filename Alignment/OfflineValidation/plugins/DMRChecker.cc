@@ -124,16 +124,16 @@ using namespace edm;
 class DMRChecker : public edm::one::EDAnalyzer<edm::one::WatchRuns, edm::one::SharedResources> {
 public:
   DMRChecker(const edm::ParameterSet &pset)
-      : geomToken_(esConsumes<edm::Transition::BeginRun>()),
-        runInfoToken_(esConsumes<edm::Transition::BeginRun>()),
-        magFieldToken_(esConsumes<edm::Transition::BeginRun>()),
-        topoToken_(esConsumes<edm::Transition::BeginRun>()),
+      : geomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+        runInfoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+        magFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+        topoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
         isCosmics_(pset.getParameter<bool>("isCosmics")),
         doLatencyAnalysis_(pset.getParameter<bool>("doLatencyAnalysis")) {
     usesResource(TFileService::kSharedResource);
 
     if (doLatencyAnalysis_) {
-      latencyToken_ = esConsumes<edm::Transition::BeginRun>();
+      latencyToken_ = esConsumes<edm::TransitionAction::BeginRun>();
     } else {
       latencyToken_ = edm::ESGetToken<SiStripLatency, SiStripLatencyRcd>();
     }

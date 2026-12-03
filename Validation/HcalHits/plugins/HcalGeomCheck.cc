@@ -86,7 +86,7 @@ HcalGeomCheck::HcalGeomCheck(const edm::ParameterSet& iConfig)
       nbinZ_(iConfig.getUntrackedParameter<int>("nBinZ", 2500)),
       verbosity_(iConfig.getUntrackedParameter<int>("verbosity", 0)),
       tok_hits_(consumes<edm::PCaloHitContainer>(edm::InputTag("g4SimHits", caloHitSource_))),
-      tok_HRNDC_(esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>()) {
+      tok_HRNDC_(esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>()) {
   usesResource(TFileService::kSharedResource);
 }
 

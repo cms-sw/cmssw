@@ -42,18 +42,20 @@ namespace edm {
     std::set<std::tuple<BranchType, std::type_index, std::string>> registeredProducts;
 
     for (TypeLabelList::const_iterator p = iBegin; p != iEnd; ++p) {
-      if (p->transition_ == Transition::BeginRun && not iProd->hasAbilityToProduceInBeginRuns()) {
+      if (p->transition_ == TransitionAction::BeginRun && not iProd->hasAbilityToProduceInBeginRuns()) {
         throwProducesWithoutAbility("BeginRun", p->typeID_.userClassName());
-      } else if (p->transition_ == Transition::EndRun && not iProd->hasAbilityToProduceInEndRuns()) {
+      } else if (p->transition_ == TransitionAction::EndRun && not iProd->hasAbilityToProduceInEndRuns()) {
         throwProducesWithoutAbility("EndRun", p->typeID_.userClassName());
-      } else if (p->transition_ == Transition::BeginLuminosityBlock && not iProd->hasAbilityToProduceInBeginLumis()) {
+      } else if (p->transition_ == TransitionAction::BeginLuminosityBlock &&
+                 not iProd->hasAbilityToProduceInBeginLumis()) {
         throwProducesWithoutAbility("BeginLuminosityBlock", p->typeID_.userClassName());
-      } else if (p->transition_ == Transition::EndLuminosityBlock && not iProd->hasAbilityToProduceInEndLumis()) {
+      } else if (p->transition_ == TransitionAction::EndLuminosityBlock && not iProd->hasAbilityToProduceInEndLumis()) {
         throwProducesWithoutAbility("EndLuminosityBlock", p->typeID_.userClassName());
-      } else if (p->transition_ == Transition::BeginProcessBlock &&
+      } else if (p->transition_ == TransitionAction::BeginProcessBlock &&
                  not iProd->hasAbilityToProduceInBeginProcessBlocks()) {
         throwProducesWithoutAbility("BeginProcessBlock", p->typeID_.userClassName());
-      } else if (p->transition_ == Transition::EndProcessBlock && not iProd->hasAbilityToProduceInEndProcessBlocks()) {
+      } else if (p->transition_ == TransitionAction::EndProcessBlock &&
+                 not iProd->hasAbilityToProduceInEndProcessBlocks()) {
         throwProducesWithoutAbility("EndProcessBlock", p->typeID_.userClassName());
       }
       if (!checkDictionary(missingDictionaries, p->typeID_)) {

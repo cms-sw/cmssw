@@ -15,7 +15,7 @@ GEMStripDigiValidation::GEMStripDigiValidation(const edm::ParameterSet& pset)
   digisimlink_token_ = consumes<edm::DetSetVector<GEMDigiSimLink>>(digisimlink_tag);
 
   geomToken_ = esConsumes<GEMGeometry, MuonGeometryRecord>();
-  geomTokenBeginRun_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  geomTokenBeginRun_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 void GEMStripDigiValidation::bookHistograms(DQMStore::IBooker& booker,

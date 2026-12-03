@@ -1,5 +1,5 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include "Geometry/CommonTopologies/interface/GluedGeomDet.h"
 
@@ -24,10 +24,10 @@
 SiStripMonitorTrack::SiStripMonitorTrack(const edm::ParameterSet& conf)
     : conf_(conf),
       siStripClusterInfo_(consumesCollector()),
-      trackerGeometryToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()),
-      siStripDetCablingToken_(esConsumes<SiStripDetCabling, SiStripDetCablingRcd, edm::Transition::BeginRun>()),
-      trackerTopologyRunToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>()),
-      tkDetMapToken_(esConsumes<TkDetMap, TrackerTopologyRcd, edm::Transition::BeginRun>()),
+      trackerGeometryToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
+      siStripDetCablingToken_(esConsumes<SiStripDetCabling, SiStripDetCablingRcd, edm::TransitionAction::BeginRun>()),
+      trackerTopologyRunToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()),
+      tkDetMapToken_(esConsumes<TkDetMap, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()),
       trackerTopologyEventToken_(esConsumes<TrackerTopology, TrackerTopologyRcd>()),
       tracksCollection_in_EventTree(true),
       firstEvent(-1),

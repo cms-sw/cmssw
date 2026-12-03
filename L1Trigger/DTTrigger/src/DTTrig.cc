@@ -57,7 +57,7 @@ DTTrig::DTTrig(const edm::ParameterSet& params, edm::ConsumesCollector&& iC)
   iC.consumes<DTDigiCollection>(_digitag);
   dtGeomToken_ = iC.esConsumes<DTGeometry, MuonGeometryRecord>();
   confToken_ = iC.esConsumes<DTConfigManager, DTConfigManagerRcd>();
-  dtGeomBeginRunToken_ = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  dtGeomBeginRunToken_ = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 void DTTrig::createTUs(const edm::EventSetup& iSetup) {

@@ -33,10 +33,10 @@ DQMProtobufReader::DQMProtobufReader(edm::ParameterSet const& pset, edm::InputSo
       flagEndOfRunKills_(pset.getUntrackedParameter<bool>("endOfRunKills")),
       flagDeleteDatFiles_(pset.getUntrackedParameter<bool>("deleteDatFiles")),
       flagLoadFiles_(pset.getUntrackedParameter<bool>("loadFiles")) {
-  produces<std::string, edm::Transition::BeginLuminosityBlock>("sourceDataPath");
-  produces<std::string, edm::Transition::BeginLuminosityBlock>("sourceJsonPath");
-  produces<DQMToken, edm::Transition::BeginRun>("DQMGenerationRecoRun");
-  produces<DQMToken, edm::Transition::BeginLuminosityBlock>("DQMGenerationRecoLumi");
+  produces<std::string, edm::TransitionAction::BeginLuminosityBlock>("sourceDataPath");
+  produces<std::string, edm::TransitionAction::BeginLuminosityBlock>("sourceJsonPath");
+  produces<DQMToken, edm::TransitionAction::BeginRun>("DQMGenerationRecoRun");
+  produces<DQMToken, edm::TransitionAction::BeginLuminosityBlock>("DQMGenerationRecoLumi");
 }
 
 edm::InputSource::ItemTypeInfo DQMProtobufReader::getNextItemType() {

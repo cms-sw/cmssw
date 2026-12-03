@@ -79,7 +79,7 @@ LHE2HepMCConverter::LHE2HepMCConverter(const edm::ParameterSet& iConfig)
       _lheEventSrcTag(iConfig.getParameter<edm::InputTag>("LHEEventProduct")),
       _lheRunSrcTag(iConfig.getParameter<edm::InputTag>("LHERunInfoProduct")),
       eventProductToken_(consumes<LHEEventProduct>(_lheEventSrcTag)),
-      runInfoProductToken_(consumes<LHERunInfoProduct, edm::InRun, edm::Transition::BeginRun>(_lheRunSrcTag)) {
+      runInfoProductToken_(consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(_lheRunSrcTag)) {
   //register your products
   produces<edm::HepMCProduct>("unsmeared");
 }

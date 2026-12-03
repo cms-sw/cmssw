@@ -81,7 +81,7 @@
 using namespace std;
 
 PhotonValidator::PhotonValidator(const edm::ParameterSet& pset)
-    : magneticFieldToken_{esConsumes<edm::Transition::BeginRun>()},
+    : magneticFieldToken_{esConsumes<edm::TransitionAction::BeginRun>()},
       caloGeometryToken_{esConsumes()},
       transientTrackBuilderToken_{esConsumes(edm::ESInputTag("", "TransientTrackBuilder"))} {
   fName_ = pset.getParameter<std::string>("analyzerName");

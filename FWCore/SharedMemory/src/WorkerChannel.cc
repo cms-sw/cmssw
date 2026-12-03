@@ -42,7 +42,7 @@ WorkerChannel::WorkerChannel(std::string const& iName, const std::string& iUniqu
       mutex_{open_only, unique_name(channel_names::kMutex, iUniqueID).c_str()},
       cndFromController_{open_only, unique_name(channel_names::kConditionFromMain, iUniqueID).c_str()},
       stop_{managed_shm_.find<bool>(channel_names::kStop).first},
-      transitionType_{managed_shm_.find<edm::Transition>(channel_names::kTransitionType).first},
+      transitionType_{managed_shm_.find<edm::TransitionAction>(channel_names::kTransitionType).first},
       transitionID_{managed_shm_.find<unsigned long long>(channel_names::kTransitionID).first},
       toWorkerBufferInfo_{managed_shm_.find<BufferInfo>(channel_names::kToWorkerBufferInfo).first},
       fromWorkerBufferInfo_{managed_shm_.find<BufferInfo>(channel_names::kFromWorkerBufferInfo).first},

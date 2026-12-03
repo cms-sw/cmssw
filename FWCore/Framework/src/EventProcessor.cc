@@ -1232,7 +1232,8 @@ namespace edm {
                                       CMS_SA_ALLOW try {
                                         looper_->copyInfo(ScheduleInfo(schedule_.get()));
                                         EventSetupImpl const& es = runStatus->eventSetupImpl();
-                                        looper_->esPrefetchAsync(nextTask, es, Transition::BeginRun, serviceToken_);
+                                        looper_->esPrefetchAsync(
+                                            nextTask, es, TransitionAction::BeginRun, serviceToken_);
                                       } catch (...) {
                                         nextTask.doneWaiting(std::current_exception());
                                         releaseBeginRunResourcesAndResumeGlobalRunQueueAfterFailure(*runStatus);
@@ -1258,16 +1259,17 @@ namespace edm {
                       using Traits = OccurrenceTraits<RunPrincipal, TransitionActionGlobalBegin>;
                       schedule_->processOneGlobalAsync<Traits>(nextTask, transitionInfo, serviceToken_);
                     }) |
-                    chain::ifThen(looper_,
-                                  [this, runStatus](auto nextTask) {
-                                    EventSetupImpl const& es = runStatus->eventSetupImpl();
+                    chain::ifThen(
+                        looper_,
+                        [this, runStatus](auto nextTask) {
+                          EventSetupImpl const& es = runStatus->eventSetupImpl();
 
-                                    if (runStatus->stopBeforeProcessingRun()) {
-                                      return;
-                                    }
-                                    looper_->prefetchAsync(
-                                        nextTask, serviceToken_, Transition::BeginRun, *runStatus->runPrincipal(), es);
-                                  }) |
+                          if (runStatus->stopBeforeProcessingRun()) {
+                            return;
+                          }
+                          looper_->prefetchAsync(
+                              nextTask, serviceToken_, TransitionAction::BeginRun, *runStatus->runPrincipal(), es);
+                        }) |
                     chain::ifThen(looper_,
                                   [this, runStatus](auto nextTask) {
                                     EventSetupImpl const& es = runStatus->eventSetupImpl();
@@ -1474,7 +1476,7 @@ namespace edm {
         }) |
         ifThen(looper_ && endingEventSetupSucceeded,
                [this, &runPrincipal, &es](auto nextTask) {
-                 looper_->prefetchAsync(std::move(nextTask), serviceToken_, Transition::EndRun, runPrincipal, es);
+                 looper_->prefetchAsync(std::move(nextTask), serviceToken_, TransitionAction::EndRun, runPrincipal, es);
                }) |
         ifThen(looper_ && endingEventSetupSucceeded,
                [this, &runPrincipal, &es](auto nextTask) {
@@ -1588,7 +1590,7 @@ namespace edm {
   namespace {
     void prefetchForRandomNumberGeneratorAsync(edm::WaitingTaskHolder const& iTask,
                                                edm::Principal const& iPrincipal,
-                                               edm::Transition iTransition,
+                                               edm::TransitionAction iTransition,
                                                edm::ServiceToken const& iServiceToken) {
       edm::ServiceRegistry::Operate operate(iServiceToken);
       Service<edm::RandomNumberGenerator> rng;
@@ -1671,7 +1673,7 @@ namespace edm {
                   assert(status->lumiPrincipal() != nullptr);
                   auto& lumiPrincipal = *status->lumiPrincipal();
                   prefetchForRandomNumberGeneratorAsync(
-                      std::move(nextTask), lumiPrincipal, Transition::BeginLuminosityBlock, serviceToken_);
+                      std::move(nextTask), lumiPrincipal, TransitionAction::BeginLuminosityBlock, serviceToken_);
                 }) | ifThen(rng.isAvailable() and rng->consumer() != nullptr, [this, status](auto nextTask) {
                   ServiceRegistry::Operate operate(serviceToken_);
                   Service<RandomNumberGenerator> rng;
@@ -1688,7 +1690,7 @@ namespace edm {
                 }) | ifThen(looper_, [this, status](auto nextTask) {
                   EventSetupImpl const& es = status->eventSetupImpl();
                   looper_->prefetchAsync(
-                      nextTask, serviceToken_, Transition::BeginLuminosityBlock, *(status->lumiPrincipal()), es);
+                      nextTask, serviceToken_, TransitionAction::BeginLuminosityBlock, *(status->lumiPrincipal()), es);
                 }) | ifThen(looper_, [this, status](auto nextTask) {
                   ServiceRegistry::Operate operateLooper(serviceToken_);
                   looper_->doBeginLuminosityBlock(
@@ -1818,7 +1820,7 @@ namespace edm {
         lumiPrincipal.runPrincipal().mergeableRunProductMetadata()->writeLumi(lumiPrincipal.luminosityBlock());
       }
     }) | ifThen(looper_, [this, &lp, &es](auto nextTask) {
-      looper_->prefetchAsync(std::move(nextTask), serviceToken_, Transition::EndLuminosityBlock, lp, es);
+      looper_->prefetchAsync(std::move(nextTask), serviceToken_, TransitionAction::EndLuminosityBlock, lp, es);
     }) | ifThen(looper_, [this, &lp, &es](auto nextTask) {
       //any thrown exception auto propagates to nextTask via the chain
       ServiceRegistry::Operate operate(serviceToken_);
@@ -2092,7 +2094,7 @@ namespace edm {
     chain::firstIf(rng.isAvailable() and rng->consumer() != nullptr, [this, pep](auto nextTask) {
       //handle RandomNumberGenerator prefetching and postEventRead
       chain::first([this, pep](auto nextTask) {
-        prefetchForRandomNumberGeneratorAsync(std::move(nextTask), *pep, Transition::Event, serviceToken_);
+        prefetchForRandomNumberGeneratorAsync(std::move(nextTask), *pep, TransitionAction::Event, serviceToken_);
       }) | then([this, pep](auto nextTask) {
         ServiceRegistry::Operate operate(serviceToken_);
         Service<RandomNumberGenerator> rng;

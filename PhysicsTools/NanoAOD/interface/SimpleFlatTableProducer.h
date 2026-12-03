@@ -875,7 +875,7 @@ public:
         skipNonExistingSrc_(
 
             params.existsAs<bool>("skipNonExistingSrc") ? params.getParameter<bool>("skipNonExistingSrc") : false),
-        src_(consumes<TProd, edm::InLumi, edm::Transition::EndLuminosityBlock>(
+        src_(consumes<TProd, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
             params.getParameter<edm::InputTag>("src"))) {
     edm::ParameterSet const &varsPSet = params.getParameter<edm::ParameterSet>("variables");
     for (const std::string &vname : varsPSet.getParameterNamesForType<edm::ParameterSet>()) {
@@ -893,7 +893,7 @@ public:
         throw cms::Exception("Configuration", "unsupported type " + type + " for variable " + vname);
     }
 
-    produces<nanoaod::FlatTable, edm::Transition::EndLuminosityBlock>();
+    produces<nanoaod::FlatTable, edm::TransitionAction::EndLuminosityBlock>();
   }
 
   ~SimpleFlatTableProducerBaseLumi() override {}
@@ -1018,7 +1018,7 @@ public:
         skipNonExistingSrc_(
 
             params.existsAs<bool>("skipNonExistingSrc") ? params.getParameter<bool>("skipNonExistingSrc") : false),
-        src_(consumes<TProd, edm::InRun, edm::Transition::EndRun>(params.getParameter<edm::InputTag>("src"))) {
+        src_(consumes<TProd, edm::InRun, edm::TransitionAction::EndRun>(params.getParameter<edm::InputTag>("src"))) {
     edm::ParameterSet const &varsPSet = params.getParameter<edm::ParameterSet>("variables");
     for (const std::string &vname : varsPSet.getParameterNamesForType<edm::ParameterSet>()) {
       const auto &varPSet = varsPSet.getParameter<edm::ParameterSet>(vname);
@@ -1035,7 +1035,7 @@ public:
         throw cms::Exception("Configuration", "unsupported type " + type + " for variable " + vname);
     }
 
-    produces<nanoaod::FlatTable, edm::Transition::EndRun>();
+    produces<nanoaod::FlatTable, edm::TransitionAction::EndRun>();
   }
 
   ~SimpleFlatTableProducerBaseRun() override {}

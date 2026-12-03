@@ -71,13 +71,13 @@ private:
 };
 
 SiStripCertificationInfo::SiStripCertificationInfo(edm::ParameterSet const&)
-    : detCablingToken_(esConsumes<edm::Transition::BeginRun>()),
-      tTopoToken_(esConsumes<edm::Transition::EndRun>()),
-      runInfoToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : detCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tTopoToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      runInfoToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   usesResource("DQMStore");
-  consumes<DQMToken, edm::InRun, edm::Transition::EndRun>(
+  consumes<DQMToken, edm::InRun, edm::TransitionAction::EndRun>(
       edm::InputTag("siStripOfflineAnalyser", "DQMGenerationSiStripAnalyserRun"));
-  consumes<DQMToken, edm::InLumi, edm::Transition::EndLuminosityBlock>(
+  consumes<DQMToken, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("siStripOfflineAnalyser", "DQMGenerationSiStripAnalyserLumi"));
 }
 

@@ -21,7 +21,7 @@
 */
 class testSiStripGainBuilderFromDb : public edm::one::EDAnalyzer<edm::one::WatchRuns> {
 public:
-  testSiStripGainBuilderFromDb(const edm::ParameterSet&) : gainToken_(esConsumes<edm::Transition::BeginRun>()) {}
+  testSiStripGainBuilderFromDb(const edm::ParameterSet&) : gainToken_(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
   ~testSiStripGainBuilderFromDb() override = default;
   void beginRun(const edm::Run&, const edm::EventSetup&) override;

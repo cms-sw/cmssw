@@ -134,8 +134,8 @@ void SimG4HGCalValidation::registerConsumes(edm::ConsumesCollector cc) {
       else
         nameX = "HGCalHEScintillatorSensitive";
       nameXs_.emplace_back(nameX);
-      ddconsToken_.emplace_back(
-          cc.esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", nameX}));
+      ddconsToken_.emplace_back(cc.esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+          edm::ESInputTag{"", nameX}));
       edm::LogVerbatim("ValidHGCal") << "Defines ESGetToken for type " << type << ":" << dets_.back() << ":"
                                      << subdet_.back() << ":" << nameX;
     } else {

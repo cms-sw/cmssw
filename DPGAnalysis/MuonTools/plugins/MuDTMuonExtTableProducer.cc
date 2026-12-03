@@ -75,7 +75,7 @@ private:
   std::string m_isoTrigName;
 
   /// DT Geometry
-  nano_mu::ESTokenHandle<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun> m_dtGeometry;
+  nano_mu::ESTokenHandle<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun> m_dtGeometry;
 
   /// HLT config provider
   HLTConfigProvider m_hltConfig;

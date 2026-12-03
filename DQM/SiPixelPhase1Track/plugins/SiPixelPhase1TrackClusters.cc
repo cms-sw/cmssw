@@ -115,12 +115,12 @@ namespace {
     pixelClusterShapeCacheToken_ =
         consumes<SiPixelClusterShapeCache>(iConfig.getParameter<edm::InputTag>("clusterShapeCache"));
 
-    trackerTopoToken_ = esConsumes<edm::Transition::BeginRun>();
-    trackerGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+    trackerTopoToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+    trackerGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
     clusterShapeHitFilterToken_ =
         esConsumes<ClusterShapeHitFilter, CkfComponentsRecord>(edm::ESInputTag("", "ClusterShapeHitFilter"));
-    templateStoreToken_ = esConsumes<edm::Transition::BeginRun>();
-    templateDBobjectToken_ = esConsumes<edm::Transition::BeginRun>();
+    templateStoreToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+    templateDBobjectToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
 
   void SiPixelPhase1TrackClusters::dqmBeginRun(const edm::Run& iRun, const edm::EventSetup& iSetup) {

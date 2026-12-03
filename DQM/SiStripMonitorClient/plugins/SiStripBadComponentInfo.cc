@@ -23,7 +23,7 @@
 SiStripBadComponentInfo::SiStripBadComponentInfo(edm::ParameterSet const& pSet)
     : bookedStatus_(false),
       nSubSystem_(6),
-      tTopoToken_(esConsumes<edm::Transition::EndRun>()),
+      tTopoToken_(esConsumes<edm::TransitionAction::EndRun>()),
       withFedErrHelper_{pSet, consumesCollector()} {
   // Create MessageSender
   LogDebug("SiStripBadComponentInfo") << "SiStripBadComponentInfo::Creating SiStripBadComponentInfo ";

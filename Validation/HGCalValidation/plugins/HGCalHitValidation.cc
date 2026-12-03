@@ -104,14 +104,15 @@ HGCalHitValidation::HGCalHitValidation(const edm::ParameterSet& cfg)
       eeRecHitToken_(consumes<HGCeeRecHitCollection>(cfg.getParameter<edm::InputTag>("eeRecHitSource"))),
       fhRecHitToken_(consumes<HGChefRecHitCollection>(cfg.getParameter<edm::InputTag>("fhRecHitSource"))),
       bhRecHitToken_(consumes<HGChebRecHitCollection>(cfg.getParameter<edm::InputTag>("bhRecHitSource"))),
-      tok_ddd_{
-          edm::vector_transform(geometrySource_,
-                                [this](const std::string& name) {
-                                  return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
-                                      edm::ESInputTag{"", name});
-                                })},
+      tok_ddd_{edm::vector_transform(
+          geometrySource_,
+          [this](const std::string& name) {
+            return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+                edm::ESInputTag{"", name});
+          })},
       tok_geom_{edm::vector_transform(geometrySource_, [this](const std::string& name) {
-        return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name});
+        return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+            edm::ESInputTag{"", name});
       })} {
 #ifdef EDM_ML_DEBUG
   edm::LogInfo("HGCalValid") << "Exclude the following " << ietaExcludeBH_.size() << " ieta values from BH plots";

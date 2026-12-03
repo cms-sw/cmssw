@@ -78,7 +78,7 @@ GEMDigiProducer::GEMDigiProducer(const edm::ParameterSet& ps) : gemDigiModule_(s
 #endif
     cf_tokens_.push_back(consumes<CrossingFrame<PSimHit>>(edm::InputTag(mix, cname)));
   }
-  geom_token_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  geom_token_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 GEMDigiProducer::~GEMDigiProducer() = default;

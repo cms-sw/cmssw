@@ -458,8 +458,8 @@ EDMtoMEConverter::EDMtoMEConverter(const edm::ParameterSet &iPSet) : verbosity(0
   assert(sizeof(int64_t) == sizeof(long long));
   usesResource("DQMStore");
 
-  dqmLumiToken_ = produces<DQMToken, edm::Transition::EndLuminosityBlock>("endLumi");
-  dqmRunToken_ = produces<DQMToken, edm::Transition::EndRun>("endRun");
+  dqmLumiToken_ = produces<DQMToken, edm::TransitionAction::EndLuminosityBlock>("endLumi");
+  dqmRunToken_ = produces<DQMToken, edm::TransitionAction::EndRun>("endRun");
 }  // end constructor
 
 void EDMtoMEConverter::endRunProduce(edm::Run &iRun, edm::EventSetup const &iSetup) {

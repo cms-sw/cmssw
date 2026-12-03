@@ -16,7 +16,7 @@ ModuleTransitionWorker: Code common to all workers.
 #include "FWCore/ServiceRegistry/interface/ServiceRegistryfwd.h"
 #include "FWCore/Utilities/interface/BranchType.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <array>
 #include <map>
@@ -63,14 +63,14 @@ namespace edm {
       module_->itemsToGet(branchType, indexes);
     }
 
-    std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(Transition iTransition) const final {
+    std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction iTransition) const final {
       return module_->itemsToGetFrom(iTransition);
     }
 
-    std::vector<ESResolverIndex> const& esItemsToGetFrom(Transition iTransition) const override {
+    std::vector<ESResolverIndex> const& esItemsToGetFrom(TransitionAction iTransition) const override {
       return module_->esGetTokenIndicesVector(iTransition);
     }
-    std::vector<ESRecordIndex> const& esRecordsToGetFrom(Transition iTransition) const override {
+    std::vector<ESRecordIndex> const& esRecordsToGetFrom(TransitionAction iTransition) const override {
       return module_->esGetTokenRecordIndicesVector(iTransition);
     }
 

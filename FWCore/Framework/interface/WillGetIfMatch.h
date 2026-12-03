@@ -18,7 +18,7 @@ See comments in the file GetterOfProducts.h.
 
 namespace edm {
 
-  template <typename T, edm::Transition Tr>
+  template <typename T, edm::TransitionAction Tr>
   class WillGetIfMatch {
   public:
     template <typename U>

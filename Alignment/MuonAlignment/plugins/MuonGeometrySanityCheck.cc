@@ -112,7 +112,8 @@ private:
 //
 
 MuonGeometrySanityCheck::MuonGeometrySanityCheck(const edm::ParameterSet &iConfig)
-    : dtGeomToken_(esConsumes<edm::Transition::BeginRun>()), cscGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : dtGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      cscGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   printout = iConfig.getParameter<std::string>("printout");
   if (printout != std::string("all") && printout != std::string("bad")) {
     throw cms::Exception("BadConfig") << "Printout must be \"all\" or \"bad\"." << std::endl;

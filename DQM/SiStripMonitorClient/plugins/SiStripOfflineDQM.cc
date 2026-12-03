@@ -57,17 +57,18 @@ SiStripOfflineDQM::SiStripOfflineDQM(edm::ParameterSet const& pSet)
       globalStatusFilling_{pSet.getUntrackedParameter<int>("GlobalStatusFilling", 1)},
       printFaultyModuleList_{pSet.getUntrackedParameter<bool>("PrintFaultyModuleList", false)},
       detCablingToken_{globalStatusFilling_ > 0 || createTkMap_
-                           ? decltype(detCablingToken_){esConsumes<edm::Transition::EndRun>()}
+                           ? decltype(detCablingToken_){esConsumes<edm::TransitionAction::EndRun>()}
                            : decltype(detCablingToken_){}},
       tTopoToken_{globalStatusFilling_ > 0 || createTkMap_
-                      ? decltype(tTopoToken_){esConsumes<edm::Transition::EndRun>()}
+                      ? decltype(tTopoToken_){esConsumes<edm::TransitionAction::EndRun>()}
                       : decltype(tTopoToken_){}},
       tkDetMapToken_{globalStatusFilling_ > 0 || createTkMap_
-                         ? decltype(tkDetMapToken_){esConsumes<edm::Transition::EndRun>()}
+                         ? decltype(tkDetMapToken_){esConsumes<edm::TransitionAction::EndRun>()}
                          : decltype(tkDetMapToken_){}},
-      geomDetToken_{createTkMap_ && createTkInfoFile_ ? decltype(geomDetToken_){esConsumes<edm::Transition::EndRun>()}
-                                                      : decltype(geomDetToken_){}},
-      runInfoToken_{esConsumes<edm::Transition::BeginRun>()} {
+      geomDetToken_{createTkMap_ && createTkInfoFile_
+                        ? decltype(geomDetToken_){esConsumes<edm::TransitionAction::EndRun>()}
+                        : decltype(geomDetToken_){}},
+      runInfoToken_{esConsumes<edm::TransitionAction::BeginRun>()} {
   if (createTkMap_) {
     using QualityToken = edm::ESGetToken<SiStripQuality, SiStripQualityRcd>;
     for (const auto& ps : pSet.getUntrackedParameter<std::vector<edm::ParameterSet>>("TkMapOptions")) {
@@ -75,7 +76,7 @@ SiStripOfflineDQM::SiStripOfflineDQM(edm::ParameterSet const& pSet)
       const auto map_type = ps.getUntrackedParameter<std::string>("mapName", "");
       tkMapPSet.augment(pSet.getUntrackedParameter<edm::ParameterSet>("TkmapParameters"));
       const bool useSSQ = tkMapPSet.getUntrackedParameter<bool>("useSSQuality", false);
-      auto token = useSSQ ? QualityToken{esConsumes<edm::Transition::EndRun>(
+      auto token = useSSQ ? QualityToken{esConsumes<edm::TransitionAction::EndRun>(
                                 edm::ESInputTag{"", tkMapPSet.getUntrackedParameter<std::string>("ssqLabel", "")})}
                           : QualityToken{};
       tkMapOptions_.emplace_back(map_type, std::move(tkMapPSet), useSSQ, std::move(token));  //NOLINT
@@ -88,12 +89,13 @@ SiStripOfflineDQM::SiStripOfflineDQM(edm::ParameterSet const& pSet)
 
   // explicit dependency to make sure the QTest reults needed here are present
   // already in endRun.
-  consumes<DQMToken, edm::InRun, edm::Transition::EndRun>(edm::InputTag("siStripQTester", "DQMGenerationQTestRun"));
-  consumes<DQMToken, edm::InLumi, edm::Transition::EndLuminosityBlock>(
+  consumes<DQMToken, edm::InRun, edm::TransitionAction::EndRun>(
+      edm::InputTag("siStripQTester", "DQMGenerationQTestRun"));
+  consumes<DQMToken, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("siStripQTester", "DQMGenerationQTestLumi"));
   usesResource("DQMStore");
-  produces<DQMToken, edm::Transition::EndRun>("DQMGenerationSiStripAnalyserRun");
-  produces<DQMToken, edm::Transition::EndLuminosityBlock>("DQMGenerationSiStripAnalyserLumi");
+  produces<DQMToken, edm::TransitionAction::EndRun>("DQMGenerationSiStripAnalyserRun");
+  produces<DQMToken, edm::TransitionAction::EndLuminosityBlock>("DQMGenerationSiStripAnalyserLumi");
 }
 
 void SiStripOfflineDQM::beginJob() {

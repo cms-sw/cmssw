@@ -70,9 +70,11 @@ HBHEDarkeningAnalyzer::HBHEDarkeningAnalyzer(const edm::ParameterSet& iConfig)
       hb_recalibration(intlumi, 0, iConfig.getParameter<edm::FileInPath>("HBmeanenergies").fullPath()),
       he_recalibration(intlumi, 0, iConfig.getParameter<edm::FileInPath>("HEmeanenergies").fullPath()),
       theTopology(NULL) {
-  tok_topo_ = esConsumes<HcalTopology, HcalRecNumberingRecord, edm::Transition::BeginRun>();
-  tok_hbdark_ = esConsumes<HBHEDarkening, HBHEDarkeningRecord, edm::Transition::BeginRun>(edm::ESInputTag("", "HB"));
-  tok_hedark_ = esConsumes<HBHEDarkening, HBHEDarkeningRecord, edm::Transition::BeginRun>(edm::ESInputTag("", "HE"));
+  tok_topo_ = esConsumes<HcalTopology, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>();
+  tok_hbdark_ =
+      esConsumes<HBHEDarkening, HBHEDarkeningRecord, edm::TransitionAction::BeginRun>(edm::ESInputTag("", "HB"));
+  tok_hedark_ =
+      esConsumes<HBHEDarkening, HBHEDarkeningRecord, edm::TransitionAction::BeginRun>(edm::ESInputTag("", "HE"));
 }
 
 HBHEDarkeningAnalyzer::~HBHEDarkeningAnalyzer() {}

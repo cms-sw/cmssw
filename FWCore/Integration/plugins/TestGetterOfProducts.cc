@@ -127,11 +127,11 @@ namespace edmtest {
     std::vector<std::string> expectedLabelsAfterGet_;
     unsigned expectedNumberOfThingsWithLabelA_;
     edm::GetterOfProducts<IntProduct> getterOfIntProducts_;
-    edm::GetterOfProducts<Thing, edm::Transition::BeginRun> getterOfProductsRun_;
-    edm::GetterOfProducts<Thing, edm::Transition::BeginLuminosityBlock> getterOfProductsLumi_;
+    edm::GetterOfProducts<Thing, edm::TransitionAction::BeginRun> getterOfProductsRun_;
+    edm::GetterOfProducts<Thing, edm::TransitionAction::BeginLuminosityBlock> getterOfProductsLumi_;
     edm::GetterOfProducts<Thing> getterOfProductsEvent_;
-    edm::GetterOfProducts<Thing, edm::Transition::BeginRun> getterUsingLabelRun_;
-    edm::GetterOfProducts<Thing, edm::Transition::BeginLuminosityBlock> getterUsingLabelLumi_;
+    edm::GetterOfProducts<Thing, edm::TransitionAction::BeginRun> getterUsingLabelRun_;
+    edm::GetterOfProducts<Thing, edm::TransitionAction::BeginLuminosityBlock> getterUsingLabelLumi_;
     edm::GetterOfProducts<Thing> getterUsingLabelEvent_;
   };
 
@@ -153,9 +153,9 @@ namespace edmtest {
 
     if (bt == 1) {
       branchType_ = edm::InLumi;
-      getterOfProductsLumi_ = edm::GetterOfProducts<Thing, edm::Transition::BeginLuminosityBlock>(
+      getterOfProductsLumi_ = edm::GetterOfProducts<Thing, edm::TransitionAction::BeginLuminosityBlock>(
           edm::ProcessMatch(processName_), this, branchType_);
-      getterUsingLabelLumi_ = edm::GetterOfProducts<Thing, edm::Transition::BeginLuminosityBlock>(
+      getterUsingLabelLumi_ = edm::GetterOfProducts<Thing, edm::TransitionAction::BeginLuminosityBlock>(
           edm::ModuleLabelMatch("A"), this, branchType_);
       callWhenNewProductsRegistered([this](edm::ProductDescription const& bd) {
         getterOfIntProducts_(bd);
@@ -164,10 +164,10 @@ namespace edmtest {
       });
     } else if (bt == 2) {
       branchType_ = edm::InRun;
-      getterOfProductsRun_ =
-          edm::GetterOfProducts<Thing, edm::Transition::BeginRun>(edm::ProcessMatch(processName_), this, branchType_);
+      getterOfProductsRun_ = edm::GetterOfProducts<Thing, edm::TransitionAction::BeginRun>(
+          edm::ProcessMatch(processName_), this, branchType_);
       getterUsingLabelRun_ =
-          edm::GetterOfProducts<Thing, edm::Transition::BeginRun>(edm::ModuleLabelMatch("A"), this, branchType_);
+          edm::GetterOfProducts<Thing, edm::TransitionAction::BeginRun>(edm::ModuleLabelMatch("A"), this, branchType_);
       callWhenNewProductsRegistered([this](edm::ProductDescription const& bd) {
         getterOfIntProducts_(bd);
         getterOfProductsRun_(bd);

@@ -122,8 +122,9 @@ void PFECALSuperClusterAlgo::setTokens(const edm::ParameterSet& iConfig, edm::Co
   inputTagBeamSpot_ = cc.consumes<reco::BeamSpot>(iConfig.getParameter<edm::InputTag>("BeamSpot"));
 
   esEEInterCalibToken_ =
-      cc.esConsumes<ESEEIntercalibConstants, ESEEIntercalibConstantsRcd, edm::Transition::BeginLuminosityBlock>();
-  esChannelStatusToken_ = cc.esConsumes<ESChannelStatus, ESChannelStatusRcd, edm::Transition::BeginLuminosityBlock>();
+      cc.esConsumes<ESEEIntercalibConstants, ESEEIntercalibConstantsRcd, edm::TransitionAction::BeginLuminosityBlock>();
+  esChannelStatusToken_ =
+      cc.esConsumes<ESChannelStatus, ESChannelStatusRcd, edm::TransitionAction::BeginLuminosityBlock>();
 
   if (_clustype == PFECALSuperClusterAlgo::kMustache) {
     ecalMustacheSCParametersToken_ = cc.esConsumes<EcalMustacheSCParameters, EcalMustacheSCParametersRcd>();
@@ -144,8 +145,8 @@ void PFECALSuperClusterAlgo::setTokens(const edm::ParameterSet& iConfig, edm::Co
     inputTagEndcapRecHits_ = cc.consumes<EcalRecHitCollection>(iConfig.getParameter<edm::InputTag>("endcapRecHits"));
   }
   if (_clustype == PFECALSuperClusterAlgo::kDeepSC) {  // DeepSC uses geometry also
-    caloTopologyToken_ = cc.esConsumes<CaloTopology, CaloTopologyRecord, edm::Transition::BeginLuminosityBlock>();
-    caloGeometryToken_ = cc.esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginLuminosityBlock>();
+    caloTopologyToken_ = cc.esConsumes<CaloTopology, CaloTopologyRecord, edm::TransitionAction::BeginLuminosityBlock>();
+    caloGeometryToken_ = cc.esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginLuminosityBlock>();
   }
 }
 

@@ -39,7 +39,8 @@ public:
         egammaCalib_(conf.getParameter<std::vector<double> >("egammaCalib")),
         simClusterToken_(cc.consumes<SimClusterCollection>(conf.getParameter<edm::InputTag>("simClusterSrc"))),
         ticlGeomToken_(
-            cc.esConsumes<TICLGeomHost, CaloGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag("", ""))) {}
+            cc.esConsumes<TICLGeomHost, CaloGeometryRecord, edm::TransitionAction::BeginRun>(edm::ESInputTag("", ""))) {
+  }
 
   ~RealisticSimClusterMapper() override {}
   RealisticSimClusterMapper(const RealisticSimClusterMapper&) = delete;

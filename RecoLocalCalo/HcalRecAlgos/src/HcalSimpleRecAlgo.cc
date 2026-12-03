@@ -24,7 +24,7 @@ HcalSimpleRecAlgo::HcalSimpleRecAlgo(bool correctForTimeslew,
     : correctForTimeslew_(correctForTimeslew),
       correctForPulse_(correctForPulse),
       phaseNS_(phaseNS),
-      delayToken_(iC.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "HBHE"))),
+      delayToken_(iC.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "HBHE"))),
       runnum_(0),
       setLeakCorrection_(false),
       puCorrMethod_(0) {

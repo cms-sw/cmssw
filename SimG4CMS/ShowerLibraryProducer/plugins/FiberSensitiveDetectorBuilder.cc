@@ -32,8 +32,8 @@
 class FiberSensitiveDetectorBuilder : public SensitiveDetectorMakerBase {
 public:
   explicit FiberSensitiveDetectorBuilder(const edm::ParameterSet& p, edm::ConsumesCollector cc)
-      : cspsToken_{cc.esConsumes<edm::Transition::BeginRun>()},
-        cdcToken_{cc.esConsumes<edm::Transition::BeginRun>()},
+      : cspsToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()},
+        cdcToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()},
         hcalSimCons_{nullptr},
         hcalDDCons_{nullptr} {}
 

@@ -20,9 +20,9 @@ namespace dtCalibration {
 
   DTTTrigFillWithAverage::DTTTrigFillWithAverage(const ParameterSet& pset, edm::ConsumesCollector cc)
       : foundAverage_(false) {
-    ttrigToken_ =
-        cc.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
-    dtGeomToken_ = cc.esConsumes<edm::Transition::BeginRun>();
+    ttrigToken_ = cc.esConsumes<edm::TransitionAction::BeginRun>(
+        edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
+    dtGeomToken_ = cc.esConsumes<edm::TransitionAction::BeginRun>();
   }
 
   DTTTrigFillWithAverage::~DTTTrigFillWithAverage() {}

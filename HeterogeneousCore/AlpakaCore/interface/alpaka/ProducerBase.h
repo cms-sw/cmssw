@@ -8,7 +8,7 @@
 #include "FWCore/Framework/interface/moduleAbilities.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/TypeID.h"
 #include "HeterogeneousCore/AlpakaCore/interface/alpaka/EDMetadataAcquireSentry.h"
 #include "HeterogeneousCore/AlpakaCore/interface/modulePrevalidate.h"
@@ -25,7 +25,7 @@
 #include <utility>
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE {
-  template <typename Producer, edm::Transition Tr>
+  template <typename Producer, edm::TransitionAction Tr>
   class ProducerBaseAdaptor;
 
   /**
@@ -60,12 +60,12 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           synchronize_(iConfig.getUntrackedParameter<edm::ParameterSet>("alpaka").getUntrackedParameter<bool>(
               "synchronize", false)) {}
 
-    template <edm::Transition Tr = edm::Transition::Event>
+    template <edm::TransitionAction Tr = edm::TransitionAction::Event>
     [[nodiscard]] auto produces() noexcept {
       return ProducerBaseAdaptor<ProducerBase, Tr>(*this);
     }
 
-    template <edm::Transition Tr = edm::Transition::Event>
+    template <edm::TransitionAction Tr = edm::TransitionAction::Event>
     [[nodiscard]] auto produces(std::string instanceName) noexcept {
       return ProducerBaseAdaptor<ProducerBase, Tr>(*this, std::move(instanceName));
     }
@@ -86,14 +86,14 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     edm::EDPutTokenT<unsigned short> const backendToken_;
     bool const synchronize_ = false;
 
-    template <typename TProducer, edm::Transition Tr>
+    template <typename TProducer, edm::TransitionAction Tr>
     friend class ProducerBaseAdaptor;
 
     // Host products
     //
     // intentionally not returning BranchAliasSetter
     // can think of it later if really needed
-    template <typename TProduct, edm::Transition Tr>
+    template <typename TProduct, edm::TransitionAction Tr>
     edm::EDPutTokenT<TProduct> produces(std::string instanceName) {
       constexpr bool hasCopy = requires(Queue& queue, TProduct const& prod) {
         cms::alpakatools::CopyToDevice<TProduct>::copyAsync(queue, prod);
@@ -135,7 +135,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     // transform callables.
     //
     // This overload does not support producing host-only products.
-    template <edm::Transition Tr, typename TCopyAsync, typename TTransform>
+    template <edm::TransitionAction Tr, typename TCopyAsync, typename TTransform>
     edm::EDPutToken produces(edm::TypeID hostProductType,
                              edm::TypeID deviceProductType,
                              std::string instanceName,
@@ -180,7 +180,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     //
     // intentionally not returning BranchAliasSetter
     // can think of it later if really needed
-    template <typename TProduct, typename TToken, edm::Transition Tr>
+    template <typename TProduct, typename TToken, edm::TransitionAction Tr>
     edm::EDPutTokenT<TToken> deviceProduces(std::string instanceName) {
       if constexpr (detail::useProductDirectly) {
         return Base::template produces<TToken, Tr>(std::move(instanceName));
@@ -216,7 +216,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       }
     }
 
-    template <edm::Transition Tr, typename TGetQueue, typename TCopyAsync, typename TTransform>
+    template <edm::TransitionAction Tr, typename TGetQueue, typename TCopyAsync, typename TTransform>
     edm::EDPutToken deviceProduces(edm::TypeID deviceProductType,
                                    edm::TypeID hostProductType,
                                    std::string instanceName,
@@ -261,7 +261,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
   };
 
   // Adaptor class to make the type-deducing produces() calls to work
-  template <typename TProducer, edm::Transition Tr>
+  template <typename TProducer, edm::TransitionAction Tr>
   class ProducerBaseAdaptor {
   public:
     // for host-only products

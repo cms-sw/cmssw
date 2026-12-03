@@ -63,7 +63,7 @@ namespace {
             std::cerr << " retry requested 0\n";
             return true;
           },
-          edm::Transition::Event,
+          edm::TransitionAction::Event,
           2);
       if (not result) {
         throw cms::Exception("TimeOut") << "doTransition timed out";
@@ -90,7 +90,7 @@ namespace {
             return true;
           },
 
-          edm::Transition::Event,
+          edm::TransitionAction::Event,
           3);
       if (not result) {
         throw cms::Exception("TimeOut") << "doTransition timed out";
@@ -103,7 +103,7 @@ namespace {
                                                     std::cerr << " retry requested 2\n";
                                                     return true;
                                                   },
-                                                  edm::Transition::EndLuminosityBlock,
+                                                  edm::TransitionAction::EndLuminosityBlock,
                                                   1);
       if (not result) {
         throw cms::Exception("TimeOut") << "doTransition timed out";
@@ -135,14 +135,14 @@ namespace {
     std::this_thread::sleep_for(15s);
 
     int transitionCount = 0;
-    channel.handleTransitions([&](edm::Transition iTransition, unsigned long long iTransitionID) {
+    channel.handleTransitions([&](edm::TransitionAction iTransition, unsigned long long iTransitionID) {
       std::cerr << " transition\n";
       using namespace std::chrono_literals;
       std::this_thread::sleep_for(15s);
 
       switch (transitionCount) {
         case 0: {
-          if (iTransition != edm::Transition::Event) {
+          if (iTransition != edm::TransitionAction::Event) {
             throw cms::Exception("BadValue") << "wrong transition received " << static_cast<int>(iTransition);
           }
           if (iTransitionID != 2ULL) {
@@ -163,7 +163,7 @@ namespace {
         }
 
         case 1: {
-          if (iTransition != edm::Transition::Event) {
+          if (iTransition != edm::TransitionAction::Event) {
             throw cms::Exception("BadValue") << "wrong transition received " << static_cast<int>(iTransition);
           }
           if (iTransitionID != 3ULL) {
@@ -184,7 +184,7 @@ namespace {
         }
 
         case 2: {
-          if (iTransition != edm::Transition::EndLuminosityBlock) {
+          if (iTransition != edm::TransitionAction::EndLuminosityBlock) {
             throw cms::Exception("BadValue") << "wrong transition received " << static_cast<int>(iTransition);
           }
           if (iTransitionID != 1ULL) {

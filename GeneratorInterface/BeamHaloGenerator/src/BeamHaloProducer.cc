@@ -78,7 +78,7 @@ BeamHaloProducer::BeamHaloProducer(const ParameterSet& pset) : evt(nullptr), isI
 
   produces<HepMCProduct>("unsmeared");
   produces<GenEventInfoProduct>();
-  produces<GenRunInfoProduct, Transition::EndRun>();
+  produces<GenRunInfoProduct, TransitionAction::EndRun>();
 
   usesResource("BeamHaloProducer");
 

@@ -4,7 +4,7 @@
 #include "FWCore/Framework/interface/global/EDProducer.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Utilities/interface/ESInputTag.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
@@ -32,16 +32,16 @@ private:
 
 public:
   explicit HcalDetIdTableProducer(const edm::ParameterSet& iConfig)
-      : tokenHcalDbService_(esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()) {
-    hbDetIdListToken_ = produces<std::vector<HcalDetId>, edm::Transition::BeginRun>("HBDetIdList");
-    heDetIdListToken_ = produces<std::vector<HcalDetId>, edm::Transition::BeginRun>("HEDetIdList");
-    hfDetIdListToken_ = produces<std::vector<HcalDetId>, edm::Transition::BeginRun>("HFDetIdList");
-    hoDetIdListToken_ = produces<std::vector<HcalDetId>, edm::Transition::BeginRun>("HODetIdList");
+      : tokenHcalDbService_(esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()) {
+    hbDetIdListToken_ = produces<std::vector<HcalDetId>, edm::TransitionAction::BeginRun>("HBDetIdList");
+    heDetIdListToken_ = produces<std::vector<HcalDetId>, edm::TransitionAction::BeginRun>("HEDetIdList");
+    hfDetIdListToken_ = produces<std::vector<HcalDetId>, edm::TransitionAction::BeginRun>("HFDetIdList");
+    hoDetIdListToken_ = produces<std::vector<HcalDetId>, edm::TransitionAction::BeginRun>("HODetIdList");
 
-    produces<nanoaod::FlatTable, edm::Transition::BeginRun>("HBDetIdList");
-    produces<nanoaod::FlatTable, edm::Transition::BeginRun>("HEDetIdList");
-    produces<nanoaod::FlatTable, edm::Transition::BeginRun>("HFDetIdList");
-    produces<nanoaod::FlatTable, edm::Transition::BeginRun>("HODetIdList");
+    produces<nanoaod::FlatTable, edm::TransitionAction::BeginRun>("HBDetIdList");
+    produces<nanoaod::FlatTable, edm::TransitionAction::BeginRun>("HEDetIdList");
+    produces<nanoaod::FlatTable, edm::TransitionAction::BeginRun>("HFDetIdList");
+    produces<nanoaod::FlatTable, edm::TransitionAction::BeginRun>("HODetIdList");
   };
 
   void produce(edm::StreamID, edm::Event&, edm::EventSetup const&) const override;
