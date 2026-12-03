@@ -100,6 +100,9 @@ MuonSensitiveDetector::~MuonSensitiveDetector() {
 
 void MuonSensitiveDetector::update(const BeginOfEvent* i) {
   clearHits();
+  for (auto& oh : openHits_)  // left over by an aborted event
+    delete oh.second.hit;
+  openHits_.clear();
   //----- Initialize variables to check if two steps belong to same hit
   thePV = nullptr;
   theDetUnitId = 0;
@@ -114,17 +117,14 @@ void MuonSensitiveDetector::clearHits() {
 bool MuonSensitiveDetector::ProcessHits(G4Step* aStep, G4TouchableHistory* ROhist) {
   LogDebug("MuonSimDebug") << " MuonSensitiveDetector::ProcessHits " << InitialStepPosition(aStep, WorldCoordinates);
 
-  if (aStep->GetTotalEnergyDeposit() > 0.) {
+  // quirk mode: zero-deposit steps of charged tracks too, since short quirk steps in the gas often
+  // deposit nothing and skipping them moves the hit entry point off the cell border
+  if (aStep->GetTotalEnergyDeposit() > 0. ||
+      (quirkTracking_ && aStep->GetTrack()->GetDynamicParticle()->GetCharge() != 0)) {
     newDetUnitId = setDetUnitId(aStep);
-    // another track without BeginOfTrack: a suspended track resumed
-    if (quirkTracking_ && theHit && aStep->GetTrack()->GetTrackID() != theTrackID) {
-      if (parkedHit && parkedTrackID != aStep->GetTrack()->GetTrackID()) {
-        swapParked();
-        saveHit();
-        swapParked();
-      }
-      swapParked();
-    }
+    // quirk mode: another track steps, keep the open hit of each track
+    if (quirkTracking_ && aStep->GetTrack()->GetTrackID() != theTrackID)
+      switchTrack(aStep->GetTrack()->GetTrackID());
 
     // do not count neutrals that are killed by User Limits MinEKine
     //---VI: this is incorrect, neutral particle, like neutron may have local
@@ -298,6 +298,10 @@ void MuonSensitiveDetector::updateHit(const G4Step* aStep) {
 }
 
 void MuonSensitiveDetector::saveHit() {
+  if (theHit && quirkTracking_ && theHit->energyLoss() <= 0.) {  // no deposit at all
+    delete theHit;
+    theHit = nullptr;
+  }
   if (theHit) {
     if (printHits) {
       thePrinter->startNewSimHit(detector->name());
@@ -313,26 +317,32 @@ void MuonSensitiveDetector::saveHit() {
 
 void MuonSensitiveDetector::EndOfEvent(G4HCofThisEvent*) { flushHits(); }
 
-void MuonSensitiveDetector::update(const BeginOfTrack*) {
-  // a new track: the previous one has ended
-  if (quirkTracking_)
-    flushHits();
-}
-
-void MuonSensitiveDetector::swapParked() {
-  std::swap(theHit, parkedHit);
-  std::swap(thePV, parkedPV);
-  std::swap(theDetUnitId, parkedDetUnitId);
-  std::swap(theTrackID, parkedTrackID);
+// quirk mode: open hits stay in openHits_ until their track steps again or the event ends,
+// since a secondary (e.g. a delta ray) may start while a quirk is suspended inside a cell
+void MuonSensitiveDetector::switchTrack(int trackID) {
+  if (theHit)
+    openHits_[theTrackID] = OpenHit{theHit, thePV, theDetUnitId};
+  auto it = openHits_.find(trackID);
+  if (it != openHits_.end()) {
+    theHit = it->second.hit;
+    thePV = it->second.pv;
+    theDetUnitId = it->second.detUnitId;
+    openHits_.erase(it);
+  } else {
+    theHit = nullptr;
+    thePV = nullptr;
+    theDetUnitId = 0;
+  }
+  theTrackID = trackID;
 }
 
 void MuonSensitiveDetector::flushHits() {
   saveHit();
-  if (parkedHit) {
-    swapParked();
+  for (auto& oh : openHits_) {
+    theHit = oh.second.hit;
     saveHit();
-    swapParked();
   }
+  openHits_.clear();
 }
 
 void MuonSensitiveDetector::fillHits(edm::PSimHitContainer& cc, const std::string& hname) {
