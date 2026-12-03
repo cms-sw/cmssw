@@ -12,6 +12,7 @@
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
+#include "FWCore/Utilities/interface/ESInputTag.h"
 #include "FWCore/Utilities/interface/TypeDemangler.h"
 
 #include "DataFormats/RecoCandidate/interface/RecoEcalCandidate.h"
@@ -140,7 +141,7 @@ template <typename CaloObjType, typename CaloObjCollType>
 HLTCaloObjInRegionsProducer<CaloObjType, CaloObjCollType>::HLTCaloObjInRegionsProducer(const edm::ParameterSet& para)
     : caloGeometryToken_{esConsumes()} {
   if constexpr (kIsHGCal) {
-    ticlGeomToken_ = esConsumes();
+    ticlGeomToken_ = esConsumes(para.getParameter<edm::ESInputTag>("ticlGeom"));
   }
   const std::vector<edm::ParameterSet> etaPhiRegions =
       para.getParameter<std::vector<edm::ParameterSet>>("etaPhiRegions");
@@ -196,6 +197,8 @@ void HLTCaloObjInRegionsProducer<CaloObjType, CaloObjCollType>::fillDescriptions
   etaPhiRegionDesc.add<double>("maxDPhi");
   etaPhiRegionDesc.add<edm::InputTag>("inputColl");
   desc.addVPSet("etaPhiRegions", etaPhiRegionDesc, etaPhiRegions);
+  desc.add<edm::ESInputTag>("ticlGeom", edm::ESInputTag("", ""))
+      ->setComment("TICL geometry, used only for the HGCAL types");
 
   descriptions.add(defaultModuleLabel<HLTCaloObjInRegionsProducer<CaloObjType, CaloObjCollType>>(), desc);
 }

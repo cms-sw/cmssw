@@ -1,6 +1,7 @@
 import FWCore.ParameterSet.Config as cms
 
 hltHgcalSoARecHitsLayerClustersProducerL1Seeded = cms.EDProducer("HGCalCLUEsteringLayerClustersProducer@alpaka",
+    ticlGeom = cms.ESInputTag('', 'hlt'),
     alpaka = cms.untracked.PSet(
         backend = cms.untracked.string('')
     ),
