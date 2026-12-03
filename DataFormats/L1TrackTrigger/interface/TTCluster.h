@@ -16,6 +16,7 @@
 #ifndef L1_TRACK_TRIGGER_CLUSTER_FORMAT_H
 #define L1_TRACK_TRIGGER_CLUSTER_FORMAT_H
 
+#include "DataFormats/Common/interface/CMS_CLASS_VERSION.h"
 #include "DataFormats/Common/interface/Ref.h"
 #include "DataFormats/Common/interface/Ptr.h"
 #include "DataFormats/Common/interface/DetSet.h"
@@ -77,6 +78,9 @@ public:
 
   /// Information
   std::string print(unsigned int i = 0) const;
+
+  //Used by ROOT storage
+  CMS_CLASS_VERSION(3)
 
 private:
   /// Set rows and columns to get rid of Digi collection
