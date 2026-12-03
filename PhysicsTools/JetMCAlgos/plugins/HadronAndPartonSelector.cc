@@ -47,12 +47,15 @@
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/stream/EDProducer.h"
 
+#include "DataFormats/Provenance/interface/Provenance.h"
 #include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 
 #include "SimDataFormats/GeneratorProducts/interface/GenEventInfoProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenLumiInfoHeader.h"
 #include "FWCore/Common/interface/Provenance.h"
 #include "DataFormats/Candidate/interface/Candidate.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
@@ -85,7 +88,8 @@ private:
   void produce(edm::Event&, const edm::EventSetup&) override;
 
   // ----------member data ---------------------------
-  const edm::EDGetTokenT<GenEventInfoProduct> srcToken_;                // To get handronizer module type
+  const edm::EDGetTokenT<GenEventInfoProduct> srcToken_;
+  const edm::EDGetTokenT<GenLumiInfoHeader> genLumiInfoToken_;  // Hadronizer provenance when the event product is slimmed
   const edm::EDGetTokenT<reco::GenParticleCollection> particlesToken_;  // Input GenParticle collection
 
   std::string partonMode_;  // Parton selection mode
@@ -105,6 +109,7 @@ HadronAndPartonSelector::HadronAndPartonSelector(const edm::ParameterSet& iConfi
     :
 
       srcToken_(consumes<GenEventInfoProduct>(iConfig.getParameter<edm::InputTag>("src"))),
+      genLumiInfoToken_(consumes<GenLumiInfoHeader, edm::InLumi>(iConfig.getParameter<edm::InputTag>("src"))),
       particlesToken_(consumes<reco::GenParticleCollection>(iConfig.getParameter<edm::InputTag>("particles"))),
       partonMode_(iConfig.getParameter<std::string>("partonMode")),
       fullChainPhysPartons_(iConfig.getParameter<bool>("fullChainPhysPartons"))
@@ -134,15 +139,20 @@ HadronAndPartonSelector::~HadronAndPartonSelector() {
 void HadronAndPartonSelector::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) {
   // determine hadronizer type (done only once per job)
   if (partonMode_ == "Auto") {
-    edm::Handle<GenEventInfoProduct> genEvtInfoProduct;
-    iEvent.getByToken(srcToken_, genEvtInfoProduct);
+    const edm::StableProvenance* provenance = nullptr;
+    if (const auto genEventInfo = iEvent.getHandle(srcToken_); genEventInfo.isValid()) {
+      provenance = &iEvent.getStableProvenance(genEventInfo.id());
+    } else if (const auto genLumiInfo = iEvent.getLuminosityBlock().getHandle(genLumiInfoToken_);
+               genLumiInfo.isValid()) {
+      provenance = &genLumiInfo.provenance()->stable();
+    }
 
-    std::string moduleName = "";
-    if (genEvtInfoProduct.isValid()) {
-      const edm::StableProvenance& prov = iEvent.getStableProvenance(genEvtInfoProduct.id());
-      moduleName = edm::moduleName(prov, iEvent.processHistory());
+    std::string moduleName;
+    if (provenance != nullptr) {
+      moduleName = edm::moduleName(*provenance, iEvent.processHistory());
       if (moduleName == "ExternalGeneratorFilter") {
-        moduleName = edm::parameterSet(prov, iEvent.processHistory()).getParameter<std::string>("@external_type");
+        moduleName =
+            edm::parameterSet(*provenance, iEvent.processHistory()).getParameter<std::string>("@external_type");
         edm::LogInfo("SpecialModule") << "GEN events are produced by ExternalGeneratorFilter, "
                                       << "which is a wrapper of the original module: " << moduleName;
       }

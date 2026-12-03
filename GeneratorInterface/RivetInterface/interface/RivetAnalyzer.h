@@ -9,6 +9,8 @@
 
 #include "SimDataFormats/GeneratorProducts/interface/HepMC3Product.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenEventInfoProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightInfoProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHEEventProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenLumiInfoHeader.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHERunInfoProduct.h"
@@ -46,6 +48,8 @@ private:
   std::string _deselectMultiWeights;
   std::string _setNominalWeightName;
   edm::EDGetTokenT<LHEEventProduct> _LHECollection;
+  edm::EDGetTokenT<GenWeightProduct> lheWeightsToken_;
+  edm::EDGetTokenT<GenWeightInfoProduct> lheWeightInfoToken_;
   edm::EDGetTokenT<GenEventInfoProduct> _genEventInfoCollection;
   edm::EDGetTokenT<GenLumiInfoHeader> _genLumiInfoToken;
   edm::EDGetTokenT<LHERunInfoProduct> _lheRunInfoToken;

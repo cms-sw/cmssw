@@ -1,5 +1,8 @@
 #include "Validation/EventGenerator/interface/WeightManager.h"
+
+#include <algorithm>
 #include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 
 #include "DataFormats/Common/interface/Handle.h"
@@ -15,8 +18,14 @@ WeightManager::WeightManager(const ParameterSet& iConfig, edm::ConsumesCollector
     hepmcCollectionToken_ = iC.consumes<HepMCProduct>(_hepmcCollection);
   } else {
     _genEventInfos = iConfig.getParameter<std::vector<InputTag>>("genEventInfos");
-    for (unsigned int i = 0; i < _genEventInfos.size(); i++)
-      genEventInfosTokens_.push_back(iC.consumes<GenEventInfoProduct>(_genEventInfos[i]));
+    for (const auto& src : _genEventInfos) {
+      genEventInfosTokens_.push_back(iC.consumes<GenEventInfoProduct>(src));
+      if (src == edm::InputTag("generator") && slimmedGenToken_.isUninitialized()) {
+        slimmedGenToken_ = iC.consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
+        genWeightsToken_ = iC.consumes<GenWeightProduct>(edm::InputTag("genWeights"));
+        genWeightInfoToken_ = iC.consumes<GenWeightInfoProduct, edm::InLumi>(edm::InputTag("genWeights"));
+      }
+    }
   }
 }
 
@@ -35,6 +44,8 @@ double WeightManager::weight(const Event& iEvent) {
     for (unsigned int i = 0; i < genEventInfosTokens_.size(); ++i) {
       edm::Handle<GenEventInfoProduct> info;
       iEvent.getByToken(genEventInfosTokens_[i], info);
+      if (!info.isValid() && _genEventInfos[i] == edm::InputTag("generator"))
+        iEvent.getByToken(slimmedGenToken_, info);
       weight *= info->weight();
     }
     return weight;
@@ -46,7 +57,15 @@ std::vector<std::vector<double>> WeightManager::weightsCollection(const Event& i
   for (unsigned int i = 0; i < genEventInfosTokens_.size(); ++i) {
     edm::Handle<GenEventInfoProduct> info;
     iEvent.getByToken(genEventInfosTokens_[i], info);
-    weightsCollection.push_back(info->weights());
+    if (!info.isValid() && _genEventInfos[i] == edm::InputTag("generator")) {
+      auto weights = iEvent.get(genWeightsToken_)
+                         .generatorWeightsInInputOrder(iEvent.getLuminosityBlock().get(genWeightInfoToken_));
+      if (weights.empty())
+        weights = iEvent.get(slimmedGenToken_).weights();
+      weightsCollection.push_back(std::move(weights));
+    } else {
+      weightsCollection.push_back(info->weights());
+    }
   }
 
   return weightsCollection;

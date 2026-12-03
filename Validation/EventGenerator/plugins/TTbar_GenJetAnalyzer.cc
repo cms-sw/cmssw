@@ -5,6 +5,8 @@ TTbar_GenJetAnalyzer::TTbar_GenJetAnalyzer(const edm::ParameterSet& iConfig)
     : jets_(iConfig.getParameter<edm::InputTag>("jets")),
       genEventInfoProductTag_(iConfig.getParameter<edm::InputTag>("genEventInfoProductTag")) {
   genEventInfoProductTagToken_ = consumes<GenEventInfoProduct>(genEventInfoProductTag_);
+  if (genEventInfoProductTag_ == edm::InputTag("generator"))
+    slimmedGenEventInfoToken_ = consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
   jetsToken_ = consumes<std::vector<reco::GenJet> >(jets_);
 }
 
@@ -15,7 +17,8 @@ void TTbar_GenJetAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSet
 
   // --- the MC weights ---
   Handle<GenEventInfoProduct> evt_info;
-  iEvent.getByToken(genEventInfoProductTagToken_, evt_info);
+  if (!iEvent.getByToken(genEventInfoProductTagToken_, evt_info) && !slimmedGenEventInfoToken_.isUninitialized())
+    iEvent.getByToken(slimmedGenEventInfoToken_, evt_info);
   if (!evt_info.isValid())
     return;
   weight = evt_info->weight();

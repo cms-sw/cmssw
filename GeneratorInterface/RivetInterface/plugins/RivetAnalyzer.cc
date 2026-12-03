@@ -34,6 +34,10 @@ RivetAnalyzer::RivetAnalyzer(const edm::ParameterSet& pset)
   if (_useLHEweights) {
     _lheRunInfoToken = consumes<LHERunInfoProduct, edm::InRun, edm::Transition::BeginRun>(_lheLabel);
     _LHECollection = consumes<LHEEventProduct>(_lheLabel);
+    if (_lheLabel == edm::InputTag("externalLHEProducer") || _lheLabel == edm::InputTag("source")) {
+      lheWeightsToken_ = consumes<GenWeightProduct>(edm::InputTag("lheWeights"));
+      lheWeightInfoToken_ = consumes<GenWeightInfoProduct, edm::InRun>(edm::InputTag("lheWeights"));
+    }
   }
 
   _weightCap = pset.getParameter<double>("weightCap");
@@ -97,6 +101,25 @@ void RivetAnalyzer::beginRun(const edm::Run& iRun, const edm::EventSetup& iSetup
 }
 
 void RivetAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) {
+  std::vector<LHEEventProduct::WGT> restoredLheWeights;
+  const std::vector<LHEEventProduct::WGT>* lheVariations = nullptr;
+  double lheCentralWeight = 1.;
+  if (_useLHEweights) {
+    edm::Handle<GenWeightProduct> weights;
+    if (!lheWeightsToken_.isUninitialized())
+      iEvent.getByToken(lheWeightsToken_, weights);
+
+    if (weights.isValid()) {
+      restoredLheWeights = weights->lheWeightsInHeaderOrder(iEvent.getRun().get(lheWeightInfoToken_));
+      lheVariations = &restoredLheWeights;
+      lheCentralWeight = weights->centralWeight();
+    } else {
+      const auto& lheEvent = iEvent.get(_LHECollection);
+      lheVariations = &lheEvent.weights();
+      lheCentralWeight = lheEvent.originalXWGTUP();
+    }
+  }
+
   //finalize weight names on the first event
   if (_isFirstEvent) {
     auto genLumiInfoHandle = iEvent.getLuminosityBlock().getHandle(_genLumiInfoToken);
@@ -113,9 +136,7 @@ void RivetAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSe
     if (_useLHEweights) {
       // Some samples have weights but no weight names -> assign generic names lheN
       if (_lheWeightNames.empty()) {
-        edm::Handle<LHEEventProduct> lheEventHandle;
-        iEvent.getByToken(_LHECollection, lheEventHandle);
-        for (unsigned int i = 0; i < lheEventHandle->weights().size(); i++) {
+        for (unsigned int i = 0; i < lheVariations->size(); i++) {
           _lheWeightNames.push_back("lhe" + std::to_string(i + 1));  // start with 1 to match LHE weight IDs
         }
       }
@@ -145,11 +166,8 @@ void RivetAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSe
   }
 
   if (_useLHEweights) {
-    edm::Handle<LHEEventProduct> lheEventHandle;
-    iEvent.getByToken(_LHECollection, lheEventHandle);
     for (unsigned int i = 0; i < _lheWeightNames.size(); i++) {
-      mergedWeights.push_back(genEvent->weights()[0] * lheEventHandle->weights().at(i).wgt /
-                              lheEventHandle->originalXWGTUP());
+      mergedWeights.push_back(genEvent->weights()[0] * lheVariations->at(i).wgt / lheCentralWeight);
     }
   }
 

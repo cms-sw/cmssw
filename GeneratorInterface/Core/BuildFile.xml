@@ -3,6 +3,7 @@
 <use name="FWCore/ServiceRegistry"/>
 <use name="FWCore/Utilities"/>
 <use name="FWCore/Framework"/>
+<use name="FWCore/MessageLogger"/>
 <use name="SimDataFormats/GeneratorProducts"/>
 <use name="SimDataFormats/RandomEngine"/>
 <use name="GeneratorInterface/LHEInterface"/>
@@ -14,6 +15,7 @@
 <use name="lhapdf"/>
 <use name="f77compiler"/>
 <use name="root"/>
+<use name="tinyxml2"/>
 <export>
   <lib name="1"/>
 </export>

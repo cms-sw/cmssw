@@ -219,7 +219,10 @@ public:
         doc_(params.getParameter<std::string>("doc")),
         extension_(params.getParameter<bool>("extension")),
         skipNonExistingSrc_(params.getParameter<bool>("skipNonExistingSrc")),
-        src_(consumes<TProd>(params.getParameter<edm::InputTag>("src"))) {
+        src_(consumes<TProd>(params.getParameter<edm::InputTag>("src"))),
+        fallbackSrc_(params.existsAs<edm::InputTag>("fallbackSrc")
+                         ? consumes<TProd>(params.getParameter<edm::InputTag>("fallbackSrc"))
+                         : edm::EDGetTokenT<TProd>()) {
     edm::ParameterSet const &varsPSet = params.getParameter<edm::ParameterSet>("variables");
     for (const std::string &vname : varsPSet.getParameterNamesForType<edm::ParameterSet>()) {
       const auto &varPSet = varsPSet.getParameter<edm::ParameterSet>(vname);
@@ -262,6 +265,8 @@ public:
     desc.add<bool>("skipNonExistingSrc", false)
         ->setComment("whether or not to skip producing the table on absent input product");
     desc.add<edm::InputTag>("src")->setComment("input collection to fill the flat table");
+    desc.addOptional<edm::InputTag>("fallbackSrc")
+        ->setComment("input collection to use if the primary source is absent");
 
     edm::ParameterSetDescription variable;
     variable.add<std::string>("expr")->setComment("a function to define the content of the branch in the flat table");
@@ -294,6 +299,8 @@ public:
   void produce(edm::Event &iEvent, const edm::EventSetup &iSetup) override {
     edm::Handle<TProd> src;
     iEvent.getByToken(src_, src);
+    if (!src.isValid() && !fallbackSrc_.isUninitialized())
+      iEvent.getByToken(fallbackSrc_, src);
 
     std::unique_ptr<nanoaod::FlatTable> out = fillTable(iEvent, src);
     out->setDoc(doc_);
@@ -307,6 +314,7 @@ protected:
   const bool extension_;
   const bool skipNonExistingSrc_;
   const edm::EDGetTokenT<TProd> src_;
+  const edm::EDGetTokenT<TProd> fallbackSrc_;
 
   typedef FuncVariable<T, StringObjectFunction<T>, int32_t> IntVar;
   typedef FuncVariable<T, StringObjectFunction<T>, uint32_t> UIntVar;

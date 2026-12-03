@@ -67,5 +67,6 @@ private:
   double weight;
 
   edm::EDGetTokenT<GenEventInfoProduct> genEventInfoProductTagToken_;
+  edm::EDGetTokenT<GenEventInfoProduct> slimmedGenEventInfoToken_;
   edm::EDGetTokenT<std::vector<reco::GenJet> > jetsToken_;
 };
