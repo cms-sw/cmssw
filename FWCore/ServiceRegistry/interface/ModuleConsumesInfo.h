@@ -14,7 +14,7 @@
 //         Created: 12/4/2014
 
 #include "FWCore/Utilities/interface/BranchType.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/ProductKindOfType.h"
 #include "FWCore/Utilities/interface/TypeID.h"
 
@@ -28,7 +28,7 @@ namespace edm {
                        char const* iInstance,
                        char const* iProcess,
                        BranchType iBranchType,
-                       Transition iTransition,
+                       TransitionAction iTransition,
                        KindOfType iKindOfType,
                        bool iSkipCurrentProcess_);
 
@@ -37,7 +37,7 @@ namespace edm {
     std::string_view instance() const { return instance_; }
     std::string_view process() const { return process_; }
     BranchType branchType() const { return branchType_; }
-    Transition transition() const { return transition_; }
+    TransitionAction transition() const { return transition_; }
     KindOfType kindOfType() const { return kindOfType_; }
     bool skipCurrentProcess() const { return skipCurrentProcess_; }
 
@@ -53,7 +53,7 @@ namespace edm {
     std::string_view instance_;
     std::string_view process_;
     BranchType branchType_;
-    Transition transition_;
+    TransitionAction transition_;
     KindOfType kindOfType_;
     bool skipCurrentProcess_;
   };
