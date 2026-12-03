@@ -23,7 +23,9 @@ parser.add_argument("--verbose", type=int, default=0, help="quirk verbosity")
 parser.add_argument("--reference", action="store_true",
                     help="no string: PDG 17 as the charge-1 HIP of the HSCP CustomPhysics (Lambda -> 0 reference)")
 parser.add_argument("--seed", type=int, default=0, help="g4SimHits random seed (0 = default)")
-parser.add_argument("--keepStopped", action="store_true", help="keep quirks stopped by energy loss while the partner moves")
+parser.add_argument("--keepStopped", action="store_true", help="keep quirks stopped by energy loss until the pair stops")
+parser.add_argument("--annihilation", action="store_true", help="stopped pairs annihilate")
+parser.add_argument("--pairProduction", action="store_true", help="e+e- pair production by the quirks")
 parser.add_argument("--dumpEvery", type=int, default=0, help="write every N-th quirk step to quirkSteps_<thread>.txt")
 parser.add_argument("--saveSecondaries", action="store_true", help="store the first-level secondaries (delta rays)")
 args = parser.parse_args()
@@ -65,7 +67,8 @@ if args.reference:
 else:
     customiseQuirk(process, args.mass, args.lambdaEV, pdgId=args.pdgId, charge=args.charge,
                    debugStep=args.debugStep, verbose=args.verbose,
-                   dumpEvery=args.dumpEvery, keepStopped=args.keepStopped)
+                   dumpEvery=args.dumpEvery, keepStopped=args.keepStopped,
+                   annihilation=args.annihilation, pairProduction=args.pairProduction)
 if args.saveSecondaries:
     process.g4SimHits.StackingAction.SaveFirstLevelSecondary = True
     process.g4SimHits.TrackingAction.PersistencyEmin = 0.0001  # GeV

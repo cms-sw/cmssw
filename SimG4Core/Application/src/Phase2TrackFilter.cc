@@ -35,6 +35,7 @@ Phase2TrackFilter::Phase2TrackFilter(const edm::ParameterSet& p, const CMSSteppi
   savePDandCinCalo = p.getUntrackedParameter<bool>("SavePrimaryDecayProductsAndConversionsInCalo", false);
   savePDandCinMuon = p.getUntrackedParameter<bool>("SavePrimaryDecayProductsAndConversionsInMuon", false);
   saveFirstSecondary = p.getUntrackedParameter<bool>("SaveFirstLevelSecondary", false);
+  quirkTracking = p.getParameter<bool>("QuirkTracking");
 
   gRusRoEnerLim = p.getParameter<double>("RusRoGammaEnergyLimit") * CLHEP::MeV;
   nRusRoEnerLim = p.getParameter<double>("RusRoNeutronEnergyLimit") * CLHEP::MeV;
@@ -238,6 +239,10 @@ G4ClassificationOfNewTrack Phase2TrackFilter::ClassifyNewTrack(const G4Track* aT
       }
       if (saveFirstSecondary && 0 == flag) {
         flag = isItFromPrimary(flag);
+      }
+      // products of a quirk pair annihilation: stored like the decay products of a primary
+      if (quirkTracking && 0 == flag && nullptr != creatorProc && creatorProc->GetProcessName() == "QuirkWatcher") {
+        flag = 1;
       }
 
       // Russian roulette

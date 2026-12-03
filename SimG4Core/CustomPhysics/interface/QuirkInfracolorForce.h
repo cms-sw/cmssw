@@ -56,6 +56,17 @@ public:
   void SetKineticEnergy(G4double ekin) { m_kineticEnergy = ekin; }
   G4double GetPartnerKineticEnergy() const { return m_reactionForce->m_kineticEnergy; }
 
+  // 4-momentum after the last step (zero: not stepped yet)
+  void SetMomentum(const G4LorentzVector& p) { m_momentum = p; }
+  // total 4-momentum of the pair, quirks plus string; zero until both quirks have stepped
+  G4LorentzVector GetPairMomentum() const;
+  // the pair has stopped (and annihilated, if enabled): the partner is killed at its next step
+  void SetPairEnded() {
+    m_pairEnded = true;
+    m_reactionForce->m_pairEnded = true;
+  }
+  G4bool IsPairEnded() const { return m_pairEnded; }
+
 private:
   void CombineStringVector(const QuirkStringVector& v);
 
@@ -73,6 +84,8 @@ private:
   G4double m_maxMergeT{0.0};
   G4double m_maxMergeMag{0.0};
   G4double m_kineticEnergy{-1.0};
+  G4LorentzVector m_momentum;  // 4-momentum after the last step
+  G4bool m_pairEnded{false};
   G4LorentzVector m_lastU;
 };
 
