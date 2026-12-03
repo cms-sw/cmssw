@@ -7,7 +7,7 @@ namespace edm {
                                          char const* iInstance,
                                          char const* iProcess,
                                          BranchType iBranchType,
-                                         Transition iTransition,
+                                         TransitionAction iTransition,
                                          KindOfType iKindOfType,
                                          bool iSkipCurrentProcess_)
       : type_(iType),

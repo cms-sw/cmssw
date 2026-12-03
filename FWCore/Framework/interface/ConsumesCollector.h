@@ -39,7 +39,7 @@ namespace edm {
   class ConsumesCollectorESAdaptor;
   template <TransitionAction TR>
   class ConsumesCollectorWithTagESAdaptor;
-  template <BranchType B, Transition TR>
+  template <BranchType B, TransitionAction TR>
   class ConsumesCollectorAdaptor;
 
   class ConsumesCollector {
@@ -62,8 +62,8 @@ namespace edm {
     }
 
     template <BranchType B = InEvent>
-    [[nodiscard]] ConsumesCollectorAdaptor<B, Transition::Event> consumes(edm::InputTag tag) {
-      return ConsumesCollectorAdaptor<B, Transition::Event>(*this, std::move(tag));
+    [[nodiscard]] ConsumesCollectorAdaptor<B, TransitionAction::Event> consumes(edm::InputTag tag) {
+      return ConsumesCollectorAdaptor<B, TransitionAction::Event>(*this, std::move(tag));
     }
 
     template <BranchType B, TransitionAction Tr>
@@ -155,7 +155,7 @@ namespace edm {
     ESInputTag const m_tag;
   };
 
-  template <BranchType B, Transition TR>
+  template <BranchType B, TransitionAction TR>
   class ConsumesCollectorAdaptor {
   public:
     template <typename TYPE>

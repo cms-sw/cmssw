@@ -61,7 +61,7 @@ edm::InputTag const& EDConsumerBase::checkIfEmpty(edm::InputTag const& iTag) {
 }
 
 unsigned int EDConsumerBase::recordConsumes(BranchType iBranch,
-                                            Transition iTransition,
+                                            TransitionAction iTransition,
                                             TypeToGet const& iType,
                                             edm::InputTag const& iTag) {
   if (frozen_) {
