@@ -62,6 +62,9 @@ namespace edm {
     std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction iTransition) const final {
       return module_->itemsToGetFrom(iTransition);
     }
+    std::vector<BranchType> const& transitionsToGetFrom(TransitionAction iTransition) const final {
+      return module_->transitionsToGetFrom(iTransition);
+    }
 
     std::vector<ESResolverIndex> const& esItemsToGetFrom(TransitionAction iTransition) const override {
       return module_->esGetTokenIndicesVector(iTransition);

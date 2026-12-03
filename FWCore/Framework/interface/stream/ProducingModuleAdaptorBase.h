@@ -104,6 +104,7 @@ namespace edm {
       void registerProductsAndCallbacks(ProducingModuleAdaptorBase const*, SignallingProductRegistryFiller* reg);
 
       std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction) const;
+      std::vector<BranchType> const& transitionsToGetFrom(TransitionAction) const;
 
       std::vector<ESResolverIndex> const& esGetTokenIndicesVector(edm::TransitionAction iTrans) const;
       std::vector<ESRecordIndex> const& esGetTokenRecordIndicesVector(edm::TransitionAction iTrans) const;

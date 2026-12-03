@@ -96,6 +96,11 @@ std::vector<edm::ProductResolverIndexAndSkipBit> const& EDAnalyzerAdaptorBase::i
   return m_streamModules[0]->itemsToGetFrom(iTransition);
 }
 
+std::vector<edm::BranchType> const& EDAnalyzerAdaptorBase::transitionsToGetFrom(TransitionAction iTransition) const {
+  assert(not m_streamModules.empty());
+  return m_streamModules[0]->transitionsToGetFrom(iTransition);
+}
+
 std::vector<edm::ESResolverIndex> const& EDAnalyzerAdaptorBase::esGetTokenIndicesVector(
     edm::TransitionAction iTrans) const {
   assert(not m_streamModules.empty());
