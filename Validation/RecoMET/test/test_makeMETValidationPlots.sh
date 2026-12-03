@@ -260,8 +260,11 @@ d = f.Get(sys.argv[2])
 print(' '.join(k.GetName() for k in d.GetListOfKeys() if k.IsFolder() and k.GetName() not in ('METvsMHT', 'genMetTrue')))
 EOF
 					 }
+
 HLTCOLLS=$(collections "${HLTDQM}" "DQMData/Run 1/HLT/Run summary/JetMET/METValidation")
 OFFCOLLS=$(collections "${OFFDQM}" "DQMData/Run 1/JetMET/Run summary/METValidation")
+[ -n "${HLTCOLLS}" ] || die "No METValidation collections found in the HLT DQM file." 1
+[ -n "${OFFCOLLS}" ] || die "No METValidation collections found in the offline DQM file." 1
 echo "HLT collections: ${HLTCOLLS}"
 echo "Offline collections: ${OFFCOLLS}"
 
