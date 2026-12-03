@@ -60,10 +60,19 @@ public:
     // The inputs of every component, read from the event once
     std::vector<Inputs> inputs;
     inputs.reserve(components_.size());
-    for (const auto& component : components_) {
+    for (unsigned k = 0; k < components_.size(); ++k) {
+      const auto& component = components_[k];
       inputs.push_back({iEvent.get(component.layerClusters).const_view(),
                         iEvent.get(component.recHits).const_view(),
                         iEvent.get(component.clustering).const_view()});
+      // the rechits are read with the indices of the clustering, which has one entry per rechit
+      const auto nRecHits = inputs.back().recHits.metadata().size();
+      const auto nClusterIndices = inputs.back().clustering.metadata().size();
+      if (nRecHits != nClusterIndices) {
+        throw cms::Exception("LogicError")
+            << "HGCalMergedLayerClustersFromSoAProducer: component " << k << " has " << nRecHits << " rechits, but "
+            << nClusterIndices << " cluster indices.";
+      }
     }
 
     // The layer clusters of component k are rows offsets[k] to offsets[k + 1] of the merged collection
