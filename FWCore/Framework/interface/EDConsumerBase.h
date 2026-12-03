@@ -104,7 +104,10 @@ namespace edm {
 
     //used for prefetching
     std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction iTransition) const {
-      return itemsToGetFromBranch_[convertToBranchType(iTransition)];
+      return itemsToGetForAction_[static_cast<unsigned int>(iTransition)];
+    }
+    std::vector<BranchType> const& transitionsToGetFrom(TransitionAction iTransition) const {
+      return transitionsToGetForAction_[static_cast<unsigned int>(iTransition)];
     }
 
     ///\return true if the product corresponding to the index was registered via consumes call
@@ -249,7 +252,7 @@ namespace edm {
     void consumedESProducts(F&& iFunct) const;
 
   private:
-    void calculateItemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const;
+    void calculateItemsToGet(BranchType);
     virtual void extendUpdateLookup(BranchType iBranchType, ProductResolverIndexHelper const&);
     virtual void registerLateConsumes(eventsetup::ESRecordsToProductResolverIndices const&) {}
     unsigned int recordConsumes(BranchType iBranch,
@@ -334,7 +337,12 @@ namespace edm {
     // for each of the 3 labels needed to id the data
     std::vector<char> m_tokenLabels;
 
-    std::array<std::vector<ProductResolverIndexAndSkipBit>, edm::NumBranchTypes> itemsToGetFromBranch_;
+    //The arrays are indexed by TransitionAction.
+    std::array<std::vector<ProductResolverIndexAndSkipBit>,
+               static_cast<size_t>(edm::TransitionAction::NumberOfTransitions)>
+        itemsToGetForAction_;
+    std::array<std::vector<BranchType>, static_cast<size_t>(edm::TransitionAction::NumberOfTransitions)>
+        transitionsToGetForAction_;
 
     struct ESDataThatCanBeDeletedEarly {
       ESTokenLookupInfoContainer esTokenLookupInfoContainer_;

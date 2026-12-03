@@ -102,6 +102,13 @@ namespace edm {
     }
 
     template <typename T>
+    std::vector<edm::BranchType> const& ProducingModuleAdaptorBase<T>::transitionsToGetFrom(
+        TransitionAction iTransition) const {
+      assert(not m_streamModules.empty());
+      return m_streamModules[0]->transitionsToGetFrom(iTransition);
+    }
+
+    template <typename T>
     std::vector<ESResolverIndex> const& ProducingModuleAdaptorBase<T>::esGetTokenIndicesVector(
         edm::TransitionAction iTrans) const {
       assert(not m_streamModules.empty());
