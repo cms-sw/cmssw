@@ -179,7 +179,7 @@ void IsoTTProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) {
         continue;
       const auto& otherTrackTuple = tempIsoTracks[j];
       const auto& otherTrackRef = std::get<0>(otherTrackTuple);
-      if (deltaR(*track, *otherTrackRef) < deltaR_) { // TODO: move away from floating point comparison for isolation
+      if (deltaR(*track, *otherTrackRef) < deltaR_) {  // TODO: move away from floating point comparison for isolation
         isIsolated = false;
         break;
       }
