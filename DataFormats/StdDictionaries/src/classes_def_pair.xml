@@ -67,6 +67,7 @@
  <class name="std::pair<unsigned long,std::vector<unsigned long> >"/>
  <class name="std::pair<unsigned long,unsigned long>"/>
  <class name="std::pair<unsigned short,float>"/>
+ <class name="std::pair<unsigned long long,float>"/>
  <class name="std::pair<unsigned short,std::vector<unsigned short> >"/>
  <class name="std::pair<unsigned short,unsigned short>"/>
  <class name="std::pair <const std::string, unsigned long long>" />

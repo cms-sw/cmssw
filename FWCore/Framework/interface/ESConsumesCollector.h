@@ -34,7 +34,7 @@
 #include "FWCore/Utilities/interface/ESGetToken.h"
 #include "FWCore/Utilities/interface/ESInputTag.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <vector>
 #include <memory>

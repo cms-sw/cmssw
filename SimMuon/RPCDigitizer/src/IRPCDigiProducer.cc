@@ -54,9 +54,9 @@ IRPCDigiProducer::IRPCDigiProducer(const edm::ParameterSet& ps) {
 
   theRPCSimSetUpIRPC_ = std::make_unique<RPCSimSetUp>(ps);
   theIRPCDigitizer_ = std::make_unique<IRPCDigitizer>(ps);
-  geomToken_ = esConsumes<RPCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
-  noiseToken_ = esConsumes<RPCStripNoises, RPCStripNoisesRcd, edm::Transition::BeginRun>();
-  clsToken_ = esConsumes<RPCClusterSize, RPCClusterSizeRcd, edm::Transition::BeginRun>();
+  geomToken_ = esConsumes<RPCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
+  noiseToken_ = esConsumes<RPCStripNoises, RPCStripNoisesRcd, edm::TransitionAction::BeginRun>();
+  clsToken_ = esConsumes<RPCClusterSize, RPCClusterSizeRcd, edm::TransitionAction::BeginRun>();
 }
 
 IRPCDigiProducer::~IRPCDigiProducer() {}

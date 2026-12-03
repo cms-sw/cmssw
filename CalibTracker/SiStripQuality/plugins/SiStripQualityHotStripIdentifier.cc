@@ -81,8 +81,8 @@ SiStripQualityHotStripIdentifier::SiStripQualityHotStripIdentifier(const edm::Pa
       Cluster_src_(iConfig.getParameter<edm::InputTag>("Cluster_src")),
       Track_src_(iConfig.getUntrackedParameter<edm::InputTag>("Track_src")),
       tracksCollection_in_EventTree(iConfig.getUntrackedParameter<bool>("RemoveTrackClusters", false)),
-      tTopoToken_(esConsumes<edm::Transition::BeginRun>()),
-      stripQualityToken_(esConsumes<edm::Transition::BeginRun>()) {
+      tTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      stripQualityToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   edm::ParameterSet pset = iConfig.getUntrackedParameter<edm::ParameterSet>("ClusterSelection", edm::ParameterSet());
   MinClusterWidth_ = pset.getUntrackedParameter<uint32_t>("minWidth", 1);
   MaxClusterWidth_ = pset.getUntrackedParameter<uint32_t>("maxWidth", 1000);

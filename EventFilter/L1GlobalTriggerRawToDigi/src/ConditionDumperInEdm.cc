@@ -12,11 +12,11 @@
 ConditionDumperInEdm::ConditionDumperInEdm(const edm::ParameterSet& iConfig)
     : gtEvmDigisLabel_{iConfig.getParameter<edm::InputTag>("gtEvmDigisLabel")},
       gtEvmDigisLabelToken_{consumes<L1GlobalTriggerEvmReadoutRecord>(gtEvmDigisLabel_)},
-      runInfoToken_{esConsumes<edm::Transition::EndRun>()},
+      runInfoToken_{esConsumes<edm::TransitionAction::EndRun>()},
       //per LUMI products
-      lumiToken_{produces<edm::ConditionsInLumiBlock, edm::Transition::EndLuminosityBlock>()},
+      lumiToken_{produces<edm::ConditionsInLumiBlock, edm::TransitionAction::EndLuminosityBlock>()},
       //per RUN products
-      runToken_{produces<edm::ConditionsInRunBlock, edm::Transition::EndRun>()},
+      runToken_{produces<edm::ConditionsInRunBlock, edm::TransitionAction::EndRun>()},
       //per EVENT products
       eventToken_{produces<edm::ConditionsInEventBlock>()} {}
 

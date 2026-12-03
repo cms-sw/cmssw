@@ -37,7 +37,7 @@ using namespace std;
 DTnoiseDBValidation::DTnoiseDBValidation(const ParameterSet &pset)
     : labelDBRef_(esConsumes(edm::ESInputTag("", pset.getParameter<string>("labelDBRef")))),
       labelDB_(esConsumes(edm::ESInputTag("", pset.getParameter<string>("labelDB")))),
-      muonGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+      muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   LogVerbatim("NoiseDBValidation") << "[DTnoiseDBValidation] Constructor called!";
 
   // Get the DQM needed services

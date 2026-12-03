@@ -454,6 +454,24 @@ def customizeHLTfor52289(process):
     return process
 
 
+def customizeHLTfor52688(process):
+    """HLTCaloTowerHtMhtProducer is replaced by HLTHtMhtProducer, which accepts any candidate collection as input"""
+    for old in list(producers_by_type(process, 'HLTCaloTowerHtMhtProducer')):
+        replace_with(old, cms.EDProducer('HLTHtMhtProducer',
+            usePt = old.usePt,
+            excludePFMuons = cms.bool(False),
+            minNJetHt = cms.int32(0),
+            minNJetMht = cms.int32(0),
+            minPtJetHt = old.minPtTowerHt,
+            minPtJetMht = old.minPtTowerMht,
+            maxEtaJetHt = old.maxEtaTowerHt,
+            maxEtaJetMht = old.maxEtaTowerMht,
+            jetsLabel = old.towersLabel,
+            pfCandidatesLabel = cms.InputTag('')
+        ))
+    return process
+
+
 # CMSSW version specific customizations
 def customizeHLTforCMSSW(process, menuType="GRun"):
 
@@ -465,5 +483,6 @@ def customizeHLTforCMSSW(process, menuType="GRun"):
     process = customizeHLTfor51085(process)
     process = customizeHLTfor52006(process)
     process = customizeHLTfor52289(process)
+    process = customizeHLTfor52688(process)
 
     return process

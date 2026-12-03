@@ -52,8 +52,10 @@ namespace edm {
       e.setProducer(this, &previousParentage_);
       e.setSharedResourcesAcquirer(&resourcesAcquirer_);
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::Event), esGetTokenIndices(Transition::Event), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::Event),
+                         esGetTokenIndices(TransitionAction::Event),
+                         parentC};
       this->produce(e, c);
       commit_(e, &previousParentageId_);
       return true;
@@ -135,8 +137,10 @@ namespace edm {
       r.setConsumer(this);
       Run const& cnstR = r;
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::BeginRun), esGetTokenIndices(Transition::BeginRun), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::BeginRun),
+                         esGetTokenIndices(TransitionAction::BeginRun),
+                         parentC};
       this->doBeginRun_(cnstR, c);
       r.setProducer(this);
       this->doBeginRunProduce_(r, c);
@@ -149,8 +153,10 @@ namespace edm {
       Run const& cnstR = r;
       r.setProducer(this);
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::EndRun), esGetTokenIndices(Transition::EndRun), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::EndRun),
+                         esGetTokenIndices(TransitionAction::EndRun),
+                         parentC};
       this->doEndRunProduce_(r, c);
       this->doEndRun_(cnstR, c);
       commit_(r);
@@ -162,8 +168,8 @@ namespace edm {
       LuminosityBlock const& cnstLb = lb;
       ESParentContext parentC(mcc);
       const EventSetup c{info,
-                         static_cast<unsigned int>(Transition::BeginLuminosityBlock),
-                         esGetTokenIndices(Transition::BeginLuminosityBlock),
+                         static_cast<unsigned int>(TransitionAction::BeginLuminosityBlock),
+                         esGetTokenIndices(TransitionAction::BeginLuminosityBlock),
                          parentC};
       this->doBeginLuminosityBlock_(cnstLb, c);
       lb.setProducer(this);
@@ -177,8 +183,8 @@ namespace edm {
       lb.setProducer(this);
       ESParentContext parentC(mcc);
       const EventSetup c{info,
-                         static_cast<unsigned int>(Transition::EndLuminosityBlock),
-                         esGetTokenIndices(Transition::EndLuminosityBlock),
+                         static_cast<unsigned int>(TransitionAction::EndLuminosityBlock),
+                         esGetTokenIndices(TransitionAction::EndLuminosityBlock),
                          parentC};
       this->doEndLuminosityBlockProduce_(lb, c);
       LuminosityBlock const& cnstLb = lb;

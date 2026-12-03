@@ -150,10 +150,10 @@ int main(int argc, char* argv[]) {
       communicationChannel.workerSetupDone();
 
       std::cerr << uniqueID << " process: waiting " << counter << std::endl;
-      communicationChannel.handleTransitions([&](edm::Transition iTransition, unsigned long long iTransitionID) {
+      communicationChannel.handleTransitions([&](edm::TransitionAction iTransition, unsigned long long iTransitionID) {
         ++counter;
         switch (iTransition) {
-          case edm::Transition::BeginLuminosityBlock: {
+          case edm::TransitionAction::BeginLuminosityBlock: {
             std::cerr << uniqueID << " process: start beginLumi " << std::endl;
             auto randState = random_deserializer.deserialize();
             std::cerr << " state " << randState.seed_ << std::endl;
@@ -167,7 +167,7 @@ int main(int argc, char* argv[]) {
 
             break;
           }
-          case edm::Transition::Event: {
+          case edm::TransitionAction::Event: {
             std::cerr << uniqueID << " process: begin event " << counter << std::endl;
             auto randState = random_deserializer.deserialize();
             randomService->setState(randState.state_, randState.seed_);

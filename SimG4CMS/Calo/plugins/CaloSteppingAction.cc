@@ -184,7 +184,7 @@ CaloSteppingAction::~CaloSteppingAction() {
 
 void CaloSteppingAction::registerConsumes(edm::ConsumesCollector cc) {
 #ifdef HcalNumberingTest
-  ddconsToken_ = cc.esConsumes<HcalDDDSimConstants, HcalSimNumberingRecord, edm::Transition::BeginRun>();
+  ddconsToken_ = cc.esConsumes<HcalDDDSimConstants, HcalSimNumberingRecord, edm::TransitionAction::BeginRun>();
   edm::LogVerbatim("Step") << "CaloSteppingAction::Initialize ESGetToken for HcalDDDSimConstants";
 #endif
 }

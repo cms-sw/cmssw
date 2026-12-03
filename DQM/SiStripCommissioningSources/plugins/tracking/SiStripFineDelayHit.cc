@@ -93,7 +93,7 @@ SiStripFineDelayHit::SiStripFineDelayHit(const edm::ParameterSet& iConfig) : eve
 
   tkGeomToken_ = esConsumes();
   tTopoToken_ = esConsumes();
-  fedCablingToken_ = esConsumes<edm::Transition::BeginRun>();
+  fedCablingToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   noiseToken_ = esConsumes();
 }
 

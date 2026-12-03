@@ -64,8 +64,8 @@ private:
 HGCalRecHitDQM::HGCalRecHitDQM(const edm::ParameterSet& iConfig)
     : rechitsTkn_(consumes<HGCalSoARecHitsHostCollection>(iConfig.getParameter<edm::InputTag>("RecHits"))),
       denseIndexInfoTkn_(esConsumes()),
-      moduleIdxTkn_(esConsumes<edm::Transition::BeginRun>()),
-      moduleInfoTkn_(esConsumes<edm::Transition::BeginRun>()),
+      moduleIdxTkn_(esConsumes<edm::TransitionAction::BeginRun>()),
+      moduleInfoTkn_(esConsumes<edm::TransitionAction::BeginRun>()),
       minEvents_(iConfig.getParameter<unsigned int>("MinimumEvents")),
       prescaleFactor_(std::max(1u, iConfig.getParameter<unsigned int>("PrescaleFactor"))),
       nProcessed_(0) {}

@@ -32,8 +32,8 @@ DTT0Correction::DTT0Correction(const ParameterSet& pset)
     : correctionAlgo_{DTT0CorrectionFactory::get()->create(pset.getParameter<string>("correctionAlgo"),
                                                            pset.getParameter<ParameterSet>("correctionAlgoConfig"),
                                                            consumesCollector())},
-      dtGeomToken_(esConsumes<edm::Transition::BeginRun>()),
-      t0Token_(esConsumes<edm::Transition::BeginRun>()) {
+      dtGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      t0Token_(esConsumes<edm::TransitionAction::BeginRun>()) {
   LogVerbatim("Calibration") << "[DTT0Correction] Constructor called" << endl;
 }
 

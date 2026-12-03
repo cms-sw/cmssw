@@ -152,7 +152,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
                                                deviceSerialiser->transformDtoH());
         } else {
           entry.putToken =
-              this->producesCollector().template produces<edm::Transition::Event>(entry.typeID, src.instance());
+              this->producesCollector().template produces<edm::TransitionAction::Event>(entry.typeID, src.instance());
         }
 
         entry.deviceSerialiser = std::move(deviceSerialiser);
@@ -188,7 +188,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
                                          portableSerialiser->transformHtoD());
         } else {
           entry.putToken =
-              this->producesCollector().template produces<edm::Transition::Event>(entry.typeID, src.instance());
+              this->producesCollector().template produces<edm::TransitionAction::Event>(entry.typeID, src.instance());
         }
 
         entry.hostSerialiser = std::move(hostSerialiser);
@@ -229,7 +229,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
       entry.typeID = edm::TypeID{twd.typeInfo()};
       entry.getToken = this->consumes(edm::TypeToGet{entry.typeID, edm::PRODUCT_TYPE}, src);
       entry.putToken =
-          this->producesCollector().template produces<edm::Transition::Event>(entry.typeID, src.instance());
+          this->producesCollector().template produces<edm::TransitionAction::Event>(entry.typeID, src.instance());
       entry.wrappedType = wrappedTwd;
 
       if (verbose_) {

@@ -21,7 +21,7 @@ SiPixelDaqInfo::SiPixelDaqInfo(const edm::ParameterSet &ps) {
 
   // set Token(-s)
   daqSourceToken_ = consumes<FEDRawDataCollection>(ps.getUntrackedParameter<string>("daqSource", "source"));
-  runInfoToken_ = esConsumes<RunInfo, RunInfoRcd, edm::Transition::EndLuminosityBlock>();
+  runInfoToken_ = esConsumes<RunInfo, RunInfoRcd, edm::TransitionAction::EndLuminosityBlock>();
 }
 
 SiPixelDaqInfo::~SiPixelDaqInfo() {}

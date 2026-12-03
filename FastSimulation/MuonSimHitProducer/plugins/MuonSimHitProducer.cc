@@ -120,13 +120,13 @@ MuonSimHitProducer::MuonSimHitProducer(const edm::ParameterSet& iConfig)
     : theEstimator_(iConfig.getParameter<double>("Chi2EstimatorCut")),
       propagatorWithoutMaterial_(nullptr),
       enableGEM_(iConfig.getParameter<bool>("enableGEM")),
-      magneticFieldESToken_(esConsumes<edm::Transition::BeginRun>()),
-      DTGeometryESToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "MisAligned"))),
-      CSCGeometryESToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "MisAligned"))),
-      RPCGeometryESToken_(esConsumes<edm::Transition::BeginRun>()),
+      magneticFieldESToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      DTGeometryESToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "MisAligned"))),
+      CSCGeometryESToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "MisAligned"))),
+      RPCGeometryESToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       particleDataTableESToken_(esConsumes()) {
   if (enableGEM_)
-    GEMGeometryESToken_ = esConsumes<edm::Transition::BeginRun>();
+    GEMGeometryESToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 
   // Read relevant parameters
   readParameters(iConfig.getParameter<edm::ParameterSet>("MUONS"),

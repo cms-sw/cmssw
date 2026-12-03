@@ -71,7 +71,8 @@ HGCalTestDDDCons::HGCalTestDDDCons(const edm::ParameterSet &iC)
     : nameDetectors_(iC.getParameter<std::vector<std::string>>("nameDetectors")),
       fileName_(iC.getParameter<std::string>("fileName")),
       tok_hgcal_{edm::vector_transform(nameDetectors_, [this](const std::string &name) {
-        return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name});
+        return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+            edm::ESInputTag{"", name});
       })} {
   std::ostringstream st1;
   for (const auto &name : nameDetectors_)

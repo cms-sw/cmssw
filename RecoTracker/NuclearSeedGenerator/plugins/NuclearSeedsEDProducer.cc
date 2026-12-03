@@ -26,16 +26,16 @@ NuclearSeedsEDProducer::NuclearSeedsEDProducer(const edm::ParameterSet& iConfig)
   produces<TrajectorySeedCollection>();
   produces<TrajectoryToSeedsMap>();
 
-  trackerGeomToken_ = esConsumes<edm::Transition::BeginRun>();
-  propagatorToken_ = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "PropagatorWithMaterial"));
-  estimatorToken_ = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "Chi2"));
+  trackerGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  propagatorToken_ = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "PropagatorWithMaterial"));
+  estimatorToken_ = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "Chi2"));
 
   std::string measurementTrackerName = iConfig.getParameter<std::string>("MeasurementTrackerName");
-  measurementTrackerToken_ = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", measurementTrackerName));
-  geomSearchTrackerToken_ = esConsumes<edm::Transition::BeginRun>();
+  measurementTrackerToken_ = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", measurementTrackerName));
+  geomSearchTrackerToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 
   auto navigationSchoolName = iConfig.getParameter<std::string>("NavigationSchool");
-  navigationToken_ = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", navigationSchoolName));
+  navigationToken_ = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", navigationSchoolName));
 
   config_.maxHits = iConfig.getParameter<int>("maxHits");
   config_.rescaleErrorFactor = iConfig.getParameter<double>("rescaleErrorFactor");

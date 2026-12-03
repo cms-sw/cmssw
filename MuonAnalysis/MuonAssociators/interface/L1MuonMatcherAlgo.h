@@ -23,7 +23,7 @@
 #include "CommonTools/Utils/interface/AnySelector.h"
 #include "MuonAnalysis/MuonAssociators/interface/PropagateToMuonSetup.h"
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 class L1MuonMatcherAlgoT {
 public:
   explicit L1MuonMatcherAlgoT(const edm::ParameterSet &iConfig, edm::ConsumesCollector);
@@ -261,7 +261,7 @@ private:
   double l1PhiOffset_;
 };
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 template <typename Collection, typename Selector>
 int L1MuonMatcherAlgoT<Tr>::matchGeneric(TrajectoryStateOnSurface &propagated,
                                          const Collection &l1s,
@@ -322,7 +322,7 @@ int L1MuonMatcherAlgoT<Tr>::matchGeneric(TrajectoryStateOnSurface &propagated,
   return match;
 }
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 L1MuonMatcherAlgoT<Tr>::L1MuonMatcherAlgoT(const edm::ParameterSet &iConfig, edm::ConsumesCollector iCollector)
     : propSetup_(iConfig, iCollector),
       useStage2L1_(iConfig.existsAs<bool>("useStage2L1") ? iConfig.getParameter<bool>("useStage2L1") : false),
@@ -386,12 +386,12 @@ L1MuonMatcherAlgoT<Tr>::L1MuonMatcherAlgoT(const edm::ParameterSet &iConfig, edm
     sortBy_ = SortByDeltaR;
 }
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 void L1MuonMatcherAlgoT<Tr>::init(const edm::EventSetup &iSetup) {
   prop_ = propSetup_.init(iSetup);
 }
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 bool L1MuonMatcherAlgoT<Tr>::match(TrajectoryStateOnSurface &propagated,
                                    const l1extra::L1MuonParticle &l1,
                                    float &deltaR,
@@ -410,7 +410,7 @@ bool L1MuonMatcherAlgoT<Tr>::match(TrajectoryStateOnSurface &propagated,
   return false;
 }
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 int L1MuonMatcherAlgoT<Tr>::match(TrajectoryStateOnSurface &propagated,
                                   const std::vector<l1extra::L1MuonParticle> &l1s,
                                   float &deltaR,
@@ -418,7 +418,7 @@ int L1MuonMatcherAlgoT<Tr>::match(TrajectoryStateOnSurface &propagated,
   return matchGeneric(propagated, l1s, preselectionCut_, deltaR, deltaPhi);
 }
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 int L1MuonMatcherAlgoT<Tr>::match(TrajectoryStateOnSurface &propagated,
                                   const std::vector<l1t::Muon> &l1s,
                                   float &deltaR,
@@ -426,6 +426,6 @@ int L1MuonMatcherAlgoT<Tr>::match(TrajectoryStateOnSurface &propagated,
   return matchGeneric(propagated, l1s, preselectionCut_, deltaR, deltaPhi);
 }
 
-using L1MuonMatcherAlgo = L1MuonMatcherAlgoT<edm::Transition::Event>;
+using L1MuonMatcherAlgo = L1MuonMatcherAlgoT<edm::TransitionAction::Event>;
 
 #endif

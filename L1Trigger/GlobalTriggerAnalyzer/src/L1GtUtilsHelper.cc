@@ -14,9 +14,9 @@ L1GtUtilsHelper::L1GtUtilsHelper(edm::ParameterSet const& pset, edm::ConsumesCol
   m_l1GtReadoutRecordToken = iC.consumes<L1GlobalTriggerReadoutRecord>(m_l1GtReadoutRecordInputTag);
   if (useL1GtTriggerMenuLite) {
     m_l1GtTriggerMenuLiteTokenDuringRun =
-        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::Transition::BeginRun>(m_l1GtTriggerMenuLiteInputTag);
+        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::BeginRun>(m_l1GtTriggerMenuLiteInputTag);
     m_l1GtTriggerMenuLiteTokenDuringEvent =
-        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::Transition::Event>(m_l1GtTriggerMenuLiteInputTag);
+        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::Event>(m_l1GtTriggerMenuLiteInputTag);
   }
 }
 
@@ -27,7 +27,10 @@ void L1GtUtilsHelper::fillDescription(edm::ParameterSetDescription& desc) {
 }
 
 namespace {
-  template <typename C, typename T, edm::BranchType B = edm::InEvent, edm::Transition Tr = edm::Transition::Event>
+  template <typename C,
+            typename T,
+            edm::BranchType B = edm::InEvent,
+            edm::TransitionAction Tr = edm::TransitionAction::Event>
   void setConsumesAndCheckAmbiguities(edm::ProductDescription const& iDesc,
                                       C const& iPreferredTags,
                                       T& ioToken,
@@ -158,20 +161,20 @@ void L1GtUtilsHelper::checkToUpdateTags(edm::ProductDescription const& productDe
     setConsumesAndCheckAmbiguities<std::vector<edm::InputTag>,
                                    decltype(m_l1GtTriggerMenuLiteTokenDuringRun),
                                    edm::InRun,
-                                   edm::Transition::BeginRun>(productDescription,
-                                                              preferredL1GtTriggerMenuLiteInputTag,
-                                                              m_l1GtTriggerMenuLiteTokenDuringRun,
-                                                              m_l1GtTriggerMenuLiteInputTag,
-                                                              consumesCollector,
-                                                              "L1GtTriggerMenuLite");
+                                   edm::TransitionAction::BeginRun>(productDescription,
+                                                                    preferredL1GtTriggerMenuLiteInputTag,
+                                                                    m_l1GtTriggerMenuLiteTokenDuringRun,
+                                                                    m_l1GtTriggerMenuLiteInputTag,
+                                                                    consumesCollector,
+                                                                    "L1GtTriggerMenuLite");
     setConsumesAndCheckAmbiguities<std::vector<edm::InputTag>,
                                    decltype(m_l1GtTriggerMenuLiteTokenDuringEvent),
                                    edm::InRun,
-                                   edm::Transition::Event>(productDescription,
-                                                           preferredL1GtTriggerMenuLiteInputTag,
-                                                           m_l1GtTriggerMenuLiteTokenDuringEvent,
-                                                           m_l1GtTriggerMenuLiteInputTag,
-                                                           consumesCollector,
-                                                           "L1GtTriggerMenuLite");
+                                   edm::TransitionAction::Event>(productDescription,
+                                                                 preferredL1GtTriggerMenuLiteInputTag,
+                                                                 m_l1GtTriggerMenuLiteTokenDuringEvent,
+                                                                 m_l1GtTriggerMenuLiteInputTag,
+                                                                 consumesCollector,
+                                                                 "L1GtTriggerMenuLite");
   }
 }

@@ -42,7 +42,7 @@ MuonPathFitter::MuonPathFitter(const ParameterSet &pset,
     maxdriftinfo_[wh][st][se] = maxdrift;
   }
 
-  dtGeomH = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  dtGeomH = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
   globalcoordsobtainer_ = globalcoordsobtainer;
 }
 

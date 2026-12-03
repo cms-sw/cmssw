@@ -34,7 +34,7 @@ class HTXSRivetProducer : public edm::one::EDProducer<edm::one::WatchRuns, edm::
 public:
   explicit HTXSRivetProducer(const edm::ParameterSet& cfg)
       : _hepmcCollection(consumes<HepMC3Product>(cfg.getParameter<edm::InputTag>("HepMCCollection"))),
-        _lheRunInfo(consumes<LHERunInfoProduct, edm::InRun, edm::Transition::BeginRun>(
+        _lheRunInfo(consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(
             cfg.getParameter<edm::InputTag>("LHERunInfo"))) {
     usesResource("Rivet");
     _prodMode = cfg.getParameter<string>("ProductionMode");

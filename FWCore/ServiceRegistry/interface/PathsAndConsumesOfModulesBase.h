@@ -21,7 +21,7 @@
 
 #include "FWCore/ServiceRegistry/interface/ServiceRegistryfwd.h"
 #include "FWCore/Utilities/interface/BranchType.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <string>
 #include <vector>
@@ -77,7 +77,7 @@ namespace edm {
     // producer is included. There may be some consumed products without
     // a producing module.
     std::vector<eventsetup::ComponentDescription const*> const& esModulesWhoseProductsAreConsumedBy(
-        unsigned int moduleID, Transition transition) const {
+        unsigned int moduleID, TransitionAction transition) const {
       return doESModulesWhoseProductsAreConsumedBy(moduleID, transition);
     }
 
@@ -143,7 +143,7 @@ namespace edm {
     virtual std::vector<ModuleDescription const*> const& doModulesWhoseProductsAreConsumedBy(
         unsigned int moduleID, BranchType branchType) const = 0;
     virtual std::vector<eventsetup::ComponentDescription const*> const& doESModulesWhoseProductsAreConsumedBy(
-        unsigned int moduleID, Transition) const = 0;
+        unsigned int moduleID, TransitionAction) const = 0;
     virtual std::vector<ModuleConsumesInfo> doModuleConsumesInfos(unsigned int moduleID) const = 0;
     virtual std::vector<ModuleConsumesESInfo> doModuleConsumesESInfos(unsigned int moduleID) const = 0;
     virtual unsigned int doLargestModuleID() const = 0;

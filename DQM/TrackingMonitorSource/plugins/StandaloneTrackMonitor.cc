@@ -454,8 +454,8 @@ StandaloneTrackMonitor::StandaloneTrackMonitor(const edm::ParameterSet& ps)
       tcProducer_(ps.getUntrackedParameter<edm::InputTag>("TCProducer")),
       algoName_(ps.getUntrackedParameter<std::string>("AlgoName")),
       verbose_(ps.getUntrackedParameter<bool>("verbose", false)),
-      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()),
-      transTrackToken_(esConsumes<TransientTrackBuilder, TransientTrackRecord, edm::Transition::Event>(
+      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
+      transTrackToken_(esConsumes<TransientTrackBuilder, TransientTrackRecord, edm::TransitionAction::Event>(
           edm::ESInputTag{"", "TransientTrackBuilder"})),
       TrackEtaHistoPar_(ps.getParameter<edm::ParameterSet>("trackEtaH")),
       TrackPhiHistoPar_(ps.getParameter<edm::ParameterSet>("trackPhiH")),

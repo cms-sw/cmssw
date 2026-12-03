@@ -50,7 +50,7 @@ void DeDxEstimatorProducer::fillDescriptions(edm::ConfigurationDescriptions& des
 }
 
 DeDxEstimatorProducer::DeDxEstimatorProducer(const edm::ParameterSet& iConfig)
-    : tkGeomToken(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()) {
+    : tkGeomToken(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()) {
   produces<ValueMap<DeDxData>>();
 
   auto cCollector = consumesCollector();

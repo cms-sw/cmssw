@@ -64,7 +64,7 @@ private:
 };
 
 TrackHistoryAnalyzer::TrackHistoryAnalyzer(const edm::ParameterSet &config)
-    : pdtToken_(esConsumes<edm::Transition::BeginRun>()),
+    : pdtToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       trkToken_(consumes<edm::View<reco::Track>>(config.getUntrackedParameter<edm::InputTag>("trackProducer"))),
       classifier_(config, consumesCollector()) {}
 

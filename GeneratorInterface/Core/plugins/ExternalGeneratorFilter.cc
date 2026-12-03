@@ -70,7 +70,7 @@ namespace externalgen {
     }
 
     template <typename SERIAL>
-    auto doTransition(SERIAL& iDeserializer, edm::Transition iTrans, unsigned long long iTransitionID)
+    auto doTransition(SERIAL& iDeserializer, edm::TransitionAction iTrans, unsigned long long iTransitionID)
         -> decltype(iDeserializer.deserialize()) {
       decltype(iDeserializer.deserialize()) value;
       if (not channel_.doTransition(
@@ -88,12 +88,12 @@ namespace externalgen {
       edm::RandomNumberGeneratorState state{engine.put(), engine.getSeed()};
       randSerializer_.serialize(state);
 
-      return doTransition(deserializer_, edm::Transition::Event, iTransitionID);
+      return doTransition(deserializer_, edm::TransitionAction::Event, iTransitionID);
     }
 
     std::optional<GenRunInfoProduct> endRunProduce(unsigned long long iTransitionID) {
       if (not externalFailed_) {
-        return doTransition(er_deserializer_, edm::Transition::EndRun, iTransitionID);
+        return doTransition(er_deserializer_, edm::TransitionAction::EndRun, iTransitionID);
       }
       return {};
     }
@@ -102,12 +102,12 @@ namespace externalgen {
                                                edm::RandomNumberGeneratorState const& iState) {
       //NOTE: root serialize requires a `void*` not a `void const*` even though it doesn't modify the object
       randSerializer_.serialize(const_cast<edm::RandomNumberGeneratorState&>(iState));
-      return doTransition(bl_deserializer_, edm::Transition::BeginLuminosityBlock, iTransitionID);
+      return doTransition(bl_deserializer_, edm::TransitionAction::BeginLuminosityBlock, iTransitionID);
     }
 
     std::optional<GenLumiInfoProduct> endLumiProduce(unsigned long long iTransitionID) {
       if (not externalFailed_) {
-        return doTransition(el_deserializer_, edm::Transition::EndLuminosityBlock, iTransitionID);
+        return doTransition(el_deserializer_, edm::TransitionAction::EndLuminosityBlock, iTransitionID);
       }
       return {};
     }
@@ -221,9 +221,9 @@ private:
 ExternalGeneratorFilter::ExternalGeneratorFilter(edm::ParameterSet const& iPSet)
     : hepMCToken_{produces<edm::HepMCProduct>("unsmeared")},
       genEventToken_{produces<GenEventInfoProduct>()},
-      runInfoToken_{produces<GenRunInfoProduct, edm::Transition::EndRun>()},
-      lumiHeaderToken_{produces<GenLumiInfoHeader, edm::Transition::BeginLuminosityBlock>()},
-      lumiInfoToken_{produces<GenLumiInfoProduct, edm::Transition::EndLuminosityBlock>()},
+      runInfoToken_{produces<GenRunInfoProduct, edm::TransitionAction::EndRun>()},
+      lumiHeaderToken_{produces<GenLumiInfoHeader, edm::TransitionAction::BeginLuminosityBlock>()},
+      lumiInfoToken_{produces<GenLumiInfoProduct, edm::TransitionAction::EndLuminosityBlock>()},
       config_{iPSet.getUntrackedParameter<std::string>("@python_config")},
       verbose_{iPSet.getUntrackedParameter<bool>("_external_process_verbose_")},
       waitTime_{iPSet.getUntrackedParameter<unsigned int>("_external_process_waitTime_")},

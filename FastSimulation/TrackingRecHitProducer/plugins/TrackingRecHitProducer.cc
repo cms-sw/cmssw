@@ -69,8 +69,8 @@ public:
 };
 
 TrackingRecHitProducer::TrackingRecHitProducer(const edm::ParameterSet& config)
-    : siPixelTemplateDBObjectESToken_(esConsumes<edm::Transition::BeginRun>()),
-      siPixelTemplateStoreESToken_(esConsumes<edm::Transition::BeginRun>()),
+    : siPixelTemplateDBObjectESToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      siPixelTemplateStoreESToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       trackerGeometryESToken_(esConsumes()),
       trackerTopologyESToken_(esConsumes()) {
   edm::ConsumesCollector consumeCollector = consumesCollector();

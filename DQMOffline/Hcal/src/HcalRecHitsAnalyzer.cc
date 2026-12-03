@@ -2,12 +2,13 @@
 #include "DataFormats/HcalDetId/interface/HcalSubdetector.h"
 
 #include "FWCore/Utilities/interface/ESInputTag.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 HcalRecHitsAnalyzer::HcalRecHitsAnalyzer(edm::ParameterSet const &conf)
     : topFolderName_(conf.getParameter<std::string>("TopFolderName")),
-      hcalDDDRecConstantsToken_{esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>()},
-      caloGeometryRunToken_{esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginRun>()},
+      hcalDDDRecConstantsToken_{
+          esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>()},
+      caloGeometryRunToken_{esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginRun>()},
       caloGeometryEventToken_{esConsumes<CaloGeometry, CaloGeometryRecord>()},
       hcalTopologyToken_{esConsumes<HcalTopology, HcalRecNumberingRecord>()},
       hcalChannelQualityToken_{esConsumes<HcalChannelQuality, HcalChannelQualityRcd>(edm::ESInputTag("", "withTopo"))},

@@ -39,7 +39,7 @@ private:
 
 HGCalGeometryRotTest::HGCalGeometryRotTest(const edm::ParameterSet& iC)
     : nameDetector_(iC.getParameter<std::string>("detectorName")),
-      geomToken_(esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(
+      geomToken_(esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})),
       layers_(iC.getParameter<std::vector<int>>("layers")),
       waferU_(iC.getParameter<std::vector<int>>("waferUs")),

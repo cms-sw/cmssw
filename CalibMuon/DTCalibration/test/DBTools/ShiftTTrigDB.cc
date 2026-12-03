@@ -32,8 +32,8 @@ ShiftTTrigDB::ShiftTTrigDB(const ParameterSet& pset) {
   vector<ParameterSet> parameters = pset.getParameter<vector<ParameterSet> >("chambers");
 
   ttrigToken_ =
-      esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
-  dtGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+      esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
+  dtGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 
   int counter = 0;
   for (vector<ParameterSet>::iterator parameter = parameters.begin(); parameter != parameters.end(); ++parameter) {

@@ -128,9 +128,9 @@ namespace edm {
       produces<edm::HepMC3Product>("unsmeared");
       produces<GenEventInfoProduct3>();
     }
-    produces<GenLumiInfoHeader, edm::Transition::BeginLuminosityBlock>();
-    produces<GenLumiInfoProduct, edm::Transition::EndLuminosityBlock>();
-    produces<GenRunInfoProduct, edm::Transition::EndRun>();
+    produces<GenLumiInfoHeader, edm::TransitionAction::BeginLuminosityBlock>();
+    produces<GenLumiInfoProduct, edm::TransitionAction::EndLuminosityBlock>();
+    produces<GenRunInfoProduct, edm::TransitionAction::EndRun>();
   }
 
   template <class HAD, class DEC>

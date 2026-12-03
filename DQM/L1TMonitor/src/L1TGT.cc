@@ -27,7 +27,7 @@ L1TGT::L1TGT(const edm::ParameterSet& ps)
       preGps_(0ULL),
       preOrb_(0ULL) {
   m_histFolder = ps.getUntrackedParameter<std::string>("HistFolder", "L1T/L1TGT");
-  l1gtTrigmenuToken_ = esConsumes<edm::Transition::BeginRun>();
+  l1gtTrigmenuToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 L1TGT::~L1TGT() {

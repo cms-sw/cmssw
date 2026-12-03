@@ -1,7 +1,7 @@
 #include "DQM/HcalCommon/interface/DQTask.h"
 
 #include "FWCore/Utilities/interface/ESInputTag.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 namespace hcaldqm {
   using namespace constants;
@@ -13,10 +13,10 @@ namespace hcaldqm {
         _cRunKeyName(_name, "RunKeyName"),
         _cProcessingTypeName(_name, "ProcessingType"),
         _procLSs(0),
-        hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()),
-        runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::Transition::BeginRun>()),
+        hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()),
+        runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::TransitionAction::BeginRun>()),
         hcalChannelQualityToken_(
-            esConsumes<HcalChannelQuality, HcalChannelQualityRcd, edm::Transition::BeginLuminosityBlock>(
+            esConsumes<HcalChannelQuality, HcalChannelQualityRcd, edm::TransitionAction::BeginLuminosityBlock>(
                 edm::ESInputTag("", "withTopo"))) {
     //	tags and Tokens
     _tagRaw = ps.getUntrackedParameter<edm::InputTag>("tagRaw", edm::InputTag("rawDataCollector"));

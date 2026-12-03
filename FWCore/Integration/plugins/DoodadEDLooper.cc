@@ -13,7 +13,7 @@
 namespace edmtest {
   class DoodadEDLooper : public edm::ESProducerLooper {
   public:
-    DoodadEDLooper(edm::ParameterSet const& iPSet) : token_(esConsumes<edm::Transition::BeginRun>()) {}
+    DoodadEDLooper(edm::ParameterSet const& iPSet) : token_(esConsumes<edm::TransitionAction::BeginRun>()) {}
     ~DoodadEDLooper() override = default;
 
     void startingNewLoop(unsigned int) override {}

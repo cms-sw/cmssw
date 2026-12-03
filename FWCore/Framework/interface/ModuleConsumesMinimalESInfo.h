@@ -7,7 +7,7 @@
 // Minimal information about the consumes call for an EventSetup product
 // requested from an ED module
 
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/ESIndices.h"
 #include "FWCore/Framework/interface/EventSetupRecordKey.h"
 #include "FWCore/Framework/interface/DataKey.h"
@@ -15,7 +15,7 @@
 
 namespace edm {
   struct ModuleConsumesMinimalESInfo {
-    ModuleConsumesMinimalESInfo(Transition iTransition,
+    ModuleConsumesMinimalESInfo(TransitionAction iTransition,
                                 eventsetup::EventSetupRecordKey const& iRecord,
                                 eventsetup::DataKey const& iDataKey,
                                 std::string_view iComponentLabel,
@@ -32,7 +32,7 @@ namespace edm {
     ModuleConsumesMinimalESInfo(ModuleConsumesMinimalESInfo const&) = delete;
     ModuleConsumesMinimalESInfo& operator=(ModuleConsumesMinimalESInfo const&) = delete;
 
-    edm::Transition transition_;
+    edm::TransitionAction transition_;
     eventsetup::EventSetupRecordKey record_;
     eventsetup::DataKey dataKey_;
     std::string_view componentLabel_;

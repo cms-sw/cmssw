@@ -25,7 +25,7 @@ OccurrenceTraits:
 #include "FWCore/ServiceRegistry/interface/StreamContext.h"
 #include "FWCore/Utilities/interface/RunIndex.h"
 #include "FWCore/Utilities/interface/LuminosityBlockIndex.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <string>
 
@@ -47,7 +47,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InEvent;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kBegin;
     static bool constexpr isEvent_ = true;
-    static Transition constexpr transition_ = Transition::Event;
+    static TransitionAction constexpr transition_ = TransitionAction::Event;
 
     static void setStreamContext(StreamContext& streamContext, MyPrincipal const& principal) {
       streamContext.setTransition(StreamContext::Transition::kEvent);
@@ -82,7 +82,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InRun;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kBegin;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::BeginRun;
+    static TransitionAction constexpr transition_ = TransitionAction::BeginRun;
 
     static GlobalContext makeGlobalContext(MyPrincipal const& principal, ProcessContext const* processContext) {
       return GlobalContext(GlobalContext::Transition::kBeginRun,
@@ -115,7 +115,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InRun;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kBegin;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::BeginRun;
+    static TransitionAction constexpr transition_ = TransitionAction::BeginRun;
 
     static void setStreamContext(StreamContext& streamContext, MyPrincipal const& principal) {
       streamContext.setTransition(StreamContext::Transition::kBeginRun);
@@ -147,7 +147,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InRun;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kEnd;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::EndRun;
+    static TransitionAction constexpr transition_ = TransitionAction::EndRun;
 
     static void setStreamContext(StreamContext& streamContext, MyPrincipal const& principal) {
       streamContext.setTransition(StreamContext::Transition::kEndRun);
@@ -179,7 +179,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InRun;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kEnd;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::EndRun;
+    static TransitionAction constexpr transition_ = TransitionAction::EndRun;
 
     static GlobalContext makeGlobalContext(MyPrincipal const& principal, ProcessContext const* processContext) {
       return GlobalContext(GlobalContext::Transition::kEndRun,
@@ -212,7 +212,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InLumi;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kBegin;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::BeginLuminosityBlock;
+    static TransitionAction constexpr transition_ = TransitionAction::BeginLuminosityBlock;
 
     static GlobalContext makeGlobalContext(MyPrincipal const& principal, ProcessContext const* processContext) {
       return GlobalContext(GlobalContext::Transition::kBeginLuminosityBlock,
@@ -245,7 +245,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InLumi;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kBegin;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::BeginLuminosityBlock;
+    static TransitionAction constexpr transition_ = TransitionAction::BeginLuminosityBlock;
 
     static void setStreamContext(StreamContext& streamContext, MyPrincipal const& principal) {
       streamContext.setTransition(StreamContext::Transition::kBeginLuminosityBlock);
@@ -277,7 +277,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InLumi;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kEnd;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::EndLuminosityBlock;
+    static TransitionAction constexpr transition_ = TransitionAction::EndLuminosityBlock;
 
     static StreamContext const* context(StreamContext const* s, GlobalContext const*) { return s; }
 
@@ -311,7 +311,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InLumi;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kEnd;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::EndLuminosityBlock;
+    static TransitionAction constexpr transition_ = TransitionAction::EndLuminosityBlock;
 
     static GlobalContext makeGlobalContext(MyPrincipal const& principal, ProcessContext const* processContext) {
       return GlobalContext(GlobalContext::Transition::kEndLuminosityBlock,
@@ -344,7 +344,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InProcess;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kBegin;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::BeginProcessBlock;
+    static TransitionAction constexpr transition_ = TransitionAction::BeginProcessBlock;
 
     static GlobalContext makeGlobalContext(MyPrincipal const& principal, ProcessContext const* processContext) {
       return GlobalContext(GlobalContext::Transition::kBeginProcessBlock,
@@ -375,7 +375,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InProcess;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kBegin;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::AccessInputProcessBlock;
+    static TransitionAction constexpr transition_ = TransitionAction::AccessInputProcessBlock;
 
     static GlobalContext makeGlobalContext(MyPrincipal const& principal, ProcessContext const* processContext) {
       return GlobalContext(GlobalContext::Transition::kAccessInputProcessBlock,
@@ -406,7 +406,7 @@ namespace edm {
     static BranchType constexpr branchType_ = InProcess;
     static TransitionEdge constexpr transitionEdge_ = TransitionEdge::kEnd;
     static bool constexpr isEvent_ = false;
-    static Transition constexpr transition_ = Transition::EndProcessBlock;
+    static TransitionAction constexpr transition_ = TransitionAction::EndProcessBlock;
 
     static GlobalContext makeGlobalContext(MyPrincipal const& principal, ProcessContext const* processContext) {
       return GlobalContext(GlobalContext::Transition::kEndProcessBlock,

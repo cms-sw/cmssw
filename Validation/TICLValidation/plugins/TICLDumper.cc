@@ -948,7 +948,8 @@ TICLDumper::TICLDumper(const edm::ParameterSet& ps)
           consumes<reco::CaloClusterCollection>(ps.getParameter<edm::InputTag>("recoSuperClusters"))),
       recoSuperClusters_sourceTracksters_token(consumes<std::vector<ticl::Trackster>>(
           ps.getParameter<edm::InputTag>("recoSuperClusters_sourceTracksterCollection"))),
-      ticlGeomToken_(esConsumes<TICLGeomHost, CaloGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag("", ""))),
+      ticlGeomToken_(
+          esConsumes<TICLGeomHost, CaloGeometryRecord, edm::TransitionAction::BeginRun>(edm::ESInputTag("", ""))),
       simTracksters_SC_token_(
           consumes<std::vector<ticl::Trackster>>(ps.getParameter<edm::InputTag>("simtrackstersSC"))),
       simTICLCandidate_token_(
@@ -966,12 +967,12 @@ TICLDumper::TICLDumper(const edm::ParameterSet& ps)
           label_simhits, [this](const edm::InputTag& lab) { return consumes<std::vector<PCaloHit>>(lab); })},
       hitMapToken_(
           consumes<std::unordered_map<DetId, const unsigned int>>(ps.getParameter<edm::InputTag>("hitMapTag"))),
-      geometry_token_(esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginRun>()),
+      geometry_token_(esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginRun>()),
       detector_(ps.getParameter<std::string>("detector")),
       propName_(ps.getParameter<std::string>("propagator")),
-      bfield_token_(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>()),
-      propagator_token_(
-          esConsumes<Propagator, TrackingComponentsRecord, edm::Transition::BeginRun>(edm::ESInputTag("", propName_))),
+      bfield_token_(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>()),
+      propagator_token_(esConsumes<Propagator, TrackingComponentsRecord, edm::TransitionAction::BeginRun>(
+          edm::ESInputTag("", propName_))),
       saveLCs_(ps.getParameter<bool>("saveLCs")),
       saveSuperclustering_(ps.getParameter<bool>("saveSuperclustering")),
       //saveSuperclusteringDNNScore_(ps.getParameter<bool>("saveSuperclusteringDNNScore")),
@@ -991,8 +992,8 @@ TICLDumper::TICLDumper(const edm::ParameterSet& ps)
         ps.getParameter<edm::InputTag>("recoSuperClusters_sourceTracksterCollection"));
   }
   std::string detectorName_ = (detector_ == "HFNose") ? "HGCalHFNoseSensitive" : "HGCalEESensitive";
-  hdc_token_ =
-      esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag("", detectorName_));
+  hdc_token_ = esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+      edm::ESInputTag("", detectorName_));
 
   for (edm::ParameterSet const& tracksterPset : tracksters_parameterSets_) {
     tracksters_token_.push_back(

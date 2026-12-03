@@ -92,15 +92,15 @@ HGCalTrackCollectionProducer::HGCalTrackCollectionProducer(const edm::ParameterS
       DPtovPtCut_(iConfig.getParameter<std::vector<double>>("DPtOverPtCuts_byTrackAlgo")),
       NHitCut_(iConfig.getParameter<std::vector<unsigned>>("NHitCuts_byTrackAlgo")),
       useIterTracking_(iConfig.getParameter<bool>("useIterativeTracking")),
-      magneticFieldToken_(esConsumes<edm::Transition::BeginLuminosityBlock>()),
-      tkerGeomToken_(esConsumes<edm::Transition::BeginLuminosityBlock>()) {
+      magneticFieldToken_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>()),
+      tkerGeomToken_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>()) {
   LogDebug("HGCalTrackCollectionProducer")
       << " HGCalTrackCollectionProducer::HGCalTrackCollectionProducer " << std::endl;
 
   const edm::ParameterSet& geoconf = iConfig.getParameterSet("hgcalGeometryNames");
   hgc_names_[0] = geoconf.getParameter<std::string>("HGC_ECAL");
   for (unsigned i = 0; i < hgcGeometryTokens_.size(); i++) {
-    hgcGeometryTokens_[i] = esConsumes<edm::Transition::BeginLuminosityBlock>(edm::ESInputTag("", hgc_names_[i]));
+    hgcGeometryTokens_[i] = esConsumes<edm::TransitionAction::BeginLuminosityBlock>(edm::ESInputTag("", hgc_names_[i]));
   }
 
   produces<reco::PFRecTrackCollection>("TracksInHGCal");

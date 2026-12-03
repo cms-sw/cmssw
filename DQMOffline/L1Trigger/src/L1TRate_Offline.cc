@@ -16,9 +16,9 @@ using namespace std;
 
 //_____________________________________________________________________
 L1TRate_Offline::L1TRate_Offline(const ParameterSet& ps)
-    : m_menuToken(esConsumes<edm::Transition::BeginRun>()),
-      m_l1GtPfAlgoToken(esConsumes<edm::Transition::BeginRun>()),
-      m_helperTokens(L1TMenuHelper::consumes<edm::Transition::BeginRun>(consumesCollector())),
+    : m_menuToken(esConsumes<edm::TransitionAction::BeginRun>()),
+      m_l1GtPfAlgoToken(esConsumes<edm::TransitionAction::BeginRun>()),
+      m_helperTokens(L1TMenuHelper::consumes<edm::TransitionAction::BeginRun>(consumesCollector())),
       m_l1GtUtils(ps, consumesCollector(), false, *this) {
   m_maxNbins = 2500;  // Maximum LS for each run (for binning purposes)
   m_parameters = ps;

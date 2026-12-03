@@ -84,9 +84,9 @@ namespace trklet {
     if (labelOut != "ProducerIRin")
       edGetTokenTracksOut_ = consumes<tt::StreamsTrack>(edm::InputTag(labelOut, branchTracks));
     // book ES products
-    esGetTokenSetup_ = esConsumes<edm::Transition::BeginRun>();
-    esGetTokenChannelAssignment_ = esConsumes<edm::Transition::BeginRun>();
-    esGetTokenDemonstrator_ = esConsumes<edm::Transition::BeginRun>();
+    esGetTokenSetup_ = esConsumes<edm::TransitionAction::BeginRun>();
+    esGetTokenChannelAssignment_ = esConsumes<edm::TransitionAction::BeginRun>();
+    esGetTokenDemonstrator_ = esConsumes<edm::TransitionAction::BeginRun>();
     //
     TBin_ = labelIn == "l1tTTTracksFromTrackletEmulation";
     TBout_ = labelOut == "l1tTTTracksFromTrackletEmulation";

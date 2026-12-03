@@ -103,21 +103,21 @@ namespace edm {
 
     template <typename T>
     std::vector<edm::ProductResolverIndexAndSkipBit> const& ProducingModuleAdaptorBase<T>::itemsToGetFrom(
-        Transition iTransition) const {
+        TransitionAction iTransition) const {
       assert(not m_streamModules.empty());
       return m_streamModules[0]->itemsToGetFrom(iTransition);
     }
 
     template <typename T>
     std::vector<ESResolverIndex> const& ProducingModuleAdaptorBase<T>::esGetTokenIndicesVector(
-        edm::Transition iTrans) const {
+        edm::TransitionAction iTrans) const {
       assert(not m_streamModules.empty());
       return m_streamModules[0]->esGetTokenIndicesVector(iTrans);
     }
 
     template <typename T>
     std::vector<ESRecordIndex> const& ProducingModuleAdaptorBase<T>::esGetTokenRecordIndicesVector(
-        edm::Transition iTrans) const {
+        edm::TransitionAction iTrans) const {
       assert(not m_streamModules.empty());
       return m_streamModules[0]->esGetTokenRecordIndicesVector(iTrans);
     }

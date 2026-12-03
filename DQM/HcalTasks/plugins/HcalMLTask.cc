@@ -79,7 +79,7 @@ private:
 };
 
 HcalMLTask::HcalMLTask(edm::ParameterSet const& ps)
-    : DQTask(ps), hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()) {
+    : DQTask(ps), hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()) {
   onnx_model_path_HB = ps.getUntrackedParameter<std::string>(
       "onnx_model_path_HB",
       "DQM/HcalTasks/data/HB_2022/"

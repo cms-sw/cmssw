@@ -22,7 +22,7 @@ private:
 
 PTrackerAdditionalParametersPerDetDBBuilder::PTrackerAdditionalParametersPerDetDBBuilder(
     const edm::ParameterSet& iConfig)
-    : geomDetToken_(esConsumes<edm::Transition::BeginRun>()) {}
+    : geomDetToken_(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 void PTrackerAdditionalParametersPerDetDBBuilder::beginRun(const edm::Run&, edm::EventSetup const& es) {
   PTrackerAdditionalParametersPerDet ptitp;

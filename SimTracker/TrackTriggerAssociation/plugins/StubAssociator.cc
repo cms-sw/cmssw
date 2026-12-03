@@ -95,7 +95,7 @@ namespace tt {
     putTokenReconstructable_ = produces<StubAssociation>(iConfig.getParameter<std::string>("BranchReconstructable"));
     putTokenSelection_ = produces<StubAssociation>(iConfig.getParameter<std::string>("BranchSelection"));
     // book ES product
-    esGetTokenSetup_ = esConsumes<Setup, SetupRcd, edm::Transition::BeginRun>();
+    esGetTokenSetup_ = esConsumes<Setup, SetupRcd, edm::TransitionAction::BeginRun>();
   }
 
   void StubAssociator::beginRun(const edm::Run& iRun, const edm::EventSetup& iSetup) {

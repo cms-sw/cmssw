@@ -46,9 +46,9 @@ namespace dtCalibration {
 
     readLegacyVDriftDB = pset.getParameter<bool>("readLegacyVDriftDB");
     if (readLegacyVDriftDB) {
-      mTimeMapToken_ = cc.esConsumes<edm::Transition::BeginRun>();
+      mTimeMapToken_ = cc.esConsumes<edm::TransitionAction::BeginRun>();
     } else {
-      vDriftMapToken_ = cc.esConsumes<edm::Transition::BeginRun>();
+      vDriftMapToken_ = cc.esConsumes<edm::TransitionAction::BeginRun>();
     }
   }
 

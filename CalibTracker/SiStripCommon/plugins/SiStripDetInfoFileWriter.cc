@@ -55,7 +55,7 @@ SiStripDetInfoFileWriter::SiStripDetInfoFileWriter(const edm::ParameterSet& iCon
   edm::LogInfo("SiStripDetInfoFileWriter::SiStripDetInfoFileWriter");
 
   filePath_ = iConfig.getUntrackedParameter<std::string>("FilePath", std::string("SiStripDetInfo.dat"));
-  tkGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+  tkGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 SiStripDetInfoFileWriter::~SiStripDetInfoFileWriter() {

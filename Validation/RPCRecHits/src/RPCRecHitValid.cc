@@ -31,7 +31,7 @@ RPCRecHitValid::RPCRecHitValid(const edm::ParameterSet &pset) {
   subDir_ = pset.getParameter<std::string>("subDir");
 
   rpcGeomToken_ = esConsumes();
-  rpcGeomTokenInRun_ = esConsumes<edm::Transition::BeginRun>();
+  rpcGeomTokenInRun_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 void RPCRecHitValid::bookHistograms(DQMStore::IBooker &booker, edm::Run const &run, edm::EventSetup const &eventSetup) {

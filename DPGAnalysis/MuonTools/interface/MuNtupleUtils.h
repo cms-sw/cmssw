@@ -63,7 +63,7 @@ namespace nano_mu {
     edm::EDGetTokenT<T> m_token;
   };
 
-  template <class T, class R, edm::Transition TR = edm::Transition::Event>
+  template <class T, class R, edm::TransitionAction TR = edm::TransitionAction::Event>
   class ESTokenHandle {
   public:
     /// Constructor
@@ -118,7 +118,7 @@ namespace nano_mu {
     };
 
   private:
-    ESTokenHandle<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun> m_dtGeom;
+    ESTokenHandle<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun> m_dtGeom;
 
     std::array<double, 4> m_zcn;
     std::array<double, 4> m_zsl1;

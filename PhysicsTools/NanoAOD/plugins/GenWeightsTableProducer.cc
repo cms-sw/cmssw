@@ -276,7 +276,7 @@ public:
     produces<nanoaod::FlatTable>("LHEReweighting");
     produces<nanoaod::FlatTable>("LHENamed");
     produces<nanoaod::FlatTable>("PS");
-    produces<nanoaod::MergeableCounterTable, edm::Transition::EndRun>();
+    produces<nanoaod::MergeableCounterTable, edm::TransitionAction::EndRun>();
     if (namedWeightIDs_.size() != namedWeightLabels_.size()) {
       throw cms::Exception("Configuration", "Size mismatch between namedWeightIDs & namedWeightLabels");
     }

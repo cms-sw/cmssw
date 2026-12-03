@@ -48,7 +48,7 @@ BeamSpotDipServer::BeamSpotDipServer(const edm::ParameterSet& ps) {
   timeoutLS = ps.getUntrackedParameter<vector<int>>("timeoutLS");
 
   //
-  bsLegacyToken_ = esConsumes<edm::Transition::EndLuminosityBlock>();
+  bsLegacyToken_ = esConsumes<edm::TransitionAction::EndLuminosityBlock>();
 
   dcsRecordInputTag_ = ps.getUntrackedParameter<edm::InputTag>("dcsRecordInputTag");
   dcsRecordToken_ = consumes<DCSRecord>(dcsRecordInputTag_);

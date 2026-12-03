@@ -12,7 +12,7 @@
 
 GEMEfficiencyAnalyzer::GEMEfficiencyAnalyzer(const edm::ParameterSet& ps)
     : GEMDQMEfficiencySourceBase(ps),
-      kGEMGeometryTokenBeginRun_(esConsumes<edm::Transition::BeginRun>()),
+      kGEMGeometryTokenBeginRun_(esConsumes<edm::TransitionAction::BeginRun>()),
       kTransientTrackBuilderToken_(
           esConsumes<TransientTrackBuilder, TransientTrackRecord>(edm::ESInputTag("", "TransientTrackBuilder"))),
       kGEMRecHitCollectionToken_(consumes<GEMRecHitCollection>(ps.getUntrackedParameter<edm::InputTag>("recHitTag"))),

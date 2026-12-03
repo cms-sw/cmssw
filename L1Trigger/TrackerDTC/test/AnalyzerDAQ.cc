@@ -56,7 +56,7 @@ namespace trackerDTC {
     const auto& inputTag = iConfig.getParameter<edm::InputTag>("InputTagTTClusterDetSetVec");
     edGetToken_ = consumes<TTClusterDetSetVec>(inputTag);
     // book ES products
-    esGetTokenSetup_ = esConsumes<edm::Transition::BeginRun>();
+    esGetTokenSetup_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
 
   void AnalyzerDAQ::beginRun(const edm::Run& iEvent, const edm::EventSetup& iSetup) {

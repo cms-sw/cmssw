@@ -35,6 +35,8 @@
   </class>
   <class name="std::vector<FTLMergedCluster>"/>
   <class name="edmNew::DetSetVector<FTLMergedCluster>"/>
+  <class name="FTLMergedClusterRef"/>
+  <class name="std::vector<FTLMergedClusterRef>"/>
   <class name="edm::Wrapper<std::vector<FTLMergedCluster> >"/>
   <class name="edm::Wrapper<edmNew::DetSetVector<FTLMergedCluster> >"/>
   <class name="FTLMergedClusterCollection"/>

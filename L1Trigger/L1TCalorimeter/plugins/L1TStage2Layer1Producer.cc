@@ -119,7 +119,7 @@ L1TStage2Layer1Producer::L1TStage2Layer1Producer(const edm::ParameterSet& ps)
   } else {
     decoderToken_ = esConsumes<CaloTPGTranscoder, CaloTPGRecord>();
   }
-  paramsToken_ = esConsumes<CaloParams, L1TCaloParamsRcd, edm::Transition::BeginRun>();
+  paramsToken_ = esConsumes<CaloParams, L1TCaloParamsRcd, edm::TransitionAction::BeginRun>();
   // placeholder for the parameters
   params_ = new CaloParamsHelper;
 

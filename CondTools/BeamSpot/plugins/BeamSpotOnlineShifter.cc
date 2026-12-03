@@ -107,9 +107,9 @@ BeamSpotOnlineShifter::BeamSpotOnlineShifter(const edm::ParameterSet& iConfig)
     : theShift_(GlobalPoint()),
       fIsHLT_(iConfig.getParameter<bool>("isHLT")),
       fullPixel_(iConfig.getParameter<bool>("useFullPixel")),
-      trackerTopoTokenBR_(esConsumes<edm::Transition::BeginRun>()),
-      refAliTokenBR_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "reference"))),
-      tarAliTokenBR_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "target"))),
+      trackerTopoTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
+      refAliTokenBR_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "reference"))),
+      tarAliTokenBR_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "target"))),
       xShift_(iConfig.getParameter<double>("xShift")),
       yShift_(iConfig.getParameter<double>("yShift")),
       zShift_(iConfig.getParameter<double>("zShift")) {

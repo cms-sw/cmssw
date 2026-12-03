@@ -12,14 +12,14 @@
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "MagneticField/Records/interface/IdealMagneticFieldRecord.h"
 #include "MuonAnalysis/MuonAssociators/interface/PropagateToMuon.h"
 #include "MuonAnalysis/MuonAssociators/interface/trackStateEnums.h"
 #include "RecoMuon/Records/interface/MuonRecoGeometryRecord.h"
 #include "TrackingTools/Records/interface/TrackingComponentsRecord.h"
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 class PropagateToMuonSetupT {
 public:
   explicit PropagateToMuonSetupT(const edm::ParameterSet &iConfig, edm::ConsumesCollector);
@@ -66,7 +66,7 @@ private:
   const edm::ESGetToken<MuonDetLayerGeometry, MuonRecoGeometryRecord> muonGeometryToken_;
 };
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 PropagateToMuonSetupT<Tr>::PropagateToMuonSetupT(const edm::ParameterSet &iConfig, edm::ConsumesCollector iC)
     : useSimpleGeometry_(iConfig.getParameter<bool>("useSimpleGeometry")),
       useMB2_(iConfig.getParameter<bool>("useStation2")),
@@ -109,7 +109,7 @@ PropagateToMuonSetupT<Tr>::PropagateToMuonSetupT(const edm::ParameterSet &iConfi
   }
 }
 
-template <edm::Transition Tr>
+template <edm::TransitionAction Tr>
 PropagateToMuon PropagateToMuonSetupT<Tr>::init(const edm::EventSetup &iSetup) const {
   auto const magfield = iSetup.getHandle(magfieldToken_);
   auto const propagator = iSetup.getHandle(propagatorToken_);
@@ -131,6 +131,6 @@ PropagateToMuon PropagateToMuonSetupT<Tr>::init(const edm::EventSetup &iSetup) c
                          useMB2InOverlap_);
 }
 
-using PropagateToMuonSetup = PropagateToMuonSetupT<edm::Transition::Event>;
+using PropagateToMuonSetup = PropagateToMuonSetupT<edm::TransitionAction::Event>;
 
 #endif

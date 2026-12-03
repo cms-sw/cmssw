@@ -1,7 +1,8 @@
 #include "DQM/SiStripMonitorSummary/plugins/SiStripPlotGain.h"
 
 SiStripPlotGain::SiStripPlotGain(const edm::ParameterSet &iConfig)
-    : gainToken_{esConsumes<edm::Transition::BeginRun>()}, tTopoToken_{esConsumes<edm::Transition::BeginRun>()} {
+    : gainToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      tTopoToken_{esConsumes<edm::TransitionAction::BeginRun>()} {
   // now do what ever initialization is needed
   file = new TFile("correlTest.root", "RECREATE");
   tkmap = new TrackerMap();

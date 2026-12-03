@@ -337,7 +337,7 @@ namespace edm {
       ServiceToken const& token,
       ParentContext const& parentContext,
       EventTransitionInfo const& transitionInfo,
-      Transition iTransition) noexcept {
+      TransitionAction iTransition) noexcept {
     Principal const& principal = transitionInfo.principal();
 
     moduleCallingContext_.setContext(ModuleCallingContext::State::kPrefetching, parentContext, nullptr);
@@ -402,13 +402,12 @@ namespace edm {
         }
         auto* group = task.group();
         auto ownModuleTask = std::make_shared<DestroyTask>(moduleTask);
-        auto selectionTask =
-            make_waiting_task([ownModuleTask, parentContext, info = transitionInfo, token, group, this](
-                                  std::exception_ptr const*) mutable {
-              ServiceRegistry::Operate guard(token);
-              prefetchAsync(
-                  WaitingTaskHolder(*group, ownModuleTask->release()), token, parentContext, info, Transition::Event);
-            });
+        auto selectionTask = make_waiting_task([ownModuleTask, parentContext, info = transitionInfo, token, group, this](
+                                                   std::exception_ptr const*) mutable {
+          ServiceRegistry::Operate guard(token);
+          prefetchAsync(
+              WaitingTaskHolder(*group, ownModuleTask->release()), token, parentContext, info, TransitionAction::Event);
+        });
         prePrefetchSelectionAsync(*group, selectionTask, token, streamID, &transitionInfo.principal());
       } else {
         WaitingTask* moduleTask =
@@ -419,7 +418,8 @@ namespace edm {
                                           new HandleExternalWorkExceptionTask(this, group, moduleTask, parentContext));
           moduleTask = new AcquireTask(this, transitionInfo, token, parentContext, std::move(runTaskHolder));
         }
-        prefetchAsync(WaitingTaskHolder(*group, moduleTask), token, parentContext, transitionInfo, Transition::Event);
+        prefetchAsync(
+            WaitingTaskHolder(*group, moduleTask), token, parentContext, transitionInfo, TransitionAction::Event);
       }
     }
   }
@@ -482,7 +482,7 @@ namespace edm {
         this->waitingTasks_.doneWaiting(exceptionPtr);
       };
 
-      if (needsESPrefetching(Transition::Event)) {
+      if (needsESPrefetching(TransitionAction::Event)) {
         auto group = task.group();
         auto afterPrefetch =
             edm::make_waiting_task([toDo = std::move(toDo), group, this](std::exception_ptr const* iExcept) {
@@ -497,8 +497,10 @@ namespace edm {
               }
             });
         moduleCallingContext_.setContext(ModuleCallingContext::State::kPrefetching, parentContext, nullptr);
-        esPrefetchAsync(
-            WaitingTaskHolder(*group, afterPrefetch), transitionInfo.eventSetupImpl(), Transition::Event, serviceToken);
+        esPrefetchAsync(WaitingTaskHolder(*group, afterPrefetch),
+                        transitionInfo.eventSetupImpl(),
+                        TransitionAction::Event,
+                        serviceToken);
       } else {
         auto group = task.group();
         if (auto queue = this->serializeRunModule()) {
