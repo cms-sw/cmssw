@@ -15,6 +15,7 @@ namespace lstgeometry {
 
   constexpr float kB = 3.8;
   constexpr float kC = 0.00299792458;
+  constexpr float kSinAlphaMax = 0.95;
 
   constexpr unsigned int kBarrelLayers = 6;
   constexpr unsigned int kEndcapLayers = 5;

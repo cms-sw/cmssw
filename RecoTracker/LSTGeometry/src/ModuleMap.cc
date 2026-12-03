@@ -475,6 +475,8 @@ namespace lstgeometry {
     return list_of_detids_etaphi_layer_tar;
   }
 
+  float minPtAtRadius(float r) { return kC * kB * r / (2.f * kSinAlphaMax); }
+
   MatrixF4x3 boundsAfterCurved(Sensor const& ref_sensor,
                                std::array<float, kBarrelLayers> const& average_r_barrel,
                                std::array<float, kEndcapLayers> const& average_z_endcap,
@@ -488,13 +490,17 @@ namespace lstgeometry {
     auto ref_location = ref_sensor.extra->location;
     MatrixF4x3 next_layer_bound_points;
 
+    // ptCut helices may not reach the next barrel layer
+    float windowPt =
+        ref_location == Location::barrel ? std::max(ptCut, minPtAtRadius(average_r_barrel[ref_layer])) : ptCut;
+
     for (int i = 0; i < bounds.rows(); i++) {
       float bound_z_r = bounds(i, 0) / std::sqrt(bounds(i, 1) * bounds(i, 1) + bounds(i, 2) * bounds(i, 2));
       float bound_phi = std::atan2(bounds(i, 2), bounds(i, 1));
       float phi_diff = normalizePhi(bound_phi - refphi);
       int helixCharge = phi_diff > 0 ? -charge : charge;
       float vertexZ = bound_z_r < z_r ? 10.f : -10.f;
-      Helix helix(ptCut, 0, 0, vertexZ, bounds(i, 1), bounds(i, 2), bounds(i, 0), helixCharge);
+      Helix helix(windowPt, 0, 0, vertexZ, bounds(i, 1), bounds(i, 2), bounds(i, 0), helixCharge);
 
       std::tuple<float, float, float, float> next_point;
       if (ref_location == Location::barrel) {
@@ -616,12 +622,29 @@ namespace lstgeometry {
       auto straight_line_connections = getStraightLineConnections(s, ref_corners, binned_candidates);
       auto curved_line_connections =
           getCurvedLineConnections(s, binned_candidates, average_r_barrel, average_z_endcap, pt_cut);
+      // there, also cover intermediate pT with the window of half the curvature
+      if (s.extra->location == Location::barrel && pt_cut < minPtAtRadius(average_r_barrel[s.extra->layer])) {
+        auto half_curvature_connections =
+            getCurvedLineConnections(s, binned_candidates, average_r_barrel, average_z_endcap, 2.f * pt_cut);
+        curved_line_connections.insert(
+            curved_line_connections.end(), half_curvature_connections.begin(), half_curvature_connections.end());
+      }
       auto& connections = moduleMap[ref_detid];
       connections.reserve(straight_line_connections.size() + curved_line_connections.size());
       connections.insert(connections.end(), straight_line_connections.begin(), straight_line_connections.end());
       connections.insert(connections.end(), curved_line_connections.begin(), curved_line_connections.end());
       std::sort(connections.begin(), connections.end());
       connections.erase(std::unique(connections.begin(), connections.end()), connections.end());
+      // LSTCore keeps only the first max_connected_modules connections
+      auto cosineToReference = [&sensors, &s](unsigned int detid) {
+        auto const& target = sensors.at(detid);
+        float dot = s.centerX * target.centerX + s.centerY * target.centerY + s.centerZ * target.centerZ;
+        return dot / (std::hypot(s.centerX, s.centerY, s.centerZ) *
+                      std::hypot(target.centerX, target.centerY, target.centerZ));
+      };
+      std::stable_sort(connections.begin(), connections.end(), [&cosineToReference](unsigned int a, unsigned int b) {
+        return cosineToReference(a) > cosineToReference(b);
+      });
     }
 
     return moduleMap;
