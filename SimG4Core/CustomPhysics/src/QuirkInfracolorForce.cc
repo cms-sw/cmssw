@@ -62,10 +62,14 @@ void QuirkInfracolorForce::Restart(const G4LorentzVector& u) {
   const G4LorentzVector partnerU = m_reactionForce->m_lastU;
   const G4double ekin = m_kineticEnergy;
   const G4double partnerEkin = m_reactionForce->m_kineticEnergy;
+  const G4LorentzVector p = m_momentum;
+  const G4LorentzVector partnerP = m_reactionForce->m_momentum;
   Clear();
   m_reactionForce->Clear();
   m_kineticEnergy = ekin;
   m_reactionForce->m_kineticEnergy = partnerEkin;
+  m_momentum = p;
+  m_reactionForce->m_momentum = partnerP;
   m_reactionForce->m_initialized = true;
   m_reactionForce->m_initU = partnerU;
   m_reactionForce->m_lastU = partnerU;
@@ -90,6 +94,8 @@ void QuirkInfracolorForce::Clear() {
   m_firstString.set(0, 0, 0, 0);
   m_borrowedString.set(0, 0, 0, 0);
   m_kineticEnergy = -1.0;
+  m_momentum.set(0, 0, 0, 0);
+  m_pairEnded = false;
 }
 
 void QuirkInfracolorForce::PopTo(std::deque<QuirkStringVector>::const_iterator stringPtr, G4double fracLeft) {
@@ -175,4 +181,12 @@ G4ThreeVector QuirkInfracolorForce::GetMomentOfE() const {
     x += dx;
   }
   return Excm;
+}
+
+G4LorentzVector QuirkInfracolorForce::GetPairMomentum() const {
+  if (m_momentum.t() <= 0. || m_reactionForce->m_momentum.t() <= 0.) {
+    return G4LorentzVector(0, 0, 0, 0);
+  }
+  return m_stringForce * (GetSumStrings() + m_reactionForce->GetSumStrings()) + m_momentum +
+         m_reactionForce->m_momentum;
 }

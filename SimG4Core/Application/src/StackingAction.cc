@@ -291,6 +291,10 @@ G4ClassificationOfNewTrack StackingAction::ClassifyNewTrack(const G4Track* aTrac
           if (saveFirstSecondary && 0 == flag) {
             flag = isItFromPrimary(mother, flag);
           }
+          // products of a quirk pair annihilation: stored like the decay products of a primary
+          if (quirkTracking && 0 == flag && nullptr != creatorProc && creatorProc->GetProcessName() == "QuirkWatcher") {
+            flag = 1;
+          }
 
           // Russian roulette
           if (2112 == pdg || 22 == pdg) {
