@@ -141,6 +141,13 @@ else
     DEF_GEOM_D=$(echo "${DEFAULT_INPUT}" | sed -nE 's|.*_D([0-9]+)_.*|\1|p')
     DEF_REL=$(echo "${DEFAULT_INPUT}" | sed -nE 's|.*/CMSSW_([0-9]+)_([0-9]+)_0_pre([0-9]+)/.*|\1 \2 \3|p')
     if [ "${DEF_GEOM_D}" != "${GEOM_D}" ] || [ -z "${DEF_REL}" ] || ! release_not_newer ${DEF_REL}; then
+        echo "########################################################################################"
+        echo "### WARNING: the MET/MHT validation was NOT tested."
+        echo "### No input file is compatible with ${CMSSW_VERSION} and geometry ${GEOM} (D${GEOM_D}):"
+        echo "###   - none found in ${REDIRECTOR}${RELVAL_DIR} for the releases searched above, and"
+        echo "###   - the default input has geometry D${DEF_GEOM_D}, release '${DEF_REL}' (X Y W)."
+        echo "### Add PU RelVals with this geometry, or update DEFAULT_INPUT, to re-enable this test."
+        echo "########################################################################################"
         die "SKIPPING test, no input compatible with ${CMSSW_VERSION} and geometry ${GEOM}" 0
     fi
 fi
