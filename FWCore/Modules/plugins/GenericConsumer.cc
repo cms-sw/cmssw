@@ -56,7 +56,6 @@ namespace edm {
     std::vector<edm::ProductNamePattern> eventProducts_;
     std::vector<edm::ProductNamePattern> lumiProducts_;
     std::vector<edm::ProductNamePattern> runProducts_;
-    std::vector<edm::ProductNamePattern> processProducts_;
     std::string label_;
     bool verbose_;
   };
@@ -65,8 +64,6 @@ namespace edm {
       : eventProducts_(edm::productPatterns(config.getUntrackedParameter<std::vector<std::string>>("eventProducts"))),
         lumiProducts_(edm::productPatterns(config.getUntrackedParameter<std::vector<std::string>>("lumiProducts"))),
         runProducts_(edm::productPatterns(config.getUntrackedParameter<std::vector<std::string>>("runProducts"))),
-        processProducts_(
-            edm::productPatterns(config.getUntrackedParameter<std::vector<std::string>>("processProducts"))),
         label_(config.getParameter<std::string>("@module_label")),
         verbose_(config.getUntrackedParameter<bool>("verbose")) {
     callWhenNewProductsRegistered([this](edm::ProductDescription const& branch) {
@@ -122,19 +119,6 @@ namespace edm {
           break;
 
         case InProcess:
-          for (auto const& label : processProducts_)
-            if (label.match(branch)) {
-              this->consumes<edm::InProcess>(
-                  edm::TypeToGet{branch.unwrappedTypeID(), PRODUCT_TYPE},
-                  edm::InputTag{branch.moduleLabel(), branch.productInstanceName(), branch.processName()});
-              if (verbose_) {
-                edm::LogVerbatim("GenericConsumer")
-                    << label_ << " consumes Process product " << branch.friendlyClassName() << '_'
-                    << branch.moduleLabel() << '_' << branch.productInstanceName() << '_' << branch.processName()
-                    << '\n';
-              }
-              break;
-            }
           break;
 
         default:
@@ -173,8 +157,6 @@ To avoid the copy, the DeviceProduct branch can be specified explicitly with
         ->setComment("List of modules or branches whose lumi products this module will depend on.");
     desc.addUntracked<std::vector<std::string>>("runProducts", {})
         ->setComment("List of modules or branches whose run products this module will depend on.");
-    desc.addUntracked<std::vector<std::string>>("processProducts", {})
-        ->setComment("List of modules or branches whose process products this module will depend on.");
     desc.addUntracked<bool>("verbose", false)
         ->setComment("Print the actual branch names for which the dependency are declared.");
     descriptions.addWithDefaultLabel(desc);
