@@ -22,29 +22,36 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
   class EcalBCPZeroSuppressionThresholdsESProducer : public ESProducer {
   public:
-    EcalBCPZeroSuppressionThresholdsESProducer(edm::ParameterSet const& iConfig) : ESProducer(iConfig), zsThr(iConfig.getParameter<int>("zsThreshold")) {
+    EcalBCPZeroSuppressionThresholdsESProducer(edm::ParameterSet const& iConfig)
+        : ESProducer(iConfig),
+          zsThr(iConfig.getParameter<int>("zsThreshold")),
+          addPedestals(iConfig.getParameter<bool>("addPedestals")) {
       auto cc = setWhatProduced(this);
-      pedToken_ = cc.consumes();
+      if (addPedestals) {
+        pedToken_ = cc.consumes();
+      }
     }
 
     static void fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
       edm::ParameterSetDescription desc;
       desc.add<int>("zsThreshold", -9999);
+      desc.add<bool>("addPedestals", true);
       descriptions.addWithDefaultLabel(desc);
     }
 
     std::optional<EcalBCPZeroSuppressionThresholdsHost> produce(EcalBCPZeroSuppressionThresholdsRcd const& iRecord) {
-      auto const& pedData = iRecord.get(pedToken_);
-
-      // barrel conditions
-      auto const& pedsEB = pedData.barrelItems();
-      auto const barrelSize = pedsEB.size();
+      auto const& pedData = addPedestals ? iRecord.get(pedToken_) : EcalLiteDTUPedestalsMap();
+      auto const& pedsEB = addPedestals ? pedData.barrelItems() : EcalLiteDTUPedestalsMap::Items();
+      auto const barrelSize = addPedestals ? pedsEB.size() : ecalPh2::kEBChannels;
 
       EcalBCPZeroSuppressionThresholdsHost product(cms::alpakatools::host(), barrelSize);
       auto view = product.view();
 
       for (unsigned int i = 0; i < barrelSize; ++i) {
-        view[i].zsthr_g10() = static_cast<int>(pedsEB[i].mean(ecalPh2::gainId10)) + zsThr;
+        view[i].zsthr() = zsThr;
+        if (addPedestals) {
+          view[i].zsthr() += static_cast<int>(pedsEB[i].mean(ecalPh2::gainId10));
+        }
       }  // end Barrel loop
 
       return product;
@@ -52,6 +59,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
   private:
     int const zsThr;
+    bool const addPedestals;
     edm::ESGetToken<EcalLiteDTUPedestalsMap, EcalLiteDTUPedestalsRcd> pedToken_;
   };
 

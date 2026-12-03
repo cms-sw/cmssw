@@ -15,9 +15,11 @@
 #include "CondFormats/DataRecord/interface/EcalBCPZeroSuppressionThresholdsRcd.h"
 #include "CondFormats/EcalObjects/interface/alpaka/EcalBCPZeroSuppressionThresholdsDevice.h"
 
+#include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/EcalDigi/interface/EcalDataFrame_Ph2.h"
 #include "DataFormats/EcalDigi/interface/EcalConstants.h"
 #include "DataFormats/EcalDigi/interface/alpaka/EcalDigiPhase2DeviceCollection.h"
+#include "DataFormats/EcalDigi/interface/alpaka/EcalEBPhase2TrigPrimDigiDeviceCollection.h"
 #include "DataFormats/Portable/interface/PortableObject.h"
 
 #include "EcalPhase2ZeroSuppressionAlgo.h"
@@ -32,10 +34,14 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     void produce(edm::StreamID sid, device::Event &, device::EventSetup const &) const override;
 
   private:
+    bool const useTPs_;
+
     using Product = EcalDigiPhase2DeviceCollection;
-    const device::EDGetToken<Product> inDigisToken_;
-    const device::EDPutToken<Product> outDigisToken_;
-    const device::EDPutToken<Product> suppressedDigisToken_;
+    using TPProduct = EcalEBPhase2TrigPrimDigiDeviceCollection;
+    device::EDGetToken<Product> const inDigisToken_;
+    device::EDGetToken<TPProduct> const inTPDigisToken_;
+    device::EDPutToken<Product> const outDigisToken_;
+    device::EDPutToken<Product> const suppressedDigisToken_;
 
     // conditions tokens
     const device::ESGetToken<EcalBCPZeroSuppressionThresholdsDevice, EcalBCPZeroSuppressionThresholdsRcd> zsThrToken_;
@@ -44,14 +50,19 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
   // constructor with initialisation of elements
   EcalPhase2ZeroSuppressionProducer::EcalPhase2ZeroSuppressionProducer(const edm::ParameterSet &ps)
       : EDProducer(ps),
+        useTPs_(ps.getParameter<bool>("useTPs")),
         inDigisToken_{consumes(ps.getParameter<edm::InputTag>("digis"))},
+        inTPDigisToken_{useTPs_ ? consumes(ps.getParameter<edm::InputTag>("tpDigis"))
+                                : device::EDGetToken<TPProduct>{}},
         outDigisToken_{produces(ps.getParameter<std::string>("outDigisLabel"))},
         suppressedDigisToken_{produces(ps.getParameter<std::string>("suppressedDigisLabel"))},
         zsThrToken_{esConsumes()} {}
 
   void EcalPhase2ZeroSuppressionProducer::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {
     edm::ParameterSetDescription desc;
+    desc.add<bool>("useTPs", false);
     desc.add<edm::InputTag>("digis", edm::InputTag("ecalPhase2DigiToPortableProducer", "ebDigis"));
+    desc.add<edm::InputTag>("tpDigis", edm::InputTag("ecalPhase2TrigPrimToPortableProducer", ""));
     desc.add<std::string>("outDigisLabel", "ebDigis");
     desc.add<std::string>("suppressedDigisLabel", "suppressedEbDigis");
     descriptions.addWithDefaultLabel(desc);
@@ -64,6 +75,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
     //get the device collection of digis
     auto const &inDigis = event.get(inDigisToken_);
+    edm::Handle<TPProduct> inTPDigisHandle;
+    if (useTPs_) {
+      inTPDigisHandle = event.getHandle(inTPDigisToken_);
+    }
 
     //get size of digis
     const uint32_t size = inDigis->metadata().size();
@@ -84,7 +99,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       auto const &zsThrDev = setup.getData(zsThrToken_);
 
       //launch the asynchronous work
-      ecal::zeroSuppressor(inDigis, outDigis, suppressedDigis, zsThrDev, queue);
+      ecal::zeroSuppressor(inDigis, inTPDigisHandle, outDigis, suppressedDigis, zsThrDev, useTPs_, queue);
     }
     //put the output collection into the event
     event.emplace(outDigisToken_, std::move(outDigis));

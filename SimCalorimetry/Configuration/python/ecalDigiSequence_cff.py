@@ -28,19 +28,28 @@ from Configuration.StandardSequences.Accelerators_cff import *
 
 # ECAL Lite-DTU portable pedestals producer ES module
 from SimCalorimetry.EcalZeroSuppressionProducers.ecalBCPZeroSuppressionThresholdsESProducer_cfi import ecalBCPZeroSuppressionThresholdsESProducer as _ecalBCPZeroSuppressionThresholdsESProducer
-ecalZSThresholdsESProducerPortable = _ecalBCPZeroSuppressionThresholdsESProducer.clone()
+ecalZSThresholdsESProducerPortable = _ecalBCPZeroSuppressionThresholdsESProducer.clone(
+    zsThreshold=1,
+    addPedestals = False
+)
 # Always enclose in a Task to prevent the construction of the
 # ESProducer in the default configuration
 ecalZSThresholdsPortable = cms.Task(ecalZSThresholdsESProducerPortable)
 
-# ECAL Phase 2 Digis Producer running on the accelerator
+# ECAL Phase 2 digis producer running on the accelerator
 from RecoLocalCalo.EcalRecProducers.ecalPhase2DigiToPortableProducer_cfi import ecalPhase2DigiToPortableProducer as _ecalPhase2DigiToPortableProducer
 simEcalUnsuppressedDigisSoA = _ecalPhase2DigiToPortableProducer.clone()
+
+# ECAL Phase 2 TP digis producer running on the accelerator
+from SimCalorimetry.EcalZeroSuppressionProducers.ecalPhase2TrigPrimToPortableProducer_cfi import ecalPhase2TrigPrimToPortableProducer as _ecalPhase2TrigPrimToPortableProducer
+simEcalTPDigisSoA = _ecalPhase2TrigPrimToPortableProducer.clone()
 
 # ECAL Phase 2 ZS module
 from SimCalorimetry.EcalZeroSuppressionProducers.ecalPhase2ZeroSuppressionProducer_cfi import ecalPhase2ZeroSuppressionProducer as _ecalPhase2ZeroSuppressionProducer
 simEcalDigisSoA = _ecalPhase2ZeroSuppressionProducer.clone(
-    digis = 'simEcalUnsuppressedDigisSoA:ebDigis'
+    digis = 'simEcalUnsuppressedDigisSoA:ebDigis',
+    tpDigis = 'simEcalTPDigisSoA',
+    useTPs = True
 )
 
 # ECAL Phase 2 SoA digis to digis conversion module
@@ -56,8 +65,10 @@ simEcalDigisSuppressed = _ecalDigisPhase2FromPortableProducer.clone(
 ecalPhase2ZeroSuppressionTask = cms.Task(
     # conditions
     ecalZSThresholdsPortable,
-    # convert phase2 digis to Portable Collection
+    # convert Phase 2 digis to Portable Collection
     simEcalUnsuppressedDigisSoA,
+    # convert Phase 2 TP digis to Portable Collection
+    simEcalTPDigisSoA,
     # run the zero suppression
     simEcalDigisSoA,
     # Convert the zero suppressed SoA digis to Phase 2 digis
