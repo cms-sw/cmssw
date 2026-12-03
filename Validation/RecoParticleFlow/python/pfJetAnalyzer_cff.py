@@ -79,9 +79,7 @@ def createRecoJetPlots(ptbins, etabins):
 #
 # Jet analyzers and post-processors
 #
-# Each flavour has its own jet collections: RECO/AOD (reco::PFJet, uncorrected) and miniAOD (pat::Jet, with JEC).
-# The gen-jet spectra of the miniAOD flavour are stored under ParticleFlow/MiniAOD/.
-# The jet-response folders are named after the reco jet collection.
+# RECO jets are uncorrected, miniAOD jets carry JEC; miniAOD gen-jet spectra go under ParticleFlow/MiniAOD/.
 
 genjetDirMiniAOD = 'ParticleFlow/MiniAOD/GenJets/'
 
@@ -91,7 +89,6 @@ def createJetAnalyzer(recoJets, genJets, genjetDir, hasJEC, genJetsOn=True):
         recoJetCollection = cms.InputTag(recoJets),
         genJetCollection = cms.InputTag(genJets),
         genjetDir = cms.string(genjetDir),
-        # whether the reco jets carry jet energy corrections (JEC plots are only booked if so)
         hasJEC = cms.bool(hasJEC),
         jetDeltaR = cms.double(0.2),
         # turn gen jets on or off

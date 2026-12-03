@@ -1,4 +1,5 @@
 #include "DQMOffline/ParticleFlow/plugins/PFAnalyzer.h"
+#include "FWCore/Utilities/interface/Exception.h"
 #include <iostream>
 
 PFAnalyzer::PFAnalyzer(const edm::ParameterSet& pSet) {
@@ -14,7 +15,7 @@ PFAnalyzer::PFAnalyzer(const edm::ParameterSet& pSet) {
   triggerResultsToken_ = consumes<edm::TriggerResults>(edm::InputTag(theTriggerResultsLabel_));
   m_triggerOptions = pSet.getParameter<vstring>("TriggerNames");
 
-  // no external puppi value map when the label is empty (e.g. miniAOD, where the weights are stored in the candidates)
+  // miniAOD has no external puppi value map
   const auto puppiWeightTag = pSet.getParameter<edm::InputTag>("puppiWeight");
   if (!puppiWeightTag.label().empty())
     puppiWeightToken_ = consumes<edm::ValueMap<float>>(puppiWeightTag);
@@ -269,6 +270,12 @@ void PFAnalyzer::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun
   // the keys in m_funcMap), the second being the number of bins,
   // and the last two being the min and max value for the histogram respectively.
   for (unsigned int i = 0; i < m_fullCutList2D.size(); i++) {
+    // the lists hold bin edges: n edges define n - 1 bins
+    const auto& xEdges = m_binList2D[i][0];
+    const auto& yEdges = m_binList2D[i][1];
+    if (xEdges.size() < 2 || yEdges.size() < 2)
+      throw cms::Exception("PFAnalyzer") << "The 2D histogram " << m_fullCutList2D[i][0] << " vs "
+                                         << m_fullCutList2D[i][1] << " needs at least two bin edges per axis";
     // Loop over all of the different types of PF candidates
     for (unsigned int m = 0; m < m_pfNames.size(); m++) {
       // For each observable, we make a couple histograms based on a few generic categorizations.
@@ -279,12 +286,12 @@ void PFAnalyzer::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun
       MonitorElement* mHist =
           ibooker.book2D(histName,
                          Form(";%s;%s", m_fullCutList2D[i][0].c_str(), m_fullCutList2D[i][1].c_str()),
-                         m_binList2D[i][0].size(),
-                         m_binList2D[i][0][0],
-                         m_binList2D[i][0][m_binList2D[i][0].size() - 1],
-                         m_binList2D[i][1].size(),
-                         m_binList2D[i][1][0],
-                         m_binList2D[i][1][m_binList2D[i][0].size() - 1]);
+                         xEdges.size() - 1,
+                         xEdges.front(),
+                         xEdges.back(),
+                         yEdges.size() - 1,
+                         yEdges.front(),
+                         yEdges.back());
       map_of_MEs.insert(std::pair<std::string, MonitorElement*>(mDir + "/Hists2D/" + histName, mHist));
     }
   }

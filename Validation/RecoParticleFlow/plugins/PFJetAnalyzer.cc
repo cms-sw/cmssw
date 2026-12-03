@@ -129,7 +129,7 @@ private:
   std::string jetCollectionName;
   std::string genJetDir;
 
-  // Whether the reco jets carry jet energy corrections (pat::Jet). If not, the JEC plots are not booked
+  // JEC plots are only booked if the jets carry corrections (pat::Jet)
   bool hasJEC;
 
   edm::InputTag recoJetsLabel;
@@ -138,8 +138,6 @@ private:
   edm::EDGetTokenT<edm::View<reco::Jet>> genJetsToken;
   edm::EDGetTokenT<reco::CandViewMatchMap> srcRefToJetMap;
 
-  // The reco jets can be reco::Jet (RECO/AOD) or pat::Jet (miniAOD): the pat-only
-  // information (jet energy corrections) is accessed through a dynamic_cast
   void fillJetResponse(edm::View<reco::Jet>& recoJetCollection, edm::View<reco::Jet>& genJetCollection);
   void prepareJetResponsePlots(const std::vector<edm::ParameterSet>& genjet_plots_pset);
   void prepareGenJetPlots(const std::vector<edm::ParameterSet>& genjet_plots_pset);
@@ -425,8 +423,7 @@ void PFJetAnalyzer::fillJetResponse(edm::View<reco::Jet>& recoJetCollection, edm
       const auto& recoJet = recoJetCollection[iMatch];
       auto pt_reco = recoJet.pt();
 
-      // Only pat::Jets carry the jet energy corrections. Other jets (e.g. reco::PFJet) are
-      // uncorrected, so they only populate the noJEC plots.
+      // only pat::Jet carries the JEC; other jets only fill the noJEC plots
       const auto* patJet = dynamic_cast<const pat::Jet*>(&recoJet);
       const auto response = pt_reco / pt_gen;
       const auto response_raw = patJet ? pt_reco * patJet->jecFactor("Uncorrected") / pt_gen : response;
@@ -475,7 +472,6 @@ void PFJetAnalyzer::bookHistograms(DQMStore::IBooker& booker, edm::Run const&, e
     for (auto& plot : genJetPlots_unmatched) {
       plot.book(booker);
     }
-    // the reco jet spectra are stored with the corrected jets, when available
     booker.setCurrentFolder(hasJEC ? jecDir : noJecDir);
     for (auto& plot : recoJetPlots) {
       plot.book(booker);

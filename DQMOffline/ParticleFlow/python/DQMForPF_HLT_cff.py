@@ -15,22 +15,15 @@ import FWCore.ParameterSet.Config as cms
 # Validation/RecoJets already provides hltJetValidation for
 # hltAK4PFPuppiJets / hltAK4PFJets / hltAK4PFCHSJets.
 #
-# The offset plots are booked one per (candidate type, mu) and (type, npv), and
-# the analyzer continues without filling if the event's mu or npv has no
-# corresponding plot.  The defaults stop at 100, so at 200 PU EVERY event falls
-# outside and all offset plots come out empty -- measured: mu = 200 against an
-# axis ending at 100.  Rebuild the VPSet over Phase-2 ranges.
+# The offset plots are booked per (candidate type, mu) and (type, npv); events whose mu or npv
+# has no plot are not filled. The defaults stop at 100, so Phase-2 PU200 needs its own ranges.
 from DQMOffline.ParticleFlow.offsetAnalyzerDQM_cff import offsetAnalyzerDQM, offsetDQMPostProcessor, plotPSet, createTH1DVPSet
 import Validation.RecoParticleFlow.defaults_cfi as default
 
-# Offset profiles are only booked for the (mu, npv) values a sample can have, since
-# the post-processor reads just the profile at the run's mean mu and mean npv:
-#   Run 3             mu up to ~70,      npv up to ~60
-#   Phase-2 PU140/150 mu 140-150,        npv ~50   (scaled from the PU200 measurement)
-#   Phase-2 PU200     mu = 200 exactly,  npv 44-83 measured on 100 events (mean 67)
-# Events or runs outside these values fill nothing / skip the harvesting step, with a warning.
+# Only the post-processor's (mean mu, mean npv) profile is used, so book just the values of
+# Run 3 (mu < 80), Phase-2 PU140/150 (130-159) and PU200 (mu = 200, npv 44-83 measured).
 MU_RANGES_PHASE2 = [range(0, 80), range(130, 160), range(190, 220)]
-MU_HIGH_PHASE2 = 220      # exclusive upper edge: mu axis and clamping value
+MU_HIGH_PHASE2 = 220
 NPV_HIGH_PHASE2 = 100
 
 def createOffsetVPSetPhase2():
@@ -65,9 +58,7 @@ offsetAnalyzerDQMHLT = offsetAnalyzerDQM.clone(
 # ---------------------------------------------------------------------------
 # DQMOffline/ParticleFlow PFAnalyzer, HLT instance.
 #
-# This one needs no code change at all: the plugin reads its inputs polymorphically
-# (edm::View), so it handles reco::PFCandidate / reco::PFJet / reco::Vertex directly,
-# which is exactly what HLT produces, as well as the miniAOD types.
+# The plugin reads its inputs through edm::View, so it needs no change for the HLT types.
 #
 # The cut list uses the fine |eta| binning around the HGCAL edge (2.6, 2.7, 2.8,
 # 2.9, 3.0) that the package's own config carries commented out -- that is the

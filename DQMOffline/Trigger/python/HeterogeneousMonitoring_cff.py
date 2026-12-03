@@ -23,9 +23,8 @@ hltPfHcalGPUComparisonTask = pfHcalGPUComparisonTask.clone(
     pfClusterToken_target = cms.untracked.InputTag('hltParticleFlowClusterHCAL'),
 )
 
-# TODO: hltParticleFlowClusterHCALSerialSync is not (yet) available in the Phase-2 menu,
-# so the reference below is the same collection as the target (no meaningful GPU-vs-CPU comparison).
-# Use the SerialSync collection once it is defined for Phase-2.
+# TODO: use hltParticleFlowClusterHCALSerialSync as reference once defined for Phase-2
+# (until then the reference and the target are the same collection).
 from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
 phase2_common.toModify(hltPfHcalGPUComparisonTask,
     pfClusterToken_ref = cms.untracked.InputTag('hltParticleFlowClusterHCAL'),

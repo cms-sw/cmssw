@@ -227,8 +227,6 @@ void OffsetAnalyzerDQM::analyze(const edm::Event& iEvent, const edm::EventSetup&
     std::string pftype = pdgIt->second;
     if (pftype == "chm" && !isAttachedToPV())
       pftype = "chu";  // unmatched charged hadron
-    // Look the type up instead of using operator[], which would insert an empty vector
-    // (and then be indexed out of bounds) for a type missing from the 'pftypes' parameter.
     const auto typeIt = m_pftype_pfEt.find(pftype);
     if (typeIt == m_pftype_pfEt.end())
       return;
@@ -275,8 +273,7 @@ void OffsetAnalyzerDQM::analyze(const edm::Event& iEvent, const edm::EventSetup&
     });
   }
 
-  // Fill the offset profile 'name' (if it was booked) with the per-eta-bin energy; an out-of-range
-  // npv or mu simply has no profile, which must not prevent the other profiles from being filled.
+  // profiles only exist for some mu / npv values: skip the missing ones
   auto fillOffset = [&](const std::string& name, const std::vector<double>& pfEt) {
     const auto plotIt = offsetPlots.find(name);
     if (plotIt == offsetPlots.end())
