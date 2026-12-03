@@ -37,6 +37,14 @@ if [[ "${CMSSW_VERSION}" =~ ^CMSSW_([0-9]+)_([0-9]+)_ ]]; then
     fi
 fi
 
+# Succeeds if CMSSW_X_Y_0_preW (arguments X Y W) is not newer than the running release (see CUR_X, CUR_Y, CUR_W)
+function release_not_newer {
+    local x=$1 y=$2 w=$3
+    [ -n "${CUR_X}" ] && [ "${x}" -eq "${CUR_X}" ] || return 1
+    [ "${y}" -lt "${CUR_Y}" ] && return 0
+    [ "${y}" -eq "${CUR_Y}" ] && { [ -z "${CUR_W}" ] || [ "${w}" -le "${CUR_W}" ]; }
+}
+
 # Looks for the first file of the pileup GEN-SIM-DIGI-RAW sample in the pre-releases CMSSW_X_Y_0_preW of ${RELVAL_DIR}
 # (Z is fixed to 0) that are not newer than the running release. It starts at X_Y of the running release, with W going
 # from min(highest W available, CUR_W) down to 0 (from the highest W available if CUR_W is empty). If none of them has
@@ -129,6 +137,12 @@ else
     echo "No input file found, using the default."
     INPUT="${DEFAULT_INPUT}"
     INPUT_KIND="the default"
+    # the default must have the geometry of the workflow and not be produced by a newer release than the running one
+    DEF_GEOM_D=$(echo "${DEFAULT_INPUT}" | sed -nE 's|.*_D([0-9]+)_.*|\1|p')
+    DEF_REL=$(echo "${DEFAULT_INPUT}" | sed -nE 's|.*/CMSSW_([0-9]+)_([0-9]+)_0_pre([0-9]+)/.*|\1 \2 \3|p')
+    if [ "${DEF_GEOM_D}" != "${GEOM_D}" ] || [ -z "${DEF_REL}" ] || ! release_not_newer ${DEF_REL}; then
+        die "SKIPPING test, no input compatible with ${CMSSW_VERSION} and geometry ${GEOM}" 0
+    fi
 fi
 echo "Input file used (${INPUT_KIND}): ${REDIRECTOR}${INPUT}"
 
