@@ -41,7 +41,7 @@ fi
 # (Z is fixed to 0) that are not newer than the running release. It starts at X_Y of the running release, with W going
 # from min(highest W available, CUR_W) down to 0 (from the highest W available if CUR_W is empty). If none of them has
 # the sample, Y is decreased by one (down to 0), with W going again from its highest value down to 0. Within a release,
-# the folder PU_200X_mcRun4* with the largest geometry number (_D<number>_) is used.
+# the first folder PU_200X_mcRun4* with the geometry number (_D<number>_) of the workflow, GEOM_D, is used.
 # On success, sets INPUT; otherwise uses the default input. Every directory that is tried is printed, with its outcome.
 function find_input {
     local releases x y w i dir pudir sub file
@@ -69,10 +69,9 @@ function find_input {
         fi
         for ((i=w; i>=0; i--)); do
             dir="${RELVAL_DIR}/CMSSW_${x}_${y}_0_pre${i}/${SAMPLE}/GEN-SIM-DIGI-RAW"
-            pudir=$(xrdfs ${REDIRECTOR} ls ${dir} 2>/dev/null | grep -E '/PU_200X_mcRun4[^/]*$' \
-                        | sed -nE 's|.*_D([0-9]+)_.*|\1 &|p' | sort -n | tail -n 1 | cut -d' ' -f2)
+            pudir=$(xrdfs ${REDIRECTOR} ls ${dir} 2>/dev/null | grep -E "/PU_200X_mcRun4[^/]*_D${GEOM_D}_" | head -n 1)
             if [ -z "${pudir}" ]; then
-                echo "  tried ${dir}: no PU_200X_mcRun4* folder"
+                echo "  tried ${dir}: no PU_200X_mcRun4* folder with geometry D${GEOM_D}"
                 continue
             fi
             for sub in $(xrdfs ${REDIRECTOR} ls ${pudir} 2>/dev/null | sort); do
@@ -90,28 +89,10 @@ function find_input {
     return 1
 }
 
-INPUT=""
-echo "Looking for the latest input file of ${SAMPLE}."
-if find_input; then
-    INPUT_KIND="found automatically, NOT the default"
-else
-    echo "No input file found, using the default."
-    INPUT="${DEFAULT_INPUT}"
-    INPUT_KIND="the default"
-fi
-echo "Input file used (${INPUT_KIND}): ${REDIRECTOR}${INPUT}"
-
-xrdfs ${REDIRECTOR} locate ${INPUT} > /dev/null 2>&1
-STATUS=$?
-if [ ${STATUS} -ne 0 ]; then
-    die "SKIPPING test, input ${INPUT} not reachable through ${REDIRECTOR}" 0
-fi
-
 WORKDIR=$(mktemp -d "${LOCAL_TEST_DIR}/metvalidation.XXXXXX") || die "cannot create work directory" 1
 # the work directory (with the logs of each step) is only removed if the test succeeds
 trap 'rc=$?; if [ ${rc} -eq 0 ]; then rm -rf "${WORKDIR}"; else echo "Test failed, keeping ${WORKDIR}"; fi' EXIT
 cd "${WORKDIR}" || die "cannot enter ${WORKDIR}" 1
-printf "Using workflow ${WORKFLOW}, input ${INPUT}.\nRunning in ${WORKDIR}.\n"
 
 # ---------------------------------------------------------------------------------------------------------
 # Parse the cmsDriver.py commands of the workflow
@@ -136,6 +117,28 @@ RECOSEQ=$(echo "${RECOSEQ}" | sed -E 's/VALIDATION:[^,]*/VALIDATION:METValidatio
 for v in GEOM ERA CONDS AGING RECOSEQ HARVSEQ; do
     [ -n "${!v}" ] || die "could not parse ${v} from workflow ${WORKFLOW}" 1
 done
+
+GEOM_D=$(echo "${GEOM}" | sed -nE 's/.*D([0-9]+)$/\1/p')
+[ -n "${GEOM_D}" ] || die "could not parse the geometry number from ${GEOM}" 1
+
+INPUT=""
+echo "Looking for the latest input file of ${SAMPLE}."
+if find_input; then
+    INPUT_KIND="found automatically, NOT the default"
+else
+    echo "No input file found, using the default."
+    INPUT="${DEFAULT_INPUT}"
+    INPUT_KIND="the default"
+fi
+echo "Input file used (${INPUT_KIND}): ${REDIRECTOR}${INPUT}"
+
+xrdfs ${REDIRECTOR} locate ${INPUT} > /dev/null 2>&1
+STATUS=$?
+if [ ${STATUS} -ne 0 ]; then
+    die "SKIPPING test, input ${INPUT} not reachable through ${REDIRECTOR}" 0
+fi
+
+printf "Using workflow ${WORKFLOW}, input ${INPUT}.\nRunning in ${WORKDIR}.\n"
 
 # MHT cut scan (see addMHTScanHLT/addMHTScanOffline), with the per-pdgId folders of W' -> l nu
 # The scan also supports different kinematic cuts, but those are not run here to reduce test duration
