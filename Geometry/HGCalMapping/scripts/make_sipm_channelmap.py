@@ -4,6 +4,7 @@ def get_sequence_for_channel(channel : int, isHD : bool) -> int:
   Determine the sequence number for a given channel on a tileboard,
   depending on whether it is a low-density (LD) or high-density (HD) tileboard.
   For 36 channels per ROC and halfROC, the returned sequence number will range from 0 to 35.
+  When writing the information at the end, there is a calibration channel added at 18, so the sequence ranges from 0 to 36.
 
   Parameters:
   - channel (int): The channel number.
@@ -34,6 +35,7 @@ def get_sequence_for_channel(channel : int, isHD : bool) -> int:
         seq = channel_
       elif channel_ < 72:
         seq = channel_ - 36
+
   return seq
 
 def get_global_ring_number(local_ring : int, ring_max : int) -> int:
@@ -45,7 +47,7 @@ def get_global_ring_number(local_ring : int, ring_max : int) -> int:
   - ring_max (int): The maximum ring number in the module.
 
   Returns:
-  - ring (int): The global ring number, calculated as the inverted index from ring_max.  
+  - ring (int): The global ring number, calculated as the inverted index from ring_max.
   """
   ring = ring_max - local_ring
   return ring
@@ -64,7 +66,7 @@ def get_iphi_number(base_iphi : int, sector : int, isHD : bool) -> int:
   - iphi (int): The global iphi index.
   """
   niPhis = 8 if not isHD else 12
-  iphi = base_iphi + (8 * (sector - 1))
+  iphi = base_iphi + (niPhis * (sector - 1))
   return iphi
 
 def get_ring_max_and_n_rings(mod_n_rings : int, mod_ring_max : int, localROC : int, localHalfROC : int, hd_tiles : bool) -> tuple[int, int]:
@@ -86,7 +88,20 @@ def get_ring_max_and_n_rings(mod_n_rings : int, mod_ring_max : int, localROC : i
   n_rings_roc1_halfroc0 = 4 if not hd_tiles else 3
   n_rings_roc1_halfroc1 = 8 if not hd_tiles else 6
   n_rings_roc2_halfroc0 = 12 if not hd_tiles else 9
-  
+
+  if hd_tiles:
+    n_halfrocs = (mod_n_rings + 2) // 3
+    halfroc = 2 * (localROC - 1) + localHalfROC
+
+    rings_after = (n_halfrocs - halfroc) * 3
+
+    n_rings = min(3, mod_n_rings - rings_after)
+    ring_max = mod_ring_max - (
+        mod_n_rings - rings_after - n_rings
+    )
+
+    return ring_max, n_rings
+
   if localROC == 1:
     if localHalfROC == 1:
       ring_max = mod_ring_max
@@ -109,7 +124,7 @@ def get_ring_max_and_n_rings(mod_n_rings : int, mod_ring_max : int, localROC : i
     else:
       ring_max = mod_ring_max - n_rings_roc2_halfroc0
       n_rings = mod_n_rings - n_rings_roc2_halfroc0
-  
+
   return ring_max, n_rings
 
 """
@@ -156,7 +171,7 @@ channel_number_to_channel_location_8phi = {
   74 :  (8,  5, 5, 0),
   85 :  (8,  6, 5, 1),
   87 :  (8,  7, 5, 1),
-  
+
   69 :  (7,  0, 4, 3),
   71 :  (7,  1, 4, 3),
   65 :  (7,  2, 4, 2),
@@ -232,7 +247,7 @@ channel_number_to_channel_location_8phi = {
 }
 
 # special case for A5 board with uneven number of rows
-channel_number_to_channel_location_A5 = {
+channel_number_to_channel_location_A5_C5 = {
   46 :  (4,  0, 3, 1),
   45 :  (4,  1, 3, 1),
   49 :  (4,  2, 3, 0),
@@ -450,8 +465,8 @@ module_types = {
 #  type          #nrows   #phi    maxring
   "TM-A5" :   (5,       8,      5   ),
   "TM-A6" :   (6,       8,      5   ),
-  "TM-B11B12" : (12,      8,      17  ), 
-  "TM-B12" :    (12,      8,      17  ), 
+  "TM-B11B12" : (12,      8,      17  ),
+  "TM-B12" :    (12,      8,      17  ),
   "TM-C5" :     (5,       8,      17  ),
   "TM-D8" :     (8,       8,      25  ),
   "TM-E8" :     (8,       8,      33  ),
@@ -482,18 +497,22 @@ For each layer the tileboard typecode and the halfROC number is given.
 NOTE: The odering of HD tileboards could come to change in the future, and are currently more of a placeholder.
 """
 layer_ordering = {
-  34 : (("TM-K6",1), ("TM-J12", 1), ("TM-J12",3), ("TM-J12",2), ("TM-J12",4), ("TM-K6",2)),
-  35 : (("TM-K8",1), ("TM-K8",3), ("TM-J12", 1), ("TM-J12",3), ("TM-J12",2), ("TM-J12",4), ("TM-K8",2)),
-  36 : (("TM-K11",1), ("TM-K11",3), ("TM-J12", 1), ("TM-J12",3), ("TM-J12",2), ("TM-J12",4), ("TM-K11",2), ("TM-K11",4)),
-  37 : (("TM-K12",1), ("TM-K12",3), ("TM-J12", 1), ("TM-J12",3), ("TM-J12",2), ("TM-J12",4), ("TM-K12",2), ("TM-K12",4)),
+  # 34 : (("TM-K6",1), ("TM-J12", 1), ("TM-J12",3), ("TM-J12",2), ("TM-J12",4), ("TM-K6",2)),
+  # 35 : (("TM-K8",1), ("TM-K8",3), ("TM-J12", 1), ("TM-J12",3), ("TM-J12",2), ("TM-J12",4), ("TM-K8",2)),
+  # 36 : (("TM-K11",1), ("TM-K11",3), ("TM-J12", 1), ("TM-J12",3), ("TM-J12",2), ("TM-J12",4), ("TM-K11",2), ("TM-K11",4)),
+
+  34 : (("TM-J12",4), ("TM-J12",2), ("TM-K6",1), ("TM-K6",2), ("TM-J12", 1), ("TM-J12",3)),
+  35 : (("TM-J12",4), ("TM-J12",2), ("TM-K8",1), ("TM-K8",2), ("TM-K8",3), ("TM-J12", 1), ("TM-J12",3)),
+  36 : (("TM-J12",4), ("TM-J12",2), ("TM-K11",4), ("TM-K11",1), ("TM-K11",2), ("TM-K11",3), ("TM-J12", 1), ("TM-J12",3)),
+  37 : (("TM-J12",4), ("TM-J12",2), ("TM-K12", 4), ("TM-K12",1), ("TM-K12",2), ("TM-K12",3), ("TM-J12",1), ("TM-J12",3)),
   38 : (("TM-D8", 1), ("TM-E8",1), ("TM-C5",1), ("TM-G3",1), ("TM-G3",2), ("TM-C5",2), ("TM-D8",2), ("TM-E8",2)),
   39 : (("TM-D8", 1), ("TM-E8",1), ("TM-C5",1), ("TM-G5",1), ("TM-G5",2), ("TM-C5",2), ("TM-D8",2), ("TM-E8",2)),
   40 : (("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G7",1), ("TM-G7",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2)),
   41 : (("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G8",1), ("TM-G8",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2)),
   42 : (("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G8",1), ("TM-G8",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2)),
   43 : (("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G8",1), ("TM-G8",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2)),
-  44 : (("TM-A5",1), ("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G8",1), ("TM-G8",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2), ("TM-A5",2)),
-  44 : (("TM-A6",1), ("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G8",1), ("TM-G8",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2), ("TM-A6",2)),
+  44 : (("TM-A5",1), ("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G8",1), ("TM-G8",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2), ("TM-A5",2)), # layer 44 with A5 boards
+  # 44 : (("TM-A6",1), ("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G8",1), ("TM-G8",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2), ("TM-A6",2)), # layer 44 with A6 boards
   45 : (("TM-A6",1), ("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G8",1), ("TM-G8",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2), ("TM-A6",2)),
   46 : (("TM-A6",1), ("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G5",1), ("TM-G5",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2), ("TM-A6",2)),
   47 : (("TM-A6",1), ("TM-D8",1), ("TM-E8",1), ("TM-B11B12",1), ("TM-B11B12",3), ("TM-G5",1), ("TM-G5",2), ("TM-B11B12",2), ("TM-D8",2), ("TM-E8",2), ("TM-A6",2)),
@@ -513,7 +532,7 @@ if __name__ == '__main__':
 
 
     for layer, modules in layer_ordering.items():
-      
+
       for sector in (1, 2, 3):
         # global ROC and HalfROC counters
         globalROC = 0
@@ -531,22 +550,46 @@ if __name__ == '__main__':
           hd_tiles = n_phis == 12
           # Get max ring number and number of rings for the module
           ring_max, n_rings = get_ring_max_and_n_rings(mod_n_rings, mod_ring_max, localROC, localHalfROC, hd_tiles)
-
           ring_min = 0
-          if (halfROC_ == 2):
-            ring_min += 4
-          if (halfROC_ == 3):
-            ring_min += 8
+          if not hd_tiles:
+             if (halfROC_ == 2):
+                ring_min += 4
+             if (halfROC_ == 3):
+                ring_min += 8
+          else:
+             if (halfROC_ == 2):
+                ring_min += 3
+             if (halfROC_ == 3):
+                ring_min += 6
+             if (halfROC_ == 4):
+                ring_min += 9
+
+          if modtype.startswith("TM-G"):
+            missing = 8 - mod_n_rings
+            ring_min = max(ring_min, missing)
+            n_rings = max(0, 4 * halfROC_ - ring_min)
+            ring_max = mod_ring_max - (ring_min - missing)
+
+          if hd_tiles:
+              ring_min += 3 - n_rings
+
+              n_rocs = (mod_n_rings + 5) // 6
+              n_halfrocs = (mod_n_rings + 2) // 3
+
+              ring_min += 6 * n_rocs - 3 * n_halfrocs
+
           # Get channel map
           if not hd_tiles:
             channel_number_to_channel_location = channel_number_to_channel_location_8phi
-            if modtype == "TM-A5":
-              channel_number_to_channel_location = channel_number_to_channel_location_A5
+            if modtype == "TM-A5" or modtype == "TM-C5":
+              channel_number_to_channel_location = channel_number_to_channel_location_A5_C5
           if hd_tiles:
             channel_number_to_channel_location = channel_number_to_channel_location_12phi
 
           # sort channel_number_to_channel_location after channel number
           channel_number_to_channel_location = dict(sorted(channel_number_to_channel_location.items()))
+
+          calib = False
 
           for channel,locations in channel_number_to_channel_location.items():
             local_ring = locations[0]
@@ -554,15 +597,18 @@ if __name__ == '__main__':
             trigout = locations[2]
             trigch = locations[3]
 
+            if modtype == "TM-G3" and local_ring == 5:
+                base_iphi ^= 3
+
             # channel is outside of the current module's ring range
             if local_ring < ring_min:
               continue
             if local_ring-ring_min >= n_rings:
               continue
-            
+
             ring = get_global_ring_number(local_ring-ring_min, ring_max)
             iphi = get_iphi_number(base_iphi, sector, hd_tiles)
-    
+
             isHD = False if not hd_tiles else True
 
             seq = get_sequence_for_channel(channel, isHD)
@@ -574,12 +620,30 @@ if __name__ == '__main__':
               ring_str = str(ring)
               t=1
 
+            # shift the seq by 1 if it is after calibration channel (18), this value tells the order of data packets sent and 18 is calib channel
+            if(seq >= 18):
+              seq += 1
+
             # define typecode
             density = "H" if hd_tiles else "L"
             typecode = "T"+str(density)+"-"+"L"+str(layer)+"S"+str(sector)
 
+            # add a new line in place for the calibration (for which seq corresponds to 18, and channel is CALIB0/CALIB1, depending on halfROC)
+            if seq == 19:
+              calib = True
+              if globalHalfROC == 0:
+                calib_channel = 'CALIB0'
+              elif globalHalfROC == 1:
+                calib_channel = 'CALIB1'
+              f.write(f'{typecode} {globalROC} {globalHalfROC} {seq - 1} {calib_channel} -1 -1 -1 -1 0 0 {localROC} {localHalfROC}\n')
+
             # write to file
             f.write(f'{typecode} {globalROC} {globalHalfROC} {seq} {channel} {trigout} {trigch} {ring_str} {iphi} {t} {0} {localROC} {localHalfROC}\n')
+
+          # add check to make sure calib is found/written
+          # if there are some ROCs/halfROCs where the ordering is different or there are not 36 channels, this prints but good to check
+          if not calib:
+            print(f'WARNING: No calibration row for {typecode}, ROC={globalROC}, HalfROC={globalHalfROC}')
 
           # increment global counters
           if globalHalfROC >= 1:
@@ -587,5 +651,5 @@ if __name__ == '__main__':
             globalROC += 1
           else:
             globalHalfROC += 1
-    
+
 print(f"File {filename} created with {len(layer_ordering)} layers and {sum(len(modules) for modules in layer_ordering.values())} halfROCs.")
