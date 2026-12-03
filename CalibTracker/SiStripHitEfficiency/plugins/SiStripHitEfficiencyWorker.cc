@@ -216,7 +216,7 @@ SiStripHitEfficiencyWorker::SiStripHitEfficiencyWorker(const edm::ParameterSet& 
       measTrackerToken_(esConsumes()),
       chi2EstimatorToken_(esConsumes(edm::ESInputTag{"", "Chi2"})),
       propagatorToken_(esConsumes(edm::ESInputTag{"", "PropagatorWithMaterial"})),
-      tkDetMapToken_(esConsumes<edm::Transition::BeginRun>()),
+      tkDetMapToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       dqmDir_(conf.getParameter<std::string>("dqmDir")),
       layers_(conf.getParameter<int>("Layer")),
       DEBUG_(conf.getUntrackedParameter<bool>("Debug", false)),

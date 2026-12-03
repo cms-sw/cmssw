@@ -35,18 +35,18 @@ HLTPrescaleRecorder::HLTPrescaleRecorder(const edm::ParameterSet& ps)
       hltInputTag_(ps.getParameter<InputTag>("hltInputTag")),
       hltInputToken_(),
       hltDBTag_(ps.getParameter<string>("hltDBTag")),
-      hltPrescaleTableCondToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", hltDBTag_))),
+      hltPrescaleTableCondToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", hltDBTag_))),
       ps_(nullptr),
       db_(nullptr),
       hltHandle_(),
       hlt_() {
   if (src_ == 1) {
     // Run
-    hltInputToken_ = consumes<trigger::HLTPrescaleTable, edm::InRun, edm::Transition::BeginRun>(hltInputTag_);
+    hltInputToken_ = consumes<trigger::HLTPrescaleTable, edm::InRun, edm::TransitionAction::BeginRun>(hltInputTag_);
   } else if (src_ == 2) {
     // Lumi
     hltInputToken_ =
-        consumes<trigger::HLTPrescaleTable, edm::InLumi, edm::Transition::BeginLuminosityBlock>(hltInputTag_);
+        consumes<trigger::HLTPrescaleTable, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(hltInputTag_);
   } else if (src_ == 3) {
     // Event
     hltInputToken_ = consumes<trigger::HLTPrescaleTable>(hltInputTag_);
@@ -69,11 +69,11 @@ HLTPrescaleRecorder::HLTPrescaleRecorder(const edm::ParameterSet& ps)
   }
 
   if (run_)
-    produces<HLTPrescaleTable, edm::Transition::EndRun>("Run");
+    produces<HLTPrescaleTable, edm::TransitionAction::EndRun>("Run");
   if (lumi_)
-    produces<HLTPrescaleTable, edm::Transition::EndLuminosityBlock>("Lumi");
+    produces<HLTPrescaleTable, edm::TransitionAction::EndLuminosityBlock>("Lumi");
   if (event_)
-    produces<HLTPrescaleTable, edm::Transition::Event>("Event");
+    produces<HLTPrescaleTable, edm::TransitionAction::Event>("Event");
 }
 
 HLTPrescaleRecorder::~HLTPrescaleRecorder() = default;

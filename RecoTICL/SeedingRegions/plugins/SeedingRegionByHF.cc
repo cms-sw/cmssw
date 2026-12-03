@@ -12,7 +12,7 @@ SeedingRegionByHF::SeedingRegionByHF(const edm::ParameterSet &conf, edm::Consume
       minAbsEta_(conf.getParameter<float>("minAbsEta")),
       maxAbsEta_(conf.getParameter<float>("maxAbsEta")),
       minEt_(conf.getParameter<float>("minEt")) {
-  geo_token_ = sumes.esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginRun>();
+  geo_token_ = sumes.esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 SeedingRegionByHF::~SeedingRegionByHF() {}

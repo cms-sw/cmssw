@@ -23,7 +23,7 @@ TauValidation::TauValidation(const edm::ParameterSet &iPSet)
       zsmin(-0.5),
       zsmax(0.5) {
   genparticleCollectionToken_ = consumes<reco::GenParticleCollection>(genparticleCollection_);
-  fPDGTableToken = esConsumes<edm::Transition::BeginRun>();
+  fPDGTableToken = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 TauValidation::~TauValidation() {}

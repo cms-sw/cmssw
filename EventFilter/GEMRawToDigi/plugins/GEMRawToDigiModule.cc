@@ -25,7 +25,7 @@
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "FWCore/Utilities/interface/ESGetToken.h"
 #include "FWCore/Utilities/interface/InputTag.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 
 class GEMRawToDigiModule : public edm::global::EDProducer<edm::RunCache<GEMChMap>> {
@@ -69,7 +69,7 @@ GEMRawToDigiModule::GEMRawToDigiModule(const edm::ParameterSet& pset)
     produces<GEMVFATStatusCollection>("VFATStatus");
   }
   if (useDBEMap_) {
-    gemChMapToken_ = esConsumes<GEMChMap, GEMChMapRcd, edm::Transition::BeginRun>();
+    gemChMapToken_ = esConsumes<GEMChMap, GEMChMapRcd, edm::TransitionAction::BeginRun>();
   }
   if (ge21Off_ && fedIdStart_ == FEDNumbering::MINGEMFEDID && fedIdEnd_ == FEDNumbering::MAXGEMFEDID) {
     fedIdEnd_ = FEDNumbering::MINGE21FEDID - 1;

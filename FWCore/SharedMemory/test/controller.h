@@ -52,7 +52,7 @@ int controller(int argc, char** argv, unsigned int iTimeout) {
             throw cms::Exception("BadValue") << "told not to keep event";
           }
         },
-        edm::Transition::Event,
+        edm::TransitionAction::Event,
         2);
     if (not result) {
       throw cms::Exception("TimeOut") << "doTransition timed out";
@@ -74,7 +74,7 @@ int controller(int argc, char** argv, unsigned int iTimeout) {
             throw cms::Exception("BadValue") << "told to keep event";
           }
         },
-        edm::Transition::Event,
+        edm::TransitionAction::Event,
         3);
     if (not result) {
       throw cms::Exception("TimeOut") << "doTransition timed out";
@@ -82,7 +82,7 @@ int controller(int argc, char** argv, unsigned int iTimeout) {
   }
 
   {
-    auto result = channel.doTransition([&]() {}, edm::Transition::EndLuminosityBlock, 1);
+    auto result = channel.doTransition([&]() {}, edm::TransitionAction::EndLuminosityBlock, 1);
     if (not result) {
       throw cms::Exception("TimeOut") << "doTransition timed out";
     }

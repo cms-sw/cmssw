@@ -30,9 +30,9 @@
 SiPixelStatusProducer::SiPixelStatusProducer(const edm::ParameterSet& iConfig, SiPixelStatusCache const* iCache) {
   //NOTE: Token for all stream replicas are identical and constructors for the replicas are called
   // sequentially so there is no race condition.
-  iCache->trackerGeometryToken_ = esConsumes<edm::Transition::BeginRun>();
-  iCache->trackerTopologyToken_ = esConsumes<edm::Transition::BeginRun>();
-  iCache->siPixelFedCablingMapToken_ = esConsumes<edm::Transition::BeginRun>();
+  iCache->trackerGeometryToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  iCache->trackerTopologyToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  iCache->siPixelFedCablingMapToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 
   /* badPixelFEDChannelCollections */
   std::vector<edm::InputTag> badPixelFEDChannelCollectionLabels =
@@ -49,7 +49,7 @@ SiPixelStatusProducer::SiPixelStatusProducer(const edm::ParameterSet& iConfig, S
   //debug_ = iConfig.getUntrackedParameter<bool>("debug");
 
   /* register products */
-  produces<SiPixelDetectorStatus, edm::Transition::EndLuminosityBlock>("siPixelStatus");
+  produces<SiPixelDetectorStatus, edm::TransitionAction::EndLuminosityBlock>("siPixelStatus");
 }
 
 SiPixelStatusProducer::~SiPixelStatusProducer() {}

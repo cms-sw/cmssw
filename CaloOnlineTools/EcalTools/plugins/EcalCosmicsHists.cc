@@ -64,7 +64,7 @@ EcalCosmicsHists::EcalCosmicsHists(const edm::ParameterSet& iConfig)
       gtRecordToken_(consumes<L1GlobalTriggerReadoutRecord>(edm::InputTag("gtDigis"))),
       ecalADCToGeVConstantToken_(esConsumes()),
       l1MenuToken_(esConsumes()),
-      ecalMappingToken_(esConsumes<edm::Transition::BeginRun>()),
+      ecalMappingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       runNum_(-1),
       histRangeMax_(iConfig.getUntrackedParameter<double>("histogramMaxRange", 1.8)),
       histRangeMin_(iConfig.getUntrackedParameter<double>("histogramMinRange", 0.0)),

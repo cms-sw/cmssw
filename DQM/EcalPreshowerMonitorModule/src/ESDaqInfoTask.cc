@@ -29,7 +29,7 @@ using namespace std;
 ESDaqInfoTask::ESDaqInfoTask(const ParameterSet& ps) {
   usesResource("DQMStore");
   dqmStore_ = Service<DQMStore>().operator->();
-  runInfoToken_ = esConsumes<edm::Transition::BeginLuminosityBlock>();
+  runInfoToken_ = esConsumes<edm::TransitionAction::BeginLuminosityBlock>();
   prefixME_ = ps.getUntrackedParameter<string>("prefixME", "");
 
   mergeRuns_ = ps.getUntrackedParameter<bool>("mergeRuns", false);

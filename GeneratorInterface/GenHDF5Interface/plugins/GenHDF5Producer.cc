@@ -302,7 +302,7 @@ GenHDF5Producer::GenHDF5Producer(edm::ParameterSet const& ps)
   produces<reco::GenJetCollection>("ak4GenJetsNoNu");
   produces<reco::GenJetCollection>("ak8GenJetsNoNu");
   produces<reco::GenMETCollection>();
-  produces<GenLumiInfoHeader, edm::Transition::BeginLuminosityBlock>();
+  produces<GenLumiInfoHeader, edm::TransitionAction::BeginLuminosityBlock>();
 
   H5File const& f = *file_;
   // the other event weights, as ratios to the nominal, and their names (nominal first)
@@ -311,7 +311,7 @@ GenHDF5Producer::GenHDF5Producer(edm::ParameterSet const& ps)
   haveLhe_ = f.has("/lhe/n");
   if (haveLhe_) {
     produces<LHEEventProduct>();
-    produces<LHERunInfoProduct, edm::Transition::BeginRun>();
+    produces<LHERunInfoProduct, edm::TransitionAction::BeginRun>();
     lheOff_ = offsets(f.read<int32_t>("/lhe/n", H5T_NATIVE_INT32));
     auto text = [&f](std::string const& path) {
       auto b = f.read<uint8_t>(path, H5T_NATIVE_UINT8);

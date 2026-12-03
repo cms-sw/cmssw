@@ -875,15 +875,15 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       trackerRecHitToken_ = consumes(trackerRecHitsSoAInputTag);
       usePhase2_ = true;
     }
-    iCache->tokenGeometry_ = esConsumes<edm::Transition::BeginRun>();
-    iCache->tokenTopology_ = esConsumes<edm::Transition::BeginRun>();
+    iCache->tokenGeometry_ = esConsumes<edm::TransitionAction::BeginRun>();
+    iCache->tokenTopology_ = esConsumes<edm::TransitionAction::BeginRun>();
     if constexpr (caStructures::viewHasVectorHits<caStructures::HitsViewT<TrackerTraits>>) {
       // The vector hit CA reads the pixel rechits and the vector hits SoA side by side; only a topology whose
       // hit view carries the vector hits consumes the vector hits product.
       vectorHitsToken_ = consumes(iConfig.getParameter<edm::InputTag>("vectorHitsSrc"));
     }
     if constexpr (std::is_same_v<pixelTopology::Phase2OTVectorHits, TrackerTraits>) {
-      iCache->tokenStackedGeometry_ = esConsumes<edm::Transition::BeginRun>();
+      iCache->tokenStackedGeometry_ = esConsumes<edm::TransitionAction::BeginRun>();
     }
   }
 

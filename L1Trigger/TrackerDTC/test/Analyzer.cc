@@ -126,7 +126,7 @@ namespace trackerDTC {
       edGetTokenReconstructable_ = consumes<tt::StubAssociation>(inputTagReconstructable);
     }
     // book ES product
-    esGetToken_ = esConsumes<edm::Transition::BeginRun>();
+    esGetToken_ = esConsumes<edm::TransitionAction::BeginRun>();
     // log config
     log_.setf(std::ios::fixed, std::ios::floatfield);
     log_.precision(4);

@@ -34,7 +34,8 @@ private:
 
 TICLLayerTileProducer::TICLLayerTileProducer(const edm::ParameterSet &ps)
     : detector_(ps.getParameter<std::string>("detector")) {
-  ticlGeomToken_ = esConsumes<TICLGeomHost, CaloGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag("", ""));
+  ticlGeomToken_ =
+      esConsumes<TICLGeomHost, CaloGeometryRecord, edm::TransitionAction::BeginRun>(edm::ESInputTag("", ""));
 
   doNose_ = (detector_ == "HFNose");
   doBarrel_ = (detector_ == "Barrel");

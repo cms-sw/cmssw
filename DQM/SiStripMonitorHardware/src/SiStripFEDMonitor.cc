@@ -145,7 +145,7 @@ SiStripFEDMonitorPlugin::SiStripFEDMonitorPlugin(const edm::ParameterSet& iConfi
       fedCablingWatcher_(this, &SiStripFEDMonitorPlugin::updateCabling),
       fedCablingToken_(esConsumes<>()),
       tTopoToken_(esConsumes<>()),
-      tkDetMapToken_(esConsumes<edm::Transition::BeginRun>()),
+      tkDetMapToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       maxFedBufferSize_(0),
       fullDebugMode_(iConfig.getUntrackedParameter<bool>("FullDebugMode", false)) {
   std::string subFolderName = iConfig.getUntrackedParameter<std::string>("HistogramFolderName", "ReadoutView");

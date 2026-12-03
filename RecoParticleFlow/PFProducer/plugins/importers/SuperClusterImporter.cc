@@ -74,13 +74,14 @@ SuperClusterImporter::SuperClusterImporter(const edm::ParameterSet& conf, edm::C
       maxSeverityHE_(conf.getParameter<int>("maxSeverityHE")),
       cutsFromDB(conf.getParameter<bool>("usePFThresholdsFromDB")),
       _superClustersArePF(conf.getParameter<bool>("superClustersArePF")),
-      _ctmapToken(cc.esConsumes<edm::Transition::BeginLuminosityBlock>()),
-      caloGeometryToken_{cc.esConsumes<edm::Transition::BeginLuminosityBlock>()},
-      hcalTopologyToken_{cc.esConsumes<edm::Transition::BeginLuminosityBlock>()},
-      hcalChannelQualityToken_{cc.esConsumes<edm::Transition::BeginLuminosityBlock>(edm::ESInputTag("", "withTopo"))},
-      hcalSevLvlComputerToken_{cc.esConsumes<edm::Transition::BeginLuminosityBlock>()} {
+      _ctmapToken(cc.esConsumes<edm::TransitionAction::BeginLuminosityBlock>()),
+      caloGeometryToken_{cc.esConsumes<edm::TransitionAction::BeginLuminosityBlock>()},
+      hcalTopologyToken_{cc.esConsumes<edm::TransitionAction::BeginLuminosityBlock>()},
+      hcalChannelQualityToken_{
+          cc.esConsumes<edm::TransitionAction::BeginLuminosityBlock>(edm::ESInputTag("", "withTopo"))},
+      hcalSevLvlComputerToken_{cc.esConsumes<edm::TransitionAction::BeginLuminosityBlock>()} {
   if (cutsFromDB) {
-    hcalCutsToken_ = cc.esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::Transition::BeginLuminosityBlock>(
+    hcalCutsToken_ = cc.esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::TransitionAction::BeginLuminosityBlock>(
         edm::ESInputTag("", "withTopo"));
   }
 }

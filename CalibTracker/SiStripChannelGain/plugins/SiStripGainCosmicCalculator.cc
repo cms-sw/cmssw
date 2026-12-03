@@ -58,9 +58,9 @@ SiStripGainCosmicCalculator::SiStripGainCosmicCalculator(const edm::ParameterSet
 
   printdebug_ = iConfig.getUntrackedParameter<bool>("printDebug", false);
 
-  tTopoToken_ = esConsumes<edm::Transition::BeginRun>();
-  detCablingToken_ = esConsumes<edm::Transition::BeginRun>();
-  tkGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+  tTopoToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  detCablingToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  tkGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 SiStripGainCosmicCalculator::~SiStripGainCosmicCalculator() {

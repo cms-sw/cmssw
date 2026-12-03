@@ -15,7 +15,7 @@
 #include "DQMServices/Core/interface/DQMEDAnalyzer.h"
 #include "DQMServices/Core/interface/DQMEDHarvester.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "CommonTools/TriggerUtils/interface/GenericTriggerEventFlag.h"
 
 #include "DQM/SiPixelPhase1Common/interface/HistogramManager.h"
@@ -28,7 +28,7 @@ class HistogramManagerHolder {
 public:
   HistogramManagerHolder(const edm::ParameterSet& iConfig,
                          edm::ConsumesCollector&& iC,
-                         edm::Transition transition = edm::Transition::BeginRun)
+                         edm::TransitionAction transition = edm::TransitionAction::BeginRun)
       : geometryInterface(iConfig.getParameter<edm::ParameterSet>("geometry"), std::move(iC), transition) {
     auto histograms = iConfig.getParameter<edm::VParameterSet>("histograms");
     for (const auto& histoconf : histograms) {
@@ -76,7 +76,8 @@ private:
 class SiPixelPhase1Harvester : public DQMEDHarvester, public HistogramManagerHolder {
 public:
   SiPixelPhase1Harvester(const edm::ParameterSet& iConfig)
-      : DQMEDHarvester(), HistogramManagerHolder(iConfig, consumesCollector(), edm::Transition::EndLuminosityBlock) {}
+      : DQMEDHarvester(),
+        HistogramManagerHolder(iConfig, consumesCollector(), edm::TransitionAction::EndLuminosityBlock) {}
 
   void dqmEndLuminosityBlock(DQMStore::IBooker& iBooker,
                              DQMStore::IGetter& iGetter,

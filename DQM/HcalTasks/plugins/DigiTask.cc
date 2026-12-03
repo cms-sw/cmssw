@@ -6,8 +6,8 @@ using namespace hcaldqm::filter;
 
 DigiTask::DigiTask(edm::ParameterSet const& ps)
     : DQTask(ps),
-      hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()),
-      _tokHcalChannelQuality(esConsumes<HcalChannelQuality, HcalChannelQualityRcd, edm::Transition::BeginRun>(
+      hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()),
+      _tokHcalChannelQuality(esConsumes<HcalChannelQuality, HcalChannelQualityRcd, edm::TransitionAction::BeginRun>(
           edm::ESInputTag("", "withTopo"))) {
   _tagQIE11 = ps.getUntrackedParameter<edm::InputTag>("tagHE", edm::InputTag("hcalDigis"));
   _tagHO = ps.getUntrackedParameter<edm::InputTag>("tagHO", edm::InputTag("hcalDigis"));

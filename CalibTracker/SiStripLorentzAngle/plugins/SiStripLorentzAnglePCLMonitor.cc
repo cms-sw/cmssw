@@ -115,11 +115,11 @@ SiStripLorentzAnglePCLMonitor::SiStripLorentzAnglePCLMonitor(const edm::Paramete
       m_tracks_token(consumes<edm::View<reco::Track>>(iConfig.getParameter<edm::InputTag>("Tracks"))),
       m_association_token(consumes<TrajTrackAssociationCollection>(iConfig.getParameter<edm::InputTag>("Tracks"))),
       m_tkGeomToken{esConsumes<>()},
-      m_latencyTokenBR{esConsumes<edm::Transition::BeginRun>()},
-      m_topoEsTokenBR{esConsumes<edm::Transition::BeginRun>()},
-      m_tkGeomTokenBR{esConsumes<edm::Transition::BeginRun>()},
-      m_magFieldTokenBR{esConsumes<edm::Transition::BeginRun>()},
-      m_lorentzAngleTokenBR{esConsumes<edm::Transition::BeginRun>()} {}
+      m_latencyTokenBR{esConsumes<edm::TransitionAction::BeginRun>()},
+      m_topoEsTokenBR{esConsumes<edm::TransitionAction::BeginRun>()},
+      m_tkGeomTokenBR{esConsumes<edm::TransitionAction::BeginRun>()},
+      m_magFieldTokenBR{esConsumes<edm::TransitionAction::BeginRun>()},
+      m_lorentzAngleTokenBR{esConsumes<edm::TransitionAction::BeginRun>()} {}
 //
 // member functions
 //

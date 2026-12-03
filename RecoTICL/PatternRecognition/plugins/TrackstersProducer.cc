@@ -98,7 +98,7 @@ TrackstersProducer::TrackstersProducer(const edm::ParameterSet& ps, ticl::TICLON
           consumes<edm::ValueMap<std::pair<float, float>>>(ps.getParameter<edm::InputTag>("time_layerclusters"))),
       seeding_regions_token_(
           consumes<std::vector<TICLSeedingRegion>>(ps.getParameter<edm::InputTag>("seeding_regions"))),
-      ticlGeomToken_(esConsumes<TICLGeomHost, CaloGeometryRecord, edm::Transition::BeginRun>(
+      ticlGeomToken_(esConsumes<TICLGeomHost, CaloGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag("", doBarrel_ ? "withBarrel" : ""))),
       itername_(ps.getParameter<std::string>("itername")) {
   const auto plugin = ps.getParameter<std::string>("patternRecognitionBy");

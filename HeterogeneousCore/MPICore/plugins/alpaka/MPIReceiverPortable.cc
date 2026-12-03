@@ -141,7 +141,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                                               deviceSerialiser->transformDtoH());
           } else {
             LogDebug("MPIReceiverPortable") << "No D to H transform found for type \"" << type << "\"";
-            entry.token = this->producesCollector().template produces<edm::Transition::Event>(typeID, produceInstance);
+            entry.token =
+                this->producesCollector().template produces<edm::TransitionAction::Event>(typeID, produceInstance);
           }
           entry.deviceSerialiser = std::move(deviceSerialiser);
 
@@ -178,7 +179,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                                         portableSerialiser->transformHtoD());
           } else {
             LogDebug("MPIReceiverPortable") << "No H to D transform found for type \"" << type << "\"";
-            entry.token = this->producesCollector().template produces<edm::Transition::Event>(typeID, produceInstance);
+            entry.token =
+                this->producesCollector().template produces<edm::TransitionAction::Event>(typeID, produceInstance);
           }
           entry.hostSerialiser = std::move(hostSerialiser);
 
@@ -215,7 +217,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                  "DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN.";
         }
         edm::TypeID typeID{twd.typeInfo()};
-        entry.token = this->producesCollector().template produces<edm::Transition::Event>(typeID, produceInstance);
+        entry.token =
+            this->producesCollector().template produces<edm::TransitionAction::Event>(typeID, produceInstance);
         entry.wrappedType = wrappedTwd;
 
         LogDebug("MPIReceiverPortable") << "found ROOT dictionary for type \"" << type << "\"";

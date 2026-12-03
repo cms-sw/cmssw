@@ -52,7 +52,7 @@ private:
 };
 
 AlcaPCCIntegrator::AlcaPCCIntegrator(const edm::ParameterSet& iConfig)
-    : lumiPutToken_(produces<reco::PixelClusterCounts, edm::Transition::EndLuminosityBlock>(
+    : lumiPutToken_(produces<reco::PixelClusterCounts, edm::TransitionAction::EndLuminosityBlock>(
           iConfig.getParameter<edm::ParameterSet>("AlcaPCCIntegratorParameters").getParameter<std::string>("ProdInst"))),
       pccToken_(consumes<reco::PixelClusterCountsInEvent>(
           iConfig.getParameter<edm::ParameterSet>("AlcaPCCIntegratorParameters")

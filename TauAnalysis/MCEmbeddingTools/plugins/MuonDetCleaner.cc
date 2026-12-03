@@ -20,8 +20,8 @@ MuonDetCleaner<T1, T2>::MuonDetCleaner(const edm::ParameterSet &iConfig)
     : mu_input_(consumes<edm::View<pat::Muon>>(iConfig.getParameter<edm::InputTag>("MuonCollection"))),
       m_dtDigisToken(consumes<DTDigiCollection>(iConfig.getParameter<edm::InputTag>("dtDigiCollectionLabel"))),
       m_cscDigisToken(consumes<CSCStripDigiCollection>(iConfig.getParameter<edm::InputTag>("cscDigiCollectionLabel"))),
-      m_dtGeometryToken(esConsumes<edm::Transition::BeginRun>()),
-      m_cscGeometryToken(esConsumes<edm::Transition::BeginRun>()),
+      m_dtGeometryToken(esConsumes<edm::TransitionAction::BeginRun>()),
+      m_cscGeometryToken(esConsumes<edm::TransitionAction::BeginRun>()),
       propagatorToken_(esConsumes(edm::ESInputTag("", "SteppingHelixPropagatorAny"))),
       m_digiMaxDistanceX(iConfig.getParameter<double>("digiMaxDistanceX")) {
   std::vector<edm::InputTag> inCollections = iConfig.getParameter<std::vector<edm::InputTag>>("oldCollection");

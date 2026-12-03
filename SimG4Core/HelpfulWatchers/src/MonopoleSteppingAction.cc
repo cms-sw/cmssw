@@ -25,7 +25,7 @@ MonopoleSteppingAction::MonopoleSteppingAction(edm::ParameterSet const &p) : act
 MonopoleSteppingAction::~MonopoleSteppingAction() {}
 
 void MonopoleSteppingAction::registerConsumes(edm::ConsumesCollector cc) {
-  tok_bFieldH_ = cc.esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>();
+  tok_bFieldH_ = cc.esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>();
   edm::LogVerbatim("SimG4CoreWatcher") << "MonopoleSteppingAction::Initialize ESGetToken for MagneticField";
 }
 

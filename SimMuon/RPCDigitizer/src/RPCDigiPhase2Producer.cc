@@ -52,9 +52,9 @@ RPCDigiPhase2Producer::RPCDigiPhase2Producer(const edm::ParameterSet& ps) {
 
   theRPCSimSetUpRPC_ = std::make_unique<RPCSimSetUp>(ps);
   theRPCDigitizerPhase2_ = std::make_unique<RPCDigitizerPhase2>(ps);
-  geomToken_ = esConsumes<RPCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
-  noiseToken_ = esConsumes<RPCStripNoises, RPCStripNoisesRcd, edm::Transition::BeginRun>();
-  clsToken_ = esConsumes<RPCClusterSize, RPCClusterSizeRcd, edm::Transition::BeginRun>();
+  geomToken_ = esConsumes<RPCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
+  noiseToken_ = esConsumes<RPCStripNoises, RPCStripNoisesRcd, edm::TransitionAction::BeginRun>();
+  clsToken_ = esConsumes<RPCClusterSize, RPCClusterSizeRcd, edm::TransitionAction::BeginRun>();
 }
 
 RPCDigiPhase2Producer::~RPCDigiPhase2Producer() {}

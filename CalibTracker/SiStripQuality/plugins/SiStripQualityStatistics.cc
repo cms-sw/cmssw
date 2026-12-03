@@ -75,8 +75,8 @@ SiStripQualityStatistics::SiStripQualityStatistics(const edm::ParameterSet& iCon
       saveTkHistoMap_(iConfig.getUntrackedParameter<bool>("SaveTkHistoMap", true)),
       tkMap(nullptr),
       tkMapFullIOVs(nullptr),
-      tTopoToken_(esConsumes<edm::Transition::EndRun>()),
-      tkDetMapToken_(esConsumes<edm::Transition::EndRun>()),
+      tTopoToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      tkDetMapToken_(esConsumes<edm::TransitionAction::EndRun>()),
       withFedErrHelper_{iConfig, consumesCollector(), true} {
   detInfo_ = SiStripDetInfoFileReader::read(
       iConfig.getUntrackedParameter<edm::FileInPath>("file", edm::FileInPath(SiStripDetInfoFileReader::kDefaultFile))

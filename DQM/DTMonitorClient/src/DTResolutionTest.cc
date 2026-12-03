@@ -36,7 +36,7 @@ using namespace edm;
 using namespace std;
 
 DTResolutionTest::DTResolutionTest(const edm::ParameterSet& ps)
-    : muonGeomToken_(esConsumes<edm::Transition::EndLuminosityBlock>()) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()) {
   edm::LogVerbatim("resolution") << "[DTResolutionTest]: Constructor";
   parameters = ps;
 

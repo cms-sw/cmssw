@@ -56,9 +56,9 @@ RPCDigiProducer::RPCDigiProducer(const edm::ParameterSet& ps) {
   }
   theRPCSimSetUp = new RPCSimSetUp(ps);
   theDigitizer = new RPCDigitizer(ps, true);
-  geomToken = esConsumes<RPCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
-  noiseToken = esConsumes<RPCStripNoises, RPCStripNoisesRcd, edm::Transition::BeginRun>();
-  clsToken = esConsumes<RPCClusterSize, RPCClusterSizeRcd, edm::Transition::BeginRun>();
+  geomToken = esConsumes<RPCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
+  noiseToken = esConsumes<RPCStripNoises, RPCStripNoisesRcd, edm::TransitionAction::BeginRun>();
+  clsToken = esConsumes<RPCClusterSize, RPCClusterSizeRcd, edm::TransitionAction::BeginRun>();
 }
 
 RPCDigiProducer::~RPCDigiProducer() {

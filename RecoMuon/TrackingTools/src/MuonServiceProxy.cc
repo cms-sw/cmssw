@@ -88,12 +88,12 @@ MuonServiceProxy::MuonServiceProxy(const edm::ParameterSet& par,
   }
   if (useEventSetupIn == UseEventSetupIn::Run || useEventSetupIn == UseEventSetupIn::RunAndEvent) {
     globalTrackingGeometryRunToken_ =
-        iC.esConsumes<GlobalTrackingGeometry, GlobalTrackingGeometryRecord, edm::Transition::BeginRun>();
-    magneticFieldRunToken_ = iC.esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>();
+        iC.esConsumes<GlobalTrackingGeometry, GlobalTrackingGeometryRecord, edm::TransitionAction::BeginRun>();
+    magneticFieldRunToken_ = iC.esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>();
     muonDetLayerGeometryRunToken_ =
-        iC.esConsumes<MuonDetLayerGeometry, MuonRecoGeometryRecord, edm::Transition::BeginRun>();
+        iC.esConsumes<MuonDetLayerGeometry, MuonRecoGeometryRecord, edm::TransitionAction::BeginRun>();
     for (auto& element : thePropagators) {
-      element.second.runToken_ = iC.esConsumes<Propagator, TrackingComponentsRecord, edm::Transition::BeginRun>(
+      element.second.runToken_ = iC.esConsumes<Propagator, TrackingComponentsRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag("", element.first));
     }
   }

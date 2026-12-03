@@ -35,8 +35,8 @@ using namespace std;
 //-------------------------------------------------------------------------------------
 //-------------------------------------------------------------------------------------
 L1TSync::L1TSync(const ParameterSet& pset)
-    : m_menuToken(esConsumes<edm::Transition::BeginRun>()),
-      m_helperTokens(L1TMenuHelper::consumes<edm::Transition::BeginRun>(consumesCollector())),
+    : m_menuToken(esConsumes<edm::TransitionAction::BeginRun>()),
+      m_helperTokens(L1TMenuHelper::consumes<edm::TransitionAction::BeginRun>(consumesCollector())),
       m_l1GtUtils(pset, consumesCollector(), false, *this) {
   m_parameters = pset;
 

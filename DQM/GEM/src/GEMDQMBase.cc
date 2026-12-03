@@ -4,7 +4,7 @@
 using namespace std;
 using namespace edm;
 
-GEMDQMBase::GEMDQMBase(const edm::ParameterSet& cfg) : geomToken_(esConsumes<edm::Transition::BeginRun>()) {
+GEMDQMBase::GEMDQMBase(const edm::ParameterSet& cfg) : geomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   std::string strRunType = cfg.getUntrackedParameter<std::string>("runType");
 
   nRunType_ = GEMDQM_RUNTYPE_ONLINE;

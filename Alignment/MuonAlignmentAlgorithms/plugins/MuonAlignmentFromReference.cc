@@ -215,11 +215,11 @@ private:
 
 MuonAlignmentFromReference::MuonAlignmentFromReference(const edm::ParameterSet& cfg, edm::ConsumesCollector& iC)
     : AlignmentAlgorithmBase(cfg, iC),
-      m_cscGeometryToken(iC.esConsumes<edm::Transition::BeginRun>()),
+      m_cscGeometryToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
       m_globTackingToken(iC.esConsumes()),
       m_MagFieldToken(iC.esConsumes()),
       m_propToken(iC.esConsumes(edm::ESInputTag("", "SteppingHelixPropagatorAny"))),
-      m_DetIdToken(iC.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "MuonDetIdAssociator"))),
+      m_DetIdToken(iC.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "MuonDetIdAssociator"))),
       m_builderToken(iC.esConsumes(MuonResidualsFromTrack::builderESInputTag())),
       m_muonCollectionTag(cfg.getParameter<edm::InputTag>("muonCollectionTag")),
       m_reference(cfg.getParameter<std::vector<std::string> >("reference")),

@@ -104,13 +104,13 @@ namespace edm {
 
     void prefetchAsync(WaitingTaskHolder iTask,
                        ServiceToken const& token,
-                       Transition iTrans,
+                       TransitionAction iTrans,
                        Principal const& iPrincipal,
                        EventSetupImpl const& iImpl) const noexcept;
 
     void esPrefetchAsync(WaitingTaskHolder iTask,
                          EventSetupImpl const& iImpl,
-                         Transition iTrans,
+                         TransitionAction iTrans,
                          ServiceToken const& iToken) const noexcept;
 
     ///Override this method if you need to monitor the state of the processing
@@ -160,7 +160,7 @@ namespace edm {
 
     void edPrefetchAsync(WaitingTaskHolder iTask,
                          Principal const& iPrincipal,
-                         Transition iTrans,
+                         TransitionAction iTrans,
                          ServiceToken const& token) const noexcept;
 
     unsigned int iCounter_;

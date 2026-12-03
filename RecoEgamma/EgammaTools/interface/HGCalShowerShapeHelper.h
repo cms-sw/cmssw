@@ -23,7 +23,7 @@
 #include "FWCore/Framework/interface/stream/EDProducer.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/StreamID.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "Geometry/CaloTopology/interface/HGCalTopology.h"
 #include "Geometry/Records/interface/IdealGeometryRecord.h"
 #include "RecoLocalCalo/HGCalRecAlgos/interface/TICLGeomTools.h"
@@ -124,7 +124,7 @@ public:
   HGCalShowerShapeHelper &operator=(const HGCalShowerShapeHelper &rhs) = delete;
   HGCalShowerShapeHelper &operator=(const HGCalShowerShapeHelper &&rhs) = delete;
 
-  template <edm::Transition tr = edm::Transition::Event>
+  template <edm::TransitionAction tr = edm::TransitionAction::Event>
   void setTokens(edm::ConsumesCollector consumesCollector) {
     ticlGeomToken_ = consumesCollector.esConsumes<TICLGeomHost, CaloGeometryRecord, tr>(edm::ESInputTag("", ""));
   }

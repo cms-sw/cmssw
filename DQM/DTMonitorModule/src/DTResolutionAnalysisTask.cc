@@ -30,7 +30,7 @@ using namespace edm;
 using namespace std;
 
 DTResolutionAnalysisTask::DTResolutionAnalysisTask(const ParameterSet& pset)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   edm::LogVerbatim("DTDQM|DTMonitorModule|DTResolutionAnalysisTask")
       << "[DTResolutionAnalysisTask] Constructor called!" << endl;
 

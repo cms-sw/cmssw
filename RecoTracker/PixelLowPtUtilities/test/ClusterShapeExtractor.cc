@@ -156,8 +156,8 @@ void ClusterShapeExtractor::beginRun(const edm::Run& run, const edm::EventSetup&
 
 /*****************************************************************************/
 ClusterShapeExtractor::ClusterShapeExtractor(const edm::ParameterSet& pset)
-    : geomToken(esConsumes<edm::Transition::BeginRun>()),
-      clusterShapeToken(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "ClusterShapeHitFilter"))),
+    : geomToken(esConsumes<edm::TransitionAction::BeginRun>()),
+      clusterShapeToken(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "ClusterShapeHitFilter"))),
       pixelRecHits_token(consumes<edmNew::DetSetVector<SiPixelRecHit>>(edm::InputTag("siPixelRecHits"))),
       clusterShapeCache_token(
           consumes<SiPixelClusterShapeCache>(pset.getParameter<edm::InputTag>("clusterShapeCacheSrc"))),

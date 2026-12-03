@@ -20,7 +20,7 @@ namespace {
     channel.workerSetupDone();
 
     channel.handleTransitions(
-        [&](edm::Transition iTransition, unsigned long long iTransitionID) { throw cms::Exception("BAD"); });
+        [&](edm::TransitionAction iTransition, unsigned long long iTransitionID) { throw cms::Exception("BAD"); });
     return 0;
   }
   const char* jobType(bool isWorker) {

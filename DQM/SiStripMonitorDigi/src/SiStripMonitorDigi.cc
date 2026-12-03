@@ -180,12 +180,12 @@ SiStripMonitorDigi::SiStripMonitorDigi(const edm::ParameterSet& iConfig)
   gtEvmToken_ = consumes<L1GlobalTriggerEvmReadoutRecord>(edm::InputTag("gtEvmDigis"));
 
   if (show_mechanical_structure_view) {
-    tTopoTokenRun_ = esConsumes<edm::Transition::BeginRun>();
-    tkDetMapTokenRun_ = esConsumes<edm::Transition::BeginRun>();
-    SiStripDetCablingTokenRun_ = esConsumes<edm::Transition::BeginRun>();
+    tTopoTokenRun_ = esConsumes<edm::TransitionAction::BeginRun>();
+    tkDetMapTokenRun_ = esConsumes<edm::TransitionAction::BeginRun>();
+    SiStripDetCablingTokenRun_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
   if (subdetswitchtotdigifailureon) {
-    runInfoTokenRun_ = esConsumes<edm::Transition::BeginRun>();
+    runInfoTokenRun_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
   tTopoToken_ = esConsumes();
 

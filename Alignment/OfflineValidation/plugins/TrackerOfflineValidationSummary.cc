@@ -152,7 +152,7 @@ private:
 //
 TrackerOfflineValidationSummary::TrackerOfflineValidationSummary(const edm::ParameterSet& iConfig)
     : geomToken_(esConsumes()),
-      tTopoToken_(esConsumes<edm::Transition::EndRun>()),
+      tTopoToken_(esConsumes<edm::TransitionAction::EndRun>()),
       parSet_(iConfig),
       tTopo_(nullptr),
       moduleDirectory_(parSet_.getParameter<std::string>("moduleDirectoryInOutput")),

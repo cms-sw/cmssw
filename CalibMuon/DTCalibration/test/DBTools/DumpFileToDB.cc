@@ -36,7 +36,7 @@ using namespace std;
 DumpFileToDB::DumpFileToDB(const ParameterSet& pset) {
   dbToDump = pset.getUntrackedParameter<string>("dbToDump", "TTrigDB");
   format = pset.getUntrackedParameter<string>("dbFormat", "Legacy");
-  ttrigToken_ = esConsumes<edm::Transition::BeginRun>();
+  ttrigToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 
   cout << "Writing DB: " << dbToDump << " with format: " << format << endl;
 

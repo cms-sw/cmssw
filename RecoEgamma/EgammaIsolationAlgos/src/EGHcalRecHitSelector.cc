@@ -8,7 +8,7 @@ EGHcalRecHitSelector::EGHcalRecHitSelector(const edm::ParameterSet& config, edm:
       minEnergyHB_(config.getParameter<double>("minEnergyHB")),
       minEnergyHEDepth1_(config.getParameter<double>("minEnergyHEDepth1")),
       minEnergyHEDefault_(config.getParameter<double>("minEnergyHEDefault")),
-      towerMapToken_(cc.esConsumes<CaloTowerConstituentsMap, CaloGeometryRecord, edm::Transition::BeginRun>()) {}
+      towerMapToken_(cc.esConsumes<CaloTowerConstituentsMap, CaloGeometryRecord, edm::TransitionAction::BeginRun>()) {}
 
 edm::ParameterSetDescription EGHcalRecHitSelector::makePSetDescription() {
   edm::ParameterSetDescription desc;
