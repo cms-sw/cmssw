@@ -1,4 +1,4 @@
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
+#include "SimG4Core/Physics/interface/ProcessTypeEnumerator.h"
 
 static const int nprocesses = 49;
 static const std::string g4processes[nprocesses] = {
@@ -51,20 +51,19 @@ static const int g4subtype[nprocesses] = {
     403  // NeutronKiller
 };
 
-G4ProcessTypeEnumerator::G4ProcessTypeEnumerator() {}
+ProcessTypeEnumerator::ProcessTypeEnumerator() {}
 
-std::string G4ProcessTypeEnumerator::processG4Name(int idx) const {
+const std::string& ProcessTypeEnumerator::processG4Name(int idx) const {
   std::string res = "";
   for (int i = 0; i < nprocesses; ++i) {
     if (idx == g4subtype[i]) {
-      res = g4processes[i];
-      break;
+      return g4processes[i];
     }
   }
   return res;
 }
 
-int G4ProcessTypeEnumerator::processId(const std::string& name) const {
+int ProcessTypeEnumerator::processId(const std::string& name) const {
   int idx = 0;
   for (int i = 0; i < nprocesses; ++i) {
     if (name == g4processes[i]) {
