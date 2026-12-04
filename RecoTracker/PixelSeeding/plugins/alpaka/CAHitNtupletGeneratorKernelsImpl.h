@@ -100,7 +100,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     public:
       ALPAKA_FN_ACC void operator()(Acc1D const &acc,
                                     const ModulesView &mm,
-                                    const reco::CALayersSoAConstView &ll,
+                                    const ::reco::CALayersSoAConstView &ll,
                                     uint32_t *__restrict__ hitsLayerStart) const {
         ALPAKA_ASSERT_ACC(0 == caStructures::moduleStartOf(mm, 0));
 
@@ -843,7 +843,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         ALPAKA_ASSERT_ACC(nCells);
         const auto ntNCells = (*nCells);
 
-        auto score = [&](uint32_t it) { return std::abs(reco::tip(tracks_view, it)); };
+        auto score = [&](uint32_t it) { return std::abs(::reco::tip(tracks_view, it)); };
         auto demote = [&](uint32_t it, Quality q) {
           alpaka::atomicMin(acc, &qualityScratch[it], static_cast<int32_t>(q), alpaka::hierarchy::Blocks{});
         };
@@ -934,8 +934,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       ALPAKA_FN_ACC void operator()(Acc2D const &acc,
                                     cms::alpakatools::AtomicPairCounter *apc,  // just to zero them
                                     HitsMultiView hh,
-                                    reco::CAGraphSoAConstView cc,
-                                    reco::CATripletCutsSoAConstView tripletCuts,
+                                    ::reco::CAGraphSoAConstView cc,
+                                    ::reco::CATripletCutsSoAConstView tripletCuts,
                                     bool useTripletDNN,
                                     float tripletDNNThreshold,
 #ifdef CA_TRIPLET_DUMP
@@ -1123,8 +1123,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
       ALPAKA_FN_ACC void operator()(Acc1D const &acc,
                                     HitsMultiView hh,
-                                    reco::CAGraphSoAConstView cc,
-                                    reco::CATripletCutsSoAConstView tripletCuts,
+                                    ::reco::CAGraphSoAConstView cc,
+                                    ::reco::CATripletCutsSoAConstView tripletCuts,
                                     bool useTripletDNN,
                                     float tripletDNNThreshold,
                                     caStructures::CAPairSoAView cn,
@@ -2063,7 +2063,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
         auto &hitToTuple = *phitToTuple;
         auto qual = [&](uint32_t t) { return static_cast<Quality>(qualityScratch[t]); };
-        auto score = [&](uint32_t it) { return std::abs(reco::tip(tracks_view, it)); };
+        auto score = [&](uint32_t it) { return std::abs(::reco::tip(tracks_view, it)); };
 
         for (auto it : cms::alpakatools::uniform_elements(acc, foundNtuplets->nOnes())) {
           if (foundNtuplets->size(it) == 0)
@@ -2252,7 +2252,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             for (auto jp = hitToTuple.begin(h); jp != hitToTuple.end(h); ++jp) {
               if (qual(*jp) <= good)
                 continue;
-              onlyTriplets &= reco::isTriplet(tracks_view, *jp);
+              onlyTriplets &= ::reco::isTriplet(tracks_view, *jp);
               if (!onlyTriplets)
                 break;
             }
@@ -2263,7 +2263,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             for (auto jp = hitToTuple.begin(h); jp != hitToTuple.end(h); ++jp) {
               auto const jt = *jp;
               if (qual(jt) >= good) {
-                auto const t = std::abs(reco::tip(tracks_view, jt));
+                auto const t = std::abs(::reco::tip(tracks_view, jt));
                 if (t < mc || (t == mc && jt < im)) {
                   mc = t;
                   im = jt;
@@ -2300,7 +2300,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         for (auto it : cms::alpakatools::uniform_elements(acc, foundNtuplets->nOnes())) {
           if (foundNtuplets->size(it) == 0)
             break;  // guard
-          if (qual(it) <= reject || !reco::isTriplet(tracks_view, it))
+          if (qual(it) <= reject || !::reco::isTriplet(tracks_view, it))
             continue;
 
           bool kill = false;
@@ -2316,7 +2316,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             for (auto jp = hitToTuple.begin(h); jp != hitToTuple.end(h); ++jp) {
               auto const jt = *jp;
               if (qual(jt) >= good) {
-                auto const t = std::abs(reco::tip(tracks_view, jt));
+                auto const t = std::abs(::reco::tip(tracks_view, jt));
                 if (t < mc || (t == mc && jt < im)) {
                   mc = t;
                   im = jt;
@@ -2371,12 +2371,12 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                  int(tracks_view[i].quality()),
                  nh,
                  tracks_view[i].nLayers(),
-                 reco::charge(tracks_view, i),
+                 ::reco::charge(tracks_view, i),
                  tracks_view[i].pt(),
                  tracks_view[i].eta(),
-                 reco::phi(tracks_view, i),
-                 reco::tip(tracks_view, i),
-                 reco::zip(tracks_view, i),
+                 ::reco::phi(tracks_view, i),
+                 ::reco::tip(tracks_view, i),
+                 ::reco::zip(tracks_view, i),
                  tracks_view[i].chi2(),
                  hh[*foundNtuplets->begin(i)].zGlobal(),
                  hh[*(foundNtuplets->begin(i) + 1)].zGlobal(),
@@ -3009,7 +3009,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
   template <typename TrackerTraits>
   void CAHitNtupletGeneratorKernels<TrackerTraits>::prepareHits(const HitsMultiView &hh,
                                                                 const ModulesMultiView &mm,
-                                                                const reco::CALayersSoAConstView &ll,
+                                                                const ::reco::CALayersSoAConstView &ll,
                                                                 Queue &queue) {
     using namespace caHitNtupletGeneratorKernels;
 
@@ -3040,10 +3040,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                                                                   uint32_t offsetBPIX2,
                                                                   uint16_t nLayers,
                                                                   TkSoABlocksView &view,
-                                                                  const reco::CALayersSoAConstView &ll,
-                                                                  const reco::CAGraphSoAConstView &cc,
-                                                                  const reco::CATripletCutsSoAConstView &tripletCuts,
-                                                                  const reco::CANtupletCutsSoAConstView &ntupletCuts,
+                                                                  const ::reco::CALayersSoAConstView &ll,
+                                                                  const ::reco::CAGraphSoAConstView &cc,
+                                                                  const ::reco::CATripletCutsSoAConstView &tripletCuts,
+                                                                  const ::reco::CANtupletCutsSoAConstView &ntupletCuts,
                                                                   Queue &queue) {
     using namespace caPixelDoublets;
     using namespace caHitNtupletGeneratorKernels;
