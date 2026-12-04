@@ -1,7 +1,7 @@
 import FWCore.ParameterSet.Config as cms
 
 def customise_hgcalmapper(process,
-                          modules = 'Geometry/HGCalMapping/data/ModuleMaps/modulelocator_test.txt',
+                          modules = 'Geometry/HGCalMapping/data/ModuleMaps/modulelocator_trigger_test.txt',
                           sicells = 'Geometry/HGCalMapping/data/CellMaps/WaferCellMapTraces.txt',
                           sipmcells = 'Geometry/HGCalMapping/data/CellMaps/channels_sipmontile.hgcal.txt',
                           offsetfile = 'Geometry/HGCalMapping/data/CellMaps/calibration_to_surrounding_offsetMap.txt'):
