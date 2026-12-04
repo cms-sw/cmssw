@@ -149,6 +149,7 @@ _pp_on_AA_extraCommands = [
     'keep *_hiEvtPlane_*_*',
     'keep *_hiEvtPlaneFlat_*_*',
     'keep QIE10DataFrameHcalDataFrameContainer_hcalDigis_ZDC_*',
+    'keep QIE10DataFrameHcalDataFrameContainer_hcalDigis__*',
     'keep *_slimmedNegativeSecondaryVertices_*_*',
 ]
 
