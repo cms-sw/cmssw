@@ -702,7 +702,7 @@ namespace edmtest {
 
       void globalEndRun(edm::Run const& iRun, edm::EventSetup const&) const override {}
 
-      void endJob() {
+      void endJob() override {
         if (m_count != trans_) {
           throw cms::Exception("transitions")
               << "TestEndRunFilter transitions " << m_count << " but it was supposed to be " << trans_;
