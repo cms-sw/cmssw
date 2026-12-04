@@ -30,9 +30,7 @@ TreatSecondary::TreatSecondary(const edm::ParameterSet &p) : typeEnumerator(null
   typeEnumerator = new ProcessTypeEnumerator();
 }
 
-TreatSecondary::~TreatSecondary() {
-  delete typeEnumerator;
-}
+TreatSecondary::~TreatSecondary() { delete typeEnumerator; }
 
 void TreatSecondary::initTrack(const G4Track *thTk) {
   step = 0;

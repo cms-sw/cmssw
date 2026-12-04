@@ -33,7 +33,7 @@
 - EndOfEvent
 - EndOfRun
 - EndOfTrack
-- G4TrackToParticleID
+- TrackToParticleID
 - GenParticleInfo
 - GenParticleInfoExtractor
 - NewTrackAction

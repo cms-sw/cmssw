@@ -4,10 +4,7 @@
 
 #include <iostream>
 
-MuonSlaveSD::MuonSlaveSD(MuonSubDetector* d)
-    : TrackingSlaveSD(d->name()) {
-  detector = d;
-}
+MuonSlaveSD::MuonSlaveSD(MuonSubDetector* d) : TrackingSlaveSD(d->name()) { detector = d; }
 
 MuonSlaveSD::~MuonSlaveSD() {}
 
