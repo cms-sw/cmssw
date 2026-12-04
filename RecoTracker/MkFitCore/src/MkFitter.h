@@ -94,6 +94,10 @@ namespace mkfit {
     bool m_combinedChi2 = false;
     std::vector<MPlex5V> m_fwdPredPar;
     std::vector<MPlex5S> m_fwdPredErr;
+
+    // Start state of the fit, before the error scaling; restored after a failed backward pass.
+    MPlexLV m_startPar;
+    MPlexLS m_startErr;
   };
 
 }  // end namespace mkfit
