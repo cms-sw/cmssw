@@ -29,6 +29,7 @@
 #include "TrackingTools/KalmanUpdators/interface/KFUpdator.h"
 #include "TrackingTools/KalmanUpdators/interface/Chi2MeasurementEstimator.h"
 #include "TrackingTools/TrackFitters/interface/KFTrajectoryFitter.h"
+#include "TrackingTools/DetLayers/interface/DetLayer.h"
 #include "RecoTracker/TransientTrackingRecHit/interface/TkClonerImpl.h"
 #include "RecoTracker/TransientTrackingRecHit/interface/TkTransientTrackingRecHitBuilder.h"
 #include "TrackingTools/MaterialEffects/interface/PropagatorWithMaterial.h"
@@ -53,6 +54,8 @@
 #include "DataFormats/BeamSpot/interface/BeamSpot.h"
 #include "DataFormats/VertexReco/interface/Vertex.h"
 
+#include <algorithm>
+
 namespace {
   template <typename T>
   bool isPhase1Barrel(T subdet) {
@@ -64,6 +67,13 @@ namespace {
   bool isPhase1Endcap(T subdet) {
     return subdet == PixelSubdetector::PixelEndcap || subdet == StripSubdetector::TID ||
            subdet == StripSubdetector::TEC;
+  }
+
+  // Hit indices for layers crossed without a hit (kept on the candidates with exportMissingHits).
+  bool isBuildingMiss(int idx) {
+    using mkfit::Hit;
+    return idx == Hit::kHitMissIdx || idx == Hit::kHitStopIdx || idx == Hit::kHitEdgeIdx ||
+           idx == Hit::kHitMaxClusterIdx || idx == Hit::kHitInGapIdx;
   }
 }  // namespace
 
@@ -328,7 +338,7 @@ TrackCandidateCollection MkFitOutputConverter::convertCandidates(const MkFitOutp
           (algoCandMinPtRelaxedCut_ > 0 && std::abs(cand.momEta()) > algoCandMinAbsEtaForRelaxedCut_)
               ? algoCandMinPtRelaxedCut_
               : algoCandMinPtCut_;
-      if (cand.pT() < minPtCutForCand || cand.nTotalHits() < algoCandMinNHitsCut_)
+      if (cand.pT() < minPtCutForCand || cand.nFoundHits() < algoCandMinNHitsCut_)
         continue;
     }
     auto state = cand.state();  // copy because have to modify
@@ -380,6 +390,33 @@ TrackCandidateCollection MkFitOutputConverter::convertCandidates(const MkFitOutp
     //std::cout << candIndex << ": " << nhits << " " << cand.nFoundHits() << std::endl;
     bool lastHitInvalid = false;
     const auto isPhase1 = mkFitGeom.isPhase1();
+    // Misses between the first and the last valid hit: kHitMissIdx becomes a missing hit, kHitInGapIdx an inactive
+    // one. Both sensors of a stack belong to one DetLayer: as in CKF, record at most one miss per DetLayer, and none
+    // if the DetLayer has a valid hit.
+    std::vector<std::pair<int, TrackingRecHit::Type>> missedLayers;
+    int firstValid = -1, lastValid = -1;
+    for (int i = 0; i < nhits; ++i)
+      if (cand.getHitOnTrack(i).index >= 0) {
+        if (firstValid < 0)
+          firstValid = i;
+        lastValid = i;
+      }
+    std::vector<const DetLayer*> layersDone;  // DetLayers with a valid hit or a recorded miss
+    for (int i = firstValid + 1; i < lastValid; ++i) {
+      const auto& hot = cand.getHitOnTrack(i);
+      if (hot.index != mkfit::Hit::kHitMissIdx && hot.index != mkfit::Hit::kHitInGapIdx)
+        continue;
+      if (layersDone.empty())
+        for (int j = firstValid; j <= lastValid; ++j)
+          if (cand.getHitOnTrack(j).index >= 0)
+            layersDone.push_back(detLayers.at(cand.getHitOnTrack(j).layer));
+      const auto* detLayer = detLayers.at(hot.layer);
+      if (std::find(layersDone.begin(), layersDone.end(), detLayer) != layersDone.end())
+        continue;
+      layersDone.push_back(detLayer);
+      missedLayers.emplace_back(
+          hot.layer, hot.index == mkfit::Hit::kHitMissIdx ? TrackingRecHit::missing : TrackingRecHit::inactive);
+    }
     for (int i = 0; i < nhits; ++i) {
       const auto& hitOnTrack = cand.getHitOnTrack(i);
       LogTrace("MkFitOutputConverter") << " hit on layer " << hitOnTrack.layer << " index " << hitOnTrack.index;
@@ -401,7 +438,9 @@ TrackCandidateCollection MkFitOutputConverter::convertCandidates(const MkFitOutp
         // In principle an InvalidTrackingRecHitNoDet could be
         // inserted here, but it seems that it is best to deal with
         // them in the TrackProducer.
-        lastHitInvalid = true;
+        // Building misses are added later as lost hits; they should not mark the last hit as invalid.
+        if (!isBuildingMiss(hitOnTrack.index))
+          lastHitInvalid = true;
       } else {
         auto const isPixel = eventOfHits[hitOnTrack.layer].is_pixel();
         auto const& hits = isPixel ? pixelClusterIndexToHit.hits() : stripClusterIndexToHit.hits();
@@ -497,6 +536,9 @@ TrackCandidateCollection MkFitOutputConverter::convertCandidates(const MkFitOutp
     const auto seedIndex = cand.label();
     LogTrace("MkFitOutputConverter") << " from seed " << seedIndex << " seed hits";
 
+    // Keep the state before the error rescaling for the missed-layer search (rescaled errors fail the inside test).
+    const FreeTrajectoryState ftsNotRescaled = fts;
+
     // Rescale candidate error if candidate is already propagated to first layer,
     // to be consistent with TransientInitialStateEstimator::innerState used in CkfTrackCandidateMakerBase
     // Error is only rescaled for candidates propagated to first layer;
@@ -517,6 +559,47 @@ TrackCandidateCollection MkFitOutputConverter::convertCandidates(const MkFitOutp
       edm::LogInfo("MkFitOutputConverter")
           << "Backward fit of candidate " << candIndex << " failed, ignoring the candidate";
       continue;
+    }
+
+    // For each missed layer, find the module compatible with the innermost state and add an invalid hit there,
+    // ordered by distance from the origin. As in TrackProducerBase, the inside test is conservative (nSigma -3);
+    // if no module is found (usually a gap between modules), nothing is recorded.
+    if (!missedLayers.empty()) {
+      Chi2MeasurementEstimator estimator(30., -3.0, 0.5, 2.0, 0.5, 1.e12);  // as in TrackProducerBase
+      TrajectoryStateOnSurface navStart = tsosDet.first;
+      if (mkFitOutput.propagatedToFirstLayer() && doErrorRescale_) {
+        navStart = propagatorAlong.propagate(ftsNotRescaled, tsosDet.second->surface());
+        if (!navStart.isValid())
+          navStart = propagatorOpposite.propagate(ftsNotRescaled, tsosDet.second->surface());
+      }
+      struct LostHit {
+        float r2;  // squared distance from the origin, for sorting
+        const GeomDet* det;
+        TrackingRecHit::Type type;
+      };
+      std::vector<LostHit> lostHits;
+      if (navStart.isValid()) {
+        for (const auto& [layer, type] : missedLayers) {
+          const auto* detLayer = detLayers.at(layer);
+          if (detLayer == nullptr || detLayer->basicComponents().empty())
+            continue;
+          auto const& detWithState = detLayer->compatibleDets(navStart, propagatorAlong, estimator);
+          if (!detWithState.empty())
+            lostHits.push_back({detWithState.front().second.globalPosition().mag2(), detWithState.front().first, type});
+        }
+      }
+      std::sort(lostHits.begin(), lostHits.end(), [](const auto& a, const auto& b) { return a.r2 < b.r2; });
+      if (!lostHits.empty()) {
+        edm::OwnVector<TrackingRecHit> withLost;
+        unsigned int m = 0;
+        for (const auto& hit : recHits) {
+          const float r2 = hit.globalPosition().mag2();
+          for (; m < lostHits.size() && lostHits[m].r2 < r2; ++m)
+            withLost.push_back(new InvalidTrackingRecHit(*lostHits[m].det, lostHits[m].type));
+          withLost.push_back(hit.clone());
+        }
+        recHits.swap(withLost);
+      }
     }
 
     // convert to persistent, from CkfTrackCandidateMakerBase
