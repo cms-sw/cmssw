@@ -57,7 +57,7 @@ namespace edmtest::pool {
       }
       if (nullTrees_) {
         if (treeBlock &&
-            (treeBlock->tree() || treeBlock->metaTree() || treeBlock->lumiTree() || treeBlock->lumiMetaTree() ||
+            (treeBlock->eventTree() || treeBlock->metaTree() || treeBlock->lumiTree() || treeBlock->lumiMetaTree() ||
              treeBlock->runTree() || treeBlock->runMetaTree() || !treeBlock->processBlockTrees().empty() ||
              !treeBlock->processesWithProcessBlockTrees().empty() || treeBlock->processBlockTree("missing"))) {
           fail("expected null trees and empty process lists");
@@ -72,7 +72,7 @@ namespace edmtest::pool {
           fail("missing or incorrect tree");
         }
       };
-      checkTree(treeBlock->tree(), "Events");
+      checkTree(treeBlock->eventTree(), "Events");
       checkTree(treeBlock->lumiTree(), "LuminosityBlocks");
       checkTree(treeBlock->runTree(), "Runs");
       // The current Pool format has no per-transition metadata trees.

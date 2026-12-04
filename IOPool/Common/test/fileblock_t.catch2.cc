@@ -68,7 +68,7 @@ namespace {
   };
 
   void checkTrees(edm::TTreeFileBlock const& block, Trees const& expected) {
-    CHECK(block.tree() == expected[0]);
+    CHECK(block.eventTree() == expected[0]);
     CHECK(block.metaTree() == expected[1]);
     CHECK(block.lumiTree() == expected[2]);
     CHECK(block.lumiMetaTree() == expected[3]);

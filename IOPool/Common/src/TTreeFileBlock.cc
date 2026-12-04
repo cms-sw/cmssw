@@ -11,7 +11,7 @@ namespace edm {
                                            TTree* runMeta,
                                            std::vector<TTree*> processBlockTrees,
                                            std::vector<std::string> processesWithProcessBlockTrees) {
-    tree_ = ev;
+    eventTree_ = ev;
     metaTree_ = meta;
     lumiTree_ = lumi;
     lumiMetaTree_ = lumiMeta;
@@ -31,7 +31,7 @@ namespace edm {
   }
 
   void TTreeFileBlock::close() {
-    runMetaTree_ = lumiMetaTree_ = metaTree_ = runTree_ = lumiTree_ = tree_ = nullptr;
+    runMetaTree_ = lumiMetaTree_ = metaTree_ = runTree_ = lumiTree_ = eventTree_ = nullptr;
     std::fill(processBlockTrees_.begin(), processBlockTrees_.end(), nullptr);
   }
 }  // namespace edm

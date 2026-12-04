@@ -62,7 +62,7 @@ namespace edmtest::pool {
   private:
     void respondToOpenInputFile(edm::FileBlock const& fb) override {
       auto const* treeBlock = dynamic_cast<edm::TTreeFileBlock const*>(&fb);
-      require(treeBlock && treeBlock->tree() && !fb.productDependencies().childLookup().empty(),
+      require(treeBlock && treeBlock->eventTree() && !fb.productDependencies().childLookup().empty(),
               "readback dependencies are empty");
       dependencies_ = fb.productDependencies();
       ++files_;

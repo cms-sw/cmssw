@@ -296,7 +296,7 @@ namespace edm {
         BranchType branchType = static_cast<BranchType>(i);
         if (branchType != InProcess) {
           std::string processName;
-          TTree* theInputTree = treeFileBlock ? (branchType == InEvent  ? treeFileBlock->tree()
+          TTree* theInputTree = treeFileBlock ? (branchType == InEvent  ? treeFileBlock->eventTree()
                                                  : branchType == InLumi ? treeFileBlock->lumiTree()
                                                                         : treeFileBlock->runTree())
                                               : nullptr;

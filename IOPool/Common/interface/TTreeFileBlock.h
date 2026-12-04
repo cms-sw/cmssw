@@ -38,7 +38,7 @@ namespace edm {
                     branchListIndexesUnchanged,
                     modifiedIDs,
                     std::move(productDependencies)),
-          tree_(ev),
+          eventTree_(ev),
           metaTree_(meta),
           lumiTree_(lumi),
           lumiMetaTree_(lumiMeta),
@@ -56,7 +56,7 @@ namespace edm {
                              std::vector<TTree*> processBlockTrees,
                              std::vector<std::string> processesWithProcessBlockTrees);
 
-    TTree* tree() const { return tree_; }
+    TTree* eventTree() const { return eventTree_; }
     TTree* metaTree() const { return metaTree_; }
     TTree* lumiTree() const { return lumiTree_; }
     TTree* lumiMetaTree() const { return lumiMetaTree_; }
@@ -69,7 +69,7 @@ namespace edm {
     void close() override;
 
   private:
-    TTree* tree_ = nullptr;
+    TTree* eventTree_ = nullptr;
     TTree* metaTree_ = nullptr;
     TTree* lumiTree_ = nullptr;
     TTree* lumiMetaTree_ = nullptr;

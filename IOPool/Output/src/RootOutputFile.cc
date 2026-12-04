@@ -340,7 +340,7 @@ namespace edm {
 
   void RootOutputFile::beginInputFile(FileBlock const& fb, int remainingEvents) {
     auto const* treeFileBlock = dynamic_cast<TTreeFileBlock const*>(&fb);
-    TTree* inputTree = treeFileBlock ? treeFileBlock->tree() : nullptr;
+    TTree* inputTree = treeFileBlock ? treeFileBlock->eventTree() : nullptr;
     // Reset per input file information
     whyNotFastClonable_ = om_->whyNotFastClonable();
     canFastCloneAux_ = false;
