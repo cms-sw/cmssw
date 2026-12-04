@@ -105,8 +105,19 @@ namespace edm {
                                              ServiceToken const& token) const noexcept {
     // Prefetch products the module declares it consumes
     std::vector<ProductResolverIndexAndSkipBit> const& items = itemsToGetFrom(iTransition);
+    auto const& transitions = transitionsToGetFrom(iTransition);
+    assert(items.size() == transitions.size());
 
+    auto itTransition = transitions.begin();
     for (auto const& item : items) {
+      auto const transition = *itTransition;
+      ++itTransition;
+      if (transition != iPrincipal.branchType()) {
+        // This only works because we force all Run and LuminosityBlock products to be produced in their respective transitions
+        // AND we make sure those transitions fully complete before the next transition starts. Therefore by the time we get here,
+        // all products from previous transitions are already available.  If we ever change that, this code will need to be updated.
+        continue;
+      }
       ProductResolverIndex productResolverIndex = item.productResolverIndex();
       if (productResolverIndex != ProductResolverIndexAmbiguous) {
         iPrincipal.prefetchAsync(iTask, productResolverIndex, token, &moduleCallingContext_);
