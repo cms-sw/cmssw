@@ -62,7 +62,7 @@ private:
 
 //--------------------------------------------------------------------------------------------------
 RawPCCProducer::RawPCCProducer(const edm::ParameterSet& iConfig)
-    : pccToken_(consumes<reco::PixelClusterCounts, edm::InLumi>(edm::InputTag(
+    : pccToken_(consumes<reco::PixelClusterCounts, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(edm::InputTag(
           iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::string>("inputPccLabel"),
           iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::string>("ProdInst")))),
       lumiCorrectionsToken_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),

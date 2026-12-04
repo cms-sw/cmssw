@@ -18,7 +18,8 @@ MillePedeFileExtractor::MillePedeFileExtractor(const edm::ParameterSet& iConfig)
       outputFileName_(iConfig.getParameter<std::string>("outputBinaryFile")),
       maxNumberOfBinaries_(iConfig.getParameter<int>("maxNumberOfBinaries")) {
   fileBlobInputTag_ = iConfig.getParameter<edm::InputTag>("fileBlobInputTag");
-  fileBlobToken_ = consumes<FileBlobCollection, edm::BranchType::InLumi>(fileBlobInputTag_);
+  fileBlobToken_ = consumes<FileBlobCollection, edm::BranchType::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+      fileBlobInputTag_);
   if (hasBinaryNumberLimit()) {
     edm::LogInfo("MillePedeFileActions") << "Limiting the number of extracted binary files to " << maxNumberOfBinaries_;
   }
