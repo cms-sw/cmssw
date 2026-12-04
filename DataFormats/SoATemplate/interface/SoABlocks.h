@@ -295,8 +295,7 @@
             bool ALIGNMENT_ENFORCEMENT = cms::soa::AlignmentEnforcement::relaxed>                                      \
   struct CLASS {                                                                                                       \
     template <template <CMS_SOA_BYTE_SIZE_TYPE, bool> class LAYOUT>                                                    \
-    using LayoutFor = typename cms::soa::LayoutParameters<ALIGNMENT>::template                                         \
-                                AlignmentEnforcement<ALIGNMENT_ENFORCEMENT>::template Layout<LAYOUT>;                  \
+    using LayoutFor = LAYOUT<ALIGNMENT, ALIGNMENT_ENFORCEMENT>;                                                        \
     using size_type = cms::soa::size_type;                                                                             \
     using byte_size_type = cms::soa::byte_size_type;                                                                   \
     constexpr static byte_size_type alignment = ALIGNMENT;                                                             \
