@@ -64,7 +64,7 @@ namespace edm {
   class EDConsumerBaseESAdaptor;
   template <TransitionAction Tr>
   class EDConsumerBaseWithTagESAdaptor;
-  template <BranchType B>
+  template <BranchType B, edm::TransitionAction Tr>
   class EDConsumerBaseAdaptor;
   template <typename T, edm::TransitionAction Tr>
   class WillGetIfMatch;
@@ -160,22 +160,24 @@ namespace edm {
     friend class EDConsumerBaseESAdaptor;
     template <TransitionAction Tr>
     friend class EDConsumerBaseWithTagESAdaptor;
-    template <BranchType B>
+    template <BranchType B, TransitionAction Tr>
     friend class EDConsumerBaseAdaptor;
     template <typename T, edm::TransitionAction Tr>
     friend class WillGetIfMatch;
     ///Use a ConsumesCollector to gather consumes information from helper functions
     ConsumesCollector consumesCollector();
 
-    template <typename ProductType, BranchType B = InEvent>
+    template <typename ProductType, BranchType B = edm::InEvent>
+      requires(B == edm::InEvent or B == edm::InProcess)
     EDGetTokenT<ProductType> consumes(edm::InputTag const& tag) {
       TypeToGet tid = TypeToGet::make<ProductType>();
-      return EDGetTokenT<ProductType>{recordConsumes(B, tid, checkIfEmpty(tag))};
+      return EDGetTokenT<ProductType>{recordConsumes(edm::InEvent, tid, checkIfEmpty(tag))};
     }
 
     template <BranchType B = InEvent>
-    [[nodiscard]] EDConsumerBaseAdaptor<B> consumes(edm::InputTag tag) noexcept {
-      return EDConsumerBaseAdaptor<B>(this, std::move(tag));
+      requires(B == InEvent or B == InProcess)
+    [[nodiscard]] EDConsumerBaseAdaptor<B, TransitionAction::Event> consumes(edm::InputTag tag) noexcept {
+      return EDConsumerBaseAdaptor<B, TransitionAction::Event>(this, std::move(tag));
     }
 
     template <typename ProductType, BranchType B, TransitionAction Tr>
@@ -185,17 +187,14 @@ namespace edm {
     }
 
     template <BranchType B, TransitionAction Tr>
-    [[nodiscard]] EDConsumerBaseAdaptor<B> consumes(edm::InputTag tag) noexcept {
-      return EDConsumerBaseAdaptor<B>(this, std::move(tag));
+    [[nodiscard]] EDConsumerBaseAdaptor<B, Tr> consumes(edm::InputTag tag) noexcept {
+      return EDConsumerBaseAdaptor<B, Tr>(this, std::move(tag));
     }
 
+    template <BranchType B = edm::InEvent>
+      requires(B == edm::InEvent or B == edm::InProcess)
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) {
       return EDGetToken{recordConsumes(InEvent, id, checkIfEmpty(tag))};
-    }
-
-    template <BranchType B>
-    EDGetToken consumes(TypeToGet const& id, edm::InputTag const& tag) {
-      return EDGetToken{recordConsumes(B, id, checkIfEmpty(tag))};
     }
 
     template <BranchType B, TransitionAction Tr>
@@ -420,12 +419,12 @@ namespace edm {
     ESInputTag const m_tag;
   };
 
-  template <BranchType B>
+  template <BranchType B, TransitionAction Tr>
   class EDConsumerBaseAdaptor {
   public:
     template <typename TYPE>
     EDGetTokenT<TYPE> consumes() {
-      return m_consumer->template consumes<TYPE, B>(m_tag);
+      return m_consumer->template consumes<TYPE, B, Tr>(m_tag);
     }
 
   private:

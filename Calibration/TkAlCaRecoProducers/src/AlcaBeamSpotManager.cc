@@ -29,7 +29,7 @@ AlcaBeamSpotManager::AlcaBeamSpotManager(const ParameterSet &iConfig, edm::Consu
       sigmaZCut_(iConfig.getParameter<ParameterSet>("AlcaBeamSpotHarvesterParameters")
                      .getUntrackedParameter<double>("SigmaZCut")) {
   edm::InputTag beamSpotTag_(beamSpotModuleName_, beamSpotLabel_);
-  beamSpotToken_ = iC.consumes<reco::BeamSpot, edm::InLumi>(beamSpotTag_);
+  beamSpotToken_ = iC.consumes<reco::BeamSpot, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(beamSpotTag_);
   LogInfo("AlcaBeamSpotManager") << "Output base: " << beamSpotOutputBase_ << std::endl;
   reset();
 }
