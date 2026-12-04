@@ -53,11 +53,12 @@ static const int g4subtype[nprocesses] = {
 
 ProcessTypeEnumerator::ProcessTypeEnumerator() {}
 
-const std::string& ProcessTypeEnumerator::processG4Name(int idx) const {
+std::string ProcessTypeEnumerator::processG4Name(int idx) const {
   std::string res = "";
   for (int i = 0; i < nprocesses; ++i) {
     if (idx == g4subtype[i]) {
-      return g4processes[i];
+      res = g4processes[i];
+      break;
     }
   }
   return res;
