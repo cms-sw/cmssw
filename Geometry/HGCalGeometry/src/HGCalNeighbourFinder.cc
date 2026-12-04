@@ -491,16 +491,18 @@ std::vector<uint32_t> HGCalNeighbourFinder::nearestNeighboursOfDetId(uint32_t de
 #ifdef EDM_ML_DEBUG
       edm::LogVerbatim("HGCalGeom") << "HGCalNeighbourFinder: Test validity [" << i << "] partial " << partialWafer
                                     << " (u = " << iuNxt << ", v = " << ivNxt << " ID " << std::hex << detIdVec[icount]
-                                    << std::dec << " " << HGCSiliconDetId(detIdVec[icount]) << " Valid " << geom_->validIntId(detIdVec[icount]);
+                                    << std::dec << " " << HGCSiliconDetId(detIdVec[icount]) << " Valid "
+                                    << geom_->validIntId(detIdVec[icount]);
 #endif
       if (geom_->validIntId(detIdVec[icount])) {
         uint32_t idNext = geom_->validFullId(detIdVec[icount]);
 #ifdef EDM_ML_DEBUG
-	edm::LogVerbatim("HGCalGeom") << "HGCalNeighbourFinder: New 1: " << std::hex << detIdVec[icount] << std::dec << " " << HGCSiliconDetId(idNext);
+        edm::LogVerbatim("HGCalGeom") << "HGCalNeighbourFinder: New 1: " << std::hex << detIdVec[icount] << std::dec
+                                      << " " << HGCSiliconDetId(idNext);
 #endif
-	detIdVec[icount] = HGCSiliconDetId::zsideSet(idNext, zside);
+        detIdVec[icount] = HGCSiliconDetId::zsideSet(idNext, zside);
 #ifdef EDM_ML_DEBUG
-	edm::LogVerbatim("HGCalGeom") << "HGCalNeighbourFinder: New 2: " << HGCSiliconDetId(detIdVec[icount]);
+        edm::LogVerbatim("HGCalGeom") << "HGCalNeighbourFinder: New 2: " << HGCSiliconDetId(detIdVec[icount]);
 #endif
       }
       if (partialWafer) {
