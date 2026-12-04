@@ -1,5 +1,5 @@
 #include "SimG4Core/CheckSecondary/interface/TreatSecondary.h"
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
+#include "SimG4Core/Physics/interface/ProcessTypeEnumerator.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 
@@ -27,12 +27,11 @@ TreatSecondary::TreatSecondary(const edm::ParameterSet &p) : typeEnumerator(null
                                  << " hadronic interactions\nDefine inelastic"
                                  << " if > 1 seondary or change in KE > " << minDeltaE << " MeV\n";
 
-  typeEnumerator = new G4ProcessTypeEnumerator();
+  typeEnumerator = new ProcessTypeEnumerator();
 }
 
 TreatSecondary::~TreatSecondary() {
-  if (typeEnumerator)
-    delete typeEnumerator;
+  delete typeEnumerator;
 }
 
 void TreatSecondary::initTrack(const G4Track *thTk) {

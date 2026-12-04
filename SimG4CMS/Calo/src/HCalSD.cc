@@ -9,7 +9,7 @@
 #include "SimG4CMS/Calo/interface/HFFibreFiducial.h"
 #include "SimG4Core/Geometry/interface/DD4hep2DDDName.h"
 #include "SimG4Core/Notification/interface/TrackInformation.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "DataFormats/HcalDetId/interface/HcalDetId.h"
 
 #include "CondFormats/GeometryObjects/interface/HcalSimulationParameters.h"
@@ -339,9 +339,9 @@ bool HCalSD::getFromLibrary(const G4Step* aStep) {
 
                               << " isHF " << isHF << " darken " << (m_HFDarkening != nullptr) << " useParam "
                               << useParam << " useShowerLibrary " << useShowerLibrary << " Muon? "
-                              << G4TrackToParticleID::isMuon(track) << " electron? "
-                              << G4TrackToParticleID::isGammaElectronPositron(track) << " Stable Hadron? "
-                              << G4TrackToParticleID::isStableHadronIon(track);
+                              << TrackToParticleID::isMuon(track) << " electron? "
+                              << TrackToParticleID::isGammaElectronPositron(track) << " Stable Hadron? "
+                              << TrackToParticleID::isStableHadronIon(track);
 #endif
   if (isHF) {
     if (m_HFDarkening) {
@@ -374,8 +374,8 @@ bool HCalSD::getFromLibrary(const G4Step* aStep) {
                                   << " for Track " << track->GetTrackID() << " ("
                                   << track->GetDefinition()->GetParticleName() << ")";
 #endif
-    } else if (useShowerLibrary && !G4TrackToParticleID::isMuon(track)) {
-      if (G4TrackToParticleID::isGammaElectronPositron(track) || G4TrackToParticleID::isStableHadronIon(track)) {
+    } else if (useShowerLibrary && !TrackToParticleID::isMuon(track)) {
+      if (TrackToParticleID::isGammaElectronPositron(track) || TrackToParticleID::isStableHadronIon(track)) {
 #ifdef EDM_ML_DEBUG
         auto nameVolume = aStep->GetPreStepPoint()->GetPhysicalVolume()->GetLogicalVolume()->GetName();
         edm::LogVerbatim("HcalSim") << "HCalSD: Starts shower library from " << nameVolume << " for Track "
@@ -400,7 +400,7 @@ double HCalSD::getEnergyDeposit(const G4Step* aStep) {
   auto const theTrack = aStep->GetTrack();
 
   if (isHF) {
-    if (useShowerLibrary && G4TrackToParticleID::isMuon(theTrack) && isItFibre(lv)) {
+    if (useShowerLibrary && TrackToParticleID::isMuon(theTrack) && isItFibre(lv)) {
 #ifdef EDM_ML_DEBUG
       edm::LogVerbatim("HcalSim") << "HCalSD: Hit at Fibre in LV " << lv->GetName() << " for track "
                                   << aStep->GetTrack()->GetTrackID() << " ("
@@ -748,7 +748,7 @@ void HCalSD::getFromHFLibrary(const G4Step* aStep, bool& isKilled) {
   auto const theTrack = aStep->GetTrack();
   int det = 5;
 
-  if (G4TrackToParticleID::isGammaElectronPositron(theTrack)) {
+  if (TrackToParticleID::isGammaElectronPositron(theTrack)) {
     edepositEM = 1. * CLHEP::GeV;
     edepositHAD = 0.;
   } else {
@@ -769,7 +769,7 @@ void HCalSD::getFromHFLibrary(const G4Step* aStep, bool& isKilled) {
       currentID[0].setID(unitID, time, primaryID, 0);
 #ifdef plotDebug
       plotProfile(aStep, hitPoint, 1.0 * CLHEP::GeV, time, depth);
-      bool emType = G4TrackToParticleID::isGammaElectronPositron(theTrack->GetDefinition()->GetPDGEncoding());
+      bool emType = TrackToParticleID::isGammaElectronPositron(theTrack->GetDefinition()->GetPDGEncoding());
       plotHF(hitPoint, emType);
 #endif
       processHit(aStep);
@@ -788,7 +788,7 @@ void HCalSD::hitForFibre(const G4Step* aStep) {  // if not ParamShower
   int primaryID = setTrackID(aStep);
   int det = 5;
 
-  if (G4TrackToParticleID::isGammaElectronPositron(theTrack)) {
+  if (TrackToParticleID::isGammaElectronPositron(theTrack)) {
     edepositEM = 1. * CLHEP::GeV;
     edepositHAD = 0.;
   } else {

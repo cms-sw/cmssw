@@ -24,7 +24,7 @@ class SimTrackManager;
 class TrackingSlaveSD;
 class FrameRotation;
 class UpdatablePSimHit;
-class G4ProcessTypeEnumerator;
+class ProcessTypeEnumerator;
 class TrackerG4SimHitNumberingScheme;
 
 class TkAccumulatingSensitiveDetector : public SensitiveTkDetector,
@@ -62,11 +62,11 @@ protected:
 private:
   // data members initialised before run
   const GeometricDet *pDD_;
-  const SimTrackManager *theManager;
+  //  const SimTrackManager *theManager;
   std::unique_ptr<TrackingSlaveSD> slaveLowTof;
   std::unique_ptr<TrackingSlaveSD> slaveHighTof;
   std::unique_ptr<FrameRotation> theRotation;
-  std::unique_ptr<const G4ProcessTypeEnumerator> theG4ProcTypeEnumerator;
+  std::unique_ptr<ProcessTypeEnumerator> theG4ProcTypeEnumerator;
   TrackerG4SimHitNumberingScheme *theNumberingScheme;  //does not own
   bool allowZeroEnergyLoss;
   bool printHits;
