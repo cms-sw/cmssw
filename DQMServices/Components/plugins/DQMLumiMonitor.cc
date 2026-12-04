@@ -75,7 +75,8 @@ DQMLumiMonitor::DQMLumiMonitor(const edm::ParameterSet& ps) : parameters_(ps) {
   folderName_ = parameters_.getParameter<std::string>("FolderName");
   pixelClusterInputTag_ =
       consumes<edmNew::DetSetVector<SiPixelCluster> >(parameters_.getParameter<edm::InputTag>("PixelClusterInputTag"));
-  lumiRecordName_ = consumes<LumiSummary, edm::InLumi>(parameters_.getParameter<std::string>("LumiRecordName"));
+  lumiRecordName_ = consumes<LumiSummary, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+      parameters_.getParameter<std::string>("LumiRecordName"));
 
   nClusME_ = nullptr;
   nClusVsLSME_ = nullptr;
