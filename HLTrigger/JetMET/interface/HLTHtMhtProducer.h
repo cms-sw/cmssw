@@ -10,11 +10,13 @@
  *
  *  - MHT: magnitude of the negative vector sum of all jets' pT in an event,
  *    subject to kinematic selections.
- *    - It is the vector counterpart of HT, the scalar sum of the same jets' pT.
- *    - MHT measures how unbalanced the hadronic activity is in the transverse plane.
- *    - HT measures how much hadronic activity is present.
+ *  - HT, the scalar sum of the same jets' pT.
+ *
+ *  - MHT measures how unbalanced the hadronic activity is in the transverse plane.
+ *  - HT measures how much hadronic activity is present.
  *
  *  MHT can include or exclude the contribution from muons.
+ *  HT always includes the contribution from muons.
  *  HT is stored as `sumet_`, MHT is stored as `p4_` in the output.
  *
  */
@@ -26,8 +28,6 @@
 
 #include "DataFormats/Common/interface/View.h"
 #include "DataFormats/Candidate/interface/CandidateFwd.h"
-#include "DataFormats/ParticleFlowCandidate/interface/PFCandidate.h"
-#include "DataFormats/ParticleFlowCandidate/interface/PFCandidateFwd.h"
 
 namespace edm {
   class ConfigurationDescriptions;
@@ -45,8 +45,9 @@ private:
   /// Use pt; otherwise, use et.
   bool usePt_;
 
-  /// Exclude PF muons in the MHT calculation (but not HT)
-  /// Ignored if pfCandidatesLabel_ is empty.
+  /// Exclude PF muons in the MHT calculation (but not HT):
+  /// muons that are constituents of jets passing the MHT selection are added back.
+  /// Requires jets whose daughters are PF candidates (e.g. PFJets).
   bool excludePFMuons_;
 
   /// Minimum number of jets passing pt and eta requirements
@@ -63,10 +64,8 @@ private:
 
   /// Input jet (or any other reco::Candidate-based collection, e.g. CaloTowers) and PFCandidate collections
   edm::InputTag jetsLabel_;
-  edm::InputTag pfCandidatesLabel_;
 
   edm::EDGetTokenT<reco::CandidateView> m_theJetToken;
-  edm::EDGetTokenT<reco::PFCandidateCollection> m_thePFCandidateToken;
 };
 
 #endif  // HLTHtMhtProducer_h_
