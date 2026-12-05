@@ -1,0 +1,77 @@
+<lcgdict>
+  <class name="hlt::ScoutingVertex" ClassVersion="3">
+    <version ClassVersion="3" checksum="169509601"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingVertex>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingVertex> >"/>
+  <class name="hlt::ScoutingSecondaryVertex" ClassVersion="3">
+    <version ClassVersion="3" checksum="97902981"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingSecondaryVertex>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingSecondaryVertex> >"/>
+  <class name="hlt::ScoutingGsfTrack" ClassVersion="3">
+    <version ClassVersion="3" checksum="3175258736"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingGsfTrack>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingGsfTrack> >"/>
+  <class name="hlt::ScoutingPhoton" ClassVersion="3">
+    <version ClassVersion="3" checksum="1850639262"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingPhoton>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingPhoton> >"/>
+  <class name="hlt::ScoutingElectron" ClassVersion="3">
+    <version ClassVersion="3" checksum="2807350656"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingElectron>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingElectron> >"/>
+  <class name="hlt::ScoutingMuon" ClassVersion="3">
+    <version ClassVersion="3" checksum="2768716959"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingMuon>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingMuon> >"/>
+  <class name="hlt::ScoutingPFJet" ClassVersion="3">
+    <version ClassVersion="3" checksum="612881833"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingPFJet>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingPFJet> >"/>
+  <class name="hlt::ScoutingMET" ClassVersion="3">
+    <version ClassVersion="3" checksum="2644505747"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingMET>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingMET> >"/>
+  <class name="edm::Wrapper<hlt::ScoutingMET>"/>
+  <class name="hlt::ScoutingBeamSpot" ClassVersion="3">
+    <version ClassVersion="3" checksum="333301136"/>
+  </class>
+  <class name="edm::Wrapper<hlt::ScoutingBeamSpot>"/>
+  <class name="hlt::ScoutingCandidate" ClassVersion="3">
+    <version ClassVersion="3" checksum="2298379363"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingCandidate>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingCandidate> >"/>
+  <class name="hlt::ScoutingPackedTrack" ClassVersion="3">
+    <version ClassVersion="3" checksum="827009265"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingPackedTrack>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingPackedTrack> >"/>
+  <class name="hlt::ScoutingTrackVertexLink" ClassVersion="3">
+   <version ClassVersion="3" checksum="649086136"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingTrackVertexLink>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingTrackVertexLink> >"/>
+  <class name="hlt::ScoutingIndex" ClassVersion="3">
+   <version ClassVersion="3" checksum="2337205987"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingIndex>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingIndex> >"/>
+  <class name="hlt::ScoutingTrackCovCholD" ClassVersion="3">
+    <version ClassVersion="3" checksum="924856288"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingTrackCovCholD>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingTrackCovCholD> >"/>
+  <class name="hlt::ScoutingV0" ClassVersion="3">
+    <version ClassVersion="3" checksum="309927654"/>
+  </class>
+  <class name="std::vector<hlt::ScoutingV0>"/>
+  <class name="edm::Wrapper<std::vector<hlt::ScoutingV0> >"/>
+</lcgdict>
