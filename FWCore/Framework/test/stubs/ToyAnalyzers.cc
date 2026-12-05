@@ -275,7 +275,8 @@ namespace edmtest {
   class IntFromRunConsumingAnalyzer : public edm::global::EDAnalyzer<> {
   public:
     IntFromRunConsumingAnalyzer(edm::ParameterSet const& iPSet) {
-      consumes<IntProduct, edm::InRun>(iPSet.getUntrackedParameter<edm::InputTag>("getFromModule"));
+      consumes<IntProduct, edm::InRun, edm::TransitionAction::Event>(
+          iPSet.getUntrackedParameter<edm::InputTag>("getFromModule"));
     }
 
     void analyze(edm::StreamID, edm::Event const&, edm::EventSetup const&) const override {}

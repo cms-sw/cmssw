@@ -78,7 +78,7 @@ namespace edmtest {
         consumes<IntProduct, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent")) {
-        consumes<IntProduct, edm::InRun>(tag);
+        consumes<IntProduct, edm::InRun, edm::TransitionAction::Event>(tag);
       }
       produces<IntProduct, edm::TransitionAction::BeginLuminosityBlock>();
       g_lumi_constructed.push_back(moduleLabel_);
@@ -117,7 +117,7 @@ namespace edmtest {
         consumes<IntProduct, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent")) {
-        consumes<IntProduct, edm::InRun>(tag);
+        consumes<IntProduct, edm::InRun, edm::TransitionAction::Event>(tag);
       }
       produces<IntProduct, edm::TransitionAction::BeginRun>();
       g_run_constructed.push_back(moduleLabel_);
@@ -153,7 +153,7 @@ namespace edmtest {
         consumes<IntProduct, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent")) {
-        consumes<IntProduct, edm::InRun>(tag);
+        consumes<IntProduct, edm::InRun, edm::TransitionAction::Event>(tag);
       }
       produces<IntProduct, edm::TransitionAction::BeginProcessBlock>();
       g_process_constructed.push_back(moduleLabel_);
