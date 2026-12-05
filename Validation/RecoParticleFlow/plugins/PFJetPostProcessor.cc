@@ -1,7 +1,7 @@
 // -*- C++ -*-
 //
 // Package:    Validation/RecoParticleFlow
-// Class:      PFJetDQMPostProcessor.cc
+// Class:      PFJetPostProcessor.cc
 //
 // Main Developer:   "Juska Pekkanen"
 // Original Author:  "Kenichi Hatakeyama"
@@ -24,10 +24,10 @@
 // class declaration
 //
 
-class PFJetDQMPostProcessor : public DQMEDHarvester {
+class PFJetPostProcessor : public DQMEDHarvester {
 public:
-  explicit PFJetDQMPostProcessor(const edm::ParameterSet&);
-  ~PFJetDQMPostProcessor() override;
+  explicit PFJetPostProcessor(const edm::ParameterSet&);
+  ~PFJetPostProcessor() override;
 
 private:
   void dqmEndJob(DQMStore::IBooker&, DQMStore::IGetter&) override;
@@ -69,7 +69,7 @@ private:
 //
 // constuctors and destructor
 //
-PFJetDQMPostProcessor::PFJetDQMPostProcessor(const edm::ParameterSet& iConfig) {
+PFJetPostProcessor::PFJetPostProcessor(const edm::ParameterSet& iConfig) {
   jetResponseDir = iConfig.getParameter<std::vector<std::string>>("jetResponseDir");
   genjetDir = iConfig.getParameter<std::string>("genjetDir");
   offsetDir = iConfig.getParameter<std::string>("offsetDir");
@@ -78,10 +78,10 @@ PFJetDQMPostProcessor::PFJetDQMPostProcessor(const edm::ParameterSet& iConfig) {
   recoptcut = iConfig.getParameter<double>("recoPtCut");
 }
 
-PFJetDQMPostProcessor::~PFJetDQMPostProcessor() {}
+PFJetPostProcessor::~PFJetPostProcessor() {}
 
 // ------------ method called right after a run ends ------------
-void PFJetDQMPostProcessor::dqmEndJob(DQMStore::IBooker& ibook_, DQMStore::IGetter& iget_) {
+void PFJetPostProcessor::dqmEndJob(DQMStore::IBooker& ibook_, DQMStore::IGetter& iget_) {
   for (unsigned int idir = 0; idir < jetResponseDir.size(); idir++) {
     iget_.setCurrentFolder(genjetDir);
     std::vector<std::string> sME_genjets = iget_.getMEs();
@@ -371,15 +371,15 @@ void PFJetDQMPostProcessor::dqmEndJob(DQMStore::IBooker& ibook_, DQMStore::IGett
   }
 }
 
-void PFJetDQMPostProcessor::fitResponse(TH1F* hreso,
-                                        TH1F* h_genjet_pt,
-                                        int ptbinlow,
-                                        int ietahigh,
-                                        double recoptcut,
-                                        double& resp,
-                                        double& resp_err,
-                                        double& reso,
-                                        double& reso_err) {
+void PFJetPostProcessor::fitResponse(TH1F* hreso,
+                                     TH1F* h_genjet_pt,
+                                     int ptbinlow,
+                                     int ietahigh,
+                                     double recoptcut,
+                                     double& resp,
+                                     double& resp_err,
+                                     double& reso,
+                                     double& reso_err) {
   // This 'smartfitter' is converted from the original Python smart_fit() -function
   // implemented in test/helperFunctions.py. See that file for more commentary.
   // Juska 23 May 2019
@@ -457,11 +457,11 @@ void PFJetDQMPostProcessor::fitResponse(TH1F* hreso,
 }
 
 // Calculate resolution uncertainty
-double PFJetDQMPostProcessor::getRespUnc(double width, double width_err, double mean, double mean_err) {
+double PFJetPostProcessor::getRespUnc(double width, double width_err, double mean, double mean_err) {
   if (0 == width || 0 == mean)
     return 0;
   return TMath::Sqrt(pow(width_err, 2) / pow(width, 2) + pow(mean_err, 2) / pow(mean, 2)) * width;
 }
 
 #include "FWCore/Framework/interface/MakerMacros.h"
-DEFINE_FWK_MODULE(PFJetDQMPostProcessor);
+DEFINE_FWK_MODULE(PFJetPostProcessor);
