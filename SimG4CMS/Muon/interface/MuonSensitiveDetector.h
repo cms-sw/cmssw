@@ -34,7 +34,7 @@ class MuonSubDetector;
 class MuonG4Numbering;
 class SimHitPrinter;
 class G4Step;
-class G4ProcessTypeEnumerator;
+class ProcessTypeEnumerator;
 class SimTrackManager;
 
 class MuonSensitiveDetector : public SensitiveTkDetector, public Observer<const BeginOfEvent*> {
@@ -114,9 +114,7 @@ private:
   //     region = 0 for -1; 2 for +1
   std::vector<int32_t> removeGEMHits_;
 
-  G4ProcessTypeEnumerator* theG4ProcessTypeEnumerator;
-
-  const SimTrackManager* theManager;
+  ProcessTypeEnumerator* theG4ProcessTypeEnumerator;
 };
 
 #endif  // MuonSensitiveDetector_h

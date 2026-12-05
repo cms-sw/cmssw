@@ -32,7 +32,7 @@
 #include "SimG4CMS/Calo/interface/HcalNumberingScheme.h"
 #include "SimG4CMS/Calo/interface/HcalNumberingFromPS.h"
 
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "SimG4Core/Notification/interface/Observer.h"
 #include "SimG4Core/Notification/interface/BeginOfRun.h"
 #include "SimG4Core/Notification/interface/BeginOfEvent.h"
@@ -344,7 +344,7 @@ void CaloSteppingAction::update(const G4Step* aStep) {
     auto const theTrack = aStep->GetTrack();
     double time = theTrack->GetGlobalTime() / CLHEP::nanosecond;
     int primID = theTrack->GetTrackID();
-    bool em = G4TrackToParticleID::isGammaElectronPositron(theTrack);
+    bool em = TrackToParticleID::isGammaElectronPositron(theTrack);
     auto const touch = aStep->GetPreStepPoint()->GetTouchable();
     auto const& hitPoint = aStep->GetPreStepPoint()->GetPosition();
     if (hc) {

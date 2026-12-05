@@ -8,7 +8,7 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "SimG4CMS/Forward/interface/CastorShowerLibrary.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "FWCore/Utilities/interface/Exception.h"
 
 #include "G4VPhysicalVolume.hh"
@@ -198,8 +198,8 @@ CastorShowerEvent CastorShowerLibrary::getShowerHits(const G4Step* aStep, bool& 
   hit.Clear();
 
   ok = false;
-  bool isEM = G4TrackToParticleID::isGammaElectronPositron(track);
-  if (!isEM && !G4TrackToParticleID::isStableHadronIon(track)) {
+  bool isEM = TrackToParticleID::isGammaElectronPositron(track);
+  if (!isEM && !TrackToParticleID::isStableHadronIon(track)) {
     return hit;
   }
   ok = true;

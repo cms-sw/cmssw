@@ -11,7 +11,7 @@
 
 class G4Step;
 class G4Track;
-class G4ProcessTypeEnumerator;
+class ProcessTypeEnumerator;
 
 class TreatSecondary {
 public:
@@ -27,7 +27,7 @@ public:
 private:
   int verbosity, minSec, killAfter;
   double minDeltaE, eTrack;
-  G4ProcessTypeEnumerator *typeEnumerator;
+  ProcessTypeEnumerator *typeEnumerator;
   int step, nHad, nsecL;
 };
 
