@@ -106,6 +106,12 @@ def create_remote_process(local_process, modules_to_run, remote_process_name, lo
     for module in local_process.es_producers.keys():
         setattr(remote_process, module, getattr(local_process, module).clone())
 
+    # An ESPrefer tells which module to use when several modules provide the
+    # same conditions data. Copy the ESPrefers, so that the remote process uses
+    # the same modules.
+    for label, prefer in local_process.es_prefers.items():
+        setattr(remote_process, label, cms.ESPrefer(prefer.type_(), prefer.targetLabel_(), **prefer.parameters_()))
+
     if hasattr(local_process, "MessageLogger"):
         remote_process.MessageLogger = local_process.MessageLogger.clone()
 
@@ -126,12 +132,6 @@ def create_remote_process(local_process, modules_to_run, remote_process_name, lo
     return remote_process
 
 
-
-def is_device_product(prod):
-    """Whether a product_names.json entry is a device product (edm::DeviceProduct<T>)."""
-    return prod["type"].startswith("edm::DeviceProduct")
-
-
 def _branch_label(module, product_instance):
     """
     The product instance name under which a receiver carrying several modules' products
@@ -140,11 +140,13 @@ def _branch_label(module, product_instance):
     return f"{module}@{product_instance}" if product_instance else module
 
 
-def _forwarded_products(products):
+def _type_name(product):
     """
-    Every product an MPISender/MPIReceiver pair carries over MPI.
+    The C++ type of a data product, for the `products` parameter of a sender or a receiver.
+    For an Alpaka product moved by the portable MPI modules, use the backend-independent name
+    stored by annotate_portable_types().
     """
-    return [p for p in products if not is_device_product(p)]
+    return product.get("portable_type", product["type"])
 
 
 def _branch_label_of(product):
@@ -156,10 +158,10 @@ def _sender_psets(products):
     """Write one PSet per data product, for the `products` parameter of an MPISender."""
     return [
         cms.PSet(
-            type=cms.string(p["type"]),
+            type=cms.string(_type_name(p)),
             name=cms.InputTag(p["module"], p["product_instance"], p.get("sender_process", "")),
         )
-        for p in _forwarded_products(products)
+        for p in products
     ]
 
 
@@ -167,18 +169,18 @@ def _receiver_psets(products, grouped):
     """Write one PSet per data product, for the `products` parameter of an MPIReceiver."""
     return [
         cms.PSet(
-            type=cms.string(p["type"]),
+            type=cms.string(_type_name(p)),
             label=cms.string(
                 _branch_label(p["module"], p["product_instance"]) if grouped else p["product_instance"]
             ),
         )
-        for p in _forwarded_products(products)
+        for p in products
     ]
 
 
-def create_sender(products, instance, upstream, activity=None):
-    """ 
-    Create an MPISender
+def create_sender(products, instance, upstream, activity=None, portable=False):
+    """
+    Create an MPISender. With `portable`, create an MPISenderPortable
     """
     parameters = dict(
         upstream=cms.InputTag(upstream),
@@ -189,15 +191,15 @@ def create_sender(products, instance, upstream, activity=None):
     if activity is not None:
         parameters["activity"] = cms.InputTag(activity)
 
-    return cms.EDProducer("MPISender", **parameters)
+    return cms.EDProducer("MPISenderPortable@alpaka" if portable else "MPISender", **parameters)
 
 
-def create_receiver(products, instance, upstream, activity=False, grouped=False):
+def create_receiver(products, instance, upstream, activity=False, portable=False, grouped=False):
     """
-    Create an MPIReceiver.
+    Create an MPIReceiver. With `portable`, create an MPIReceiverPortable
     """
     return cms.EDProducer(
-        "MPIReceiver",
+        "MPIReceiverPortable@alpaka" if portable else "MPIReceiver",
         upstream=cms.InputTag(upstream),
         instance=cms.int32(instance),
         # write one PSet per data product
@@ -211,9 +213,24 @@ def alias_entry(product, to_instance, grouped):
     What an EDAlias needs to put `product` under the product instance `to_instance`: its
     friendly type, and the product instance it has in the module the EDAlias points to (a
     receiver registers it as modulelabel@instance when `grouped`).
+
+    An Alpaka product moved by the portable MPI modules has a different type on each backend, so
+    its entry uses the "*" wildcard as the type. The wildcard also covers the host copy of a
+    device product.
     """
     from_instance = _branch_label_of(product) if grouped else product["product_instance"]
-    return (product["friendly_type_name"], from_instance, to_instance)
+    type_name = "*" if "portable_type" in product else product["friendly_type_name"]
+    return (type_name, from_instance, to_instance)
+
+
+def _without_shadowed_entries(module_entries):
+    """
+    The sorted alias_entry() tuples of one module. Drop each entry that a "*"
+    entry with the same product instances already covers.
+    """
+    wildcards = {(from_instance, to_instance) for type_name, from_instance, to_instance in module_entries
+                 if type_name == "*"}
+    return sorted(entry for entry in module_entries if entry[0] == "*" or entry[1:] not in wildcards)
 
 
 def create_alias(entries):
@@ -230,7 +247,7 @@ def create_alias(entries):
                         fromProductInstance=cms.string(from_instance),
                         toProductInstance=cms.string(to_instance),
                     )
-                    for type_name, from_instance, to_instance in sorted(module_entries)
+                    for type_name, from_instance, to_instance in _without_shadowed_entries(module_entries)
                 )
             )
             for module, module_entries in sorted(entries.items())
