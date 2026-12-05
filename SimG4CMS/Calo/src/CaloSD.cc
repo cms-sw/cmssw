@@ -7,7 +7,7 @@
 #include "SimDataFormats/SimHitMaker/interface/CaloSlaveSD.h"
 #include "SimG4Core/Geometry/interface/DD4hep2DDDName.h"
 #include "SimG4Core/Notification/interface/TrackInformation.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "SimG4Core/Notification/interface/SimTrackManager.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/Exception.h"
@@ -267,7 +267,7 @@ G4bool CaloSD::ProcessHits(G4Step* aStep, G4TouchableHistory*) {
     currentID[0].markAsFinecaloTrackID();
   }
 
-  if (G4TrackToParticleID::isGammaElectronPositron(theTrack)) {
+  if (TrackToParticleID::isGammaElectronPositron(theTrack)) {
     edepositEM = energy;
   } else {
     edepositHAD = energy;
@@ -320,7 +320,7 @@ bool CaloSD::ProcessHits(G4GFlashSpot* aSpot, G4TouchableHistory*) {
     return false;
   }
 
-  if (G4TrackToParticleID::isGammaElectronPositron(track)) {
+  if (TrackToParticleID::isGammaElectronPositron(track)) {
     edepositEM = edep;
   } else {
     edepositHAD = edep;

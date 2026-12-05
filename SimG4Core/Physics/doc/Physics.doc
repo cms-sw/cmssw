@@ -21,7 +21,7 @@
 <!-- List the classes that are provided for use in other packages (if any) -->
 
 - DDG4ProductionCuts
-- G4ProcessTypeEnumerator
+- ProcessTypeEnumerator
 - PhysicsList
 - PhysicsListFactory
 - PhysicsListMaker

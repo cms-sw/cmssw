@@ -20,8 +20,8 @@
 #include "Geometry/MuonNumbering/interface/MuonSimHitNumberingScheme.h"
 
 #include "SimG4Core/Notification/interface/TrackInformation.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
+#include "SimG4Core/Physics/interface/ProcessTypeEnumerator.h"
 
 #include "G4VProcess.hh"
 #include "G4EventManager.hh"
@@ -42,15 +42,14 @@ MuonSensitiveDetector::MuonSensitiveDetector(const std::string& name,
                                              const MuonGeometryConstants& constants,
                                              const SensitiveDetectorCatalog& clg,
                                              edm::ParameterSet const& p,
-                                             const SimTrackManager* manager)
+                                             const SimTrackManager*)
     : SensitiveTkDetector(name, clg),
       thePV(nullptr),
       theHit(nullptr),
       theDetUnitId(0),
       newDetUnitId(0),
       theTrackID(0),
-      thePrinter(nullptr),
-      theManager(manager) {
+      thePrinter(nullptr) {
   // Here simply create 1 MuonSlaveSD for the moment
   //
   bool dd4hep = p.getParameter<bool>("g4GeometryDD4hepSource");
@@ -95,7 +94,7 @@ MuonSensitiveDetector::MuonSensitiveDetector(const std::string& name,
     if (detector->isBarrel())
       sdet = "Barrel";
   }
-  slaveMuon = new MuonSlaveSD(detector, theManager);
+  slaveMuon = new MuonSlaveSD(detector);
   numbering = new MuonSimHitNumberingScheme(detector, constants);
   g4numbering = new MuonG4Numbering(constants, offmap, dd4hep);
 
@@ -106,7 +105,7 @@ MuonSensitiveDetector::MuonSensitiveDetector(const std::string& name,
   edm::LogVerbatim("MuonSim") << " of type " << sdet << " <" << GetName() << "> EnergyThresholdForPersistency(GeV) "
                               << ePersistentCutGeV_ / CLHEP::GeV << " allMuonsPersistent: " << allMuonsPersistent_;
 
-  theG4ProcessTypeEnumerator = new G4ProcessTypeEnumerator;
+  theG4ProcessTypeEnumerator = new ProcessTypeEnumerator;
 }
 
 MuonSensitiveDetector::~MuonSensitiveDetector() {
@@ -224,7 +223,7 @@ void MuonSensitiveDetector::createHit(const G4Step* aStep) {
   float thePabs = preStepPoint->GetMomentum().mag() / CLHEP::GeV;
   float theTof = preStepPoint->GetGlobalTime() / CLHEP::nanosecond;
   float theEnergyLoss = aStep->GetTotalEnergyDeposit() / CLHEP::GeV;
-  int theParticleType = G4TrackToParticleID::particleID(theTrack);
+  int theParticleType = TrackToParticleID::particleID(theTrack);
 
   theDetUnitId = newDetUnitId;
   thePV = preStepPoint->GetPhysicalVolume();

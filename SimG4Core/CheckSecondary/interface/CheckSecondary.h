@@ -4,7 +4,7 @@
 #include "DataFormats/Math/interface/LorentzVector.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "SimG4Core/Notification/interface/Observer.h"
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
+#include "SimG4Core/Physics/interface/ProcessTypeEnumerator.h"
 #include "SimG4Core/Watcher/interface/SimWatcher.h"
 
 #include "TFile.h"
@@ -44,7 +44,7 @@ private:
 
 private:
   TreatSecondary *treatSecondary;
-  G4ProcessTypeEnumerator *typeEnumerator;
+  ProcessTypeEnumerator *typeEnumerator;
   bool saveToTree, storeIt;
   int nHad;
   std::vector<int> *nsec, *procids;

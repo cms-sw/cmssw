@@ -1,12 +1,12 @@
-#ifndef G4ProcessTypeEnumerator_H
-#define G4ProcessTypeEnumerator_H
+#ifndef SimG4Core_ProcessTypeEnumerator_H
+#define SimG4Core_ProcessTypeEnumerator_H
 
 #include "G4VProcess.hh"
 
-class G4ProcessTypeEnumerator {
+class ProcessTypeEnumerator {
 public:
-  G4ProcessTypeEnumerator();
-  ~G4ProcessTypeEnumerator() = default;
+  ProcessTypeEnumerator();
+  ~ProcessTypeEnumerator() = default;
 
   inline unsigned int processId(const G4VProcess* p) const { return (p) ? p->GetProcessSubType() : 0; }
   inline int processIdLong(const G4VProcess* p) const { return (p) ? p->GetProcessSubType() : 0; }

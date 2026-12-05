@@ -7,7 +7,7 @@
 
 #include "SimG4Core/Notification/interface/TrackInformation.h"
 #include "SimG4Core/Notification/interface/TrackInformationExtractor.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 
 #include "SimG4CMS/Forward/interface/CastorSD.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
@@ -119,7 +119,7 @@ double CastorSD::getEnergyDeposit(const G4Step* aStep) {
 
   // Check if theTrack is a muon (if so, DO NOT use Shower Library)
   G4int parCode = theTrack->GetDefinition()->GetPDGEncoding();
-  bool isHad = G4TrackToParticleID::isStableHadronIon(theTrack);
+  bool isHad = TrackToParticleID::isStableHadronIon(theTrack);
 
   double meanNCherPhot = 0;
   G4double charge = preStepPoint->GetCharge();
@@ -411,8 +411,8 @@ bool CastorSD::getFromLibrary(const G4Step* aStep) {
   bool aboveThreshold = (theTrack->GetKineticEnergy() > energyThresholdSL) ? true : false;
 
   // Check if theTrack is a muon (if so, DO NOT use Shower Library)
-  bool isEM = G4TrackToParticleID::isGammaElectronPositron(parCode);
-  bool isHad = G4TrackToParticleID::isStableHadronIon(theTrack);
+  bool isEM = TrackToParticleID::isGammaElectronPositron(parCode);
+  bool isHad = TrackToParticleID::isStableHadronIon(theTrack);
 
   // angle condition
   double theta_max = M_PI - 3.1305;  // angle in radians corresponding to -5.2 eta
