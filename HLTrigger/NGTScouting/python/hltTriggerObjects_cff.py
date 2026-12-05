@@ -40,6 +40,8 @@ hltTriggerObjP4Table = cms.EDProducer(
         "HLT_IsoMu24_FromL1TkMuon",
         "HLT_Mu37_Mu27_FromL1TkMuon",
         "HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_FromL1TkMuon",
+        "HLT_Mu23_TrkIsoVVL_Ele13_CaloIdL_TrackIdL_IsoVL",
+        "HLT_Mu9_TrkIsoVVL_Ele23_CaloIdL_TrackIdL_IsoVL_DZ",
         "HLT_TriMu_10_5_5_DZ_FromL1TkMuon",
         "HLT_DoubleMu4_3_LowMass_FromL1TkMuon",
         "HLT_DoubleMu4_3_Bs_FromL1TkMuon",
