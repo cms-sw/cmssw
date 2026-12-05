@@ -9,6 +9,7 @@
 <use name="DataFormats/HLTScouting"/>
 <use name="DataFormats/ParticleFlowCandidate"/>
 <use name="DataFormats/RecoCandidate"/>
+<use name="DataFormats/NanoAOD"/>
 <use name="DataFormats/Scouting"/>
 <use name="DataFormats/TrackReco"/>
 <use name="DataFormats/VertexReco"/>
