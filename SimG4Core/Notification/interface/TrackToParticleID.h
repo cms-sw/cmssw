@@ -1,10 +1,10 @@
-#ifndef SimG4Core_G4TrackToParticleID_H
-#define SimG4Core_G4TrackToParticleID_H
+#ifndef SimG4Core_TrackToParticleID_H
+#define SimG4Core_TrackToParticleID_H
 
 class G4Track;
 class G4PrimaryParticle;
 
-class G4TrackToParticleID {
+class TrackToParticleID {
 public:
   // CMS convention (different from ordinary PDG code)
   static int particleID(const G4Track *);

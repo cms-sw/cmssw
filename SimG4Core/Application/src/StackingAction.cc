@@ -2,7 +2,7 @@
 #include "SimG4Core/Notification/interface/MCTruthUtil.h"
 #include "SimG4Core/Notification/interface/TrackInformation.h"
 #include "SimG4Core/Notification/interface/CMSSteppingVerbose.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "SimG4Core/Physics/interface/CMSG4TrackInterface.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
@@ -257,7 +257,7 @@ G4ClassificationOfNewTrack StackingAction::ClassifyNewTrack(const G4Track* aTrac
           }
 
           if (killDeltaRay && classification != fKill && aTrack->GetParentID() > 0 &&
-              G4TrackToParticleID::isGammaElectronPositron(aTrack)) {
+              TrackToParticleID::isGammaElectronPositron(aTrack)) {
             classification = fKill;
           }
 
