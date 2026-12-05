@@ -60,7 +60,10 @@ edm::InputTag const& EDConsumerBase::checkIfEmpty(edm::InputTag const& iTag) {
   return iTag;
 }
 
-unsigned int EDConsumerBase::recordConsumes(BranchType iBranch, TypeToGet const& iType, edm::InputTag const& iTag) {
+unsigned int EDConsumerBase::recordConsumes(BranchType iBranch,
+                                            TransitionAction iTransition,
+                                            TypeToGet const& iType,
+                                            edm::InputTag const& iTag) {
   if (frozen_) {
     throwConsumesCallAfterFrozen(iType, iTag);
   }
@@ -74,9 +77,10 @@ unsigned int EDConsumerBase::recordConsumes(BranchType iBranch, TypeToGet const&
   unsigned int labelStart = m_tokenLabels.size();
   unsigned short delta1 = labelSize + 1;
   unsigned short delta2 = labelSize + 2 + productInstanceSize;
-  m_tokenInfo.emplace_back(TokenLookupInfo{iType.type(), ProductResolverIndexInvalid, skipCurrentProcess, iBranch},
-                           LabelPlacement{labelStart, delta1, delta2},
-                           iType.kind());
+  m_tokenInfo.emplace_back(
+      TokenLookupInfo{iType.type(), ProductResolverIndexInvalid, skipCurrentProcess, iBranch, iTransition},
+      LabelPlacement{labelStart, delta1, delta2},
+      iType.kind());
 
   const size_t additionalSize = skipCurrentProcess ? labelSize + productInstanceSize + 3
                                                    : labelSize + productInstanceSize + iTag.process().size() + 3;
@@ -135,7 +139,13 @@ void EDConsumerBase::updateLookup(BranchType iBranchType, ProductResolverIndexHe
 
   m_tokenInfo.shrink_to_fit();
 
-  itemsToGet(iBranchType, itemsToGetFromBranch_[iBranchType]);
+  calculateItemsToGet(iBranchType);
+  for (auto& vec : itemsToGetForAction_) {
+    vec.shrink_to_fit();
+  }
+  for (auto& vec : transitionsToGetForAction_) {
+    vec.shrink_to_fit();
+  }
 }
 
 void EDConsumerBase::updateLookup(eventsetup::ESRecordsToProductResolverIndices const& iPI) {
@@ -287,24 +297,14 @@ EDGetToken EDConsumerBase::getRegisteredToken(TypeID const& typeID,
   return EDGetToken{EDGetToken::s_uninitializedValue};
 }
 
-void EDConsumerBase::itemsToGet(BranchType iBranch, std::vector<ProductResolverIndexAndSkipBit>& oIndices) const {
-  //how many are we adding?
-  unsigned int count = 0;
+void EDConsumerBase::calculateItemsToGet(BranchType iBranch) {
   {
     for (auto it = m_tokenInfo.begin<kLookupInfo>(), itEnd = m_tokenInfo.end<kLookupInfo>(); it != itEnd; ++it) {
       if (iBranch == it->m_branchType) {
         if (it->m_index.productResolverIndex() != ProductResolverIndexInvalid) {
-          ++count;
-        }
-      }
-    }
-  }
-  oIndices.reserve(oIndices.size() + count);
-  {
-    for (auto it = m_tokenInfo.begin<kLookupInfo>(), itEnd = m_tokenInfo.end<kLookupInfo>(); it != itEnd; ++it) {
-      if (iBranch == it->m_branchType) {
-        if (it->m_index.productResolverIndex() != ProductResolverIndexInvalid) {
-          oIndices.push_back(it->m_index);
+          auto transitionIndex = static_cast<unsigned int>(it->m_transition);
+          itemsToGetForAction_[transitionIndex].push_back(it->m_index);
+          transitionsToGetForAction_[transitionIndex].push_back(iBranch);
         }
       }
     }
