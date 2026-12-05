@@ -1,15 +1,10 @@
 #include "SimG4CMS/Muon/interface/MuonSlaveSD.h"
 #include "Geometry/MuonNumbering/interface/MuonSubDetector.h"
-
-#include "SimG4Core/Notification/interface/SimTrackManager.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 
 #include <iostream>
 
-MuonSlaveSD::MuonSlaveSD(MuonSubDetector* d, const SimTrackManager* manager)
-    : TrackingSlaveSD(d->name()), m_trackManager(manager) {
-  detector = d;
-}
+MuonSlaveSD::MuonSlaveSD(MuonSubDetector* d) : TrackingSlaveSD(d->name()) { detector = d; }
 
 MuonSlaveSD::~MuonSlaveSD() {}
 

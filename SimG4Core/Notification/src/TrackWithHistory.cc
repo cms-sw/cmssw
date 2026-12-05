@@ -1,5 +1,5 @@
 #include "SimG4Core/Notification/interface/TrackWithHistory.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "SimG4Core/Notification/interface/TrackInformation.h"
 #include "SimG4Core/Notification/interface/GenParticleInfo.h"
 
@@ -16,7 +16,7 @@ G4ThreadLocal G4Allocator<TrackWithHistory>* fpTrackWithHistoryAllocator = nullp
 
 TrackWithHistory::TrackWithHistory(const G4Track* g4trk, int pID) {
   trackID_ = g4trk->GetTrackID();
-  pdgID_ = G4TrackToParticleID::particleID(g4trk);
+  pdgID_ = TrackToParticleID::particleID(g4trk);
   parentID_ = pID;
   auto mom = g4trk->GetMomentum();
   momentum_ = math::XYZVectorD(mom.x(), mom.y(), mom.z());
@@ -49,7 +49,7 @@ TrackWithHistory::TrackWithHistory(const G4Track* g4trk, int pID) {
 
 TrackWithHistory::TrackWithHistory(const G4PrimaryParticle* ptr, int trackID, const math::XYZVectorD& pos, double time) {
   trackID_ = trackID;
-  pdgID_ = G4TrackToParticleID::particleID(ptr, trackID_);
+  pdgID_ = TrackToParticleID::particleID(ptr, trackID_);
   parentID_ = trackID;
   auto mom = ptr->GetMomentum();
   momentum_ = math::XYZVectorD(mom.x(), mom.y(), mom.z());

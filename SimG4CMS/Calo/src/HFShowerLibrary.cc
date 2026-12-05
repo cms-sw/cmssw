@@ -5,7 +5,7 @@
 
 #include "SimG4CMS/Calo/interface/HFShowerLibrary.h"
 #include "SimDataFormats/CaloHit/interface/HFShowerLibraryEventInfo.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 
 #include "FWCore/Utilities/interface/Exception.h"
 
@@ -250,9 +250,9 @@ std::vector<HFShowerLibrary::Hit> HFShowerLibrary::fillHits(const G4ThreeVector&
                                                             bool onlyLong) const {
   std::vector<HFShowerLibrary::Hit> hit;
   ok = false;
-  bool isEM = G4TrackToParticleID::isGammaElectronPositron(parCode);
+  bool isEM = TrackToParticleID::isGammaElectronPositron(parCode);
   // shower is built only for gamma, e+- and stable hadrons
-  if (!isEM && !G4TrackToParticleID::isStableHadron(parCode)) {
+  if (!isEM && !TrackToParticleID::isStableHadron(parCode)) {
     return hit;
   }
   ok = true;
