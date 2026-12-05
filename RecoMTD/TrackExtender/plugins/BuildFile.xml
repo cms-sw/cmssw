@@ -13,3 +13,43 @@
   <use name="MagneticField/Engine"/>
   <flags EDM_PLUGIN="1"/>
 </library>
+
+<library file="TrackExtenderWithMTDFromSoAProducer.cc" name="RecoMTDTrackExtenderFromSoAPlugins">
+  <use name="DataFormats/Common"/>
+  <use name="DataFormats/GeometryVector"/>
+  <use name="DataFormats/MtdTrackExtenderSoA"/>
+  <use name="DataFormats/TrackReco"/>
+  <use name="DataFormats/TrackerCommon"/>
+  <use name="DataFormats/TrackerRecHit2D"/>
+  <use name="DataFormats/TrackingRecHit"/>
+  <use name="FWCore/ParameterSet"/>
+  <use name="FWCore/Utilities"/>
+  <use name="Geometry/Records"/>
+  <flags EDM_PLUGIN="1"/>
+</library>
+
+<library file="alpaka/*.cc" name="RecoMTDTrackExtenderPluginsPortable">
+  <use name="alpaka"/>
+  <use name="eigen"/>
+  <use name="DataFormats/Common"/>
+  <use name="DataFormats/ForwardDetId"/>
+  <use name="DataFormats/GeometryVector"/>
+  <use name="DataFormats/MtdTrackExtenderSoA"/>
+  <use name="DataFormats/Portable"/>
+  <use name="DataFormats/SoATemplate"/>
+  <use name="DataFormats/TrackReco"/>
+  <use name="DataFormats/TrackerCommon"/>
+  <use name="DataFormats/TrackerRecHit2D"/>
+  <use name="DataFormats/TrackingRecHit"/>
+  <use name="FWCore/ParameterSet"/>
+  <use name="FWCore/Utilities"/>
+  <use name="Geometry/CommonTopologies"/>
+  <use name="Geometry/Records"/>
+  <use name="HeterogeneousCore/AlpakaCore"/>
+  <use name="HeterogeneousCore/AlpakaInterface"/>
+  <use name="MagneticField/Engine"/>
+  <use name="MagneticField/Records"/>
+  <use name="TrackingTools/DetLayers"/>
+  <flags ALPAKA_BACKENDS="1"/>
+  <flags EDM_PLUGIN="1"/>
+</library>
