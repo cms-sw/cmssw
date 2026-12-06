@@ -471,6 +471,14 @@ def customizeHLTfor52688(process):
         ))
     return process
 
+def customizeHLTfor52733(process):
+    """This customizer removes the unused minMeff and meffSlope parameters of HLTHtMhtFilter"""
+    for filt in filters_by_type(process, 'HLTHtMhtFilter'):
+        for par in ['minMeff', 'meffSlope']:
+            if hasattr(filt, par):
+                delattr(filt, par)
+    return process
+
 
 # CMSSW version specific customizations
 def customizeHLTforCMSSW(process, menuType="GRun"):
@@ -484,5 +492,6 @@ def customizeHLTforCMSSW(process, menuType="GRun"):
     process = customizeHLTfor52006(process)
     process = customizeHLTfor52289(process)
     process = customizeHLTfor52688(process)
+    process = customizeHLTfor52733(process)
 
     return process

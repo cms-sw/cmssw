@@ -10,8 +10,7 @@
  *  This filter can accept more than one pair of HT and MHT. An event is kept
  *  if at least one pair satisfies:
  *    - HT > `minHt_[i]` ; and
- *    - MHT > `minMht_[i]` ; and
- *    - sqrt(MHT + `meffSlope_[i]` * HT) > `minMeff_[i]`
+ *    - MHT > `minMht_[i]`
  *
  */
 
@@ -40,12 +39,6 @@ private:
 
   /// Minimum MHT requirements
   std::vector<double> minMht_;
-
-  /// Minimum Meff requirements
-  std::vector<double> minMeff_;
-
-  /// Meff slope requirements
-  std::vector<double> meffSlope_;
 
   /// Input reco::MET collections to retrieve HT and MHT
   std::vector<edm::InputTag> htLabels_;
