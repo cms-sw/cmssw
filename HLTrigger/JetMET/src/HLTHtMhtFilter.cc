@@ -19,19 +19,14 @@ HLTHtMhtFilter::HLTHtMhtFilter(const edm::ParameterSet& iConfig)
     : HLTFilter(iConfig),
       minHt_(iConfig.getParameter<std::vector<double> >("minHt")),
       minMht_(iConfig.getParameter<std::vector<double> >("minMht")),
-      minMeff_(iConfig.getParameter<std::vector<double> >("minMeff")),
-      meffSlope_(iConfig.getParameter<std::vector<double> >("meffSlope")),
       htLabels_(iConfig.getParameter<std::vector<edm::InputTag> >("htLabels")),
       mhtLabels_(iConfig.getParameter<std::vector<edm::InputTag> >("mhtLabels")),
       nOrs_(htLabels_.size()) {  // number of settings to .OR.
   if (!(htLabels_.size() == minHt_.size() && htLabels_.size() == minMht_.size() &&
-        htLabels_.size() == minMeff_.size() && htLabels_.size() == meffSlope_.size() &&
         htLabels_.size() == mhtLabels_.size()) ||
       htLabels_.empty()) {
     nOrs_ = (minHt_.size() < nOrs_ ? minHt_.size() : nOrs_);
     nOrs_ = (minMht_.size() < nOrs_ ? minMht_.size() : nOrs_);
-    nOrs_ = (minMeff_.size() < nOrs_ ? minMeff_.size() : nOrs_);
-    nOrs_ = (meffSlope_.size() < nOrs_ ? meffSlope_.size() : nOrs_);
     nOrs_ = (mhtLabels_.size() < nOrs_ ? mhtLabels_.size() : nOrs_);
     edm::LogError("HLTHtMhtFilter") << "inconsistent module configuration!";
   }
@@ -57,10 +52,6 @@ void HLTHtMhtFilter::fillDescriptions(edm::ConfigurationDescriptions& descriptio
   desc.add<std::vector<double> >("minHt", tmp2);
   tmp2[0] = 70;
   desc.add<std::vector<double> >("minMht", tmp2);
-  tmp2[0] = 0;
-  desc.add<std::vector<double> >("minMeff", tmp2);
-  tmp2[0] = 1;
-  desc.add<std::vector<double> >("meffSlope", tmp2);
   descriptions.add("hltHtMhtFilter", desc);
 }
 
@@ -91,7 +82,7 @@ bool HLTHtMhtFilter::hltFilter(edm::Event& iEvent,
       mht = hmht->front().pt();
 
     // Check if the event passes this cut set
-    accept = accept || (ht > minHt_[i] && mht > minMht_[i] && sqrt(mht + meffSlope_[i] * ht) > minMeff_[i]);
+    accept = accept || (ht > minHt_[i] && mht > minMht_[i]);
     // In principle we could break if accepted, but in order to save
     // for offline analysis all possible decisions we keep looping here
     // in term of timing this will not matter much; typically 1 or 2 cut-sets
