@@ -12,4 +12,6 @@
 <use name="clhep"/>
 <use name="rootcore"/>
 <use name="rootntuple"/>
-<flags EDM_PLUGIN="1"/>
+<library file="*.cc" name="FWIORNTupleTempInputPlugins">
+  <flags EDM_PLUGIN="1"/>
+</library>
