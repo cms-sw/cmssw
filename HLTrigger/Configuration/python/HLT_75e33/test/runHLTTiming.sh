@@ -16,6 +16,9 @@ DATASET="/RelValTTbar_14TeV/CMSSW_20_1_0_pre4-PU_200X_mcRun4_realistic_v1_STD_D1
 EVENTS=1000
 THREADS=4
 
+# customisation needed by the development menu (HLT:75e33_dev) to run on the v0p0_2026 L1 menu
+DEV_CUSTOMISE="HLTrigger/Configuration/customizeHLTforCMSSW.customizeHLTforL1P2GTv0p0_2026"
+
 ############################
 # Utility functions
 ############################
@@ -213,6 +216,37 @@ run_phase2_cpu() {
         "resources_OnCPU.json"
 }
 
+run_phase2_dev_gpu() {
+
+    # the development menu runs on the v0p0_2026 L1 menu, as some of its paths
+    # (e.g. HLT_Mu9_Barrel_IP6_FromL1TkMuon) are seeded by v0p0_2026-only algorithms
+    # (same setup as the HLTDev75e33 relval workflow, .7504)
+    run_cmsdriver \
+        "Phase2" \
+        "L1P2GT:v0p0_2026,HLT:75e33_dev" \
+        "HLTX" \
+        "Phase2_L1P2GT_HLT_dev.py" \
+        "--customise ${DEV_CUSTOMISE}"
+
+    run_benchmark \
+        "Phase2_L1P2GT_HLT_dev.py" \
+        "resources_dev.json"
+}
+
+run_phase2_dev_cpu() {
+
+    run_cmsdriver \
+        "Phase2" \
+        "L1P2GT:v0p0_2026,HLT:75e33_dev" \
+        "HLTX" \
+        "Phase2_L1P2GT_HLT_dev_OnCPU.py" \
+        "--customise ${DEV_CUSTOMISE} --accelerators cpu"
+
+    run_benchmark \
+        "Phase2_L1P2GT_HLT_dev_OnCPU.py" \
+        "resources_dev_OnCPU.json"
+}
+
 run_ngt_scouting() {
 
     run_cmsdriver \
@@ -238,6 +272,8 @@ main() {
     run_wakeup
     run_phase2_gpu
     run_phase2_cpu
+    run_phase2_dev_gpu
+    run_phase2_dev_cpu
     run_ngt_scouting
 }
 
