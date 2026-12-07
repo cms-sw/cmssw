@@ -1,6 +1,14 @@
 import os
 import numpy as np
 import ROOT
+import mplhep as hep
+
+
+def lumitext(text, ax=None, fontsize=None, **kw):
+    """hep.cms.lumitext, or its equivalent in newer mplhep."""
+    if hasattr(hep.cms, 'lumitext'):
+        return hep.cms.lumitext(text, ax=ax, fontsize=fontsize, **kw)
+    return hep.label.exp_text(exp='', text='', lumi=text, ax=ax, fontsize=fontsize, **kw)
 
 def angleDiff(x1, x2):
     return np.arctan2(np.sin(x1 - x2), np.cos(x1 - x2))
