@@ -1458,7 +1458,7 @@ void JetMETHLTOfflineSource::dqmBeginRun(edm::Run const& run, edm::EventSetup co
               (hltConfig_.moduleType(numpathmodule) == "HLTDiJetAveFilter") ||
               (hltConfig_.moduleType(numpathmodule) == "HLTDiPFJetAveFilter") ||
               (hltConfig_.moduleType(numpathmodule) == "HLT1CaloMET") ||
-              (hltConfig_.moduleType(numpathmodule) == "HLTMhtFilter") ||
+              (hltConfig_.moduleType(numpathmodule) == "HLTHtMhtFilter") ||
               (hltConfig_.moduleType(numpathmodule) == "HLTPrescaler"))
             filtername = numpathmodule;
         }
@@ -1473,7 +1473,7 @@ void JetMETHLTOfflineSource::dqmBeginRun(edm::Run const& run, edm::EventSetup co
               (hltConfig_.moduleType(numpathmodule) == "HLTDiJetAveFilter") ||
               (hltConfig_.moduleType(numpathmodule) == "HLTDiPFJetAveFilter") ||
               (hltConfig_.moduleType(numpathmodule) == "HLT1CaloMET") ||
-              (hltConfig_.moduleType(numpathmodule) == "HLTMhtFilter") ||
+              (hltConfig_.moduleType(numpathmodule) == "HLTHtMhtFilter") ||
               (hltConfig_.moduleType(numpathmodule) == "HLTPrescaler"))
             Denomfiltername = numpathmodule;
         }
@@ -1576,7 +1576,7 @@ void JetMETHLTOfflineSource::dqmBeginRun(edm::Run const& run, edm::EventSetup co
                 (hltConfig_.moduleType(numpathmodule) == "HLTDiJetAveFilter") ||
                 (hltConfig_.moduleType(numpathmodule) == "HLTDiPFJetAveFilter") ||
                 (hltConfig_.moduleType(numpathmodule) == "HLT1CaloMET") ||
-                (hltConfig_.moduleType(numpathmodule) == "HLTMhtFilter") ||
+                (hltConfig_.moduleType(numpathmodule) == "HLTHtMhtFilter") ||
                 (hltConfig_.moduleType(numpathmodule) == "HLTPrescaler"))
               filtername = numpathmodule;
           }
@@ -1590,7 +1590,7 @@ void JetMETHLTOfflineSource::dqmBeginRun(edm::Run const& run, edm::EventSetup co
                   (hltConfig_.moduleType(numpathmodule) == "HLTDiJetAveFilter") ||
                   (hltConfig_.moduleType(numpathmodule) == "HLTDiPFJetAveFilter") ||
                   (hltConfig_.moduleType(numpathmodule) == "HLT1CaloMET") ||
-                  (hltConfig_.moduleType(numpathmodule) == "HLTMhtFilter") ||
+                  (hltConfig_.moduleType(numpathmodule) == "HLTHtMhtFilter") ||
                   (hltConfig_.moduleType(numpathmodule) == "HLTPrescaler"))
                 Denomfiltername = numpathmodule;
             }
