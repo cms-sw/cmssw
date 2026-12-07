@@ -1,5 +1,6 @@
 <lcgdict>
-   <class name="io_v1::CaloParticle"  ClassVersion="3">
+   <class name="io_v1::CaloParticle"  ClassVersion="4">
+    <version ClassVersion="4" checksum="2110177570"/>
     <version ClassVersion="3" checksum="489431184"/>
   </class>
   <class name="CaloParticleCollection"/>
@@ -10,7 +11,8 @@
   <class name="CaloParticleRefProd"/>
   <class name="CaloParticleContainer"/>
 
-  <class name="io_v1::MtdCaloParticle"  ClassVersion="3">
+  <class name="io_v1::MtdCaloParticle"  ClassVersion="4">
+    <version ClassVersion="4" checksum="1522167083"/>
     <version ClassVersion="3" checksum="2823088021"/>
   </class>
   <class name="MtdCaloParticleCollection"/>
@@ -20,7 +22,8 @@
   <class name="MtdCaloParticleRefProd"/>
   <class name="MtdCaloParticleContainer"/>
 
-  <class name="io_v1::SimCluster"  ClassVersion="3">
+  <class name="io_v1::SimCluster"  ClassVersion="4">
+   <version ClassVersion="4" checksum="3212466070"/>
    <version ClassVersion="3" checksum="2253109319"/>
   </class>
   <class name="SimClusterCollection"/>
@@ -33,7 +36,8 @@
 
   <class name="std::pair<edm::RefProd<std::vector<io_v1::SimCluster> >, edm::RefProd<std::vector<io_v1::CaloParticle> > >"/>
 
-  <class name="io_v1::MtdSimCluster" ClassVersion="3">
+  <class name="io_v1::MtdSimCluster" ClassVersion="4">
+    <version ClassVersion="4" checksum="690768219"/>
     <version ClassVersion="3" checksum="3934609990"/>
   </class>
   <class name="MtdSimClusterCollection"/>
@@ -44,7 +48,8 @@
   <class name="MtdSimClusterContainer"/>
 
 
-  <class name="MtdSimLayerCluster" ClassVersion="3">
+  <class name="MtdSimLayerCluster" ClassVersion="4">
+    <version ClassVersion="4" checksum="2975708489"/>
     <version ClassVersion="3" checksum="3418591020"/>
   </class>
   <class name="MtdSimLayerClusterCollection"/>
@@ -55,7 +60,8 @@
   <class name="MtdSimLayerClusterContainer"/>
   <class name="std::vector<edm::Ref<std::vector<io_v1::MtdSimLayerCluster>,io_v1::MtdSimLayerCluster,edm::refhelper::FindUsingAdvance<std::vector<io_v1::MtdSimLayerCluster>,io_v1::MtdSimLayerCluster> > >"/>
 
-  <class name="MtdSimTrackster" ClassVersion="3">
+  <class name="MtdSimTrackster" ClassVersion="4">
+    <version ClassVersion="4" checksum="199825757"/>
     <version ClassVersion="3" checksum="1528473350"/>
   </class>
   <class name="MtdSimTracksterCollection"/>
