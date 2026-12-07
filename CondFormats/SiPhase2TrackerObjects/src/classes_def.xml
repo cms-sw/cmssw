@@ -1,4 +1,6 @@
 <lcgdict>
+	<class name="TrackerDetToDTCELinkCablingMap::ModuleInfo"/>
+	<class name="std::map<unsigned int, TrackerDetToDTCELinkCablingMap::ModuleInfo>"/>
 	<class name="TrackerDetToDTCELinkCablingMap" class_version="0">
 		<field name="cablingMapDetIdToDTCELinkId_" mapping="blob" />
 		<field name="cablingMapDTCELinkIdToDetId_" mapping="blob" />
