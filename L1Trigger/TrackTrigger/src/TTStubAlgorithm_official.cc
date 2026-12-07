@@ -45,8 +45,7 @@ void TTStubAlgorithm_official<Ref_Phase2TrackerDigi_>::PatternHitCorrelation(
   int ratio = cols0 / cols1;  /// This assumes the ratio is integer!
   int segment0 = floor(mp0.y() / ratio);
 
-  //  if ( ratio == 1 ) /// 2S Modules
-  if (!isPS) {
+  if (!isPS) {  /// 2S Modules
     if (mPerformZMatching2S && (segment0 != floor(mp1.y())))
       return;
   } else  /// PS Modules
