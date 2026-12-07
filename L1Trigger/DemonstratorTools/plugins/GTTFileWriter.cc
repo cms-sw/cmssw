@@ -250,7 +250,7 @@ void GTTFileWriter::analyze(const edm::Event& iEvent, const edm::EventSetup& iSe
   l1t::demo::EventData eventDataGlobalTrigger;
   eventDataGlobalTrigger.add({"sums", 0}, sumsData);
   eventDataGlobalTrigger.add({"triplets", 1}, tripletData);
-  eventDataGlobalTrigger.add({"mesons", 2}, mesonsData);  //std::vector<ap_uint<64>>(18, 0));
+  eventDataGlobalTrigger.add({"mesons", 2}, mesonsData);  // Placeholder until meson object is written
   eventDataGlobalTrigger.add({"vertices", 3}, tracksVerticesData);
 
   // 3) Pass the 'event data' object to the file writer

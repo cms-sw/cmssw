@@ -19,7 +19,6 @@
 #include "DataFormats/L1Trigger/interface/VertexWord.h"
 #include "DataFormats/Math/interface/LorentzVector.h"
 #include "L1Trigger/L1TTrackMatch/interface/TkTripletEmuAlgo.h"
-#include "L1Trigger/DemonstratorTools/interface/codecs/tracks.h"
 
 // system include files
 #include "DataFormats/Common/interface/Handle.h"
@@ -42,7 +41,6 @@
 #include <ap_int.h>
 #include <algorithm>
 #include <cmath>
-#include <iostream>
 
 #include <memory>
 
@@ -118,10 +116,9 @@ private:
     int Nstubs;
     double Z0;
     unsigned int Index;
-    unsigned int gttLink;
   };
 
-  void toL1track(L1track &dst, const L1TTTrackType &src, unsigned int gttLink, int eventTrackIndex);
+  void toL1track(L1track &dst, const L1TTTrackType &src, int eventTrackIndex);
 
   bool TrackSelector(L1track &, double, double, double, double, double, int);
   double FloatPtFromBits(const L1TTTrackType &);
@@ -198,10 +195,7 @@ L1TrackTripletEmulatorProducer::L1TrackTripletEmulatorProducer(const ParameterSe
 }
 
 // Update triplet with a higher-pT track
-void L1TrackTripletEmulatorProducer::toL1track(L1track &dst,
-                                               const L1TTTrackType &src,
-                                               unsigned int gttLink,
-                                               int eventTrackIndex) {
+void L1TrackTripletEmulatorProducer::toL1track(L1track &dst, const L1TTTrackType &src, int eventTrackIndex) {
   // fixed-point (firmware) fields
   dst.f_Pt = (l1ttripletemu::pt_t)FloatPtFromBits(src);
   dst.f_Eta = (l1ttripletemu::eta_t)FloatEtaFromBits(src);
@@ -227,7 +221,6 @@ void L1TrackTripletEmulatorProducer::toL1track(L1track &dst,
   dst.MVA = src.trkMVA1();
   dst.Nstubs = src.getStubRefs().size();
   dst.Index = eventTrackIndex;
-  dst.gttLink = gttLink;
 }
 
 void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iSetup) {
@@ -255,18 +248,21 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
     return;
   }
 
-  L1track trk1{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0, 0};
-  L1track trk2{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0, 0};
-  L1track trk3{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0, 0};
+  L1track trk1{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
+  L1track trk2{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
+  L1track trk3{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
 
   l1ttripletemu::tktriplet_mass_sq_t f_tktriplet_mass_sq = 0;
   int current_track_idx = 0;
 
+  // Order tracks as in firmware: pT, then |eta|, then global phi (fixed-point values)
   auto isTripletTrack = [](const L1track &a, const L1track &b) {
     if (a.f_Pt != b.f_Pt)
       return a.f_Pt > b.f_Pt;
-    if (std::abs(a.Eta) != std::abs(b.Eta))
-      return std::abs(a.Eta) > std::abs(b.Eta);
+    const double aAbsEta = std::abs(a.f_Eta.to_double());
+    const double bAbsEta = std::abs(b.f_Eta.to_double());
+    if (aAbsEta != bAbsEta)
+      return aAbsEta > bAbsEta;
     if (a.globalPhi != b.globalPhi)
       return a.globalPhi > b.globalPhi;
     return a.Index > b.Index;
@@ -274,14 +270,9 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
 
   // Loop over L1 tracks in event
   for (const auto &current_track : *TTTrackHandle) {
-    // Get GTT link of l1track
-    auto l1track_ptr = edm::Ptr<L1TTTrackType>(TTTrackHandle, current_track_idx);
-    const L1TTTrackType &l1track = *l1track_ptr;
-    unsigned int current_track_link = l1t::demo::codecs::gttLinkID(l1track);
-
     // Current track converted to L1track struct
-    L1track cand{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0, 0};
-    toL1track(cand, *current_track, current_track_link, current_track_idx);
+    L1track cand{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
+    toL1track(cand, *current_track, current_track_idx);
 
     // Select three highest-pT tracks and store relevant quantities
     if (isTripletTrack(cand, trk1)) {
@@ -341,7 +332,7 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
     l1ttripletemu::pxyz_t px1 = 0, py1 = 0;
     l1ttripletemu::pxyz_t px2 = 0, py2 = 0;
     l1ttripletemu::pxyz_t px3 = 0, py3 = 0;
-    L1track tmp_trk{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0, 0};
+    L1track tmp_trk{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
 
     // W mass calculation using LUTs (as in firmware)
     for (int tk = 0; tk < 3; tk++) {
@@ -437,19 +428,13 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
   math::PtEtaPhiMLorentzVectorD pion2(trk2.Pt, trk2.Eta, trk2.Phi, trk2_mass_);
   math::PtEtaPhiMLorentzVectorD pion3(trk3.Pt, trk3.Eta, trk3.Phi, trk3_mass_);
 
-  bool event_pass = true;
-
   // create triplets
   double triplet_mass = (pion1 + pion2 + pion3).M();
   if (triplet_mass > triplet_massOver_)
     triplet_mass = triplet_massOver_;
 
-  /*
-    double triplet_eta = (pion1 + pion2 + pion3).Eta();
-    double triplet_pt = (pion1 + pion2 + pion3).Pt();
-    double triplet_phi = (pion1 + pion2 + pion3).Phi();
-    */
-
+  double triplet_eta = (pion1 + pion2 + pion3).Eta();
+  double triplet_pt = (pion1 + pion2 + pion3).Pt();
   int triplet_charge = trk1.Charge + trk2.Charge + trk3.Charge;
 
   std::vector<double> pair_masses{(pion1 + pion2).M(), (pion2 + pion3).M(), (pion1 + pion3).M()};
@@ -457,48 +442,44 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
   std::vector<double> pair_dzs{fabs(trk1.Z0 - trk2.Z0), fabs(trk2.Z0 - trk3.Z0), fabs(trk1.Z0 - trk3.Z0)};
   std::sort(pair_dzs.begin(), pair_dzs.end(), [](auto &a, auto &b) { return a > b; });
 
-  /** 
-    // Triplet selection
-    if (triplet_mass < triplet_massMin_ || triplet_mass > triplet_massMax_)
+  // Triplet selection: applied to the TkTriplet collection only.
+  // The firmware applies no triplet cuts, so the triplet word is always written.
+  bool event_pass = true;
+  if (triplet_mass < triplet_massMin_ || triplet_mass > triplet_massMax_)
     event_pass = false;
-    if (fabs(triplet_eta) < triplet_etaMin_ || fabs(triplet_eta) > triplet_etaMax_)
+  if (fabs(triplet_eta) < triplet_etaMin_ || fabs(triplet_eta) > triplet_etaMax_)
     event_pass = false;
-    if (triplet_pt < triplet_ptMin_ || triplet_pt > triplet_ptMax_)
+  if (triplet_pt < triplet_ptMin_ || triplet_pt > triplet_ptMax_)
     event_pass = false;
-    if (fabs(triplet_charge) != triplet_abscharge_ && triplet_abscharge_ > -1)
+  if (fabs(triplet_charge) != triplet_abscharge_ && triplet_abscharge_ > -1)
     event_pass = false;
-    if (pair_masses[2] < pair2_massMin_ || pair_masses[2] > pair2_massMax_)
+  if (pair_masses[2] < pair2_massMin_ || pair_masses[2] > pair2_massMax_)
     event_pass = false;
-    if (pair_masses[0] < pair1_massMin_ || pair_masses[0] > pair1_massMax_)
+  if (pair_masses[0] < pair1_massMin_ || pair_masses[0] > pair1_massMax_)
     event_pass = false;
-    if (pair_dzs[2] < pair2_dzMin_ || pair_dzs[2] > pair2_dzMax_)
+  if (pair_dzs[2] < pair2_dzMin_ || pair_dzs[2] > pair2_dzMax_)
     event_pass = false;
-    if (pair_dzs[0] < pair1_dzMin_ || pair_dzs[0] > pair1_dzMax_)
+  if (pair_dzs[0] < pair1_dzMin_ || pair_dzs[0] > pair1_dzMax_)
     event_pass = false;
-    */
 
-  if (!event_pass) {
-    iEvent.put(std::move(L1TrackTripletContainer), OutputDigisName);
-    iEvent.put(std::move(L1TrackTripletWordContainer), OutputWordName);
-    return;
+  if (event_pass) {
+    float tripletPx = (pion1 + pion2 + pion3).Pt() * cos((pion1 + pion2 + pion3).Phi());
+    float tripletPy = (pion1 + pion2 + pion3).Pt() * sin((pion1 + pion2 + pion3).Phi());
+    float tripletPz = (pion1 + pion2 + pion3).Pt() * sinh((pion1 + pion2 + pion3).Eta());
+
+    float tripletE =
+        sqrt(tripletPx * tripletPx + tripletPy * tripletPy + tripletPz * tripletPz + triplet_mass * triplet_mass);
+    TkTriplet trkTriplet(math::XYZTLorentzVector(tripletPx, tripletPy, tripletPz, tripletE),
+                         triplet_charge,
+                         pair_masses[0],
+                         pair_masses[2],
+                         pair_dzs[0],
+                         pair_dzs[2],
+                         {edm::Ptr<L1TTTrackType>(TTTrackHandle, trk1.Index),
+                          edm::Ptr<L1TTTrackType>(TTTrackHandle, trk2.Index),
+                          edm::Ptr<L1TTTrackType>(TTTrackHandle, trk3.Index)});
+    L1TrackTripletContainer->push_back(trkTriplet);
   }
-
-  float tripletPx = (pion1 + pion2 + pion3).Pt() * cos((pion1 + pion2 + pion3).Phi());
-  float tripletPy = (pion1 + pion2 + pion3).Pt() * sin((pion1 + pion2 + pion3).Phi());
-  float tripletPz = (pion1 + pion2 + pion3).Pt() * sinh((pion1 + pion2 + pion3).Eta());
-
-  float tripletE =
-      sqrt(tripletPx * tripletPx + tripletPy * tripletPy + tripletPz * tripletPz + triplet_mass * triplet_mass);
-  TkTriplet trkTriplet(math::XYZTLorentzVector(tripletPx, tripletPy, tripletPz, tripletE),
-                       triplet_charge,
-                       pair_masses[0],
-                       pair_masses[2],
-                       pair_dzs[0],
-                       pair_dzs[2],
-                       {edm::Ptr<L1TTTrackType>(TTTrackHandle, trk1.Index),
-                        edm::Ptr<L1TTTrackType>(TTTrackHandle, trk2.Index),
-                        edm::Ptr<L1TTTrackType>(TTTrackHandle, trk3.Index)});
-  L1TrackTripletContainer->push_back(trkTriplet);
 
   iEvent.put(std::move(L1TrackTripletContainer), OutputDigisName);
 
@@ -525,9 +506,6 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
                                tkTriplet.trk3Pt,
                                tkTriplet.charge,
                                unassigned);
-
-  l1ttripletemu::tktriplet_mass_t tktriplet_mass =
-      (l1ttripletemu::tktriplet_mass_t)std::sqrt((float)f_tktriplet_mass_sq);
 
   L1TrackTripletWordContainer->push_back(L1Triplet);
   iEvent.put(std::move(L1TrackTripletWordContainer), OutputWordName);
