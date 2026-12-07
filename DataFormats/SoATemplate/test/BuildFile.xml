@@ -1,3 +1,5 @@
+
+
 <iftool name="cuda-gcc-support">
   <bin file="SoALayoutAndView_t.cu" name="testCudaSoALayoutAndView_t">
     <use name="boost"/>
@@ -111,12 +113,13 @@
   </bin>
 </iftool>
 
-<!-- This test triggers a bug in ROOT, so it's kept disabled
-<bin file="SoAStreamer_t.cpp" name="SoAStreamer_t">
-  <use name="root"/>
-  <use name="DataFormats/SoATemplate"/>
-</bin>
--->
+<!-- 
 
-<!-- dictionaries for FakeSoA -->
-<library file="" name="FakeSoADict"/>
+<bin file="SoAUnitTests.cc" name="SoAUnitTests">
+  <use name="boost"/>
+  <use name="catch2"/>
+  <use name="DataFormats/SoATemplate"/>
+  <flags cppflags="-fmem-report"/>
+</bin>
+
+-->
