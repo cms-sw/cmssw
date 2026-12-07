@@ -55,7 +55,7 @@ std::pair<float, float> RectangularPixelPhase2Topology::pixel(const LocalPoint& 
 
 #ifdef EDM_ML_DEBUG
   if (mpY < 0. - EPSDBG || mpY > m_ROCS_Y * m_COLS_PER_ROC + EPSDBG)
-      LogDebug("RectangularPixelPhase2Topology" << " bad pix y " << mpY << " " << py << " " << m_yoffset << " " << m_pitchy;
+      LogDebug("RectangularPixelPhase2Topology") << " bad pix y " << mpY << " " << py << " " << m_yoffset << " " << m_pitchy;
 #endif  // EDM_ML_DEBUG
 
 
