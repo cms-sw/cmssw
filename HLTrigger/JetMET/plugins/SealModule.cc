@@ -10,7 +10,6 @@
 #include "HLTrigger/JetMET/interface/HLTRapGapFilter.h"
 #include "HLTrigger/JetMET/interface/HLTPFEnergyFractionsFilter.h"
 #include "HLTrigger/JetMET/interface/HLTHtMhtFilter.h"
-#include "HLTrigger/JetMET/interface/HLTMhtFilter.h"
 #include "HLTrigger/JetMET/interface/HLTHPDFilter.h"
 #include "HLTrigger/JetMET/interface/HLTHcalMETNoiseCleaner.h"
 #include "HLTrigger/JetMET/interface/HLTHcalMETNoiseFilter.h"
@@ -169,7 +168,6 @@ DEFINE_FWK_MODULE(HLTPhi2METFilter);
 DEFINE_FWK_MODULE(HLTRapGapFilter);
 DEFINE_FWK_MODULE(HLTPFEnergyFractionsFilter);
 DEFINE_FWK_MODULE(HLTHtMhtFilter);
-DEFINE_FWK_MODULE(HLTMhtFilter);
 DEFINE_FWK_MODULE(HLTHPDFilter);
 DEFINE_FWK_MODULE(HLTCaloJetIDProducer);
 DEFINE_FWK_MODULE(HLTPFJetIDProducer);

@@ -3,7 +3,7 @@
 
 /** \class HLTHtMhtFilter
  *
- *  \brief  This filters events based on HT and MHT produced by HLTHtMhtProducer2
+ *  \brief  This filters events based on HT and MHT produced by HLTHtMhtProducer
  *  \author Steven Lowette
  *  \author Michele de Gruttola, Jia Fu Low (Nov 2013)
  *
@@ -11,6 +11,10 @@
  *  if at least one pair satisfies:
  *    - HT > `minHt_[i]` ; and
  *    - MHT > `minMht_[i]`
+ *
+ *  The HT is optional: if `htLabels` is empty, only the MHT requirement
+ *  (MHT > `minMht_[i]`) is applied, no HT object is stored in the output,
+ *  and `minHt`, `minMeff` and `meffSlope` must also be empty.
  *
  */
 
@@ -44,7 +48,11 @@ private:
   std::vector<edm::InputTag> htLabels_;
   std::vector<edm::InputTag> mhtLabels_;
 
-  unsigned int nOrs_;  /// number of pairs of HT and MHT
+  /// number of sets of requirements, one of which must be satisfied
+  const unsigned int nOrs_;
+
+  /// whether HT is used, i.e. htLabels is not empty
+  const bool useHt_;
 
   std::vector<edm::EDGetTokenT<reco::METCollection> > m_theHtToken;
   std::vector<edm::EDGetTokenT<reco::METCollection> > m_theMhtToken;
