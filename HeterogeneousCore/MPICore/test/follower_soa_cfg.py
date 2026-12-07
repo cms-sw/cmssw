@@ -50,6 +50,10 @@ process.receiver = MPIReceiver(
         dict(
             type = "ushort",
             label = "backend"
+        ),
+        dict(
+            type = "std::vector<int>",
+            label = ""
         )
     ]
 )

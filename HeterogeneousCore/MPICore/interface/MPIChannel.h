@@ -3,6 +3,8 @@
 
 // C++ standard library headers
 #include <atomic>
+#include <cassert>
+#include <cstddef>
 #include <memory>
 #include <mutex>
 #include <span>
@@ -21,7 +23,6 @@
 #include "HeterogeneousCore/MPICore/interface/messages.h"
 #include "HeterogeneousCore/MPICore/interface/metadata.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/ReaderBase.h"
-#include "HeterogeneousCore/TrivialSerialisation/interface/WriterBase.h"
 
 // Avoid false sharing by aligning the whole class to a cache line.
 class alignas(64) MPIChannel {
@@ -174,39 +175,25 @@ public:
   // wait for a batch of MPI requests to complete
   static void waitAll(std::vector<MPI_Request>& requests);
 
-  // receive into wrapped object
-  void receiveInitializedTrivialCopy(int instance, ngt::WriterBase& writer);
+  // receive into a pre-formed list of memory regions, or into a host or device writer (any type with regions())
+  void receiveTrivialCopyRegions(int instance, std::vector<std::span<std::byte>> const& regions);
 
-  // receive into a device writer (any type with regions())
   template <typename Writer>
   void receiveInitializedTrivialCopy(int instance, Writer& writer) {
-    int tag = EDM_MPI_SendTrivialCopyProduct | instance * EDM_MPI_MessageTagWidth_;
-    MPI_Status status;
-    auto const& regions = writer.regions();
-    for (size_t i = 0; i < regions.size(); ++i) {
-      assert(regions[i].data() != nullptr);
-      MPI_Recv(regions[i].data(), regions[i].size_bytes(), MPI_BYTE, dest_, tag, comm_, &status);
-    }
+    receiveTrivialCopyRegions(instance, writer.regions());
   }
 
-  // non-blocking receive into a wrapped object using its MemoryCopyTraits;
-  // appends one MPI_Request per memory region to the requests vector.
+  // non-blocking receive into a pre-formed list of memory regions, or into a host or device writer (any type with
+  // regions()); appends one MPI_Request per memory region to the requests vector.
   // The caller is responsible for keeping the underlying memory regions
   // (and the writer) alive until the requests complete.
-  void receiveInitializedTrivialCopyAsync(int instance, ngt::WriterBase& writer, std::vector<MPI_Request>& requests);
+  void receiveTrivialCopyRegionsAsync(int instance,
+                                      std::vector<std::span<std::byte>> const& regions,
+                                      std::vector<MPI_Request>& requests);
 
-  // non-blocking receive into a device writer (any type with regions());
-  // appends one MPI_Request per region to the requests vector.
   template <typename Writer>
   void receiveInitializedTrivialCopyAsync(int instance, Writer& writer, std::vector<MPI_Request>& requests) {
-    int tag = EDM_MPI_SendTrivialCopyProduct | instance * EDM_MPI_MessageTagWidth_;
-    auto const& regions = writer.regions();
-    size_t base = requests.size();
-    requests.resize(base + regions.size());
-    for (size_t i = 0; i < regions.size(); ++i) {
-      assert(regions[i].data() != nullptr);
-      MPI_Irecv(regions[i].data(), regions[i].size_bytes(), MPI_BYTE, dest_, tag, comm_, &requests[base + i]);
-    }
+    receiveTrivialCopyRegionsAsync(instance, writer.regions(), requests);
   }
 
   // send/receive information about the MPI modules in the current process
