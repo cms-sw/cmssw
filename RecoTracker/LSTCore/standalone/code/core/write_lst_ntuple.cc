@@ -478,7 +478,7 @@ void createQuadrupletBranches() {
   ana.tx->createBranch<std::vector<float>>("t4_pt");
   ana.tx->createBranch<std::vector<float>>("t4_eta");
   ana.tx->createBranch<std::vector<float>>("t4_phi");
-  ana.tx->createBranch<std::vector<int>>("t4_isDup");
+  ana.tx->createBranch<std::vector<int>>("t4_isDupBitmask");  // dup-cleaning bitmask
 #ifdef CUT_VALUE_DEBUG
   ana.tx->createBranch<std::vector<float>>("t4_rzChiSquared");
 #endif
@@ -1511,6 +1511,7 @@ std::map<unsigned int, unsigned int> setQuadrupletBranches(LSTEvent* event,
 #endif
       ana.tx->pushbackToBranch<float>("t4_displacedScore", quadruplets.displacedScore()[t4Idx]);
       ana.tx->pushbackToBranch<float>("t4_fakeScore", quadruplets.fakeScore()[t4Idx]);
+      ana.tx->pushbackToBranch<int>("t4_isDupBitmask", static_cast<int>(quadruplets.isDup()[t4Idx]));
 
       int layer_binary = 0;
       int moduleType_binary = 0;

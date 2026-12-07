@@ -430,13 +430,13 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::lst {
             if (type == LSTObjType::T5 || type == LSTObjType::pT5) {
               unsigned int const* t5Hits = quintuplets.hitIndices()[outerTrackletIdx].data();
               if (nSharedHitsT4(t4Hits, t5Hits, Params_T5::kHits) >= minShared)
-                quadruplets.isDup()[iT4] = true;
+                quadruplets.isDup()[iT4] |= 4;
             } else if (type == LSTObjType::pT3) {
               int innerTripletIndex = pixelTriplets.tripletIndices()[outerTrackletIdx];
               unsigned int t3Hits[Params_T3::kHits];
               getTripletHitIndices(mds, segments, triplets, innerTripletIndex, t3Hits);
               if (nSharedHitsT4(t4Hits, t3Hits, Params_T3::kHits) >= minShared)
-                quadruplets.isDup()[iT4] = true;
+                quadruplets.isDup()[iT4] |= 4;
             }
           }
         }
