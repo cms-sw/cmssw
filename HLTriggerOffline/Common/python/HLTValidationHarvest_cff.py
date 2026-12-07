@@ -16,16 +16,22 @@ from Validation.HGCalValidation.BarrelPostProcessor_cff import *
 from Validation.HGCalValidation.HLTHGCalPostProcessor_cff import *
 from Validation.HLTrigger.HLTGenValidationHarvesting_cff import *
 from Validation.MtdValidation.hltMtdPostProcessor_cff import *
-from Validation.RecoParticleFlow.hltPFPostProcessor_cfi import hltPFClusterPostProcessor
+from Validation.RecoParticleFlow.hltPFPostProcessor_cfi import hltPFClusterPostProcessor, hltPFClusterTruthGraphPostProcessor
 from Validation.RecoTrack.HLTpostProcessorTracker_cfi import *
 from Validation.RecoVertex.HLTSecondaryVertexPostProcessor_cff import *
 from Validation.RecoVertex.HLTpostProcessorVertex_cfi import *
+
+# truth-graph cluster harvesting runs in addition to the legacy one in Phase-2 truth jobs
+hltPFPostValSeq = cms.Sequence(hltPFClusterPostProcessor)
+from Configuration.ProcessModifiers.enableTruth_cff import enableTruth as _enableTruth
+from Configuration.Eras.Modifier_phase2_hgcal_cff import phase2_hgcal as _phase2_hgcal
+(_enableTruth & _phase2_hgcal).toReplaceWith(hltPFPostValSeq, cms.Sequence(hltPFClusterPostProcessor + hltPFClusterTruthGraphPostProcessor))
 
 hltpostvalidation = cms.Sequence( 
     postProcessorHLTtrackingSequence
     +postProcessorHLTvertexing
     +postProcessorHLTvertexingReconstructableSim
-    +hltPFClusterPostProcessor
+    +hltPFPostValSeq
     +HLTSecondaryVertexPostProcessorSequence
     +HLTMuonPostVal
     +HLTTauPostVal

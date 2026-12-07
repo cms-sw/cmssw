@@ -98,6 +98,57 @@ hltPFClusterTesterECALShEnFWithCut = hltPFClusterTesterECALShEnF.clone(
     ptCut = cms.double(0.1)
 )
 
+# MC-truth-graph (caloBoundary) validation of the ECAL PF clusters
+from SimGeneral.TruthGraphAssociatorProducers.truthGraphAssociators_cff import truthBranchTargets as _truthBranchTargets
+from SimGeneral.TruthGraphAssociatorProducers.truthGraphAssociators_cff import truthBranchPFClusterEcalAssociators as _truthBranchPFClusterEcalAssociators
+from SimGeneral.TruthGraphAssociatorProducers.truthCaloBoundaryAssociators_cff import truthBranchTargetsCaloBoundary as _truthBranchTargetsCaloBoundary
+
+_pf_cluster = "hltParticleFlowClusterECALUnseeded"
+_pf_rechit = "hltParticleFlowRecHitECALUnseeded"
+_cb_targets = cms.InputTag("hltPFTruthTargetsCaloBoundary", "truthToRecoTargetsCaloBoundary")
+
+# denominator: caloBoundary objects (no pt floor, pileup included)
+hltPFTruthTargetsCaloBoundary = _truthBranchTargetsCaloBoundary.clone()
+# default candidate roots, used to classify split clusters
+hltPFTruthTargetsAll = _truthBranchTargets.clone()
+
+hltPFTruthAssociatorCaloBoundary = _truthBranchPFClusterEcalAssociators.clone(
+    recoCollections = cms.VInputTag(_pf_cluster),
+    pfRecHits = cms.VInputTag(_pf_rechit),
+    targetsSrc = _cb_targets,
+    assignableTargetsSrc = _cb_targets,
+)
+hltPFTruthAssociatorAll = _truthBranchPFClusterEcalAssociators.clone(
+    recoCollections = cms.VInputTag(_pf_cluster),
+    pfRecHits = cms.VInputTag(_pf_rechit),
+    targetsSrc = cms.InputTag("hltPFTruthTargetsAll", "selectedRoots"),
+    assignableTargetsSrc = cms.InputTag("hltPFTruthTargetsAll", "assignableRoots"),
+)
+
+hltPFClusterTruthGraphTesterECAL = cms.EDProducer("PFClusterTruthGraphTester",
+    Rechit = cms.InputTag(_pf_rechit),
+    RecoCluster = cms.InputTag(_pf_cluster),
+    TruthGraph = cms.InputTag("truthLogicalGraphProducer"),
+    HitIndex = cms.InputTag("truthLogicalGraphHitIndexProducer"),
+    TruthTargets = _cb_targets,
+    TruthEligibility = cms.InputTag("hltPFTruthTargetsCaloBoundary", "truthToRecoTargetsCaloBoundaryEligibility"),
+    TruthToRecoMap = cms.InputTag("hltPFTruthAssociatorCaloBoundary", _pf_cluster + "TruthToReco"),
+    RecoToTruthMap = cms.InputTag("hltPFTruthAssociatorCaloBoundary", _pf_cluster + "RecoToTruthFixed"),
+    RecoToTruthAllMap = cms.InputTag("hltPFTruthAssociatorAll", _pf_cluster + "RecoToTruthFixed"),
+    outFolder = cms.string('HLT/ParticleFlow'),
+    assocScoreThresholds = hltPFClusterTesterECAL.assocScoreThresholds,
+    doMatchByScore = cms.bool(True),
+    requireZeroEligibility = cms.bool(True),
+    ptCut = cms.double(0.1),
+    etaCut = cms.double(1.479),
+)
+
+# truth-to-reco match based on shared energy fraction
+hltPFClusterTruthGraphTesterECALShEnF = hltPFClusterTruthGraphTesterECAL.clone(
+    doMatchByScore = cms.bool(False)
+)
+
+# modules are listed explicitly: a private Sequence cannot be nested in a process sequence
 PFValSeq = cms.Sequence(
     hltPFScAssocByEnergyScoreProducer
     +hltPFClusterSimClusterAssociationProducerECAL
@@ -108,3 +159,33 @@ PFValSeq = cms.Sequence(
     +hltDigisTesterECAL
     +hltRecHitTesterECAL
 )
+
+# Phase-2 with the truth graph: truth-graph cluster testers replace the legacy ones
+# (the truth graph is not built under premix_stage2)
+from Configuration.ProcessModifiers.enableTruth_cff import enableTruth
+from Configuration.Eras.Modifier_phase2_hgcal_cff import phase2_hgcal
+(enableTruth & phase2_hgcal & ~premix_stage2).toReplaceWith(PFValSeq, cms.Sequence(
+    hltPFTruthTargetsCaloBoundary
+    +hltPFTruthTargetsAll
+    +hltPFTruthAssociatorCaloBoundary
+    +hltPFTruthAssociatorAll
+    +hltPFClusterTruthGraphTesterECAL
+    +hltPFClusterTruthGraphTesterECALShEnF
+    +hltDigisTesterECAL
+    +hltRecHitTesterECAL
+))
+
+def addLegacyPFClusterTesters(process):
+    """Also run the legacy cluster testers in a Phase-2 truth-graph job (side-by-side comparison)."""
+    process.hltPFLegacyClusterValSeq = cms.Sequence(
+        process.hltPFScAssocByEnergyScoreProducer
+        +process.hltPFClusterSimClusterAssociationProducerECAL
+        +process.hltPFCpAssocByEnergyScoreProducer
+        +process.hltPFClusterCaloParticleAssociationProducerECAL
+        +process.hltPFClusterTesterECALWithCut
+        +process.hltPFClusterTesterECALShEnFWithCut
+    )
+    process.hltPFLegacyClusterValidation_step = cms.EndPath(process.hltPFLegacyClusterValSeq)
+    if process.schedule_() is not None:
+        process.schedule.append(process.hltPFLegacyClusterValidation_step)
+    return process

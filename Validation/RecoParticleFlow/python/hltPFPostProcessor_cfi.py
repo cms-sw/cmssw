@@ -105,3 +105,48 @@ hltPFClusterPostProcessor = DQMEDHarvester(
     verbose = cms.untracked.uint32(2), 
     outputFileName = cms.untracked.string("")
 )
+
+# Truth-graph tester: same structure, truth objects instead of SimClusters
+_truthVars = ["En", "Pt", "Eta", "Phi", "Mult"]
+_truthVarNames = {"En": "Energy", "Pt": "p_{{T}}", "Eta": "#eta", "Phi": "#phi", "Mult": "Multiplicity", "Time": "Time"}
+_truthVars2D = [("En", "Eta"), ("En", "Phi"), ("En", "Mult"), ("Pt", "Eta"), ("Pt", "Phi"), ("Pt", "Mult"), ("Mult", "Eta"), ("Mult", "Phi")]
+_recoVars2D = [("En", "Eta"), ("En", "Phi"), ("En", "Mult"), ("Pt", "Eta"), ("Pt", "Phi"), ("Pt", "Mult"), ("Mult", "Eta"), ("Mult", "Phi"),
+               ("En", "Time"), ("Eta", "Time"), ("Phi", "Time"), ("Mult", "Time")]
+
+hltPFClusterTruthGraphPostProcessor = DQMEDHarvester(
+    "DQMGenericClient",
+    subDirs=cms.untracked.vstring("HLT/*"),
+    efficiency = cms.vstring(
+        *[ f"'Score{thr}/Eff_vs_{x}{y}' 'Efficiency vs {_truthVarNames[x]}-{_truthVarNames[y]}' Score{thr}/TruthMatchedReco{x}_{y} Truth{x}_{y}"
+           for thr in _thresholds for (x, y) in _truthVars2D ],
+        *[ f"'Score{thr}/Fake_vs_{x}{y}' 'Fake Rate vs {_truthVarNames[x]}-{_truthVarNames[y]}' Score{thr}/RecoMatchedTruth{x}_{y} Reco{x}_{y} fake"
+           for thr in _thresholds for (x, y) in _recoVars2D ],
+    ),
+    efficiencyProfile = cms.untracked.vstring(
+        *[ item
+           for thr in _thresholds
+           for v in _truthVars + ["PtLow"]
+           for item in (
+               f"'Score{thr}/Eff_vs_{v}' 'Efficiency vs {v}' Score{thr}/TruthMatchedReco{v} Truth{v}",
+               f"'Score{thr}/Split_vs_{v}' 'Split Rate vs {v}' Score{thr}/TruthMultiMatchedReco{v} Truth{v}",
+               f"'Score{thr}/SplitBrem_vs_{v}' 'Brem/conversion split rate vs {v}' Score{thr}/TruthSplitBrem{v} Truth{v}",
+               f"'Score{thr}/SplitAlgo_vs_{v}' 'Algorithmic split rate vs {v}' Score{thr}/TruthSplitAlgo{v} Truth{v}",
+           )
+        ],
+        *[ item
+           for thr in _thresholds
+           for v in _truthVars + ["PtLow", "Time"]
+           for item in (
+               f"'Score{thr}/Fake_vs_{v}' 'Fake Rate vs {v}' Score{thr}/RecoMatchedTruth{v} Reco{v} fake",
+               f"'Score{thr}/Merge_vs_{v}' 'Merge Rate vs {v}' Score{thr}/RecoMultiMatchedTruth{v} Reco{v}",
+           )
+        ],
+    ),
+    resolution = cms.vstring(),
+    resolutionProfile = cms.untracked.vstring(
+        *[ f"'Score{thr}/Response{kind}E_{v}' 'Response ({kind}) vs {v}' Score{thr}/Response{kind}E_{v} rms"
+           for thr in _thresholds for kind in ("Best", "Sum") for v in _truthVars ],
+    ),
+    verbose = cms.untracked.uint32(2),
+    outputFileName = cms.untracked.string("")
+)
