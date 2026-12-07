@@ -30,6 +30,10 @@
 #include "SimDataFormats/CaloAnalysis/interface/SimClusterFwd.h"
 #include "SimDataFormats/Associations/interface/LayerClusterToSimClusterAssociator.h"
 #include "SimDataFormats/Associations/interface/LayerClusterToCaloParticleAssociator.h"
+#include "SimDataFormats/Associations/interface/TICLAssociationMap.h"
+#include "SimDataFormats/TruthInfo/interface/Graph.h"
+#include "SimDataFormats/TruthInfo/interface/LogicalGraphHitIndex.h"
+#include "PhysicsTools/TruthInfo/interface/SubgraphHitView.h"
 
 #include <iostream>
 #include <array>
@@ -48,6 +52,7 @@ private:
   void endJob() override {}
   double inBarrel(const DetId& id);
   bool needsAssociator(bool kinCuts, double respCut);
+  void fillTruthSim(const edm::Event&, const reco::PFClusterCollection&);
 
   edm::ESGetToken<CaloGeometry, CaloGeometryRecord> caloGeomToken_;
   edm::EDGetTokenT<CaloParticleCollection> caloParticleToken_;
@@ -57,6 +62,14 @@ private:
   edm::EDGetTokenT<SimClusterCollection> simClusterToken_;
   edm::EDGetTokenT<ticl::RecoToSimCollectionWithSimClustersT<reco::PFClusterCollection>> RecoToSimAssociatorToken_;
   edm::EDGetTokenT<ticl::SimToRecoCollectionWithSimClustersT<reco::PFClusterCollection>> SimToRecoAssociatorToken_;
+
+  // truth-graph mode: the "Sim" side holds the caloBoundary objects (their EB hits) instead of SimClusters
+  using TruthMap = ticl::TICLAssociationMap<ticl::mapWithSharedEnergyAndScore>;
+  bool truthGraph_;
+  edm::EDGetTokenT<truth::Graph> graphToken_;
+  edm::EDGetTokenT<truth::LogicalGraphHitIndex> hitIndexToken_;
+  edm::EDGetTokenT<std::vector<unsigned int>> truthTargetsToken_;
+  edm::EDGetTokenT<TruthMap> truthToRecoToken_;
 
   bool kinematicCuts_;
   double enFracCut_;
@@ -99,11 +112,10 @@ private:
 
 EcalGeometryAnalyzer::EcalGeometryAnalyzer(const edm::ParameterSet& iConfig)
     : caloGeomToken_(esConsumes<CaloGeometry, CaloGeometryRecord>()),
-      caloParticleToken_(consumes<CaloParticleCollection>(iConfig.getParameter<edm::InputTag>("caloParticles"))),
       recHitToken_(consumes<reco::PFRecHitCollection>(iConfig.getParameter<edm::InputTag>("recHits"))),
       simHitToken_(consumes<std::vector<PCaloHit>>(iConfig.getParameter<edm::InputTag>("simHits"))),
       recClusterToken_(consumes<reco::PFClusterCollection>(iConfig.getParameter<edm::InputTag>("recClusters"))),
-      simClusterToken_(consumes<SimClusterCollection>(iConfig.getParameter<edm::InputTag>("simClusters"))),
+      truthGraph_(iConfig.getParameter<bool>("truthGraph")),
       kinematicCuts_(iConfig.getUntrackedParameter<bool>("kinematicCuts")),
       enFracCut_(iConfig.getUntrackedParameter<double>("enFracCut")),
       ptCut_(iConfig.getUntrackedParameter<double>("ptCut")),
@@ -117,6 +129,17 @@ EcalGeometryAnalyzer::EcalGeometryAnalyzer(const edm::ParameterSet& iConfig)
   assert(ptCut_ >= 0.);
   assert(scoreCut_ >= 0. && scoreCut_ <= 1.);
   assert(responseCut_ >= 0.);
+
+  if (truthGraph_) {
+    graphToken_ = consumes<truth::Graph>(iConfig.getParameter<edm::InputTag>("truthGraphSrc"));
+    hitIndexToken_ = consumes<truth::LogicalGraphHitIndex>(iConfig.getParameter<edm::InputTag>("hitIndex"));
+    truthTargetsToken_ = consumes<std::vector<unsigned int>>(iConfig.getParameter<edm::InputTag>("truthTargets"));
+    if (needsAssociator(kinematicCuts_, responseCut_))
+      truthToRecoToken_ = consumes<TruthMap>(iConfig.getParameter<edm::InputTag>("truthToReco"));
+    return;
+  }
+  caloParticleToken_ = consumes<CaloParticleCollection>(iConfig.getParameter<edm::InputTag>("caloParticles"));
+  simClusterToken_ = consumes<SimClusterCollection>(iConfig.getParameter<edm::InputTag>("simClusters"));
 
   // this cut avoids the need to have associator information in the event if
   // it is not needed
@@ -133,6 +156,14 @@ void EcalGeometryAnalyzer::fillDescriptions(edm::ConfigurationDescriptions& desc
   desc.add<edm::InputTag>("simHits", edm::InputTag("g4SimHits", "EcalHitsEB"));
   desc.add<edm::InputTag>("recClusters", edm::InputTag("hltParticleFlowClusterECALUnseeded"));
   desc.add<edm::InputTag>("simClusters", edm::InputTag("mix", "MergedCaloTruth"));
+  desc.add<bool>("truthGraph", false);
+  desc.add<edm::InputTag>("truthGraphSrc", edm::InputTag("truthLogicalGraphProducer"));
+  desc.add<edm::InputTag>("hitIndex", edm::InputTag("truthLogicalGraphHitIndexProducer"));
+  desc.add<edm::InputTag>("truthTargets",
+                          edm::InputTag("hltPFTruthTargetsCaloBoundary", "truthToRecoTargetsCaloBoundary"));
+  desc.addOptional<edm::InputTag>(
+      "truthToReco",
+      edm::InputTag("hltPFTruthAssociatorCaloBoundary", "hltParticleFlowClusterECALUnseededTruthToReco"));
   desc.addUntracked<bool>("kinematicCuts", false);
   desc.addUntracked<double>("enFracCut", 0.01);
   desc.addUntracked<double>("ptCut", 0.1);
@@ -248,28 +279,32 @@ void EcalGeometryAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSet
     return;
   }
   edm::Handle<SimClusterCollection> simClusters_;
-  iEvent.getByToken(simClusterToken_, simClusters_);
-  if (!simClusters_.isValid()) {
-    edm::LogInfo("EcalGeometryAnalyzer") << "Input simCluster collection not found.";
-    return;
-  }
   edm::Handle<CaloParticleCollection> caloParticles_;
-  iEvent.getByToken(caloParticleToken_, caloParticles_);
-  if (!caloParticles_.isValid()) {
-    edm::LogPrint("EcalGeometryAnalyzer") << "Input CaloParticle collection not found.";
-    return;
+  if (!truthGraph_) {
+    iEvent.getByToken(simClusterToken_, simClusters_);
+    if (!simClusters_.isValid()) {
+      edm::LogInfo("EcalGeometryAnalyzer") << "Input simCluster collection not found.";
+      return;
+    }
+    iEvent.getByToken(caloParticleToken_, caloParticles_);
+    if (!caloParticles_.isValid()) {
+      edm::LogPrint("EcalGeometryAnalyzer") << "Input CaloParticle collection not found.";
+      return;
+    }
   }
 
-  auto caloParticles = *caloParticles_;
-  auto recHits = *recHits_;
-  auto simHits = *simHits_;
-  auto recClusters = *recClusters_;
-  auto simClusters = *simClusters_;
+  const CaloParticleCollection noCaloParticles;
+  const SimClusterCollection noSimClusters;
+  const auto& caloParticles = truthGraph_ ? noCaloParticles : *caloParticles_;
+  const auto& recHits = *recHits_;
+  const auto& simHits = *simHits_;
+  const auto& recClusters = *recClusters_;
+  const auto& simClusters = truthGraph_ ? noSimClusters : *simClusters_;
 
   // Sim to Reco associator
   edm::Handle<ticl::SimToRecoCollectionWithSimClustersT<reco::PFClusterCollection>> SimToRecoAssociatorCollection;
   ticl::SimToRecoCollectionWithSimClustersT<reco::PFClusterCollection> simToRecoAssoc;
-  if (needsAssociator(kinematicCuts_, responseCut_)) {
+  if (!truthGraph_ && needsAssociator(kinematicCuts_, responseCut_)) {
     iEvent.getByToken(SimToRecoAssociatorToken_, SimToRecoAssociatorCollection);
     if (!SimToRecoAssociatorCollection.isValid()) {
       edm::LogPrint("EcalGeometryAnalyzer") << "Input clusterAssociator SimToReco collection not found.";
@@ -336,6 +371,12 @@ void EcalGeometryAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSet
       clusterHitEnergies_["Reco"].push_back(ref->energy());
       clusterHitFractions_["Reco"].push_back(rechit.fraction());
     }
+  }
+
+  if (truthGraph_) {
+    fillTruthSim(iEvent, recClusters);
+    eventTree_->Fill();
+    return;
   }
 
   // sim clusters
@@ -446,6 +487,85 @@ void EcalGeometryAnalyzer::analyze(const edm::Event& iEvent, const edm::EventSet
   }
 
   eventTree_->Fill();
+}
+
+// "Sim" side from the truth graph: one cluster per caloBoundary object, made of its EB subgraph hits
+void EcalGeometryAnalyzer::fillTruthSim(const edm::Event& iEvent, const reco::PFClusterCollection& recClusters) {
+  const auto& graph = iEvent.get(graphToken_);
+  truth::SubgraphHitView view(iEvent.get(hitIndexToken_));
+  const auto& targets = iEvent.get(truthTargetsToken_);
+  const TruthMap* truthToReco = nullptr;
+  if (needsAssociator(kinematicCuts_, responseCut_))
+    truthToReco = &iEvent.get(truthToRecoToken_);
+
+  struct Object {
+    uint32_t id;
+    double energy, eta, phi, pt;
+    std::vector<std::pair<unsigned, float>> hits;
+  };
+  std::vector<Object> objects;
+  for (const uint32_t id : targets) {
+    if (id >= graph.nParticles())
+      continue;
+    const auto cp = truth::Particle(&graph, id).checkpoint(0);
+    if (!cp)
+      continue;
+    Object obj{
+        id, 0., cp->position.Eta(), graph.particles()[id].momentum.phi(), graph.particles()[id].momentum.pt(), {}};
+    for (const auto& hit : view.subgraphHits(truth::HitChannel::Calo, id)) {
+      if (inBarrel(DetId(hit.detId))) {
+        obj.energy += hit.energy;
+        obj.hits.emplace_back(hit.detId, hit.energy);
+      }
+    }
+    if (obj.energy > 0.)
+      objects.push_back(std::move(obj));
+  }
+
+  // fraction of a cell energy that belongs to the object, as the SimCluster hit fraction
+  std::unordered_map<unsigned, double> cellEnergy;
+  for (const auto& obj : objects)
+    for (const auto& [detId, energy] : obj.hits)
+      cellEnergy[detId] += energy;
+
+  const auto& row = [&](uint32_t id) -> const TruthMap::Type::value_type& {
+    static const TruthMap::Type::value_type empty;
+    return id < truthToReco->size() ? (*truthToReco)[id] : empty;
+  };
+
+  // event-level response cut, as in the legacy mode
+  bool passResponseMatch = !needsAssociator(kinematicCuts_, responseCut_) || responseCut_ <= 0.;
+  if (!passResponseMatch) {
+    for (const auto& obj : objects)
+      for (const auto& el : row(obj.id))
+        if (el.index() < recClusters.size() && recClusters[el.index()].energy() / obj.energy >= responseCut_)
+          passResponseMatch = true;
+  }
+
+  unsigned counter = 0;
+  for (const auto& obj : objects) {
+    if (!passResponseMatch)
+      break;
+    if (kinematicCuts_) {
+      if (obj.pt < ptCut_ || std::abs(obj.eta) > 1.48)
+        continue;
+      bool passScore = false;
+      for (const auto& el : row(obj.id))
+        passScore |= el.score() <= scoreCut_;
+      if (!passScore)
+        continue;
+    }
+    clusterEnergies_["Sim"].push_back(obj.energy);
+    clusterEtas_["Sim"].push_back(obj.eta);
+    clusterPhis_["Sim"].push_back(obj.phi);
+    ++counter;
+    for (const auto& [detId, energy] : obj.hits) {
+      clusterHitDetids_["Sim"].push_back(detId);
+      clusterHitClids_["Sim"].push_back(counter);
+      clusterHitEnergies_["Sim"].push_back(energy);
+      clusterHitFractions_["Sim"].push_back(energy / cellEnergy[detId]);
+    }
+  }
 }
 
 DEFINE_FWK_MODULE(EcalGeometryAnalyzer);

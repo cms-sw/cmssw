@@ -29,6 +29,8 @@ parser.add_argument("-r", "--responseCut", type=float, default=0.,
                     help='Cut on the response of each sim cluster with respect to each reco cluster. The event is filled only if there is at least one sim/reco combination with a response larger than the cut threshold. Always considered.')
 parser.add_argument("--era", default='Phase2', choices=eraChoices,
                     help='Era (Run3 or Phase-2).')
+parser.add_argument("--legacyTruth", action='store_true',
+                    help='Colour by SimCluster even on Phase-2 (Run3 always uses SimClusters). Default on Phase-2: caloBoundary truth-graph objects.')
 parser.add_argument("-n", "--maxEvents", type=int, default=10,
                     help='Cut on the pT of each sim cluster. Considered only if kinematicCuts = True.')
 args = parser.parse_args()
@@ -46,6 +48,7 @@ if args.outfile == '':
     else:
         args.outfile = f'data_response{noDots(args.responseCut)}_nokincut.root'
 
+useTruthGraph = args.era == 'Phase2' and not args.legacyTruth
 cuts = dotDict(kin=args.kinematicCuts, enFrac=args.enFracCut, pt=args.ptCut, score=args.scoreCut,
                response=args.responseCut)
 #######################################################################################
@@ -56,9 +59,9 @@ from Configuration.AlCa.GlobalTag import GlobalTag
 from Configuration.ProcessModifiers.simTrackstersFromPU_cff import simTrackstersFromPU
     
 if args.era == 'Phase2':
-    from Configuration.Eras.Era_Phase2C22I13M9_cff import Phase2C22I13M9
-    era = Phase2C22I13M9
-    globalTag = 'auto:phase2_realistic_T33'
+    from Configuration.Eras.Era_Phase2C26I13M9_cff import Phase2C26I13M9
+    era = Phase2C26I13M9
+    globalTag = 'auto:phase2_realistic_T35'
 
 elif args.era == 'Run3':
     from Configuration.Eras.Era_Run3_2025_cff import Run3_2025
@@ -74,7 +77,7 @@ process.load('Configuration.StandardSequences.Validation_cff')
 process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 
 if args.era == 'Phase2':
-    process.load('Configuration.Geometry.GeometryExtendedRun4D121Reco_cff')
+    process.load('Configuration.Geometry.GeometryExtendedRun4D128Reco_cff')
 elif args.era == 'Run3':
     process.load('Configuration.Geometry.GeometryRecoDB_cff')
     
@@ -128,6 +131,7 @@ process.ecalGeometryAnalyzer = cms.EDAnalyzer(
     simHits = cms.InputTag("g4SimHits", "EcalHitsEB"),
     recClusters = cms.InputTag("hltParticleFlowClusterECALUnseeded"),
     simClusters = cms.InputTag("mix", "MergedCaloTruth"),
+    truthGraph = cms.bool(useTruthGraph),
     kinematicCuts = cms.untracked.bool(cuts.kin),
     enFracCut = cms.untracked.double(cuts.enFrac),
     ptCut = cms.untracked.double(cuts.pt),
@@ -139,7 +143,18 @@ process.ecalGeometryAnalyzer = cms.EDAnalyzer(
 This cut avoids the need to have associator information in the event
 if it is not needed
 """
-if cuts.kin or cuts.response > 0.:
+needAssoc = cuts.kin or cuts.response > 0.
+if useTruthGraph:
+    # truth-graph mode: caloBoundary objects replace the SimClusters
+    from Validation.RecoParticleFlow.hltPFValidation_cfi import hltPFTruthTargetsCaloBoundary, hltPFTruthAssociatorCaloBoundary
+    process.hltPFTruthTargetsCaloBoundary = hltPFTruthTargetsCaloBoundary.clone()
+    process.p = cms.Path(process.hltPFTruthTargetsCaloBoundary)
+    if needAssoc:
+        process.hltPFTruthAssociatorCaloBoundary = hltPFTruthAssociatorCaloBoundary.clone()
+        process.p += process.hltPFTruthAssociatorCaloBoundary
+        process.ecalGeometryAnalyzer.truthToReco = cms.InputTag("hltPFTruthAssociatorCaloBoundary", "hltParticleFlowClusterECALUnseededTruthToReco")
+    process.p += process.ecalGeometryAnalyzer
+elif needAssoc:
     process.ecalGeometryAnalyzer.clusterAssociator = cms.InputTag("hltPFClusterSimClusterAssociationProducerECAL")
     process.p = cms.Path(
         process.hltRecHitMapProducer
@@ -149,4 +164,3 @@ if cuts.kin or cuts.response > 0.:
     )
 else:
     process.p = cms.Path(process.ecalGeometryAnalyzer)
-
