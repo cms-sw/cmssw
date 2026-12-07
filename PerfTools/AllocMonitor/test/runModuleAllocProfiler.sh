@@ -116,7 +116,7 @@ function test_source {
   require_profiler_files "${COMMON}Construction_0_0" ""
   require_profiler_files "${COMMON}NextTransition_0_0" all-empty
   require_profiler_files "${COMMON}NextTransition_0_1" "churn churnalloc dealloc"
-  require_profiler_files "${COMMON}NextTransition_0_2" "churn churnalloc dealloc"
+  require_profiler_files "${COMMON}NextTransition_0_2" "churn churnalloc"
   require_profiler_files "${COMMON}NextTransition_0_3" all-empty
   require_profiler_files "${COMMON}NextTransition_0_4" all-empty
   require_profiler_files "${COMMON}NextTransition_0_5" all-empty
