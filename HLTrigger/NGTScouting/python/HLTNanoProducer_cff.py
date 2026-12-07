@@ -72,7 +72,6 @@ NanoHltTables = cms.Sequence(
     + hltEgammaPacker
     + hltPhotonTable
     + hltElectronTable
-    + hltPhase2L3MuonIdTracks
     + hltMuonTable
     + hltPFCandidateTable
     + hltJetTable
