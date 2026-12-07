@@ -528,9 +528,12 @@ void PhotonTransformerIDProducer::produce(edm::Event& event, const edm::EventSet
       }
       nES[i] = fillES(photon, esHits, geometry, primaryVertex, prep, esRows_[i]);
       // as in training: the photon phi is 0 for photons without PF candidates
-      geom_[i * 3 + 0] = photon.eta();
+      // eta == 0 exactly gives a non-finite score (the position encoding divides by sinh(eta))
+      const float eta = photon.eta();
+      geom_[i * 3 + 0] = eta == 0.f ? 1e-6f : eta;
       geom_[i * 3 + 1] = hasPF ? static_cast<float>(photon.phi()) : 0.f;
-      geom_[i * 3 + 2] = std::abs(photon.superCluster()->eta()) < 1.479 ? 1.f : 0.f;
+      // barrel / endcap crystal geometry of the image: from the seed crystal, as the image itself
+      geom_[i * 3 + 2] = photon.superCluster()->seed()->seed().subdetId() == EcalBarrel ? 1.f : 0.f;
     }
 
     // one batch per event; candidates and strips are padded to the largest number in the event and masked
