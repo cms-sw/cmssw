@@ -11,7 +11,8 @@ import ROOT
 import mplhep as hep
 hep.style.use("CMS")
 
-from makeHLTPFValidationPlots import plot2D, debug
+from makeHLTPFValidationPlots import plot2D
+from utils import debug
 
 if __name__ == '__main__':
 
@@ -134,4 +135,7 @@ if __name__ == '__main__':
 
     for name, props in vars2D.items():
         root_hist = cached_histos[f"{name}"]
+        if root_hist.GetEntries() == 0:
+            debug(f'{name} is empty, skipping.')
+            continue
         plot2D(root_hist, args.sample_label, args.era, props, outname=os.path.join(args.odir, name))
