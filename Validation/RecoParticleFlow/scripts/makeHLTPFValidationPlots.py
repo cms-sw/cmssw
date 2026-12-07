@@ -473,6 +473,72 @@ def plot1D(h, sample_label, era, props, outname):
     plotter.save( os.path.join(outname) )
 
 
+def makeTruthGraphPlots(afile, dqm_dir, args, titles):
+    """
+    Plots for the PFClusterTruthGraphTester folders (caloBoundary truth objects).
+    """
+    utils.debug('Start caching truth-graph PFCluster histograms...')
+    subdirs, cached_histos = [], {}
+    directory = afile.GetDirectory(dqm_dir)
+    for key in directory.GetListOfKeys():
+        obj = key.ReadObj()
+        if isinstance(obj, ROOT.TDirectory):
+            subdirs.append(obj.GetName())
+            for subkey in afile.GetDirectory(f"{dqm_dir}/{obj.GetName()}").GetListOfKeys():
+                cached_histos[f"{obj.GetName()}/{subkey.GetName()}"] = subkey.ReadObj()
+        else:
+            cached_histos[key.GetName()] = key.ReadObj()
+    for subdir in subdirs:
+        utils.createDir(f'{args.odir}/{subdir}')
+
+    energy_bins = (0., 5., 10., 20., 40., 60., 100.)
+    axes = {'En': ('Energy [GeV]', 4), 'Pt': (r'$p_{T}$ [GeV]', 4), 'Eta': (r'$\eta$', None),
+            'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', 4)}
+    rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split'}
+    names = {}
+    for var, (xtitle, rebin) in axes.items():
+        for rate, key in rates.items():
+            ytitle = {'SplitBrem': 'Brem/conversion split rate', 'SplitAlgo': 'Algorithmic split rate'}.get(rate, titles[key])
+            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitle, rebin=rebin, xtitle='Truth ' + xtitle)
+        for rate, key in (('Fake', 'fake'), ('Merge', 'merge')):
+            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=titles[key], rebin=rebin, xtitle='Cluster ' + xtitle)
+        kind = {'En': energy_bins, 'Pt': energy_bins, 'Eta': None, 'Phi': None, 'Mult': 4}[var]
+        for resp in ('Best', 'Sum'):
+            names[f'Response{resp}E_{var}_Mean'] = InputArgs(ytitle=titles['response'] + f' ({resp.lower()})',
+                                                            rebin=kind, xtitle='Truth ' + xtitle)
+    for name, props in names.items():
+        if f"{subdirs[0]}/{name}" not in cached_histos:
+            utils.debug(f'Histogram {name} not found, skipping.')
+            continue
+        plotOverlay(subdirs, cached_histos, name, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
+
+    for resp in ('Best', 'Sum'):
+        for var in ('En', 'Pt', 'Eta', 'Phi', 'Mult'):
+            num, den = f'Response{resp}E_{var}_Sigma', f'Response{resp}E_{var}_Mean'
+            if f"{subdirs[0]}/{num}" not in cached_histos:
+                continue
+            props = InputArgs(name=f'Resolution{resp}{var}', ytitle=titles['resolution'] + f' ({resp.lower()})',
+                              xtitle='Truth ' + axes[var][0], rebin=names[den].rebin)
+            plotOverlayRatio(subdirs, cached_histos, num, den, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
+
+    for subdir in subdirs:
+        for hname in ('TruthSplitClass',):
+            if f'{subdir}/{hname}' in cached_histos:
+                props = dict(xtitle='0 = algorithmic, 1 = brem/conversion', ytitle='# extra clusters',
+                             var='Split classification', logy=False)
+                plot1D(cached_histos[f'{subdir}/{hname}'], args.sample_label, args.era, props,
+                       outname=os.path.join(args.odir, subdir, hname))
+    for hname, props in {'truthToRecoShEnF': dict(xtitle='Truth to Reco shared energy fraction', ytitle='# truth objects',
+                                                  var='Truth', logy=False),
+                         'truthToRecoScore': dict(xtitle='Truth to Reco score', ytitle='# truth objects',
+                                                  var='Truth', logy=False),
+                         'recoToTruthScore': dict(xtitle='Reco to Truth score', ytitle='# clusters',
+                                                  var='Truth', logy=False)}.items():
+        if hname in cached_histos:
+            plot1D(cached_histos[hname], args.sample_label, args.era, props, outname=os.path.join(args.odir, hname))
+    utils.debug('Truth-graph plots done.')
+
+
 if __name__ == '__main__':
 
     def check_list_length(value):
@@ -501,6 +567,8 @@ if __name__ == '__main__':
     parser.add_argument('--PtCut', default=0.1, help='Cut on the sim cluster energy fraction.')
     parser.add_argument('--match_by_score', default=1, type=int, help='Use association based on score (if false, use shared energy fraction).')
     parser.add_argument('--ticl', default=False, action='store_true', help='Use TiclBarrel folder.')
+    parser.add_argument('--truth-graph', default=False, action='store_true',
+                        help='Plot the truth-graph tester folders. Chosen automatically if the legacy folders are absent.')
 
     mutual_excl2 = parser.add_mutually_exclusive_group(required=True)
     mutual_excl2.add_argument('-f', '--file', help='Paths to the DQM ROOT file.')
@@ -545,6 +613,10 @@ if __name__ == '__main__':
     else:           sub_folder = 'ParticleFlow'
     dqm_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/{matching}/PFClusterValidation"
     afile = ROOT.TFile.Open(args.file)
+    truth_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/TruthGraph/caloBoundary/{matching}/PFClusterValidation"
+    if args.truth_graph or (not afile.Get(dqm_dir) and afile.Get(truth_dir)):
+        makeTruthGraphPlots(afile, truth_dir, args, titles)
+        raise SystemExit(0)
     utils.checkRootDir(afile, dqm_dir)
 
     utils.debug('Start caching PFCluster histograms...')
