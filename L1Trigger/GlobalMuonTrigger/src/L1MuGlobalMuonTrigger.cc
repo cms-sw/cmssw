@@ -25,6 +25,7 @@
 
 #include <iostream>
 #include <memory>
+#include <mutex>
 #include <sys/stat.h>
 #include <sys/types.h>
 
@@ -72,11 +73,8 @@ L1MuGlobalMuonTrigger::L1MuGlobalMuonTrigger(const edm::ParameterSet& ps) {
   m_ExtendedCands.reserve(20);
 
   // set configuration parameters
-  if (!m_config.load()) {
-    auto temp = std::make_shared<L1MuGMTConfig>(ps);
-    std::shared_ptr<L1MuGMTConfig> expected = nullptr;
-    m_config.compare_exchange_strong(expected, temp, std::memory_order_acq_rel, std::memory_order_acquire);
-  }
+  static std::once_flag configOnce;
+  std::call_once(configOnce, [&ps]() { m_config = std::make_unique<L1MuGMTConfig>(ps); });
   m_writeLUTsAndRegs = ps.getUntrackedParameter<bool>("WriteLUTsAndRegs", false);
 
   // build GMT
@@ -123,12 +121,9 @@ L1MuGlobalMuonTrigger::L1MuGlobalMuonTrigger(const edm::ParameterSet& ps) {
     edm::LogVerbatim("GMT_info") << "creating GMT Sorter";
   m_Sorter = new L1MuGMTSorter(*this);  // barrel
 
-  if (!m_db.load()) {
-    auto config = m_config.load();
-    auto temp = std::make_shared<L1MuGMTDebugBlock>(config->getBxMin(), config->getBxMax());
-    std::shared_ptr<L1MuGMTDebugBlock> expected = nullptr;
-    m_db.compare_exchange_strong(expected, temp, std::memory_order_acq_rel, std::memory_order_acquire);
-  }
+  static std::once_flag dbOnce;
+  std::call_once(dbOnce,
+                 []() { m_db = std::make_unique<L1MuGMTDebugBlock>(m_config->getBxMin(), m_config->getBxMax()); });
   usesResource("L1MuGlobalMuonTrigger");
   ///EventSetup Tokens
   m_gmtScalesToken = esConsumes<L1MuGMTScales, L1MuGMTScalesRcd>();
@@ -174,7 +169,7 @@ void L1MuGlobalMuonTrigger::produce(edm::Event& e, const edm::EventSetup& es) {
   // configure from the event setup
 
   unsigned long long L1MuGMTScalesCacheID = es.get<L1MuGMTScalesRcd>().cacheIdentifier();
-  auto config = m_config.load();
+  auto* config = m_config.get();
   if (L1MuGMTScalesCacheID != m_L1MuGMTScalesCacheID) {
     edm::ESHandle<L1MuGMTScales> gmtscales_h = es.getHandle(m_gmtScalesToken);
     config->setGMTScales(gmtscales_h.product());
@@ -260,7 +255,7 @@ void L1MuGlobalMuonTrigger::produce(edm::Event& e, const edm::EventSetup& es) {
     delete (*irr);
   m_ReadoutRingbuffer.clear();
 
-  auto x_db = m_db.load();
+  auto* x_db = m_db.get();
   if (x_db)
     x_db->reset();  // reset debug block
 
@@ -454,5 +449,5 @@ std::unique_ptr<L1MuGMTReadoutCollection> L1MuGlobalMuonTrigger::getReadoutColle
 
 // static data members
 
-std::atomic<std::shared_ptr<L1MuGMTConfig>> L1MuGlobalMuonTrigger::m_config;
-std::atomic<std::shared_ptr<L1MuGMTDebugBlock>> L1MuGlobalMuonTrigger::m_db;
+std::unique_ptr<L1MuGMTConfig> L1MuGlobalMuonTrigger::m_config;
+std::unique_ptr<L1MuGMTDebugBlock> L1MuGlobalMuonTrigger::m_db;
