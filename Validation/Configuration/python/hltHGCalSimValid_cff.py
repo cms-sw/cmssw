@@ -23,6 +23,7 @@ from Validation.Configuration.hltBarrelSimValid_cff import barrel_hits
 hgcal_hits = ["hltHGCalRecHit:HGCEERecHits", "hltHGCalRecHit:HGCHEFRecHits", "hltHGCalRecHit:HGCHEBRecHits"]
 hltRecHitMapProducer = _hltBarrelRecHitMapProducer.clone()
 
+# HGCAL-only map, used by the HGCAL-only associators
 hltHGCalRecHitMapProducer = _hltBarrelRecHitMapProducer.clone(
     hits = hgcal_hits,
     doHgcalHits = True,
@@ -30,13 +31,13 @@ hltHGCalRecHitMapProducer = _hltBarrelRecHitMapProducer.clone(
 )
 from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
 from Configuration.ProcessModifiers.ticl_barrel_cff import ticl_barrel
-(phase2_common & ~ticl_barrel).toReplaceWith(hltRecHitMapProducer, hltHGCalRecHitMapProducer)
 
-(phase2_common & ticl_barrel).toModify(hltRecHitMapProducer,
-                                       hits = [*hgcal_hits, *barrel_hits],
-                                       doHgcalHits = True,
-                                       doPFHits = True,
-                                       )
+# Phase-2: HGCAL and PF (barrel) maps, with or without ticl_barrel
+phase2_common.toModify(hltRecHitMapProducer,
+                       hits = [*hgcal_hits, *barrel_hits],
+                       doHgcalHits = True,
+                       doPFHits = True,
+                       )
 
 # LC to CP and LC to SC associators TICL-based for HGCal region
 
