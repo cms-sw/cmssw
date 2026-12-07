@@ -97,7 +97,7 @@ void HitToTracksterAssociatorProducerT<HIT>::fillDescriptions(edm::Configuration
   } else if constexpr (std::is_same_v<HIT, reco::PFRecHit>) {
     desc.add<edm::InputTag>("layer_clusters", edm::InputTag("barrelLayerClusters"));
     desc.add<edm::InputTag>("tracksters", edm::InputTag("ticlBarrelTracksters")),
-        desc.add<edm::InputTag>("hitMapTag", edm::InputTag("recHitMapProducer", "barrelRecHitMap"));
+        desc.add<edm::InputTag>("hitMapTag", edm::InputTag("recHitMapProducer", "pfRecHitMap"));
     desc.add<std::vector<edm::InputTag>>(
         "hits", {edm::InputTag("particleFlowRecHitECAL"), edm::InputTag("particleFlowRecHitHBHE")});
     descriptions.add("hitToBarrelTracksterAssociator", desc);

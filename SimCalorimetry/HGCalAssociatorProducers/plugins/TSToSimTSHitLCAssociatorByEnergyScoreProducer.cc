@@ -106,7 +106,7 @@ void TSToSimTSHitLCAssociatorByEnergyScoreProducer<HIT>::fillDescriptions(edm::C
                                           edm::InputTag("HGCalRecHit", "HGCHEFRecHits"),
                                           edm::InputTag("HGCalRecHit", "HGCHEBRecHits")});
   } else {
-    desc.add<edm::InputTag>("hitMapTag", edm::InputTag("recHitMapProducer", "barrelRecHitMap"));
+    desc.add<edm::InputTag>("hitMapTag", edm::InputTag("recHitMapProducer", "pfRecHitMap"));
     desc.add<std::vector<edm::InputTag>>(
         "hits", {edm::InputTag("particleFlowRecHitECAL"), edm::InputTag("particleFlowRecHitHBHE")});
   }
