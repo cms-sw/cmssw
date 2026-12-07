@@ -153,6 +153,7 @@ def showECAL(infile, outfile, props):
     for t in dfEvent.eventId[:props.nevents]:
 
         for prefix in ("Reco", "Sim"):
+            simLabel = 'Truth-graph' if props.truth else 'Sim'
             print(f'INFO: Processing event {t} in mode {prefix}...')
             
             outname = "event" + prefix + str(t)
@@ -183,11 +184,11 @@ def showECAL(infile, outfile, props):
             plotEvent(dfGeom, dfHits, dfClusters,
                       out=os.path.join(outfile, outname + '_allhits'),
                       era=props.era, label=props.label, var='energy', zoom=props.zoom,
-                      zlabel=('PF' if prefix=='Reco' else 'Sim') + ' RecHit Energy [GeV]')
+                      zlabel=('PF' if prefix=='Reco' else simLabel) + ' RecHit Energy [GeV]')
             plotEvent(dfGeom, dfHitsInClusters, dfClusters,
                       out=os.path.join(outfile, outname + '_clhits'),
                       var='frac', zoom=props.zoom, categorical=False,
-                      zlabel=('PF' if prefix=='Reco' else 'Sim') + ' RecHit Energy [GeV]')
+                      zlabel=('PF' if prefix=='Reco' else simLabel) + ' RecHit Energy [GeV]')
         
     print('INFO: Done.')
 
@@ -198,6 +199,7 @@ class InputArgs:
     nevents: int
     era: str
     label: str
+    truth: bool = False
     
 if __name__ == '__main__':
 
@@ -217,7 +219,10 @@ if __name__ == '__main__':
     parser.add_argument('-l', '--sample_label', required=True,
                         help='Sample label for plotting.')
     
+    parser.add_argument('--truth-graph', default=False, action='store_true',
+                        help='The input was made with the truth-graph ecalGeometryAnalyzer mode (Sim = caloBoundary objects).')
+
     args = parser.parse_args()
     props = InputArgs(zoom=args.zoom, nevents=args.nevents,
-                      era=args.era, label=args.sample_label)
+                      era=args.era, label=args.sample_label, truth=args.truth_graph)
     showECAL(args.file, args.outdir, props)
