@@ -473,6 +473,87 @@ def plot1D(h, sample_label, era, props, outname):
     plotter.save( os.path.join(outname) )
 
 
+def cacheDir(afile, dqm_dir):
+    """
+    Returns the sub-directory names and all histograms (keyed by 'subdir/name') of a DQM folder.
+    """
+    subdirs, cached = [], {}
+    directory = afile.GetDirectory(dqm_dir)
+    for key in directory.GetListOfKeys():
+        obj = key.ReadObj()
+        if isinstance(obj, ROOT.TDirectory):
+            subdirs.append(obj.GetName())
+            for subkey in afile.GetDirectory(f"{dqm_dir}/{obj.GetName()}").GetListOfKeys():
+                cached[f"{obj.GetName()}/{subkey.GetName()}"] = subkey.ReadObj()
+    return subdirs, cached
+
+def comparisonNames(titles, truth_graph):
+    """
+    Quantities overlaid in comparison mode: ({name: InputArgs}, [(sigma, mean, InputArgs)]).
+    """
+    ebins = (0., 5., 10., 20., 40., 60., 100.)
+    axes = {'En': ('Energy [GeV]', 4, ebins), 'Pt': (r'$p_{T}$ [GeV]', 4, ebins), 'Eta': (r'$\eta$', None, None),
+            'Phi': (r'$\phi$', None, None), 'Mult': ('Multiplicity', 4, 4)}
+    names, resolutions = {}, []
+    if truth_graph:
+        rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split', 'Fake': 'fake', 'Merge': 'merge'}
+        ytitles = {'SplitBrem': 'Brem/conversion split rate', 'SplitAlgo': 'Algorithmic split rate'}
+        resp = [(f'ResponseBestE_{{}}', ' (best)', 'ResolutionBest{}'), (f'ResponseSumE_{{}}', ' (sum)', 'ResolutionSum{}')]
+        pref = {'Eff': 'Truth ', 'Split': 'Truth ', 'SplitBrem': 'Truth ', 'SplitAlgo': 'Truth '}
+        default_pref = 'Cluster '
+        rtitle = 'Truth '
+    else:
+        rates = {'Eff': 'eff', 'Split': 'split', 'Fake': 'fake', 'Merge': 'merge'}
+        ytitles = {}
+        resp = [('ResponseE_{}', '', 'Resolution{}')]
+        pref, default_pref, rtitle = {}, '', ''
+    for var, (xtitle, rebin, rrebin) in axes.items():
+        for rate, key in rates.items():
+            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitles.get(rate, titles[key]), rebin=rebin,
+                                                  xtitle=pref.get(rate, default_pref) + xtitle)
+        for fmt, suffix, resname in resp:
+            mean = InputArgs(ytitle=titles['response'] + suffix, rebin=rrebin, xtitle=rtitle + xtitle)
+            names[fmt.format(var) + '_Mean'] = mean
+            resolutions.append((fmt.format(var) + '_Sigma', fmt.format(var) + '_Mean',
+                                InputArgs(name=resname.format(var), ytitle=titles['resolution'] + suffix,
+                                          xtitle=rtitle + xtitle, rebin=rrebin)))
+    if not truth_graph:
+        names['Fake_vs_Time'] = InputArgs(ytitle=titles['fake'], rebin=4, xtitle='Time [ns]')
+        names['Merge_vs_Time'] = InputArgs(ytitle=titles['merge'], rebin=4, xtitle='Time [ns]')
+    return names, resolutions
+
+def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
+    """
+    Overlays the same quantities of several DQM files, one set of plots per score threshold.
+    """
+    caches, thresholds, afiles = [], None, []  # keep files open: histograms belong to them
+    for fname in files:
+        afile = ROOT.TFile.Open(fname)
+        afiles.append(afile)
+        utils.checkRootDir(afile, dqm_dir)
+        utils.debug(f'Caching {fname}')
+        subdirs, cached = cacheDir(afile, dqm_dir)
+        thresholds = subdirs if thresholds is None else [t for t in thresholds if t in subdirs]
+        caches.append(cached)
+
+    names, resolutions = comparisonNames(titles, truth_graph)
+    for thr in thresholds:
+        outdir = utils.createDir(os.path.join(args.odir, thr))
+        # re-key histograms by file label, so that plotOverlay overlays the files
+        merged = {f'{lab}/{key[len(thr)+1:]}': h for lab, c in zip(labels, caches)
+                  for key, h in c.items() if key.startswith(thr + '/')}
+        thr_text = re.sub(r"Score(\d+)p(\d+)", r"score = \1.\2", thr)
+        sample = f'{args.sample_label} | {thr_text}' if args.sample_label else thr_text
+        for name, props in names.items():
+            if f'{labels[0]}/{name}' not in merged:
+                utils.debug(f'Histogram {name} not found, skipping.')
+                continue
+            plotOverlay(labels, merged, name, args.match_by_score, sample, args.era, props, outdir=outdir)
+        for num, den, props in resolutions:
+            if f'{labels[0]}/{num}' in merged:
+                plotOverlayRatio(labels, merged, num, den, args.match_by_score, sample, args.era, props, outdir=outdir)
+    utils.debug('Comparison plots done.')
+
 def makeTruthGraphPlots(afile, dqm_dir, args, titles):
     """
     Plots for the PFClusterTruthGraphTester folders (caloBoundary truth objects).
@@ -550,10 +631,6 @@ if __name__ == '__main__':
         def __call__(self, parser, namespace, values, option_string=None):
             if option_string == "--compare_files_labels" and not namespace.compare_files:
                 parser.error("`--compare_files_labels` requires `--compare_files` to be set")
-            if option_string == "--compare_files_labels" and not namespace.met:
-                parser.error("`--compare_files_labels` requires `--met` to be set")
-            if len(namespace.met) > 1:
-                parser.error("When comparing files only one MET collection can be used.")
             if len(values) != len(namespace.compare_files):
                 parser.error("`--compare_files_labels` must have the same size as `--compare_files`")
             setattr(namespace, self.dest, values)
@@ -578,6 +655,8 @@ if __name__ == '__main__':
                         action=DependencyAction, help='Compare the same collection in different DQM files.',)
     
     args = parser.parse_args()
+    if args.compare_files and not args.compare_files_labels:
+        parser.error('`--compare_files` requires `--compare_files_labels`')
 
     utils.createDir(args.odir)
     parentDir = os.path.dirname(args.odir)
@@ -612,6 +691,13 @@ if __name__ == '__main__':
     if args.ticl:   sub_folder = 'TiclBarrel'
     else:           sub_folder = 'ParticleFlow'
     dqm_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/{matching}/PFClusterValidation"
+    truth_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/TruthGraph/caloBoundary/{matching}/PFClusterValidation"
+    if args.compare_files:
+        first = ROOT.TFile.Open(args.compare_files[0])
+        use_truth = args.truth_graph or (not first.Get(dqm_dir) and first.Get(truth_dir))
+        makeComparisonPlots(args.compare_files, args.compare_files_labels, truth_dir if use_truth else dqm_dir,
+                            args, titles, bool(use_truth))
+        raise SystemExit(0)
     afile = ROOT.TFile.Open(args.file)
     truth_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/TruthGraph/caloBoundary/{matching}/PFClusterValidation"
     if args.truth_graph or (not afile.Get(dqm_dir) and afile.Get(truth_dir)):
