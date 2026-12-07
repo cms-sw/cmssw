@@ -108,15 +108,6 @@ public:
   //
   float localX(const float mpX) const override;
   float localY(const float mpY) const override;
-  //
-  float localCoordinate(const float mp_pos,
-                        const int n_rocrowsorcols,
-                        const int nroc,
-                        const float m_offset,
-                        const float pitch,
-                        const int big_pix_per_roc,
-                        const float big_pix_pitch,
-                        const bool big_pix_twoedges) const;
 
   //-------------------------------------------------------------
   // Return the BIG pixel information for a given pixel
