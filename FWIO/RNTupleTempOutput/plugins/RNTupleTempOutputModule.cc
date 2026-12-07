@@ -1,7 +1,3 @@
-#include "FWIO/RNTupleTempOutput/interface/RNTupleTempOutputModule.h"
-
-#include "FWIO/RNTupleTempOutput/src/RootOutputFile.h"
-
 #include "FWCore/Framework/interface/EventForOutput.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
@@ -19,6 +15,9 @@
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/TimeOfDay.h"
 #include "FWCore/Utilities/interface/WrappedClassName.h"
+
+#include "RNTupleTempOutputModule.h"
+#include "RootOutputFile.h"
 
 #include "TObjArray.h"
 #include "ROOT/RVersion.hxx"
@@ -524,3 +523,7 @@ namespace edm::rntuple_temp {
     descriptions.add("edmOutput", desc);
   }
 }  // namespace edm::rntuple_temp
+
+#include "FWCore/Framework/interface/MakerMacros.h"
+using edm::rntuple_temp::RNTupleTempOutputModule;
+DEFINE_FWK_MODULE(RNTupleTempOutputModule);
