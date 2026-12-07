@@ -1,6 +1,3 @@
-#ifndef HLTrigger_JetMET_HLTL1TMatchedJetsVBFFilter_h
-#define HLTrigger_JetMET_HLTL1TMatchedJetsVBFFilter_h
-
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
@@ -14,10 +11,12 @@
 #include "DataFormats/Math/interface/deltaR.h"
 #include "HLTrigger/HLTcore/interface/HLTFilter.h"
 #include "HLTrigger/HLTcore/interface/getL1TCandidates.h"
-
 #include <vector>
 #include <utility>
 #include <string>
+#include "FWCore/Framework/interface/MakerMacros.h"
+#include "DataFormats/JetReco/interface/CaloJet.h"
+#include "DataFormats/JetReco/interface/PFJet.h"
 
 template <typename T>
 class HLTL1TMatchedJetsVBFFilter : public HLTFilter {
@@ -322,4 +321,8 @@ bool HLTL1TMatchedJetsVBFFilter<T>::hltFilter(edm::Event& iEvent,
   return ret;
 }
 
-#endif
+typedef HLTL1TMatchedJetsVBFFilter<reco::CaloJet> HLTL1TMatchedCaloJetsVBFFilter;
+DEFINE_FWK_MODULE(HLTL1TMatchedCaloJetsVBFFilter);
+
+typedef HLTL1TMatchedJetsVBFFilter<reco::PFJet> HLTL1TMatchedPFJetsVBFFilter;
+DEFINE_FWK_MODULE(HLTL1TMatchedPFJetsVBFFilter);
