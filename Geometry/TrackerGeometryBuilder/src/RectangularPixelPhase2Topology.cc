@@ -55,17 +55,19 @@ std::pair<float, float> RectangularPixelPhase2Topology::pixel(const LocalPoint& 
 
 #ifdef EDM_ML_DEBUG
   if (mpY < 0. - EPSDBG || mpY > m_ROCS_Y * m_COLS_PER_ROC + EPSDBG)
-      LogDebug("RectangularPixelPhase2Topology") << " bad pix y " << mpY << " " << py << " " << m_yoffset << " " << m_pitchy;
+    LogDebug("RectangularPixelPhase2Topology")
+        << " bad pix y " << mpY << " " << py << " " << m_yoffset << " " << m_pitchy;
 #endif  // EDM_ML_DEBUG
 
-
-  float mpX = ConvertPixelToPitch(px, m_ROWS_PER_ROC, m_ROCS_X, m_xoffset, m_pitchx, m_BIG_PIX_PER_ROC_X, m_BIG_PIX_PITCH_X, m_BIG_PIX_TWOEDGES_X);
+  float mpX = ConvertPixelToPitch(
+      px, m_ROWS_PER_ROC, m_ROCS_X, m_xoffset, m_pitchx, m_BIG_PIX_PER_ROC_X, m_BIG_PIX_PITCH_X, m_BIG_PIX_TWOEDGES_X);
 
 #ifdef EDM_ML_DEBUG
-  if (mpX < 0. - EPSDBG || mpX > m_ROCS_X * m_ROWS_PER_ROC + EPSDBG) 
-      LogDebug("RectangularPixelPhase2Topology") << " bad pix x " << mpX << " " << px << " " << m_xoffset << " " << m_pitchx;
+  if (mpX < 0. - EPSDBG || mpX > m_ROCS_X * m_ROWS_PER_ROC + EPSDBG)
+    LogDebug("RectangularPixelPhase2Topology")
+        << " bad pix x " << mpX << " " << px << " " << m_xoffset << " " << m_pitchx;
 #endif  // EDM_ML_DEBUG
-  
+
   return std::pair<float, float>(mpX, mpY);
 }
 
