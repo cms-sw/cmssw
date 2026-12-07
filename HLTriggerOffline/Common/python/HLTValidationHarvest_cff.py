@@ -1,31 +1,31 @@
-from HLTriggerOffline.Tau.Validation.HLTTauPostValidation_cfi import *
-from HLTriggerOffline.Muon.HLTMuonPostVal_cff import *
-from HLTriggerOffline.Egamma.EgammaPostProcessor_cfi import *
+from DQMOffline.ParticleFlow.DQMForPF_HLT_cff import *
 from HLTriggerOffline.B2G.b2gHLTValidationHarvest_cff import *
-from HLTriggerOffline.HeavyFlavor.heavyFlavorValidationHarvestingSequence_cff import *
-from HLTriggerOffline.JetMET.Validation.HLTJetMETPostVal_cff import *
-#from HLTriggerOffline.special.hltAlCaPostVal_cff import *
-from HLTriggerOffline.SUSYBSM.SUSYBSM_postProcessor_cff import *
-from HLTriggerOffline.Higgs.HLTHiggsPostVal_cff import *
-from HLTriggerOffline.Exotica.hltExoticaPostProcessors_cff import *
-from HLTriggerOffline.SMP.HLTSMPPostVal_cff import *
-from Validation.RecoTrack.HLTpostProcessorTracker_cfi import *
-from Validation.RecoVertex.HLTpostProcessorVertex_cfi import *
-from Validation.RecoVertex.HLTSecondaryVertexPostProcessor_cff import *
-
-from HLTriggerOffline.Common.HLTValidationQT_cff import *
 from HLTriggerOffline.Btag.HltBtagPostValidation_cff import *
+from HLTriggerOffline.Common.HLTValidationQT_cff import *
+from HLTriggerOffline.Egamma.EgammaPostProcessor_cfi import *
 from HLTriggerOffline.Egamma.HLTpostProcessorGsfTracker_cfi import *
+from HLTriggerOffline.Exotica.hltExoticaPostProcessors_cff import *
+from HLTriggerOffline.HeavyFlavor.heavyFlavorValidationHarvestingSequence_cff import *
+from HLTriggerOffline.Higgs.HLTHiggsPostVal_cff import *
+from HLTriggerOffline.JetMET.Validation.HLTJetMETPostVal_cff import *
+from HLTriggerOffline.Muon.HLTMuonPostVal_cff import *
+from HLTriggerOffline.SMP.HLTSMPPostVal_cff import *
+from HLTriggerOffline.SUSYBSM.SUSYBSM_postProcessor_cff import *
+from HLTriggerOffline.Tau.Validation.HLTTauPostValidation_cfi import *
+from Validation.HGCalValidation.BarrelPostProcessor_cff import *
 from Validation.HGCalValidation.HLTHGCalPostProcessor_cff import *
 from Validation.HLTrigger.HLTGenValidationHarvesting_cff import *
-from Validation.HGCalValidation.BarrelPostProcessor_cff import *
 from Validation.MtdValidation.hltMtdPostProcessor_cff import *
-from DQMOffline.ParticleFlow.DQMForPF_HLT_cff import *
+from Validation.RecoParticleFlow.hltPFPostProcessor_cfi import hltPFClusterPostProcessor
+from Validation.RecoTrack.HLTpostProcessorTracker_cfi import *
+from Validation.RecoVertex.HLTSecondaryVertexPostProcessor_cff import *
+from Validation.RecoVertex.HLTpostProcessorVertex_cfi import *
 
 hltpostvalidation = cms.Sequence( 
     postProcessorHLTtrackingSequence
     +postProcessorHLTvertexing
     +postProcessorHLTvertexingReconstructableSim
+    +hltPFClusterPostProcessor
     +HLTSecondaryVertexPostProcessorSequence
     +HLTMuonPostVal
     +HLTTauPostVal
