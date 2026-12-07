@@ -35,7 +35,8 @@ basic characteristics.
 
 If `MemoryCopyTraits` are defined for a given product, the data are transferred directly from the product's memory
 regions; otherwise, the product is serialised into a single buffer using its ROOT dictionary. The regions and the buffer
-are sent to another process over the MPI communication channel.
+are sent to another process over the MPI communication channel. Each non-empty region is sent as a separate message, and
+the empty regions are skipped, because the receiver computes the same region sizes from the metadata.
 
 If an event has been filtered out upstream (for example via a missing `edm::PathStateToken`), the sender marks the
 metadata with a negative product count so that the receiver can skip transfers for that event.
@@ -56,7 +57,7 @@ communication channel. It first receives metadata, which is later used to initia
 allocate buffers for serialised products.
 
 For trivially copyable products, the receiver initialises the target objects using the metadata and performs an
-`MPI_Recv` for each memory region. For non-trivially copyable products, it receives the serialised buffer and
+`MPI_Recv` for each non-empty memory region. For non-trivially copyable products, it receives the serialised buffer and
 deserialises it using the corresponding ROOT dictionary.
 
 All received products are put into the `Event`. The number, type and label of the collections to be produced is
