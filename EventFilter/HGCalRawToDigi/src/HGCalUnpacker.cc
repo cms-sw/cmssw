@@ -197,6 +197,9 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
                                   << ", econdIdx = " << econdIdx << ", globalECONDIdx = " << (int)globalECONDIdx
                                   << ", econd_pkt_status = " << econd_pkt_status;
       hasActiveCBFlags |= (econd_pkt_status != backend::ECONDPacketStatus::Normal);
+      econdPacketInfo.view()[ECONDdenseIdx].CBBX() = BXCaptureBlock;
+      econdPacketInfo.view()[ECONDdenseIdx].CBL1A() = L1ACaptureBlock;
+      econdPacketInfo.view()[ECONDdenseIdx].CBOrbit() = OrbitCaptureBlock;
 
       //check if packet survived BE selection
       bool pkt_exists =
@@ -221,9 +224,6 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
       econdPacketInfo.view()[ECONDdenseIdx].BX() = BXECOND;
       econdPacketInfo.view()[ECONDdenseIdx].L1A() = L1AECOND;
       econdPacketInfo.view()[ECONDdenseIdx].Orbit() = OrbitECOND;
-      econdPacketInfo.view()[ECONDdenseIdx].CBBX() = BXCaptureBlock;
-      econdPacketInfo.view()[ECONDdenseIdx].CBL1A() = L1ACaptureBlock;
-      econdPacketInfo.view()[ECONDdenseIdx].CBOrbit() = OrbitCaptureBlock;
       LogDebug("[HGCalUnpacker]") << "ECON-D BX number:" << std::dec << BXECOND << ", L1A number:" << std::dec
                                   << (int)L1AECOND << ", Orbit number:" << std::dec << (int)OrbitECOND;
       // sanity check

@@ -1,10 +1,13 @@
 // C++ standard library headers
 #include <atomic>
 #include <cassert>
+#include <cstddef>
 #include <cstring>
 #include <memory>
 #include <mutex>
+#include <span>
 #include <string>
+#include <vector>
 
 // ROOT headers
 #include <TBufferFile.h>
@@ -18,7 +21,6 @@
 #include "HeterogeneousCore/MPICore/interface/MPIChannel.h"
 #include "HeterogeneousCore/MPICore/interface/messages.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/ReaderBase.h"
-#include "HeterogeneousCore/TrivialSerialisation/interface/WriterBase.h"
 
 namespace {
   // copy the content of an std::string-like object to an N-sized char buffer:
@@ -347,6 +349,9 @@ void MPIChannel::sendTrivialCopyProduct(int instance, std::vector<std::span<cons
   int tag = EDM_MPI_SendTrivialCopyProduct | instance * EDM_MPI_MessageTagWidth_;
   // TODO send the number of regions ?
   for (size_t i = 0; i < regions.size(); ++i) {
+    if (regions[i].empty()) {
+      continue;
+    }
     assert(regions[i].data() != nullptr);
     MPI_Send(regions[i].data(), regions[i].size_bytes(), MPI_BYTE, dest_, tag, comm_);
   }
@@ -364,26 +369,29 @@ void MPIChannel::waitAll(std::vector<MPI_Request>& requests) {
   MPI_Waitall(requests.size(), requests.data(), MPI_STATUSES_IGNORE);
 }
 
-void MPIChannel::receiveInitializedTrivialCopy(int instance, ngt::WriterBase& writer) {
+void MPIChannel::receiveTrivialCopyRegions(int instance, std::vector<std::span<std::byte>> const& regions) {
   int tag = EDM_MPI_SendTrivialCopyProduct | instance * EDM_MPI_MessageTagWidth_;
-  MPI_Status status;
-  // receive the memory regions
-  auto regions = writer.regions();
   // TODO receive and validate the number of regions ?
   for (size_t i = 0; i < regions.size(); ++i) {
+    if (regions[i].empty()) {
+      continue;
+    }
     assert(regions[i].data() != nullptr);
-    MPI_Recv(regions[i].data(), regions[i].size_bytes(), MPI_BYTE, dest_, tag, comm_, &status);
+    MPI_Recv(regions[i].data(), regions[i].size_bytes(), MPI_BYTE, dest_, tag, comm_, MPI_STATUS_IGNORE);
   }
 }
 
-void MPIChannel::receiveInitializedTrivialCopyAsync(int instance,
-                                                    ngt::WriterBase& writer,
-                                                    std::vector<MPI_Request>& requests) {
+void MPIChannel::receiveTrivialCopyRegionsAsync(int instance,
+                                                std::vector<std::span<std::byte>> const& regions,
+                                                std::vector<MPI_Request>& requests) {
   int tag = EDM_MPI_SendTrivialCopyProduct | instance * EDM_MPI_MessageTagWidth_;
-  auto regions = writer.regions();
   size_t base = requests.size();
   requests.resize(base + regions.size());
   for (size_t i = 0; i < regions.size(); ++i) {
+    if (regions[i].empty()) {
+      requests[base + i] = MPI_REQUEST_NULL;
+      continue;
+    }
     assert(regions[i].data() != nullptr);
     MPI_Irecv(regions[i].data(), regions[i].size_bytes(), MPI_BYTE, dest_, tag, comm_, &requests[base + i]);
   }
