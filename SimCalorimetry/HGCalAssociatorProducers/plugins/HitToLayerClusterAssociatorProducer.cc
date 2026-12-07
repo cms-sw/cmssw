@@ -78,7 +78,7 @@ void HitToLayerClusterAssociatorProducerT<HIT>::fillDescriptions(edm::Configurat
     descriptions.add("hitToLayerClusterAssociator", desc);
   } else if constexpr (std::is_same_v<HIT, reco::PFRecHit>) {
     desc.add<edm::InputTag>("layer_clusters", edm::InputTag("barrelLayerClusters"));
-    desc.add<edm::InputTag>("hitMap", edm::InputTag("recHitMapProducer", "barrelRecHitMap"));
+    desc.add<edm::InputTag>("hitMap", edm::InputTag("recHitMapProducer", "pfRecHitMap"));
     desc.add<std::vector<edm::InputTag>>(
         "hits", {edm::InputTag("particleFlowRecHitECAL"), edm::InputTag("particleFlowRecHitHBHE")});
     descriptions.add("hitToBarrelLayerClusterAssociator", desc);
