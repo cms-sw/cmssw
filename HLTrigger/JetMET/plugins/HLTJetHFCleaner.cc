@@ -1,6 +1,3 @@
-#ifndef HLTrigger_JetMET_plugins_HLTJetHFCleaner_h
-#define HLTrigger_JetMET_plugins_HLTJetHFCleaner_h
-
 // -*- C++ -*-
 //
 // Package:    HLTrigger/JetMET
@@ -47,6 +44,8 @@
 #include "DataFormats/JetReco/interface/Jet.h"
 #include "DataFormats/Math/interface/deltaPhi.h"
 #include "DataFormats/METReco/interface/MET.h"
+#include "DataFormats/JetReco/interface/CaloJet.h"
+#include "DataFormats/JetReco/interface/PFJet.h"
 
 template <typename JetType>
 class HLTJetHFCleaner : public edm::global::EDProducer<> {
@@ -221,4 +220,8 @@ void HLTJetHFCleaner<JetType>::fillDescriptions(edm::ConfigurationDescriptions& 
   descriptions.addWithDefaultLabel(desc);
 }
 
-#endif
+// declare this class as a framework plugin
+using HLTCaloJetHFCleaner = HLTJetHFCleaner<reco::CaloJet>;
+using HLTPFJetHFCleaner = HLTJetHFCleaner<reco::PFJet>;
+DEFINE_FWK_MODULE(HLTCaloJetHFCleaner);
+DEFINE_FWK_MODULE(HLTPFJetHFCleaner);

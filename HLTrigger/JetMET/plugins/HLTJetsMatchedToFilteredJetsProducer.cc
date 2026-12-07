@@ -1,6 +1,3 @@
-#ifndef HLTrigger_JetMET_HLTJetsMatchedToFilteredJetsProducer_h
-#define HLTrigger_JetMET_HLTJetsMatchedToFilteredJetsProducer_h
-
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/global/EDProducer.h"
 #include "FWCore/Framework/interface/Event.h"
@@ -15,6 +12,11 @@
 #include <vector>
 #include <memory>
 #include <utility>
+#include "FWCore/Framework/interface/MakerMacros.h"
+#include "DataFormats/JetReco/interface/CaloJet.h"
+#include "DataFormats/JetReco/interface/CaloJetCollection.h"
+#include "DataFormats/JetReco/interface/PFJet.h"
+#include "DataFormats/JetReco/interface/PFJetCollection.h"
 
 template <typename TriggerJetsType, typename TriggerJetsRefType>
 class HLTJetsMatchedToFilteredJetsProducer : public edm::global::EDProducer<> {
@@ -90,4 +92,13 @@ void HLTJetsMatchedToFilteredJetsProducer<TriggerJetsType, TriggerJetsRefType>::
   iEvent.put(std::move(outJets));
 }
 
-#endif
+// declare this class as a framework plugin
+using HLTCaloJetsMatchedToFilteredCaloJetsProducer =
+    HLTJetsMatchedToFilteredJetsProducer<reco::CaloJet, reco::CaloJetRef>;
+using HLTCaloJetsMatchedToFilteredPFJetsProducer = HLTJetsMatchedToFilteredJetsProducer<reco::CaloJet, reco::PFJetRef>;
+using HLTPFJetsMatchedToFilteredCaloJetsProducer = HLTJetsMatchedToFilteredJetsProducer<reco::PFJet, reco::CaloJetRef>;
+using HLTPFJetsMatchedToFilteredPFJetsProducer = HLTJetsMatchedToFilteredJetsProducer<reco::PFJet, reco::PFJetRef>;
+DEFINE_FWK_MODULE(HLTCaloJetsMatchedToFilteredCaloJetsProducer);
+DEFINE_FWK_MODULE(HLTCaloJetsMatchedToFilteredPFJetsProducer);
+DEFINE_FWK_MODULE(HLTPFJetsMatchedToFilteredCaloJetsProducer);
+DEFINE_FWK_MODULE(HLTPFJetsMatchedToFilteredPFJetsProducer);
