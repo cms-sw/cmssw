@@ -18,7 +18,7 @@ def plotGeom(df):
     fig, ax = plt.subplots()
     params = dict(ax=ax, fontsize=15)
     hep.cms.text(' Phase-2 Simulation Preliminary', **params)
-    hep.cms.lumitext("ECAL Geometry", **params)
+    utils.lumitext("ECAL Geometry", **params)
 
     ax.scatter(df.crystalCenterEta, df.crystalCenterPhi, c='red', s=1)
 
@@ -70,7 +70,7 @@ def plotEvent(geom, hits, clusters, out, zoom,
     if era == 'Phase2': era='Phase-2'; en='14'
     elif era == 'Run3': era='Run-3'; en='13.6'
     hep.cms.text(f' {era} Simulation Preliminary', **params)
-    hep.cms.lumitext(label + f' | {en} TeV', **params)
+    utils.lumitext(label + f' | {en} TeV', **params)
 
     if categorical:
         cmap = add_black(plt.get_cmap('tab10'))

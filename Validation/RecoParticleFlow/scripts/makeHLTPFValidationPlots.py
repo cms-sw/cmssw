@@ -111,7 +111,7 @@ class Plotter:
         if era == 'Phase2': era='Phase-2'; en='14'
         elif era == 'Run3': era='Run-3'; en='13.6'
         hep.cms.text(f' {era} Simulation Preliminary', ax=self._ax, fontsize=fontsize)
-        hep.cms.lumitext(label + f" | {en} TeV", ax=self._ax, fontsize=fontsize)
+        utils.lumitext(label + f" | {en} TeV", ax=self._ax, fontsize=fontsize)
         if grid_color:
             self._ax.grid(which='major', color=grid_color)
         
