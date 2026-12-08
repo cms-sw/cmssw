@@ -3,7 +3,6 @@
 import os
 import argparse
 import numpy as np
-import hist
 import re
 import utils
 import matplotlib.pyplot as plt
@@ -169,20 +168,13 @@ class InputArgs:
     xtitle: str    
     ytitle: str
     rebin: tuple = None
-    ratio: str = ''
-    den: str = ''
-    num: str = ''
-    legden: str = ''
-    legnum: str = ''
     var: str = ''
-    name: str = ''
     unit: str = ''
     fit: bool = False
     fit_mean: float = 0.9
     fit_rms: float = 0.05
     exclusive: bool = False
     logy: bool = False
-    normalize: bool = False
     trim_x: bool = False
 
 class Plotter:
@@ -333,7 +325,7 @@ def firstFilledEdge(h):
             return h.GetXaxis().GetBinLowEdge(i)
     return None
 
-AXIS_HISTS = {'pt': ('TruthPt', 'SimClustersPt'), 'truth': ('TruthMult', 'SimClustersMult'), 'reco': ('RecoMult', 'RecoClustersMult')}
+AXIS_HISTS = {'pt': ('TruthPt',), 'truth': ('TruthMult',), 'reco': ('RecoMult',)}
 
 def axisHists(af, dqm_dir):
     """Histograms of the file used to trim the pT and multiplicity axes."""
@@ -391,10 +383,6 @@ def responseSlices(table):
     """Response slice table with the pT and multiplicity slices following the trimmed ranges."""
     return {k: (trimEdges(v, ptHigh()) if k == 'Pt' else trimEdges(v, multHigh('truth')) if k == 'Mult' else v)
             for k, v in table.items()}
-
-def legacyResponse():
-    return {k: (x, trimEdges(e, ptHigh()) if k == 'Pt' else trimEdges(e, multHigh('truth')) if k == 'Mult' else e)
-            for k, (x, e) in LEGACY_RESPONSE.items()}
 
 def plotProject(h, sample_label, era, props, rebin_edges, outname):
     """
@@ -518,152 +506,6 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
     plt.tight_layout()
     plotter.save( os.path.join(outdir, name) )
 
-def plotOverlayRatio(subdirs, cached_histos, num, den, match_by_score, sample_label, era, props, outdir, legend_title=''):
-    """
-    Plots 1D distributions of numerator / denominator.
-    """
-    colors_iter = iter(colorblind_palette)
-    
-    plotter = Plotter(sample_label, grid_color=None, era=era)
-    for sub in subdirs:
-        hist_num = cached_histos[f"{sub}/{num}"]
-        hist_den = cached_histos[f"{sub}/{den}"]
-
-        if props.rebin is not None:
-            hist_num = hist_num.Clone(f"{sub}/{num}" + "_clone")
-            hist_den = hist_den.Clone(f"{sub}/{den}" + "_clone")
-            hist_num.SetDirectory(0) # detach from file
-            hist_den.SetDirectory(0) # detach from file
-
-            if isinstance(props.rebin, (int, float)):
-                hist_num = hist_num.Rebin(int(props.rebin), f"{sub}/{num}" + "_rebin")
-                hist_den = hist_den.Rebin(int(props.rebin), f"{sub}/{den}" + "_rebin")
-            elif hasattr(props.rebin, '__iter__'):
-                bin_edges_c = array.array('d', props.rebin)
-                hist_num = hist_num.Rebin(len(bin_edges_c) - 1, f"{sub}/{num}" + "_rebin", bin_edges_c)
-                hist_den = hist_den.Rebin(len(bin_edges_c) - 1, f"{sub}/{den}" + "_rebin", bin_edges_c)
-            else:
-                raise ValueError(f"Unknown type for rebin: {type(props.rebin)}")
-        
-        nbins, bin_edges, bin_centers, bin_widths = define_bins(hist_num)
-        num_vals, num_errors = histo_values_errors(hist_num)
-        den_vals, den_errors = histo_values_errors(hist_den)
-
-        ratio_vals = [s / m if m != 0 else np.nan for s, m in zip(num_vals, den_vals)]
-        ratio_errors = [np.sqrt((ds / m)**2 + ((s / m) * (dm / m))**2) / 2 if m != 0 else np.nan
-                        for s, ds, m, dm in zip(num_vals, num_errors, den_vals, den_errors)]
-
-        line = plotter.ax.stairs(ratio_vals, bin_edges, linewidth=2,
-                                 baseline=None, color=next(colors_iter))
-
-        sublabel = thresholdLabel(sub)
-        plotter.ax.errorbar(bin_centers, ratio_vals, xerr=None, yerr=ratio_errors,
-                            color=line.get_edgecolor(),
-                            fmt='s', label=sublabel, **errorbar_kwargs)
-
-    # plotter.limits_with_margin(valuesList, errorsList, logY=props['logy'])
-    plotter.limits(x=xLimits(vars1d.ratio, bin_edges))
-    if "Resolution" in props.name:
-        plotter.limits(y=(0, 0.7))
-    plotter.labels(x=props.xtitle, y=props.ytitle, legend_title=legend_title)    
-    plotter.ax.grid(color='grey')    
-    plt.tight_layout()
-    plotter.save( os.path.join(outdir, props.name) )
-
-def plotEffComp1D(cached_histos, title, vars1d, outdir, text, sample_label, era, top_text=False, suffix=''):
-    """
-    Plots 1D distributions.
-    """
-    plotter = Plotter(sample_label, grid_color=None, era=era)
-    ax2 = plotter.ax.twinx()
-    eff_color = '#bd1f01'
-    
-    valuesList, errorsList = [], []
-    colors_iter = iter(('black', 'blue'))
-
-    histo_names = [vars1d.den, vars1d.num, vars1d.ratio]
-    leg_names = [vars1d.legden, vars1d.legnum, '']
-    rebin = vars1d.rebin
-    doNormalize = vars1d.normalize
-    logy = vars1d.logy
-    xlabel = vars1d.xtitle
-    ylabel = vars1d.ytitle
-
-    for name, leglabel in zip(histo_names, leg_names):
-
-        root_hist = cached_histos[name]
-
-        if rebin is not None:
-            root_hist = root_hist.Clone(f"{root_hist.GetName()}_clone")
-            root_hist.SetDirectory(0) # detach from file
-
-            if isinstance(rebin, (int, float)):
-                root_hist = root_hist.Rebin(int(rebin), f"{root_hist.GetName()}_rebin")
-            elif hasattr(rebin, '__iter__'):
-                bin_edges_c = array.array('d', rebin)
-                root_hist = root_hist.Rebin(len(bin_edges_c) - 1, f"{root_hist.GetName()}_rebin", bin_edges_c)
-            else:
-                raise ValueError(f"Unknown type for rebin: {type(rebin)}")
-
-        nbins, bin_edges, bin_centers, bin_widths = define_bins(root_hist)
-        values, errors = histo_values_errors(root_hist)
-        errors /= 2
-
-        # normalization
-        if doNormalize:
-            ylabel = '[a.u.]'
-        if 'Eff' not in name and doNormalize and sum(values) > 0:
-            errors /= sum(values)
-            values /= sum(values)
-        if 'Fake' in name:
-            values = np.array([1-i if i != 0 else np.nan for i in values])
-            
-        if any(x in name for x in ('Eff', 'Fake', 'Split', 'Merge')):
-            if 'Eff' in name:
-                axis_name = 'Efficiency'
-            elif 'Fake' in name:
-                axis_name = 'Fake Rate'
-            elif 'Split' in name:
-                axis_name = 'Split Rate'
-            elif 'Merge' in name:
-                axis_name = 'Merge Rate'
-            ax2.set_ylabel(axis_name, color=eff_color)
-            ax2.set_ylim(-0.05, 1.15)
-
-            eff_filt, (err_filt_lo, err_filt_hi), up_error, transform = rate_errorbar_declutter(plotter, values, errors, 0)
-            ax2.stairs(eff_filt, bin_edges, linewidth=2, baseline=None, color=eff_color)
-            ax2.errorbar(bin_centers, eff_filt, xerr=None, yerr=[err_filt_lo,err_filt_hi],
-                         color=eff_color, fmt='s', label=leglabel, **errorbar_kwargs)
-
-        else:
-            line = plotter.ax.stairs(values, bin_edges, linewidth=2,
-                                     baseline=None, color=next(colors_iter))
-            plotter.ax.errorbar(bin_centers, values, xerr=None, yerr=errors,
-                                color=line.get_edgecolor(),
-                                fmt='s', label=leglabel, **errorbar_kwargs)
-
-        valuesList.append(values)
-        errorsList.append(errors)
-
-    plotter.limits_with_margin(valuesList, errorsList, logY=logy)
-    #plotter.limits(x=(-9,109), y=(10E-5, 10E4), logY=logy)
-    plotter.labels(x=xlabel, y=ylabel, legend_title='')
-
-    plotter.ax.text(0.03, 0.97, text, transform=plotter.ax.transAxes, fontsize=fontsize,
-                    verticalalignment='top', horizontalalignment='left')
-
-    if top_text:
-        plotter.ax.text(0.97, 0.97, root_hist.GetTitle().replace('ET', r'$E_T$'),
-                        transform=plotter.ax.transAxes, fontsize=fontsize,
-                        verticalalignment='top', horizontalalignment='right')
-    
-    ax2.grid(color=eff_color, axis='y')
-    ax2.tick_params(axis='y', labelcolor=eff_color)
-    plotter.ax.grid(color=eff_color, axis='x')
-    
-    plt.tight_layout()
-    plotter.save( os.path.join(outdir, title) )
-
 def plot2D(h, sample_label, era, props, outname):
     """
     Plot with mplhep's hist2d (preserves ROOT bin edges, color bar included)
@@ -730,13 +572,6 @@ def cacheDir(afile, dqm_dir):
                 cached[f"{obj.GetName()}/{subkey.GetName()}"] = subkey.ReadObj()
     return subdirs, cached
 
-_EBINS = (0., 5., 10., 20., 40., 60., 100.)
-LEGACY_RESPONSE = {'En': ('SimCluster Energy [GeV]', _EBINS), 'EnSimTrack': ('SimTrack Energy [GeV]', _EBINS),
-                   'Pt': (r'$p_{T}$ [GeV]', _EBINS),
-                   'EnFrac': ('Energy Fraction', (0., 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.)),
-                   'Eta': (r'$\eta$', (-1.56, -1.04, -0.52, 0., 0.52, 1.04, 1.56)),
-                   'Phi': (r'$\phi$', tuple(round(-3.5 + 0.7 * i, 1) for i in range(11))),
-                   'Mult': ('Multiplicity', (0., 20., 40., 60., 80., 100., 150., 200.))}
 RESPONSE_SLICES = {'En': (0., 10., 20., 40., 60., 100., 150., 250.), 'Pt': (0., 5., 10., 20., 40., 60., 100., 200.),
                    'Eta': (-1.56, -1.04, -0.52, 0., 0.52, 1.04, 1.56), 'Phi': (-3.5, -2.1, -0.7, 0.7, 2.1, 3.5),
                    'Mult': (0., 60., 120., 180., 250., 300., 350., 400., 500., 800.)}
@@ -750,38 +585,24 @@ def fitProps(titles, resp, var, xtitle):
             f'FromFitResolution_Response{resp}E_{var}': InputArgs(ytitle=titles['resolution'] + suffix, xtitle=xtitle),
             f'FromFitWidth_Response{resp}E_{var}': InputArgs(ytitle=r'$\sigma(E^{Reco}/E^{Sim})$' + suffix, xtitle=xtitle)}
 
-def comparisonNames(titles, truth_graph):
+def comparisonNames(titles):
     """
-    Quantities overlaid in comparison mode: ({name: InputArgs}, [(sigma, mean, InputArgs)]).
+    Quantities overlaid in comparison mode: {name: InputArgs}.
     """
-    ebins = (0., 5., 10., 20., 40., 60., 100.)
     ptbins = trimEdges((0., 5., 10., 20., 40., 60., 100., 150., 200.), ptHigh())
-    axes = {'En': ('Energy [GeV]', 5 if truth_graph else 4, ebins), 'Pt': (r'$p_{T}$ [GeV]', 4, ptbins), 'Eta': (r'$\eta$', None, None),
-            'Phi': (r'$\phi$', None, None), 'Mult': ('Multiplicity', 4, 4)}
-    names, resolutions = {}, []
-    if truth_graph:
-        rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split', 'Fake': 'fake', 'Merge': 'merge'}
-        ytitles = {'SplitBrem': 'Brem/conversion split rate', 'SplitAlgo': 'Algorithmic split rate'}
-        resp = [(f'ResponseBestE_{{}}', ' (best)', 'ResolutionBest{}'), (f'ResponseSumE_{{}}', ' (sum)', 'ResolutionSum{}')]
-        pref = {'Eff': 'Truth ', 'Split': 'Truth ', 'SplitBrem': 'Truth ', 'SplitAlgo': 'Truth '}
-        default_pref = 'Cluster '
-        rtitle = 'Truth '
-    else:
-        rates = {'Eff': 'eff', 'Split': 'split', 'Fake': 'fake', 'Merge': 'merge'}
-        ytitles = {}
-        resp = [('ResponseE_{}', '', 'Resolution{}')]
-        pref, default_pref, rtitle = {}, '', ''
-    for var, (xtitle, rebin, rrebin) in axes.items():
+    axes = {'En': ('Energy [GeV]', 5), 'Pt': (r'$p_{T}$ [GeV]', 4), 'Eta': (r'$\eta$', None),
+            'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', 4)}
+    rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split', 'Fake': 'fake', 'Merge': 'merge'}
+    ytitles = {'SplitBrem': 'Brem/conversion split rate', 'SplitAlgo': 'Algorithmic split rate'}
+    pref = {'Eff': 'Truth ', 'Split': 'Truth ', 'SplitBrem': 'Truth ', 'SplitAlgo': 'Truth '}
+    names = {}
+    for var, (xtitle, rebin) in axes.items():
         for rate, key in rates.items():
-            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitles.get(rate, titles[key + '_cut' if truth_graph and key in ('fake', 'merge') else key]), rebin=rebin,
-                                                  xtitle=pref.get(rate, default_pref) + xtitle)
-        # fitted response/resolution replace the (rebinned) mean and sigma
-    if not truth_graph:
-        names['Fake_vs_Time'] = InputArgs(ytitle=titles['fake'], rebin=4, xtitle='Time [ns]')
-        names['Merge_vs_Time'] = InputArgs(ytitle=titles['merge'], rebin=4, xtitle='Time [ns]')
-    return names, resolutions
+            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitles.get(rate, titles[key + '_cut' if key in ('fake', 'merge') else key]), rebin=rebin,
+                                                  xtitle=pref.get(rate, 'Cluster ') + xtitle)
+    return names
 
-def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
+def makeComparisonPlots(files, labels, dqm_dir, args, titles):
     """
     Overlays the same quantities of several DQM files, one set of plots per score threshold.
     """
@@ -796,7 +617,7 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
         caches.append(cached)
 
     setAxisMax([axisHists(af, dqm_dir) for af in afiles])
-    names, resolutions = comparisonNames(titles, truth_graph)
+    names = comparisonNames(titles)
     axes_titles = {'En': 'Energy [GeV]', 'Pt': r'$p_{T}$ [GeV]', 'Eta': r'$\eta$', 'Phi': r'$\phi$', 'Mult': 'Multiplicity'}
     for thr in thresholds:
         outdir = utils.createDir(os.path.join(args.odir, thr))
@@ -810,26 +631,14 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
                 utils.debug(f'Histogram {name} not found, skipping.')
                 continue
             plotOverlay(labels, merged, name, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text, comparison=True)
-        if truth_graph:
-            for resp in ('Best', 'Sum'):
-                for var, edges in responseSlices(RESPONSE_SLICES).items():
-                    rname = f'Response{resp}E_{var}'
-                    if f'{labels[0]}/{rname}' not in merged:
-                        continue
-                    fitResponseSlices(merged, labels, rname, edges)
-                    for fname, props in fitProps(titles, resp, var, 'Truth ' + axes_titles[var]).items():
-                        plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text, comparison=True)
-        else:
-            for var, (xtitle, edges) in legacyResponse().items():
-                rname = f'ResponseE_{var}'
+        for resp in ('Best', 'Sum'):
+            for var, edges in responseSlices(RESPONSE_SLICES).items():
+                rname = f'Response{resp}E_{var}'
                 if f'{labels[0]}/{rname}' not in merged:
                     continue
                 fitResponseSlices(merged, labels, rname, edges)
-                for fname, props in fitProps(titles, '', var, xtitle).items():
+                for fname, props in fitProps(titles, resp, var, 'Truth ' + axes_titles[var]).items():
                     plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text, comparison=True)
-        for num, den, props in resolutions:
-            if f'{labels[0]}/{num}' in merged:
-                plotOverlayRatio(labels, merged, num, den, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
     utils.debug('Comparison plots done.')
 
 def makeTruthGraphPlots(afile, dqm_dir, args, titles):
@@ -851,7 +660,6 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
         utils.createDir(f'{args.odir}/{subdir}')
     setAxisMax([cached_histos])
 
-    energy_bins = (0., 5., 10., 20., 40., 60., 100.)
     axes = {'En': ('Energy [GeV]', 5), 'Pt': (r'$p_{T}$ [GeV]', 4), 'Eta': (r'$\eta$', None),
             'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', 4)}
     rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split'}
@@ -903,11 +711,6 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
 
 if __name__ == '__main__':
 
-    def check_list_length(value):
-        if len(value) <= 1:
-            raise argparse.ArgumentTypeError("List must have more than one item")
-        return value
-
     class DependencyAction(argparse.Action):
         def __call__(self, parser, namespace, values, option_string=None):
             if option_string == "--compare_files_labels" and not namespace.compare_files:
@@ -916,43 +719,97 @@ if __name__ == '__main__':
                 parser.error("`--compare_files_labels` must have the same size as `--compare_files`")
             setattr(namespace, self.dest, values)
         
-    full_command = 'python3 Validation/RecoParticleFlow/scripts/makeHLTPFValidationPlots.py --odir <your_dir> -l TTbar -f <your_ROOT_file>'
-    parser = argparse.ArgumentParser(description='Make HLT PF validation plots. \nExample command:\n' + full_command)
-    parser.add_argument('-o', '--odir', default="HLTPFValidationPlots", help='Path to the output directory.')
-    parser.add_argument('-l', '--sample_label', default="", help='Sample label for plotting.')
-    parser.add_argument('-e', '--era', default="Phase2", help="Chose between ['Phase2', 'Run3'].")
-    parser.add_argument('--EnFracCut', default=0.01, help='Cut on the sim cluster energy fraction.')
-    parser.add_argument('--PtCut', default=0.1, help='Cut on the sim cluster energy fraction.')
-    parser.add_argument('--match_by_score', default=1, type=int, help='Use association based on score (if false, use shared energy fraction).')
-    parser.add_argument('--reco_energy_cut', default=1.0, type=float,
-                        help='Reco cluster energy cut [GeV] used in the truth-graph tester (label only).')
-    parser.add_argument('--ticl', default=False, action='store_true', help='Use TiclBarrel folder.')
-    parser.add_argument('--truth-graph', default=False, action='store_true',
-                        help='Plot the truth-graph tester folders. Chosen automatically if the legacy folders are absent.')
+    class HelpFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawDescriptionHelpFormatter):
+        pass
 
-    mutual_excl2 = parser.add_mutually_exclusive_group(required=True)
-    mutual_excl2.add_argument('-f', '--file', help='Paths to the DQM ROOT file.')
-    mutual_excl2.add_argument('-x', '--compare_files', nargs='+', type=check_list_length,
-                              help='Compare the same collection in different DQM files.', )
-    parser.add_argument('-y', '--compare_files_labels', nargs='+',
-                        action=DependencyAction, help='Compare the same collection in different DQM files.',)
-    
-    parser.add_argument('--response_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help='Override of the shared y-range of the response-mean plots (default: automatic, from --ranges).')
-    parser.add_argument('--resolution_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help='Override of the shared y-range of the fitted resolution plots.')
-    parser.add_argument('--width_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help='Override of the shared y-range of the fitted width plots.')
-    parser.add_argument('--ranges', default=None, metavar='JSON',
-                        help='JSON file with the shared y-ranges of the fitted plots, written by --collect_ranges runs.')
-    parser.add_argument('--collect_ranges', default=None, metavar='JSON',
-                        help='Collect mode: write no plots; merge the y-ranges of the fitted points of this run into JSON.')
-    parser.add_argument('--pt_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help='x-range of the pT plots (default: up to the last filled bin).')
-    parser.add_argument('--mult_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help='x-range of the multiplicity plots (default: up to the last filled bin).')
-    parser.add_argument('--response_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help='x-range of the projected response plots (default: the filled range).')
+    description = """\
+Make the ECAL PF cluster validation plots (PNG and PDF) from harvested DQM files.
+
+Input: DQMIO harvested ROOT file(s), i.e. the output of the HARVESTING step, for instance
+  cmsDriver.py step3 -s HARVESTING:@hltValidation --filetype DQM --scenario pp --mc <conditions/geometry/era> \\
+      --filein file:step2_inDQM.root --fileout file:step3.root -n -1 --python_filename step3_cfg.py
+  followed by `cmsRun step3_cfg.py`; the plots are read from the DQM folder
+  HLT/ParticleFlow/TruthGraph/caloBoundary/{MatchByScore,MatchByShEnF}/PFClusterValidation/<Score*|ShEnF*>
+  (PFClusterTruthGraphTester: truth objects at the calorimeter boundary).
+
+Modes:
+  single       -f FILE: one sample, one set of plots per association threshold.
+  comparison   -x FILE1 FILE2 ... -y LABEL1 LABEL2 ...: the same 1D quantities of several files overlaid
+
+Output layout (--odir): one sub-directory per association threshold, named after the matching and the
+threshold (Score0p9, Score0p5, ... for --match_by_score 1; ShEnF0p9, ... for --match_by_score 0), each with
+efficiency / split / fake / merge rates, fitted response and resolution, and projected response slices.
+Comparison mode writes the same 1D plots with one curve per file."""
+
+    epilog = r"""examples (paths are placeholders; harvested files are DQM_<sample>_harvested.root):
+
+  # single sample
+  python3 makeHLTPFValidationPlots.py -f DQM_SingleElectron_harvested.root -o OUT/SingleElectron \
+      -l 'Single e$^{-}$'
+
+  # comparison of several files, one label per file (LaTeX allowed)
+  python3 makeHLTPFValidationPlots.py -x DQM_d0.root DQM_d10.root DQM_d20.root \
+      -y '$\Delta$=0 cm' '$\Delta$=10 cm' '$\Delta$=20 cm' -o OUT/comparison -l 'CloseBy e$^{-}$'
+
+  # matching by shared energy fraction instead of score (folders ShEnF*)
+  python3 makeHLTPFValidationPlots.py -x DQM_d0.root DQM_d10.root -y A B -o OUT/comparison_ShEnF \
+      -l 'CloseBy e$^{-}$' --match_by_score 0
+
+  # shared y-ranges of the fitted plots: pass 1 collects (writes no plots), pass 2 plots with common ranges;
+  # run pass 1 on every file/mode you want to share the range, then repeat the same commands with --ranges
+  python3 makeHLTPFValidationPlots.py -f DQM_a.root -o OUT/a -l S --collect_ranges ranges.json
+  python3 makeHLTPFValidationPlots.py -f DQM_b.root -o OUT/b -l S --collect_ranges ranges.json
+  python3 makeHLTPFValidationPlots.py -f DQM_a.root -o OUT/a -l S --ranges ranges.json
+  python3 makeHLTPFValidationPlots.py -f DQM_b.root -o OUT/b -l S --ranges ranges.json
+
+  # manual axis ranges
+  python3 makeHLTPFValidationPlots.py -f DQM_a.root -o OUT/a -l S \
+      --pt_xlim 0 100 --mult_xlim 0 200 --response_xlim 0.5 1.5 \
+      --response_ylim 0.8 1.2 --resolution_ylim 0 0.2 --width_ylim 0 0.2
+"""
+    parser = argparse.ArgumentParser(description=description, epilog=epilog, formatter_class=HelpFormatter)
+
+    g_in = parser.add_argument_group('inputs (one of -f / -x is required)')
+    mutual_excl2 = g_in.add_mutually_exclusive_group(required=True)
+    mutual_excl2.add_argument('-f', '--file', help='Path to one harvested DQM ROOT file (single-sample mode).')
+    mutual_excl2.add_argument('-x', '--compare_files', nargs='+', metavar='FILE',
+                              help='Two or more harvested DQM ROOT files to overlay (comparison mode); needs -y.')
+    g_in.add_argument('-y', '--compare_files_labels', nargs='+', action=DependencyAction, metavar='LABEL',
+                      help='Legend labels of the -x files, one per file, in the same order (LaTeX allowed).')
+
+    g_mode = parser.add_argument_group('mode and matching')
+    g_mode.add_argument('--match_by_score', default=1, type=int,
+                        help='1: associate clusters by score (Score* folders); 0: by shared energy fraction (ShEnF* folders).')
+    g_mode.add_argument('--ticl', default=False, action='store_true',
+                        help='Read the TiclBarrel DQM folder instead of ParticleFlow.')
+
+    g_lab = parser.add_argument_group('output and labels')
+    g_lab.add_argument('-o', '--odir', default="HLTPFValidationPlots", help='Output directory (created if missing).')
+    g_lab.add_argument('-l', '--sample_label', default="", help='Sample label written at the top right of the plots (LaTeX allowed).')
+    g_lab.add_argument('-e', '--era', default="Phase2", choices=['Phase2', 'Run3'], help='Era, sets the plot header.')
+    g_lab.add_argument('--reco_energy_cut', default=1.0, type=float,
+                       help='Reco cluster energy cut [GeV] of the truth-graph tester; only used in the fake/merge y-axis label.')
+
+    g_ax = parser.add_argument_group('axis ranges (default: automatic)')
+    g_ax.add_argument('--pt_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                      help='x-range of the pT plots [GeV]; default: up to the last filled bin.')
+    g_ax.add_argument('--mult_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                      help='x-range of the multiplicity plots; default: up to the last filled bin.')
+    g_ax.add_argument('--response_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                      help='x-range of the projected E_reco/E_truth response plots; default: the filled range.')
+    g_ax.add_argument('--response_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                      help='y-range of the fitted response-mean plots; overrides the shared range of --ranges.')
+    g_ax.add_argument('--resolution_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                      help='y-range of the fitted resolution plots; overrides the shared range of --ranges.')
+    g_ax.add_argument('--width_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                      help='y-range of the fitted width plots; overrides the shared range of --ranges.')
+
+    g_rng = parser.add_argument_group('shared y-ranges of the fitted plots (two-pass flow)')
+    g_rng.add_argument('--collect_ranges', default=None, metavar='JSON',
+                       help='Pass 1: write no plots; merge the y-range of the well-fitted points of this run into JSON '
+                       '(curves computed with the mean fallback are ignored).')
+    g_rng.add_argument('--ranges', default=None, metavar='JSON',
+                       help='Pass 2: read the shared y-ranges written by --collect_ranges runs and apply them to the fitted plots.')
 
     args = parser.parse_args()
     if args.response_ylim:
@@ -974,8 +831,13 @@ if __name__ == '__main__':
         import atexit
         NO_SAVE = True
         atexit.register(lambda: writeRanges(args.collect_ranges))
-    if args.compare_files and not args.compare_files_labels:
-        parser.error('`--compare_files` requires `--compare_files_labels`')
+    if args.compare_files:
+        if len(args.compare_files) < 2:
+            parser.error('`--compare_files` needs at least two files')
+        if not args.compare_files_labels:
+            parser.error('`--compare_files` requires `--compare_files_labels`')
+        if len(args.compare_files_labels) != len(args.compare_files):
+            parser.error('`--compare_files_labels` must have the same size as `--compare_files`')
 
     utils.createDir(args.odir)
     parentDir = os.path.dirname(args.odir)
@@ -984,18 +846,9 @@ if __name__ == '__main__':
     utils.createIndexPHP(src=parentDir, dest=args.odir)
     
     fontsize = 16    
-    colors = hep.style.CMS['axes.prop_cycle'].by_key()['color']
-    markers = ('o', 's', 'd')
     errorbar_kwargs = dict(capsize=3, elinewidth=0.8, capthick=2, linewidth=2, linestyle='')
 
-    nSimClustersLabel = '# SimClusters'
-    nPFClustersLabel = '# PFClusters'
-
-    titles = {'responsePt': r"$p_{T}^{Reco}/p_{T}^{Sim}$", 
-              'response': r"$E^{Reco}/E^{Sim}$", 
-              'av_responsePt': r"$<p_{T}^{Reco}/p_{T}^{Sim}>$", 
-              'av_response': r"$<E^{Reco}/E^{Sim}>$", 
-              'resolutionPt': r"$\sigma(p_{T}^{Reco}/p_{T}^{Sim}) / <p_{T}^{Reco}/p_{T}^{Sim}>$", 
+    titles = {'response': r"$E^{Reco}/E^{Sim}$", 
               'resolution': r"$\sigma(E^{Reco}/E^{Sim}) / <E^{Reco}/E^{Sim}>$", 
               'eff': 'Efficiency',
               'fake': 'Fake Rate',
@@ -1011,417 +864,12 @@ if __name__ == '__main__':
         print("### INFO: Using association by shared energy fraction.")
     if args.ticl:   sub_folder = 'TiclBarrel'
     else:           sub_folder = 'ParticleFlow'
-    dqm_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/{matching}/PFClusterValidation"
-    truth_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/TruthGraph/caloBoundary/{matching}/PFClusterValidation"
+    dqm_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/TruthGraph/caloBoundary/{matching}/PFClusterValidation"
     if args.compare_files:
         first = ROOT.TFile.Open(args.compare_files[0])
-        use_truth = args.truth_graph or (not first.Get(dqm_dir) and first.Get(truth_dir))
-        makeComparisonPlots(args.compare_files, args.compare_files_labels, truth_dir if use_truth else dqm_dir,
-                            args, titles, bool(use_truth))
-        raise SystemExit(0)
-    afile = ROOT.TFile.Open(args.file)
-    truth_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/TruthGraph/caloBoundary/{matching}/PFClusterValidation"
-    if args.truth_graph or (not afile.Get(dqm_dir) and afile.Get(truth_dir)):
-        makeTruthGraphPlots(afile, truth_dir, args, titles)
-        raise SystemExit(0)
-    utils.checkRootDir(afile, dqm_dir)
-
-    utils.debug('Start caching PFCluster histograms...')
-    subdirs = []
-    cached_histos = {}
-    directory = afile.GetDirectory(dqm_dir)
-    for key in directory.GetListOfKeys():
-        obj = key.ReadObj()
-        if isinstance(obj, ROOT.TDirectory):
-            subdirs.append(obj.GetName())
-            subdir = afile.GetDirectory(f"{dqm_dir}/{obj.GetName()}")
-            for subkey in subdir.GetListOfKeys():
-                name = subkey.GetName()
-                cached_histos[f"{obj.GetName()}/{name}"] = subkey.ReadObj()
-        else:
-            name = key.GetName()
-            cached_histos[name] = key.ReadObj()
-    utils.debug(' ...done.')
-    setAxisMax([cached_histos])
-
-    # create and setup folders
-    for subdir in subdirs:
-        utils.checkRootDir(afile, f"{dqm_dir}/{subdir}")
-        utils.createDir(f'{args.odir}/{subdir}')
-        utils.createIndexPHP(src=args.odir, dest=f'{args.odir}/{subdir}')
-
-    for subdir in subdirs:       
-        varsDict = {
-            # Cluster efficiency
-            f'{subdir}/Eff_vs_En': InputArgs(
-                ratio=f'{subdir}/Eff_vs_En', 
-                den=f'SimClustersEn', legden='SimClusters',
-                num=f'{subdir}/SimClustersMatchedRecoClustersEn', legnum='Matched SimClusters',
-                xtitle='SimCluster Energy [GeV]', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            f'{subdir}/Eff_vs_EnFrac': InputArgs(
-                ratio=f'{subdir}/Eff_vs_EnFrac', 
-                den=f'SimClustersEnFrac', legden='SimClusters',
-                num=f'{subdir}/SimClustersMatchedRecoClustersEnFrac', legnum='Matched SimClusters', 
-                xtitle='Energy Fraction', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            f'{subdir}/Eff_vs_EnSimTrack': InputArgs(
-                ratio=f'{subdir}/Eff_vs_EnSimTrack', 
-                den=f'SimClustersEnSimTrack', legden='SimClusters',
-                num=f'{subdir}/SimClustersMatchedRecoClustersEnSimTrack', legnum='Matched SimClusters', 
-                xtitle='SimTrack Energy [GeV]', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            f'{subdir}/Eff_vs_Pt': InputArgs(
-                ratio=f'{subdir}/Eff_vs_Pt', 
-                den=f'SimClustersPt', legden='SimClusters',
-                num=f'{subdir}/SimClustersMatchedRecoClustersPt', legnum='Matched SimClusters', 
-                xtitle=r'$p_{T}$ [GeV]', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            f'{subdir}/Eff_vs_Eta': InputArgs(
-                ratio=f'{subdir}/Eff_vs_Eta', 
-                den=f'SimClustersEta', legden='SimClusters',
-                num=f'{subdir}/SimClustersMatchedRecoClustersEta', legnum='Matched SimClusters', 
-                xtitle=r'$\eta$', ytitle=nSimClustersLabel, rebin=None, logy=False, normalize=False
-            ),
-            f'{subdir}/Eff_vs_Phi': InputArgs(
-                ratio=f'{subdir}/Eff_vs_Phi', 
-                den=f'SimClustersPhi', legden='SimClusters',
-                num=f'{subdir}/SimClustersMatchedRecoClustersPhi', legnum='Matched SimClusters', 
-                xtitle=r'$\phi$', ytitle=nSimClustersLabel, rebin=None, logy=False, normalize=False
-            ),
-            f'{subdir}/Eff_vs_Mult': InputArgs(
-                ratio=f'{subdir}/Eff_vs_Mult', 
-                den=f'SimClustersMult', legden='SimClusters',
-                num=f'{subdir}/SimClustersMatchedRecoClustersMult', legnum='Matched SimClusters', 
-                xtitle='Multiplicity', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            # Cluster split rate
-            f'{subdir}/Split_vs_En': InputArgs(
-                ratio=f'{subdir}/Split_vs_En', 
-                den=f'SimClustersEn', legden='SimClusters',
-                num=f'{subdir}/SimClustersMultiMatchedRecoClustersEn', legnum='Multi Matched SimClusters', 
-                xtitle='SimCluster Energy [GeV]', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            f'{subdir}/Split_vs_EnFrac': InputArgs(
-                ratio=f'{subdir}/Split_vs_EnFrac', 
-                den=f'SimClustersEnFrac', legden='SimClusters',
-                num=f'{subdir}/SimClustersMultiMatchedRecoClustersEnFrac', legnum='Multi Matched SimClusters', 
-                xtitle='Energy Fraction', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            f'{subdir}/Split_vs_EnSimTrack': InputArgs(
-                ratio=f'{subdir}/Split_vs_EnSimTrack', 
-                den=f'SimClustersEnSimTrack', legden='SimClusters',
-                num=f'{subdir}/SimClustersMultiMatchedRecoClustersEnSimTrack', legnum='Multi Matched SimClusters', 
-                xtitle='SimTrack Energy [GeV]', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            f'{subdir}/Split_vs_Pt': InputArgs(
-                ratio=f'{subdir}/Split_vs_Pt', 
-                den=f'SimClustersPt', legden='SimClusters',
-                num=f'{subdir}/SimClustersMultiMatchedRecoClustersPt', legnum='Multi Matched SimClusters', 
-                xtitle=r'$p_{T}$ [GeV]', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-            f'{subdir}/Split_vs_Eta': InputArgs(
-                ratio=f'{subdir}/Split_vs_Eta', 
-                den=f'SimClustersEta', legden='SimClusters',
-                num=f'{subdir}/SimClustersMultiMatchedRecoClustersEta', legnum='Multi Matched SimClusters', 
-                xtitle=r'$\eta$', ytitle=nSimClustersLabel, rebin=None, logy=False, normalize=False
-            ),
-            f'{subdir}/Split_vs_Phi': InputArgs(
-                ratio=f'{subdir}/Split_vs_Phi', 
-                den=f'SimClustersPhi', legden='SimClusters',
-                num=f'{subdir}/SimClustersMultiMatchedRecoClustersPhi', legnum='Multi Matched SimClusters', 
-                xtitle=r'$\phi$', ytitle=nSimClustersLabel, rebin=None, logy=False, normalize=False
-            ),
-            f'{subdir}/Split_vs_Mult': InputArgs(
-                ratio=f'{subdir}/Split_vs_Mult', 
-                den=f'SimClustersMult', legden='SimClusters',
-                num=f'{subdir}/SimClustersMultiMatchedRecoClustersMult', legnum='Multi Matched SimClusters', 
-                xtitle='Multiplicity', ytitle=nSimClustersLabel, rebin=4, logy=False, normalize=False
-            ),
-        }
-
-        # Compare pairs of variables
-        for title, props in varsDict.items():
-            plotEffComp1D(cached_histos, title, vars1d=props, outdir=args.odir, text='',
-                          sample_label=args.sample_label, era=args.era, suffix=f'')
-
-        varsDict = {
-            # Cluster fake rate
-            f'{subdir}/Fake_vs_En': InputArgs(
-                ratio=f'{subdir}/Fake_vs_En', 
-                den=f'RecoClustersEn', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMatchedSimClustersEn', legnum='Matched RecoClusters', 
-                xtitle='RecoCluster Energy [GeV]', ytitle=nPFClustersLabel, rebin=4, logy=True,
-            ),
-            f'{subdir}/Fake_vs_Eta': InputArgs(
-                ratio=f'{subdir}/Fake_vs_Eta', 
-                den=f'RecoClustersEta', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMatchedSimClustersEta', legnum='Matched RecoClusters', 
-                xtitle=r'$\eta$', ytitle=nPFClustersLabel,
-            ),
-            f'{subdir}/Fake_vs_Phi': InputArgs(
-                ratio=f'{subdir}/Fake_vs_Phi', 
-                den=f'RecoClustersPhi', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMatchedSimClustersPhi', legnum='Matched RecoClusters', 
-                xtitle=r'$\phi$', ytitle=nPFClustersLabel,
-            ),
-            f'{subdir}/Fake_vs_Mult': InputArgs(
-                ratio=f'{subdir}/Fake_vs_Mult',
-                den=f'RecoClustersMult', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMatchedSimClustersMult', legnum='Matched RecoClusters', 
-                xtitle='Multiplicity', ytitle=nPFClustersLabel, rebin=4,
-            ),
-            f'{subdir}/Fake_vs_Time': InputArgs(
-                ratio=f'{subdir}/Fake_vs_Time', 
-                den=f'RecoClustersTime', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMatchedSimClustersTime', legnum='Matched RecoClusters', 
-                xtitle='Time [ns]', ytitle=nPFClustersLabel, rebin=4, logy=True,
-            ),
-            # Cluster merge rate
-            f'{subdir}/Merge_vs_En': InputArgs(
-                ratio=f'{subdir}/Merge_vs_En', 
-                den=f'RecoClustersEn', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMultiMatchedSimClustersEn', legnum='Multi Matched RecoClusters', 
-                xtitle='Energy [GeV]', ytitle=nPFClustersLabel, rebin=4),
-            f'{subdir}/Merge_vs_Pt': InputArgs(
-                ratio=f'{subdir}/Merge_vs_Pt', 
-                den=f'RecoClustersPt', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMultiMatchedSimClustersPt', legnum='Multi Matched RecoClusters', 
-                xtitle=r'$p_{T}$ [GeV]', ytitle=nPFClustersLabel, rebin=4
-            ),
-            f'{subdir}/Merge_vs_Eta': InputArgs(
-                ratio=f'{subdir}/Merge_vs_Eta', 
-                den=f'RecoClustersEta', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMultiMatchedSimClustersEta', legnum='Multi Matched RecoClusters', 
-                xtitle=r'$\eta$', ytitle=nPFClustersLabel
-            ),
-            f'{subdir}/Merge_vs_Phi': InputArgs(
-                ratio=f'{subdir}/Merge_vs_Phi', 
-                den=f'RecoClustersPhi', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMultiMatchedSimClustersPhi', legnum='Multi Matched RecoClusters', 
-                xtitle=r'$\phi$', ytitle=nPFClustersLabel
-            ),
-            f'{subdir}/Merge_vs_Mult': InputArgs(
-                ratio=f'{subdir}/Merge_vs_Mult', 
-                den=f'RecoClustersMult', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMultiMatchedSimClustersMult', legnum='Multi Matched RecoClusters', 
-                xtitle='Multiplicity', ytitle=nPFClustersLabel, rebin=4
-            ),
-            f'{subdir}/Merge_vs_Time': InputArgs(
-                ratio=f'{subdir}/Merge_vs_Time', 
-                den=f'RecoClustersTime', legden='RecoClusters',
-                num=f'{subdir}/RecoClustersMultiMatchedSimClustersTime', legnum='Multi Matched RecoClusters', 
-                xtitle='Multiplicity', ytitle=nPFClustersLabel, rebin=4
-            ),
-        }
-
-        # Compare pairs of variables
-        for title, props in varsDict.items():
-            plotEffComp1D(cached_histos, title, vars1d=props, outdir=args.odir, text='',
-                          sample_label=args.sample_label, era=args.era, suffix=f'')
-
-    varsOverlay = {
-        "Eff_vs_En"                     : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='SimCluster Energy [GeV]'),
-        "Eff_vs_EnFrac"                 : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='Energy Fraction'),
-        "Eff_vs_EnSimTrack"             : InputArgs(ytitle=titles['eff'], rebin=5, xtitle='SimTrack Energy'),
-        "Eff_vs_Pt"                     : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='$p_{T} [GeV]$'),
-        "Eff_vs_Eta"                    : InputArgs(ytitle=titles['eff'], xtitle=r'$\eta$'),
-        "Eff_vs_Phi"                    : InputArgs(ytitle=titles['eff'], xtitle=r'$\phi$'),
-        "Eff_vs_Mult"                   : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='Multiplicity'),
-        "Split_vs_En"                   : InputArgs(ytitle=titles['split'], rebin=4, xtitle='SimCluster Energy [GeV]'),
-        "Split_vs_EnFrac"               : InputArgs(ytitle=titles['split'], rebin=5, xtitle='Energy Fraction'),
-        "Split_vs_EnSimTrack"           : InputArgs(ytitle=titles['split'], rebin=4, xtitle='SimTrack Energy [GeV]'),
-        "Split_vs_Pt"                   : InputArgs(ytitle=titles['split'], rebin=4, xtitle='$p_{T} [GeV]$'),
-        "Split_vs_Eta"                  : InputArgs(ytitle=titles['split'], xtitle=r'$\eta$'),
-        "Split_vs_Phi"                  : InputArgs(ytitle=titles['split'], xtitle=r'$\phi$'),
-        "Split_vs_Mult"                 : InputArgs(ytitle=titles['split'], rebin=4, xtitle='Multiplicity'),
-        "Fake_vs_En"                    : InputArgs(ytitle=titles['fake'], rebin=4, xtitle='Energy [GeV]'),
-        "Fake_vs_Pt"                    : InputArgs(ytitle=titles['fake'], rebin=4, xtitle='$p_{T} [GeV]$'),
-        "Fake_vs_Eta"                   : InputArgs(ytitle=titles['fake'], xtitle=r'$\eta$'),
-        "Fake_vs_Phi"                   : InputArgs(ytitle=titles['fake'], xtitle=r'$\phi$'),
-        "Fake_vs_Mult"                  : InputArgs(ytitle=titles['fake'], rebin=4, xtitle='Multiplicity'),
-        "Fake_vs_Time"                  : InputArgs(ytitle=titles['fake'], rebin=4, xtitle='Time [ns]'),
-        "Merge_vs_En"                   : InputArgs(ytitle=titles['merge'], rebin=4, xtitle='Energy [GeV]'),
-        "Merge_vs_Pt"                   : InputArgs(ytitle=titles['merge'], rebin=4, xtitle='$p_{T} [GeV]$'),
-        "Merge_vs_Eta"                  : InputArgs(ytitle=titles['merge'], xtitle=r'$\eta$'),
-        "Merge_vs_Phi"                  : InputArgs(ytitle=titles['merge'], xtitle=r'$\phi$'),
-        "Merge_vs_Mult"                 : InputArgs(ytitle=titles['merge'], rebin=4, xtitle='Multiplicity'),
-        }
-    for name, props in varsOverlay.items():
-        plotOverlay(subdirs, cached_histos, name, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
-
-    vars2DProjection = {
-        **{f'{subdir}/ResponseE_En':
-           InputArgs(
-               fit=True, trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'E', unit='[GeV]',
-               rebin=(0., 20., 40., 60, 80., 100.)
-           ) for subdir in subdirs},
-        **{f'{subdir}/ResponseE_EnFrac':
-           InputArgs(
-               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'Energy Fraction',
-               rebin=(0., 0.1, 0.5, 0.9, 1.)
-           ) for subdir in subdirs},
-        **{f'{subdir}/ResponseE_EnSimTrack':
-           InputArgs(
-               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'$E_{SimTrack}$', unit='[GeV]',
-               rebin=(0., 20., 40., 60, 80., 100.)
-           ) for subdir in subdirs},
-        **{f'{subdir}/ResponseE_Pt':
-           InputArgs(
-               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'$p_{T}$', unit='[GeV]',
-               rebin=trimEdges((0., 20., 40., 60, 80., 100.), ptHigh())
-           ) for subdir in subdirs},
-        **{f'{subdir}/ResponseE_Eta':
-           InputArgs(
-               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'$\eta$',
-               rebin=(-1.5, -0.75, 0., 0.75, 1.5)
-           ) for subdir in subdirs},
-        **{f'{subdir}/ResponseE_Phi':
-           InputArgs(
-               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'$\phi$',
-               rebin=(-3.15, -1.5, 0., 1.5, 3.15)
-           ) for subdir in subdirs},
-        **{f'{subdir}/ResponseE_Mult':
-           InputArgs(
-               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var='Multiplicity',
-               rebin=trimEdges((0, 50, 100, 150, 200), multHigh('truth'))
-           ) for subdir in subdirs},
-        'SimClustersEnFrac_Mult':
-        InputArgs(
-            xtitle='Multiplicity', ytitle='# Clusters', var='Energy Fraction',
-            logy=True, rebin=(0., 0.005, 0.01, 0.02, 0.03, 1.)
-        ),
-    }
-
-    fitpars = {}
-    for name, props in vars2DProjection.items():
-        root_hist = cached_histos[f"{name}"]
-        fp = plotProject(root_hist, args.sample_label, args.era, props, rebin_edges=props.rebin,
-                         outname=os.path.join(args.odir, name + '_Projected'))
-        fitpars[name] = fp
-
-    # Gaussian core fit of the response in x-slices (mean, sigma, sigma/mean)
-    for var, (xtitle, edges) in legacyResponse().items():
-        rname = f'ResponseE_{var}'
-        if f'{subdirs[0]}/{rname}' not in cached_histos:
-            continue
-        fitResponseSlices(cached_histos, subdirs, rname, edges)
-        for fname, fprops in fitProps(titles, '', var, xtitle).items():
-            plotOverlay(subdirs, cached_histos, fname, args.match_by_score, args.sample_label, args.era, fprops, outdir=args.odir)
-
-    vars2D = {
-        # Clusters
-        'SimClustersEnFrac_Mult': dict(ytitle='Multiplicity', var='# Sim Clusters', xtitle='Energy Fraction'),
-        'SimClustersEn_Mult': dict(ytitle='Multiplicity', var='# Sim Clusters', xtitle='Energy [GeV]'),
-        'SimClustersEn_Eta': dict(ytitle=r'$\eta$', var='# Sim Clusters', xtitle='Energy [GeV]'),
-        'SimClustersEn_Phi': dict(ytitle=r'$\phi$', var='# Sim Clusters', xtitle='Energy [GeV]'),
-        'SimClustersMult_Eta': dict(xtitle='Multiplicity', var='# Sim Clusters', ytitle=r'$\eta$'),
-        'RecoClustersEn_Mult': dict(ytitle='Multiplicity', var='# Reco Clusters', xtitle='Energy [GeV]'),
-        'RecoClustersEn_Eta': dict(ytitle=r'$\eta$', var='# Reco Clusters', xtitle='Energy [GeV]', logz=True),
-        'RecoClustersEn_Phi': dict(ytitle=r'$\phi$', var='# Reco Clusters', xtitle='Energy [GeV]', logz=True),
-        'RecoClustersMult_Eta': dict(xtitle='Multiplicity', var='# Reco Clusters', ytitle=r'$\eta$'),
-        'RecoClustersEn_Time': dict(xtitle='Energy [GeV]', var='# Reco Clusters', ytitle='Time [ns]', logz=True),
-        'RecoClustersEta_Time': dict(xtitle=r'$\eta$', var='# Reco Clusters', ytitle='Time [ns]', logz=True),
-        'RecoClustersPhi_Time': dict(xtitle=r'$\phi$', var='# Reco Clusters', ytitle='Time [ns]', logz=True),
-        'RecoClustersMult_Time': dict(xtitle=r'Multiplicity', var='# Reco Clusters', ytitle='Time [ns]', logz=True),
-        # Hits in Clusters
-        'RecoHitsInClustersEn_Eta': dict(xtitle='Energy [GeV]', ytitle=r'$\eta$', var='# Reco Hits in Clusters'),
-        'RecoHitsInClustersEn_Phi': dict(xtitle='Energy [GeV]', ytitle=r'$\phi$', var='# Reco Hits in Clusters'),
-        'RecoHitsInClustersEta_Phi': dict(xtitle=r'$\eta$', ytitle=r'$\phi$', var='# Reco Hits in Clusters'),
-        'RecoHitsInClustersEn_Time': dict(xtitle='Energy [GeV]', ytitle=r'Time [ns]', var='# Reco Hits in Clusters'),
-        'RecoHitsInClustersEta_Time': dict(xtitle=r'$\eta$', ytitle=r'Time [ns]', var='# Reco Hits in Clusters'),
-        'RecoHitsInClustersPhi_Time': dict(xtitle=r'$\phi$', ytitle=r'Time [ns]', var='# Reco Hits in Clusters'),
-        # Matched
-        **{f'{subdir}/RecoClustersMatchedSimClustersEn_Eta': dict(
-            xtitle='Energy [GeV]', var='# Matched Reco Clusters', ytitle=r'$\eta$', logz=True
-        ) for subdir in subdirs},
-        **{f'{subdir}/RecoClustersMatchedSimClustersEn_Phi': dict(
-            xtitle='Energy [GeV]', var='# Matched Reco Clusters', ytitle=r'$\phi$', logz=True
-        ) for subdir in subdirs},
-        **{f'{subdir}/RecoClustersMatchedSimClustersEn_Time': dict(
-            xtitle='Energy [GeV]', var='# Matched Reco Clusters', ytitle='Time [ns]', logz=True
-        ) for subdir in subdirs},
-        **{f'{subdir}/RecoClustersMatchedSimClustersEta_Time':  dict(
-            xtitle=r'$\eta$', var='# Matched Reco Clusters', ytitle='Time [ns]', logz=True
-        ) for subdir in subdirs},
-        **{f'{subdir}/RecoClustersMatchedSimClustersPhi_Time':  dict(
-            xtitle=r'$\phi$', var='# Matched Reco Clusters', ytitle='Time [ns]', logz=True
-        ) for subdir in subdirs},
-        **{f'{subdir}/RecoClustersMatchedSimClustersMult_Time': dict(
-            xtitle='Multiplicity', var='# Matched Reco Clusters', ytitle='Time [ns]', logz=True
-        ) for subdir in subdirs},
-        # Score
-        'simToRecoScore_En': dict(ytitle='SimCluster Energy [GeV]', var='# Clusters', xtitle='SimToReco Score'),
-        'simToRecoScore_EnFrac': dict(ytitle='Energy Fraction', var='# Clusters', xtitle='SimToReco Score'),
-        'simToRecoScore_EnSimTrack': dict(ytitle='SimTrack Energy [GeV]', var='# Clusters', xtitle='SimToReco Score'),
-        'simToRecoScore_Mult': dict(ytitle='Multiplicity', var='# Clusters', xtitle='SimToReco Score'),
-        'simToRecoShEnF_En': dict(ytitle='SimCluster Energy [GeV]', var='# Clusters', xtitle='SimToReco Shared Energy Fraction'),
-        'simToRecoShEnF_EnFrac': dict(ytitle='Energy Fraction', var='# Clusters', xtitle='SimToReco Shared Energy Fraction'),
-        'simToRecoShEnF_EnSimTrack': dict(ytitle='SimTrack Energy [GeV]', var='# Clusters', xtitle='SimToReco Shared Energy Fraction'),
-        'simToRecoShEnF_Mult': dict(ytitle='Multiplicity', var='# Clusters', xtitle='SimToReco Shared Energy Fraction'),
-        'simToRecoShEnF_Score': dict(ytitle='SimToReco Score', var='# Clusters', xtitle='SimToReco Shared Energy Fraction', logz=True),
-    }
-
-    vars2D.update({
-        **{f'{subdir}/ResponseE_Eta': dict(ytitle=titles['response'], var='# Clusters', xtitle=r'$\eta$') for subdir in subdirs},
-        **{f'{subdir}/ResponseE_Phi': dict(ytitle=titles['response'], var='# Clusters', xtitle=r'$\phi$') for subdir in subdirs},
-    })
-
-    # for name, props in vars2D.items():
-    #     root_hist = cached_histos[f"{name}"]
-    #     plot2D(root_hist, args.sample_label, args.era, props, outname=os.path.join(args.odir, name))
-
-    vars1D = {
-        'simToRecoShEnF': dict(xtitle='SimToReco Shared Energy Fraction', ytitle='# SimClusters', var='SimClusters', logy=False),
-        'simToRecoScore': dict(xtitle='SimToReco Score', ytitle='# SimClusters', var='SimClusters', logy=False),
-        'recoToSimScore': dict(xtitle='RecoToSim Score', ytitle='# SimClusters', var='SimClusters', logy=False),
-    }
-
-    # for name, props in vars1D.items():
-    #     root_hist = cached_histos[f"{name}"]
-    #     plot1D(root_hist, args.sample_label, args.era, props, outname=os.path.join(args.odir, name))
-
-    ##################################################################################
-    # Temporary hack to access CaloParticle histrograms
-    ##################################################################################
-
-    if args.ticl:   sub_folder = 'TiclBarrel'
-    else:           sub_folder = 'ParticleFlow'
-    dqm_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/{matching}/CaloParticles"
-    afile = ROOT.TFile.Open(args.file)
-    utils.checkRootDir(afile, dqm_dir)
-
-    utils.debug('Start caching PFCluster histograms...')
-    subdirs = []
-    cached_histos = {}
-    directory = afile.GetDirectory(dqm_dir)
-    for key in directory.GetListOfKeys():
-        obj = key.ReadObj()
-        if isinstance(obj, ROOT.TDirectory):
-            subdirs.append(obj.GetName())
-            subdir = afile.GetDirectory(f"{dqm_dir}/{obj.GetName()}")
-            for subkey in subdir.GetListOfKeys():
-                name = subkey.GetName()
-                cached_histos[f"{obj.GetName()}/{name}"] = subkey.ReadObj()
-        else:
-            name = key.GetName()
-            cached_histos[name] = key.ReadObj()
-    utils.debug(' ...done.')
-
-    vars1D = {
-        'CP_simToRecoShEnF': dict(xtitle='SimToReco Shared Energy Fraction', ytitle='# CaloParticles', var='CaloParticles', logy=False),
-        'CP_simToRecoScore': dict(xtitle='SimToReco Score', ytitle='# CaloParticles', var='CaloParticles', logy=False),
-        'CP_recoToSimScore': dict(xtitle='RecoToSim Score', ytitle='# CaloParticles', var='CaloParticles', logy=False),
-    }
-
-    # for name, props in vars1D.items():
-    #     root_hist = cached_histos[f"{name}"]
-    #     plot1D(root_hist, args.sample_label, args.era, props, outname=os.path.join(args.odir, name))
-    
-    vars2D = {
-        'CP_simToRecoShEnF_Score': dict(ytitle='SimToReco Score', var='# CaloParticles', xtitle='SimToReco Shared Energy Fraction', logz=True),
-    }
-
-    # for name, props in vars2D.items():
-    #     root_hist = cached_histos[f"{name}"]
-    #     plot2D(root_hist, args.sample_label, args.era, props, outname=os.path.join(args.odir, name))
+        utils.checkRootDir(first, dqm_dir)
+        makeComparisonPlots(args.compare_files, args.compare_files_labels, dqm_dir, args, titles)
+    else:
+        afile = ROOT.TFile.Open(args.file)
+        utils.checkRootDir(afile, dqm_dir)
+        makeTruthGraphPlots(afile, dqm_dir, args, titles)
