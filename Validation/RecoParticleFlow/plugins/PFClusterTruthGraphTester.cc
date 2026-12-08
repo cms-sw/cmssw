@@ -305,7 +305,7 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
   h2d_recoHits_ = book2DSet(ibook, "RecoHitsInClusters", "RecoHitsInClusters", vars2dRecoHits_);
 
   for (unsigned ithr = 0; ithr < nThr_; ++ithr) {
-    ibook.setCurrentFolder(folder + "/Score" + doubleToString(thresholds_[ithr]));
+    ibook.setCurrentFolder(folder + (doMatchByScore_ ? "/Score" : "/ShEnF") + doubleToString(thresholds_[ithr]));
     h_nTruthMatchedToOneReco_[ithr] =
         ibook.book1D("nTruthMatchedToOneReco",
                      "Number of truth objects matched to a RecoCluster;Number of truth objects;RecoClusters",
