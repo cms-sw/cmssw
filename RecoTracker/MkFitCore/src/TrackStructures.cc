@@ -53,11 +53,12 @@ namespace mkfit {
 
   void TrackCand::recountHolesAndOverlaps() {
     const CombCandidate &cc = *m_comb_candidate;
-    // Nodes are numbered from the first of the chain; the first getNSeedHits() are the seed's.
+    // Nodes are numbered from the first of the chain; the first n_seed are the seed's hits still in it:
+    // compactifyHitStorageForBestCand() may have dropped them.
     int n_nodes = 0;
     for (int idx = lastHitIdx_; idx >= 0; idx = cc.hot_node(idx).m_prev_idx)
       ++n_nodes;
-    const int n_seed = getNSeedHits();
+    const int n_seed = std::max(0, getNSeedHits() - cc.nSeedHitsDropped());
     auto found = [](const HitOnTrack &h) { return h.index >= 0 || h.index == Hit::kHitCCCFilterIdx; };
 
     int n_inside = 0, n_tail = 0, n_overlap = 0;
@@ -210,8 +211,15 @@ namespace mkfit {
     int stash_pos = stash_end;
 
     int idx = tc.lastCcIndex();
+    m_n_seed_hits_dropped = 0;
 
     if (remove_seed_hits) {
+      // The seed's hits are the first nodes of the chain and the nodes dropped below are a prefix of it, so the
+      // seed's hits dropped are min(seed hits, nodes dropped); backward_fit_min_hits can keep some of them.
+      int n_nodes_before = 0;
+      for (int i = idx; i >= 0; i = m_hots[i].m_prev_idx)
+        ++n_nodes_before;
+
       // Skip invalid hits that would now be at the head of the candidate.
       // Make sure to subtract / recount number of hits:
       // as this is rather involved, just call addHitIdx() repeatedly so counts
@@ -236,11 +244,14 @@ namespace mkfit {
       tc.setNTailMinusOneHits(0);
       while (stash_pos != stash_end && m_hots[stash_pos].m_hot.index < 0)
         ++stash_pos;
+      int n_nodes_after = 0;
       while (stash_pos != stash_end) {
         HoTNode &hn = m_hots[stash_pos];
         tc.addHitIdx(hn.m_hot.index, hn.m_hot.layer, hn.m_chi2);
         ++stash_pos;
+        ++n_nodes_after;
       }
+      m_n_seed_hits_dropped = std::min(tc.getNSeedHits(), n_nodes_before - n_nodes_after);
     } else {
       while (idx != -1) {
         m_hots[--stash_pos] = m_hots[idx];

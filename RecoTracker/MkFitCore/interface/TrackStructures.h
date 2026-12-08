@@ -337,6 +337,7 @@ namespace mkfit {
           m_nInsideMinusOneHits_before_bkwsearch(o.m_nInsideMinusOneHits_before_bkwsearch),
           m_nTailMinusOneHits_before_bkwsearch(o.m_nTailMinusOneHits_before_bkwsearch),
           m_seed_origin_index(o.m_seed_origin_index),
+          m_n_seed_hits_dropped(o.m_n_seed_hits_dropped),
           m_hots_size(o.m_hots_size),
           m_hots(o.m_hots) {
 #ifdef MKFIT_TRACE
@@ -355,6 +356,7 @@ namespace mkfit {
           m_nInsideMinusOneHits_before_bkwsearch(o.m_nInsideMinusOneHits_before_bkwsearch),
           m_nTailMinusOneHits_before_bkwsearch(o.m_nTailMinusOneHits_before_bkwsearch),
           m_seed_origin_index(o.m_seed_origin_index),
+          m_n_seed_hits_dropped(o.m_n_seed_hits_dropped),
           m_hots_size(o.m_hots_size),
           m_hots(std::move(o.m_hots)) {
       // This is not needed as we do EOCC::reset() after EOCCS::resize which
@@ -381,6 +383,7 @@ namespace mkfit {
       m_nInsideMinusOneHits_before_bkwsearch = o.m_nInsideMinusOneHits_before_bkwsearch;
       m_nTailMinusOneHits_before_bkwsearch = o.m_nTailMinusOneHits_before_bkwsearch;
       m_seed_origin_index = o.m_seed_origin_index;
+      m_n_seed_hits_dropped = o.m_n_seed_hits_dropped;
       m_hots_size = o.m_hots_size;
       m_hots = std::move(o.m_hots);
 
@@ -431,6 +434,7 @@ namespace mkfit {
       m_lastHitIdx_before_bkwsearch = -1;
       m_nInsideMinusOneHits_before_bkwsearch = -1;
       m_nTailMinusOneHits_before_bkwsearch = -1;
+      m_n_seed_hits_dropped = 0;
 
 #ifdef MKFIT_TRACE
       m_trace_meta_id = -1;
@@ -477,6 +481,8 @@ namespace mkfit {
     int lastHitIdxBeforeBkwSearch() const { return m_lastHitIdx_before_bkwsearch; }
 
     int seed_origin_index() const { return m_seed_origin_index; }
+    // The seed's hits compactifyHitStorageForBestCand() removed from the head of the hit chain.
+    int nSeedHitsDropped() const { return m_n_seed_hits_dropped; }
 
   private:
     trk_cand_vec_type m_trk_cands;
@@ -487,6 +493,7 @@ namespace mkfit {
     short int m_nInsideMinusOneHits_before_bkwsearch = -1;
     short int m_nTailMinusOneHits_before_bkwsearch = -1;
     int m_seed_origin_index = -1;  // seed index in the passed-in seed vector
+    short int m_n_seed_hits_dropped = 0;
     int m_hots_size = 0;
     std::vector<HoTNode> m_hots;
 
