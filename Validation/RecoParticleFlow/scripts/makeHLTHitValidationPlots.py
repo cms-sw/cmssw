@@ -16,11 +16,6 @@ from utils import debug
 
 if __name__ == '__main__':
 
-    def check_list_length(value):
-        if len(value) <= 1:
-            raise argparse.ArgumentTypeError("List must have more than one item")
-        return value
-
     class DependencyAction(argparse.Action):
         def __call__(self, parser, namespace, values, option_string=None):
             if option_string == "--compare_files_labels" and not namespace.compare_files:
@@ -33,23 +28,48 @@ if __name__ == '__main__':
                 parser.error("`--compare_files_labels` must have the same size as `--compare_files`")
             setattr(namespace, self.dest, values)
         
-    full_command = 'python3 Validation/RecoParticleFlow/scripts/makeHLTPFValidationPlots.py --odir <your_dir> -l TTbar -f <your_ROOT_file>'
-    parser = argparse.ArgumentParser(description='Make HLT PF validation plots. \nExample command:\n' + full_command)
-    parser.add_argument('-o', '--odir', default="HLTPFValidationPlots", help='Path to the output directory.')
-    parser.add_argument('-l', '--sample_label', default="", help='Sample label for plotting.')
-    parser.add_argument('-e', '--era', default="Phase2", help="Chose between ['Phase2', 'Run3'].")
-    parser.add_argument('--EnFracCut', default=0.01, help='Cut on the sim cluster energy fraction.')
-    parser.add_argument('--PtCut', default=0.1, help='Cut on the sim cluster energy fraction.')
-    parser.add_argument('--digis', action='store_true', help='Plot digis, otherwise plot hits.')
+    class HelpFormatter(argparse.ArgumentDefaultsHelpFormatter, argparse.RawDescriptionHelpFormatter):
+        pass
 
-    mutual_excl2 = parser.add_mutually_exclusive_group(required=True)
-    mutual_excl2.add_argument('-f', '--file', help='Paths to the DQM ROOT file.')
-    mutual_excl2.add_argument('-x', '--compare_files', nargs='+', type=check_list_length,
-                              help='Compare the same collection in different DQM files.', )
-    parser.add_argument('-y', '--compare_files_labels', nargs='+',
-                        action=DependencyAction, help='Compare the same collection in different DQM files.',)
-    
+    description = """\
+Make the ECAL hit or digi validation plots (2D maps, PNG and PDF) from a harvested DQM file.
+
+Input: a DQMIO harvested ROOT file, i.e. the output of the HARVESTING step, for instance
+  cmsDriver.py step3 -s HARVESTING:@hltValidation --filetype DQM --scenario pp --mc <conditions/geometry/era> \\
+      --filein file:step2_inDQM.root --fileout file:step3.root -n -1 --python_filename step3_cfg.py
+  followed by `cmsRun step3_cfg.py`.
+
+The histograms are read from the DQM folder HLT/ParticleFlow/Hits (simulated, uncalibrated, reconstructed and
+PF rechits versus energy, eta and phi) or HLT/ParticleFlow/Digis (EB/EE digis, with --digis); empty histograms
+are skipped. All plots are written directly into --odir."""
+
+    epilog = r"""examples (paths are placeholders):
+
+  # rechit plots
+  python3 makeHLTHitValidationPlots.py -f DQM_SingleElectron_harvested.root -o OUT/Hits -l 'Single e$^{-}$'
+
+  # digi plots
+  python3 makeHLTHitValidationPlots.py -f DQM_SingleElectron_harvested.root -o OUT/Digis -l 'Single e$^{-}$' --digis
+"""
+    parser = argparse.ArgumentParser(description=description, epilog=epilog, formatter_class=HelpFormatter)
+
+    g_in = parser.add_argument_group('inputs')
+    mutual_excl2 = g_in.add_mutually_exclusive_group(required=True)
+    mutual_excl2.add_argument('-f', '--file', help='Path to the harvested DQM ROOT file.')
+    mutual_excl2.add_argument('-x', '--compare_files', nargs='+', metavar='FILE',
+                              help='Not supported by this script (accepted for compatibility with makeHLTPFValidationPlots.py); use -f.')
+    g_in.add_argument('-y', '--compare_files_labels', nargs='+', action=DependencyAction, metavar='LABEL',
+                      help='Labels of the -x files; not supported by this script.')
+    g_in.add_argument('--digis', action='store_true', help='Plot the digis folder instead of the hits folder.')
+
+    g_lab = parser.add_argument_group('output and labels')
+    g_lab.add_argument('-o', '--odir', default="HLTPFValidationPlots", help='Output directory (created if missing).')
+    g_lab.add_argument('-l', '--sample_label', default="", help='Sample label written at the top right of the plots (LaTeX allowed).')
+    g_lab.add_argument('-e', '--era', default="Phase2", choices=['Phase2', 'Run3'], help='Era, sets the plot header.')
+
     args = parser.parse_args()
+    if args.compare_files and len(args.compare_files) < 2:
+        parser.error('`--compare_files` needs at least two files')
 
     utils.createDir(args.odir)
     parentDir = os.path.dirname(args.odir)

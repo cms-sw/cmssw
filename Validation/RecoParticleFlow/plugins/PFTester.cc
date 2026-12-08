@@ -67,24 +67,12 @@ protected:
   MonitorElement* h_NumECALElements_;
   MonitorElement* h_NumHCALElements_;
   MonitorElement* h_NumHGCALElements_;
-  MonitorElement* h_NumPFClusters_;
 
   MonitorElement* h_TrackCharge_;
   MonitorElement* h_TrackNumPoints_;
   MonitorElement* h_TrackNumMeasurements_;
   MonitorElement* h_TrackImpactParameter_;
 
-  MonitorElement* h_PFClusterE_;
-  MonitorElement* h_PFClusterEta_;
-  MonitorElement* h_PFClusterPhi_;
-  MonitorElement* h_PFClusterDepth_;
-  MonitorElement* h_PFClusterNHits_;
-  MonitorElement* h_PFClusterType_;
-  MonitorElement* h_PFClusterHitFraction_;
-  MonitorElement* h_PFClusterHitDetId_;
-
-  MonitorElement* h_CPToSCEnergyFraction_;
-  MonitorElement* h_CPToSHEnergyFraction_;
   MonitorElement* h_CP_recoToSimScore_;
   MonitorElement* h_CP_simToRecoScore_;
   MonitorElement* h_CP_simToRecoShEnF_;
@@ -105,7 +93,6 @@ protected:
   MonitorElement* h_simToRecoScore_EnFrac_;
   MonitorElement* h_simToRecoScore_EnSimTrack_;
   MonitorElement* h_simToRecoScore_Mult_;
-  MonitorElement* h_SimTrackToSimHitsEnergyFraction_;
 
   std::vector<double> assocScoreThresholds_;
   uint nAssocScoreThresholds_;
@@ -200,7 +187,6 @@ protected:
 
   U2Map h2d_recoHitsInClusters_;
 
-  VU2Map h2d_responsePt_;
   VU2Map h2d_responseE_;
 };
 
@@ -236,7 +222,6 @@ PFTesterT<RecoClusterCollection>::PFTesterT(const edm::ParameterSet& iConfig)
   h_recoClustersMultiMatchedSimClusters_.resize(nAssocScoreThresholds_);
   h2d_simClustersMatchedRecoClusters_.resize(nAssocScoreThresholds_);
   h2d_recoClustersMatchedSimClusters_.resize(nAssocScoreThresholds_);
-  h2d_responsePt_.resize(nAssocScoreThresholds_);
   h2d_responseE_.resize(nAssocScoreThresholds_);
   h_nSimMatchedToOneReco_.resize(nAssocScoreThresholds_);
   h_nRecoMatchedToOneSim_.resize(nAssocScoreThresholds_);
@@ -250,17 +235,6 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                                                       edm::EventSetup const&) {
   std::string matching = doMatchByScore_ ? "MatchByScore" : "MatchByShEnF";
   ibook.setCurrentFolder(outFolder_ + "/" + matching + "/CaloParticles");
-  h_CPToSCEnergyFraction_ =
-      ibook.book1D("CaloParticleToSimClusterEnergyFraction",
-                   "CaloParticleToSimClusterEnergyFraction;CaloParticle to SimCluster energy fraction",
-                   100,
-                   0,
-                   2);
-  h_CPToSHEnergyFraction_ = ibook.book1D("CaloParticleToSimHitsEnergyFraction",
-                                         "CaloParticleToSimHitsEnergyFraction;CaloParticle to SimHits energy fraction",
-                                         100,
-                                         0,
-                                         2);
   h_CP_recoToSimScore_ =
       ibook.book1D("CP_recoToSimScore", "CPrecoToSimScore;CaloParticle Reco #rightarrow Sim score", 51, 0, 1.02);
   h_CP_simToRecoScore_ =
@@ -368,13 +342,6 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                                         200,
                                         0.,
                                         200.);
-  h_SimTrackToSimHitsEnergyFraction_ =
-      ibook.book1D("SimTrackToSimHitsEnergyFraction",
-                   "SimTrackToSimHitsEnergyFraction;SimTrack to SimHits energy fraction",
-                   110,
-                   0,
-                   1.1);
-
   for (auto& hVar : histoVarsSim) {
     auto [nBins, hMin, hMax] = hVar.second;
     h_simClusters_[hVar.first] =
@@ -455,8 +422,6 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                        nBins,
                        hMin,
                        hMax);
-      h2d_responsePt_[ithr][hVar.first] = ibook.book2D(
-          "ResponsePt_" + hVar.first, "Response p_T;" + hVar.first, nBins, hMin, hMax, responseBins_, 0., responseMax_);
       h2d_responseE_[ithr][hVar.first] = ibook.book2D("ResponseE_" + hVar.first,
                                                       "Response Energy;" + hVar.first,
                                                       nBins,
@@ -511,24 +476,6 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
     }
   }
 
-  for (auto& hVar : histoVarsSim) {
-    auto [nBins, hMin, hMax] = hVar.second;
-    for (unsigned ithr = 0; ithr < nAssocScoreThresholds_; ++ithr) {
-      std::string threshStr = (doMatchByScore_ ? "Score" : "ShEnF") + doubleToString(assocScoreThresholds_[ithr]);
-      ibook.setCurrentFolder(pfValidFolder + "/" + threshStr);
-      h2d_responsePt_[ithr][hVar.first] = ibook.book2D(
-          "ResponsePt_" + hVar.first, "Response p_T;" + hVar.first, nBins, hMin, hMax, responseBins_, 0., responseMax_);
-      h2d_responseE_[ithr][hVar.first] = ibook.book2D("ResponseE_" + hVar.first,
-                                                      "Response Energy;" + hVar.first,
-                                                      nBins,
-                                                      hMin,
-                                                      hMax,
-                                                      responseBins_,
-                                                      0.,
-                                                      responseMax_);
-    }
-  }
-
   ibook.setCurrentFolder(outFolder_ + "/PFCandidates");
 
   h_PFCandEt_ = ibook.book1D("PFCandEt", "PFCandEt", 1000, 0, 1000);
@@ -547,24 +494,12 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
   h_NumECALElements_ = ibook.book1D("NumECALElements", "NumECALElements", 5, 0, 5);
   h_NumHCALElements_ = ibook.book1D("NumHCALElements", "NumHCALElements", 5, 0, 5);
   h_NumHGCALElements_ = ibook.book1D("NumHGCALElements", "NumHGCALElements", 5, 0, 5);
-  h_NumPFClusters_ = ibook.book1D("NumPFClusters", "NumPFClusters", 150, 0, 150);
 
   ibook.setCurrentFolder(outFolder_ + "/" + matching + "/PFTracks");
   h_TrackCharge_ = ibook.book1D("TrackCharge", "TrackCharge", 5, -2, 2);
   h_TrackNumPoints_ = ibook.book1D("TrackNumPoints", "TrackNumPoints", 100, 0, 100);
   h_TrackNumMeasurements_ = ibook.book1D("TrackNumMeasurements", "TrackNumMeasurements", 100, 0, 100);
   h_TrackImpactParameter_ = ibook.book1D("TrackImpactParameter", "TrackImpactParameter", 1000, 0, 1);
-
-  ibook.setCurrentFolder(outFolder_ + "/" + matching + "/PFClusters");
-  h_PFClusterE_ = ibook.book1D("PFClusterE", "RecoCluster Energy;E [GeV]", 100, 0, 100);
-  h_PFClusterEta_ = ibook.book1D("PFClusterEta", "RecoCluster Eta;#eta", 120, -6, 6);
-  h_PFClusterPhi_ = ibook.book1D("PFClusterPhi", "RecoCluster Phi;#phi", 128, -3.2, 3.2);
-  h_PFClusterDepth_ = ibook.book1D("PFClusterDepth", "RecoCluster Depth;Depth", 10, 0, 10);
-  h_PFClusterNHits_ = ibook.book1D("PFClusterNHits", "RecoCluster Number of Hits", 100, 0, 100);
-  h_PFClusterType_ = ibook.book1D("PFClusterEtaWidth", "RecoCluster Eta Width;#sigma_{#eta}", 20, 0, 20);
-  h_PFClusterHitFraction_ = ibook.book1D("PFClusterHitFraction", "RecoCluster Hit Fraction;Fraction", 100, 0.0, 1.1);
-  h_PFClusterHitDetId_ =
-      ibook.book1D("PFClusterHitDetId", "RecoCluster Hit DetId modulo 10000;DetId mod 10000", 100, 0, 10000);
 }
 
 template <typename RecoClusterCollection>
@@ -654,7 +589,6 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
   std::unordered_map<uint, double> simClusterToCPEnergyMap;
   for (unsigned int cpId = 0; cpId < caloParticles.size(); ++cpId) {
     // Fill map: for each simCluster, the energy of the caloParticle computed as the sum of all simClusters arising from it
-    double energySumSimClusters = 0;
     double energySumSimHits = 0;
     double recoEnergySumWeightedBySimFrac = 0;
     for (const auto& scRef : caloParticles[cpId].simClusters()) {
@@ -664,8 +598,6 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
       SimCluster::HitsAndEnergiesView haeView =
           detIds_.empty() ? sc.hits_and_energies_view() : sc.hits_and_energies_view(minDet, maxDet);
 
-      // Compute energy of caloParticle as sum of simClusters energies (from SimTrack energy)
-      energySumSimClusters += sc.energy();
       // Compute energy of caloParticle as sum of all hits from all simClusters
       energySumSimHits += simClusterEnergy(haeView);
       // Compute energy of caloParticle as sum of all rechits energy multiplied by sim fraction from all simClusters
@@ -676,13 +608,9 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
     }
 #ifdef debug
     edm::LogPrint("PFTester") << " caloParticle [" << cpId << "]: energy=" << caloParticles[cpId].energy()
-                              << ", energySumSimClusters=" << energySumSimClusters
                               << ", energySumSimHits=" << energySumSimHits
                               << ", recoEnergySumWeightedBySimFrac=" << recoEnergySumWeightedBySimFrac;
 #endif
-
-    h_CPToSCEnergyFraction_->Fill(energySumSimClusters / caloParticles[cpId].energy());
-    h_CPToSHEnergyFraction_->Fill(energySumSimHits / caloParticles[cpId].energy());
 
     // SimToReco association for caloParticles
     const edm::Ref<CaloParticleCollection> caloParticleRef(CaloParticle, cpId);
@@ -733,7 +661,6 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
         detIds_.empty() ? simCluster.hits_and_energies_view() : simCluster.hits_and_energies_view(minDet, maxDet);
 
     double energySumSimHits = simClusterEnergy(haeView);
-    h_SimTrackToSimHitsEnergyFraction_->Fill(energySumSimHits / simCluster.energy());
 
     double recoEnergySumWeightedBySimFrac = recoClusterEnergyWeightedBySimFraction(hafView, pfRechit);
 
@@ -1170,7 +1097,6 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
     int numECALElements = 0;
     int numHCALElements = 0;
     int numHGCALElements = 0;
-    int numPFClusters = 0;
 
     // Loop over Elements in Block
     for (const auto& elemBlockPair : elementsInBlocks) {
@@ -1213,23 +1139,6 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
           numHCALElements++;  // Element is a HCAL Cluster
         if (element_type == reco::PFBlockElement::HGCAL)
           numHGCALElements++;  // Element is a HGCAL Cluster
-
-        if (element.clusterRef().isNonnull()) {
-          auto const& cluster = *(element.clusterRef());
-          numPFClusters++;
-          h_PFClusterE_->Fill(cluster.energy());
-          h_PFClusterEta_->Fill(cluster.eta());
-          h_PFClusterPhi_->Fill(cluster.phi());
-          h_PFClusterDepth_->Fill(cluster.depth());
-          h_PFClusterNHits_->Fill(cluster.recHitFractions().size());
-          h_PFClusterType_->Fill(element_type);
-          for (const auto& hitFracPair : cluster.hitsAndFractions()) {
-            DetId hitId = hitFracPair.first;
-            float fraction = hitFracPair.second;
-            h_PFClusterHitFraction_->Fill(fraction);
-            h_PFClusterHitDetId_->Fill(hitId.rawId() % 10000);  // modulo for visualization
-          }
-        }
       }
     }
 
@@ -1242,7 +1151,6 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
     h_NumECALElements_->Fill(numECALElements);
     h_NumHCALElements_->Fill(numHCALElements);
     h_NumHGCALElements_->Fill(numHGCALElements);
-    h_NumPFClusters_->Fill(numPFClusters);
   }
 }
 
