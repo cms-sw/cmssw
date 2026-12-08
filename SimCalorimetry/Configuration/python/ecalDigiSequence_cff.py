@@ -29,7 +29,7 @@ from Configuration.StandardSequences.Accelerators_cff import *
 # ECAL Lite-DTU portable pedestals producer ES module
 from SimCalorimetry.EcalZeroSuppressionProducers.ecalBCPZeroSuppressionThresholdsESProducer_cfi import ecalBCPZeroSuppressionThresholdsESProducer as _ecalBCPZeroSuppressionThresholdsESProducer
 ecalZSThresholdsESProducerPortable = _ecalBCPZeroSuppressionThresholdsESProducer.clone(
-    zsThreshold=1,
+    zsThreshold=0,
     addPedestals = False
 )
 # Always enclose in a Task to prevent the construction of the
