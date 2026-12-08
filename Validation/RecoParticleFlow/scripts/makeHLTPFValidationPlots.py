@@ -22,18 +22,77 @@ colorblind_palette = ('#1F77B4', '#AEC7E8', '#FF7F0E', '#FFBB78', '#2CA02C', '#9
 import warnings
 warnings.filterwarnings("ignore", message="The value of the smallest subnormal")
 
-RESPONSE_YLIM = (0.8, 1.1)  # shared y-ranges of the fitted response, resolution and width plots
-RESOLUTION_YLIM = (0., 0.3)
-WIDTH_YLIM = (0., 0.3)
+RESPONSE_YLIM = None  # explicit y-range overrides of the fitted plots (default: automatic shared ranges)
+RESOLUTION_YLIM = None
+WIDTH_YLIM = None
+SHARED_RANGES = {}    # kind -> (low, high), read from --ranges
+RECORDS = {}          # kind -> [min, max] of the points plotted in this run (--collect_ranges)
+NO_SAVE = False       # collect mode: do not write plots
+FALLBACK = set()      # 'prefix/FromFitMean_name' curves computed from the slice mean instead of a fit
+MIN_MEAN_ENTRIES = 10 # minimum entries of a slice for the mean fallback
+RANGE_MARGIN = 0.05
 
-def fitYlim(name):
-    """Fixed y-range of a FromFit{Mean,Resolution,Width}_Response* plot, else None."""
+def fitKind(name):
+    """'Mean', 'Resolution' or 'Width' for a FromFit*_Response* plot, else None."""
     base = os.path.basename(name)
     if 'Response' not in base:
         return None
-    for key, ylim in (('FromFitMean_', RESPONSE_YLIM), ('FromFitResolution_', RESOLUTION_YLIM), ('FromFitWidth_', WIDTH_YLIM)):
-        if base.startswith(key):
-            return ylim
+    for kind in ('Mean', 'Resolution', 'Width'):
+        if base.startswith(f'FromFit{kind}_'):
+            return kind
+    return None
+
+def goodBins(histos, sub, name):
+    """
+    Slices of a fitted curve that enter the shared range: the mean and the resolution must have a relative error
+    below 50% and the resolution must not exceed 1 (sigma > mean is a failed fit). Excluded points are still plotted.
+    """
+    base = os.path.basename(name)
+    def get(kind):
+        return histos[f"{sub}/FromFit{kind}_{base.split('_', 1)[1]}"]
+    m, r = get('Mean'), get('Resolution')
+    return [m.GetBinContent(i) > 0 and m.GetBinError(i) / 2 <= 0.5 * m.GetBinContent(i)
+            and 0 < r.GetBinContent(i) <= 1 and r.GetBinError(i) / 2 <= 0.5 * r.GetBinContent(i)
+            for i in range(1, m.GetNbinsX() + 1)]
+
+def isFallback(sub, name):
+    """True if the Mean/Resolution/Width curve of this plot was computed with the mean fallback."""
+    return f"{sub}/FromFitMean_{os.path.basename(name).split('_', 1)[1]}" in FALLBACK
+
+def recordRange(kind, values, errors, good):
+    r = RECORDS.setdefault(kind, [np.inf, -np.inf])
+    for v, e, g in zip(values, errors, good):
+        if g and np.isfinite(v) and np.isfinite(e):
+            r[0], r[1] = min(r[0], v - e), max(r[1], v + e)
+
+def writeRanges(path):
+    """Merges the ranges of this run into the shared JSON file."""
+    import json, fcntl
+    with open(path, 'a+') as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        f.seek(0)
+        txt = f.read()
+        data = json.loads(txt) if txt.strip() else {}
+        for kind, (lo, hi) in RECORDS.items():
+            if np.isfinite(lo):
+                old = data.get(kind, [np.inf, -np.inf])
+                data[kind] = [min(old[0], lo), max(old[1], hi)]
+        f.seek(0)
+        f.truncate()
+        json.dump(data, f)
+
+def fitYlim(name):
+    """y-range of a FromFit{Mean,Resolution,Width}_Response* plot: explicit override, else shared automatic range, else None."""
+    kind = fitKind(name)
+    if kind is None:
+        return None
+    over = {'Mean': RESPONSE_YLIM, 'Resolution': RESOLUTION_YLIM, 'Width': WIDTH_YLIM}[kind]
+    if over:
+        return over
+    if kind in SHARED_RANGES:
+        lo, hi = SHARED_RANGES[kind]
+        pad = RANGE_MARGIN * (hi - lo)
+        return (max(lo - pad, 0.) if kind != 'Mean' else lo - pad, hi + pad)
     return None
 
 def thresholdLabel(folder):
@@ -124,6 +183,7 @@ class InputArgs:
     exclusive: bool = False
     logy: bool = False
     normalize: bool = False
+    trim_x: bool = False
 
 class Plotter:
     def __init__(self, label, fontsize=18, era='Phase2', grid_color='grey'):
@@ -191,6 +251,8 @@ class Plotter:
 
     def save(self, name):
         for ext in self.extensions:
+            if NO_SAVE:
+                break
             utils.debug('Saving ' + name + '.' + ext)
             plt.savefig(name + '.' + ext)
         plt.close()
@@ -210,6 +272,8 @@ def fitResponseSlices(histos, prefixes, name, edges, mean0=0.97, rms0=0.05):
     Gaussian core fit of each x-slice of a 2D response histogram, for every prefix.
     Adds FromFitMean_/FromFitWidth_/FromFitResolution_<name> 1D histograms to `histos`
     (width = sigma, resolution = sigma/mean); slices without a fit are left empty.
+    If no slice of a curve has a valid fit, the curve is computed from the plain slice mean
+    (mean +- error, width = RMS, resolution = RMS/mean) and flagged in FALLBACK.
     """
     edges_c = array.array('d', edges)
     base = os.path.basename(name)
@@ -220,15 +284,7 @@ def fitResponseSlices(histos, prefixes, name, edges, mean0=0.97, rms0=0.05):
         for kind in out:
             out[kind].SetDirectory(0)
             histos[f'{prefix}/FromFit{kind}_{base}'] = out[kind]
-        for i, (low, high) in enumerate(zip(edges[:-1], edges[1:]), 1):
-            hproj = projectSlice(h, low, high, f'{prefix}_{base}_fit{i}'.replace('/', '_'), True)
-            gaus = utils.findBestGaussianCoreFit(hproj, meanForRange=mean0, rmsForRange=rms0, quiet=True)
-            if gaus is None:
-                continue
-            m, sig = gaus.GetParameter(1), abs(gaus.GetParameter(2))
-            em, esig = gaus.GetParError(1), gaus.GetParError(2)
-            if m <= 0:
-                continue
+        def fill(i, m, em, sig, esig):
             res = sig / m
             out['Mean'].SetBinContent(i, m)
             out['Mean'].SetBinError(i, em)
@@ -237,13 +293,116 @@ def fitResponseSlices(histos, prefixes, name, edges, mean0=0.97, rms0=0.05):
             out['Resolution'].SetBinContent(i, res)
             out['Resolution'].SetBinError(i, res * np.hypot(esig / sig if sig else 0., em / m))
 
+        projs, nfit = [], 0
+        for i, (low, high) in enumerate(zip(edges[:-1], edges[1:]), 1):
+            hproj = projectSlice(h, low, high, f'{prefix}_{base}_fit{i}'.replace('/', '_'), True)
+            projs.append(hproj)
+            gaus = utils.findBestGaussianCoreFit(hproj, meanForRange=mean0, rmsForRange=rms0, quiet=True)
+            if gaus is None:
+                continue
+            m = gaus.GetParameter(1)
+            if m <= 0:
+                continue
+            fill(i, m, gaus.GetParError(1), abs(gaus.GetParameter(2)), gaus.GetParError(2))
+            nfit += 1
+        key = f'{prefix}/FromFitMean_{base}'
+        FALLBACK.discard(key)
+        if nfit == 0:
+            for i, hproj in enumerate(projs, 1):
+                if hproj.GetEntries() >= MIN_MEAN_ENTRIES and hproj.GetMean() > 0:
+                    fill(i, hproj.GetMean(), hproj.GetMeanError(), hproj.GetRMS(), hproj.GetRMSError())
+                    FALLBACK.add(key)
+
+PT_XLIM = None    # user override (low, high)
+PT_MAX = None     # auto-trimmed pT upper edge
+MULT_XLIM = None  # user override of the multiplicity range
+MULT_MAX = {}     # auto-trimmed multiplicity upper edge: 'truth' (truth/sim objects) and 'reco' (clusters)
+RESPONSE_XLIM = None
+
+def lastFilledEdge(h):
+    """Upper edge of the last non-empty bin of a 1D histogram."""
+    for i in range(h.GetNbinsX(), 0, -1):
+        if h.GetBinContent(i) != 0:
+            return h.GetXaxis().GetBinUpEdge(i)
+    return None
+
+def firstFilledEdge(h):
+    """Lower edge of the first non-empty bin of a 1D histogram."""
+    for i in range(1, h.GetNbinsX() + 1):
+        if h.GetBinContent(i) != 0:
+            return h.GetXaxis().GetBinLowEdge(i)
+    return None
+
+AXIS_HISTS = {'pt': ('TruthPt', 'SimClustersPt'), 'truth': ('TruthMult', 'SimClustersMult'), 'reco': ('RecoMult', 'RecoClustersMult')}
+
+def axisHists(af, dqm_dir):
+    """Histograms of the file used to trim the pT and multiplicity axes."""
+    return {n: h for names in AXIS_HISTS.values() for n in names for h in [af.Get(f'{dqm_dir}/{n}')] if h}
+
+def setAxisMax(histos):
+    """Sets the pT (rounded up to 10 GeV) and multiplicity (to 10) upper limits to the last filled bin over the files."""
+    global PT_MAX
+    def top(names):
+        edges = [lastFilledEdge(h) for c in histos for k, h in c.items() if k in names]
+        return [e for e in edges if e]
+    e = top(AXIS_HISTS['pt'])
+    PT_MAX = float(np.ceil(max(e) / 10.) * 10.) if e else None
+    for cls in ('truth', 'reco'):
+        e = top(AXIS_HISTS[cls])
+        MULT_MAX[cls] = float(np.ceil(max(e) / 10.) * 10.) if e else None
+    utils.debug(f'pT range: {PT_XLIM if PT_XLIM else (0., PT_MAX)}; multiplicity: {MULT_XLIM if MULT_XLIM else MULT_MAX}')
+
+def ptHigh():
+    return PT_XLIM[1] if PT_XLIM else PT_MAX
+
+def multHigh(cls):
+    return MULT_XLIM[1] if MULT_XLIM else MULT_MAX.get(cls)
+
+def isPt(name):
+    return os.path.basename(name).endswith('Pt')
+
+def multClass(name):
+    """'reco' for cluster multiplicities (Fake, Merge, Reco*), 'truth' for truth/sim ones, None if not a multiplicity."""
+    base = os.path.basename(name)
+    if not base.endswith('Mult'):
+        return None
+    return 'reco' if base.startswith(('Fake', 'Merge', 'Reco')) else 'truth'
+
+def xLimits(name, bin_edges):
+    """x-range of a plot: trimmed for pT and multiplicity variables, full otherwise."""
+    if isPt(name):
+        if PT_XLIM:
+            return tuple(PT_XLIM)
+        if PT_MAX:
+            return (bin_edges[0], min(bin_edges[-1], PT_MAX))
+    cls = multClass(name)
+    if cls:
+        if MULT_XLIM:
+            return tuple(MULT_XLIM)
+        if MULT_MAX.get(cls):
+            return (bin_edges[0], min(bin_edges[-1], MULT_MAX[cls]))
+    return (bin_edges[0], bin_edges[-1])
+
+def trimEdges(edges, hi):
+    """Drops the edges above hi and ends the list at hi."""
+    return tuple(edges) if hi is None else tuple(e for e in edges if e < hi) + (hi,)
+
+def responseSlices(table):
+    """Response slice table with the pT and multiplicity slices following the trimmed ranges."""
+    return {k: (trimEdges(v, ptHigh()) if k == 'Pt' else trimEdges(v, multHigh('truth')) if k == 'Mult' else v)
+            for k, v in table.items()}
+
+def legacyResponse():
+    return {k: (x, trimEdges(e, ptHigh()) if k == 'Pt' else trimEdges(e, multHigh('truth')) if k == 'Mult' else e)
+            for k, (x, e) in LEGACY_RESPONSE.items()}
+
 def plotProject(h, sample_label, era, props, rebin_edges, outname):
     """
     Project and plot slices of a 2D histogram.
     """
     colors_iter = iter(colorblind_palette)
 
-    valuesList, errorsList = [], []
+    valuesList, errorsList, los, his = [], [], [], []
     fit_params = {} if props.fit else None
     plotter = Plotter(sample_label, grid_color=None, era=era)
     
@@ -253,6 +412,9 @@ def plotProject(h, sample_label, era, props, rebin_edges, outname):
         nbins, bin_edges, bin_centers, bin_widths = define_bins(hproj)
         values, errors = histo_values_errors(hproj)
         errors /= 2
+        if firstFilledEdge(hproj) is not None:
+            los.append(firstFilledEdge(hproj))
+            his.append(lastFilledEdge(hproj))
         valuesList.append(values)
         errorsList.append(errors)
         
@@ -281,6 +443,12 @@ def plotProject(h, sample_label, era, props, rebin_edges, outname):
                                           gausTF1.GetParError(1), gausTF1.GetParError(2))
             
     plotter.limits_with_margin(valuesList, errorsList, logY=props.logy)
+    if props.trim_x:
+        xlo, xhi = (min(los), max(his)) if los else (None, None)
+        if RESPONSE_XLIM:
+            plotter.limits(x=tuple(RESPONSE_XLIM))
+        elif xlo is not None:
+            plotter.limits(x=(np.floor(xlo * 10) / 10., np.ceil(xhi * 10) / 10.))
     
     plotter.labels(x=props.xtitle, y=props.ytitle, legend_title='')    
     plotter.ax.grid(color='grey', axis='x')    
@@ -288,7 +456,7 @@ def plotProject(h, sample_label, era, props, rebin_edges, outname):
     plotter.save(outname)
     return fit_params
 
-def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era, props, outdir, legend_title=''):
+def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era, props, outdir, legend_title='', comparison=False):
     """
     Plots 1D distributions, overlaying plots with identical names in different 'subdirs'.
     """
@@ -296,6 +464,8 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
     
     
     plotter = Plotter(sample_label, grid_color=None, era=era)
+    kind = fitKind(name)
+    nofit = [f"{sub}/{name}" in FALLBACK for sub in subdirs] if kind else []
     for sub in subdirs:
         root_hist = cached_histos[f"{sub}/{name}"]
         if props.rebin is not None:
@@ -314,26 +484,36 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
         if 'Fake' in name: values = np.array([1-i if i != 0 else np.nan for i in values])
         if 'FromFit' in name: values = np.where(values == 0, np.nan, values)
         errors /= 2
+        if kind and not isFallback(sub, name): # mean-fallback curves do not set the shared range
+            recordRange(kind, values, errors, goodBins(cached_histos, sub, name))
     
         line = plotter.ax.stairs(values, bin_edges, linewidth=2,
                                  baseline=None, color=next(colors_iter))
 
         sublabel = thresholdLabel(sub)
+        if kind and f"{sub}/{name}" in FALLBACK and (comparison or not all(nofit)):
+            sublabel += ', mean (no fit)'
+        
         if any(x in name for x in ('Eff', 'Fake', 'Split', 'Merge')):
             eff_filt, (err_filt_lo, err_filt_hi), up_error, transform = rate_errorbar_declutter(plotter, values, errors, 0)
             plotter.ax.errorbar(bin_centers, values, xerr=None, yerr=[err_filt_lo,err_filt_hi],
                             color=line.get_edgecolor(),
                             fmt='s', label=sublabel, **errorbar_kwargs)
-            plotter.limits(y=(0,1.1), x=(bin_edges[0], bin_edges[-1]))
+            plotter.limits(y=(0,1.1), x=xLimits(name, bin_edges))
         else:
             plotter.ax.errorbar(bin_centers, values, xerr=None, yerr=errors,
                             color=line.get_edgecolor(),
                             fmt='s', label=sublabel, **errorbar_kwargs)
-            plotter.limits(x=(bin_edges[0], bin_edges[-1]))
+            plotter.limits(x=xLimits(name, bin_edges))
     if fitYlim(name):
         plotter.limits(y=fitYlim(name))
 
-    plotter.labels(x=props.xtitle, y=props.ytitle, legend_title=legend_title)
+    ytitle = props.ytitle
+    if nofit and all(nofit) and not comparison:
+        plotter.ax.text(0.97, 0.03, 'mean (no fit)', transform=plotter.ax.transAxes, ha='right', va='bottom',
+                        fontsize=plotter.fontsize)
+        ytitle = ytitle.replace(', fit', '')
+    plotter.labels(x=props.xtitle, y=ytitle, legend_title=legend_title)
     plotter.ax.grid(color='grey')
     plt.tight_layout()
     plotter.save( os.path.join(outdir, name) )
@@ -382,7 +562,7 @@ def plotOverlayRatio(subdirs, cached_histos, num, den, match_by_score, sample_la
                             fmt='s', label=sublabel, **errorbar_kwargs)
 
     # plotter.limits_with_margin(valuesList, errorsList, logY=props['logy'])
-    plotter.limits(x=(bin_edges[0], bin_edges[-1]))
+    plotter.limits(x=xLimits(vars1d.ratio, bin_edges))
     if "Resolution" in props.name:
         plotter.limits(y=(0, 0.7))
     plotter.labels(x=props.xtitle, y=props.ytitle, legend_title=legend_title)    
@@ -575,7 +755,8 @@ def comparisonNames(titles, truth_graph):
     Quantities overlaid in comparison mode: ({name: InputArgs}, [(sigma, mean, InputArgs)]).
     """
     ebins = (0., 5., 10., 20., 40., 60., 100.)
-    axes = {'En': ('Energy [GeV]', 4, ebins), 'Pt': (r'$p_{T}$ [GeV]', 4, ebins), 'Eta': (r'$\eta$', None, None),
+    ptbins = trimEdges((0., 5., 10., 20., 40., 60., 100., 150., 200.), ptHigh())
+    axes = {'En': ('Energy [GeV]', 5 if truth_graph else 4, ebins), 'Pt': (r'$p_{T}$ [GeV]', 4, ptbins), 'Eta': (r'$\eta$', None, None),
             'Phi': (r'$\phi$', None, None), 'Mult': ('Multiplicity', 4, 4)}
     names, resolutions = {}, []
     if truth_graph:
@@ -614,6 +795,7 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
         thresholds = subdirs if thresholds is None else [t for t in thresholds if t in subdirs]
         caches.append(cached)
 
+    setAxisMax([axisHists(af, dqm_dir) for af in afiles])
     names, resolutions = comparisonNames(titles, truth_graph)
     axes_titles = {'En': 'Energy [GeV]', 'Pt': r'$p_{T}$ [GeV]', 'Eta': r'$\eta$', 'Phi': r'$\phi$', 'Mult': 'Multiplicity'}
     for thr in thresholds:
@@ -627,24 +809,24 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
             if f'{labels[0]}/{name}' not in merged:
                 utils.debug(f'Histogram {name} not found, skipping.')
                 continue
-            plotOverlay(labels, merged, name, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
+            plotOverlay(labels, merged, name, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text, comparison=True)
         if truth_graph:
             for resp in ('Best', 'Sum'):
-                for var, edges in RESPONSE_SLICES.items():
+                for var, edges in responseSlices(RESPONSE_SLICES).items():
                     rname = f'Response{resp}E_{var}'
                     if f'{labels[0]}/{rname}' not in merged:
                         continue
                     fitResponseSlices(merged, labels, rname, edges)
                     for fname, props in fitProps(titles, resp, var, 'Truth ' + axes_titles[var]).items():
-                        plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
+                        plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text, comparison=True)
         else:
-            for var, (xtitle, edges) in LEGACY_RESPONSE.items():
+            for var, (xtitle, edges) in legacyResponse().items():
                 rname = f'ResponseE_{var}'
                 if f'{labels[0]}/{rname}' not in merged:
                     continue
                 fitResponseSlices(merged, labels, rname, edges)
                 for fname, props in fitProps(titles, '', var, xtitle).items():
-                    plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
+                    plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text, comparison=True)
         for num, den, props in resolutions:
             if f'{labels[0]}/{num}' in merged:
                 plotOverlayRatio(labels, merged, num, den, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
@@ -667,9 +849,10 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
             cached_histos[key.GetName()] = key.ReadObj()
     for subdir in subdirs:
         utils.createDir(f'{args.odir}/{subdir}')
+    setAxisMax([cached_histos])
 
     energy_bins = (0., 5., 10., 20., 40., 60., 100.)
-    axes = {'En': ('Energy [GeV]', 4), 'Pt': (r'$p_{T}$ [GeV]', 4), 'Eta': (r'$\eta$', None),
+    axes = {'En': ('Energy [GeV]', 5), 'Pt': (r'$p_{T}$ [GeV]', 4), 'Eta': (r'$\eta$', None),
             'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', 4)}
     rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split'}
     names = {}
@@ -687,14 +870,14 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
 
     # Gaussian core fit of the response in x-slices (mean and sigma/mean)
     for resp in ('Best', 'Sum'):
-        for var, edges in RESPONSE_SLICES.items():
+        for var, edges in responseSlices(RESPONSE_SLICES).items():
             rname = f'Response{resp}E_{var}'
             if f'{subdirs[0]}/{rname}' not in cached_histos:
                 continue
             fitResponseSlices(cached_histos, subdirs, rname, edges)
             for fname, props in fitProps(titles, resp, var, 'Truth ' + axes[var][0]).items():
                 plotOverlay(subdirs, cached_histos, fname, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
-            pprops = InputArgs(fit=True, exclusive=True, fit_mean=0.97, fit_rms=0.05, xtitle=titles['response'],
+            pprops = InputArgs(fit=True, exclusive=True, fit_mean=0.97, fit_rms=0.05, trim_x=True, xtitle=titles['response'],
                                ytitle='# truth objects', var=axes[var][0].split(' [')[0], unit='[GeV]' if var in ('En', 'Pt') else '')
             for subdir in subdirs:
                 plotProject(cached_histos[f'{subdir}/{rname}'], args.sample_label, args.era, pprops, rebin_edges=edges,
@@ -755,20 +938,42 @@ if __name__ == '__main__':
                         action=DependencyAction, help='Compare the same collection in different DQM files.',)
     
     parser.add_argument('--response_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help=f'Shared y-range of the response-mean plots (default: {RESPONSE_YLIM}).')
-
+                        help='Override of the shared y-range of the response-mean plots (default: automatic, from --ranges).')
     parser.add_argument('--resolution_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help=f'Shared y-range of the fitted resolution plots (default: {RESOLUTION_YLIM}).')
+                        help='Override of the shared y-range of the fitted resolution plots.')
     parser.add_argument('--width_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                        help=f'Shared y-range of the fitted width plots (default: {WIDTH_YLIM}).')
+                        help='Override of the shared y-range of the fitted width plots.')
+    parser.add_argument('--ranges', default=None, metavar='JSON',
+                        help='JSON file with the shared y-ranges of the fitted plots, written by --collect_ranges runs.')
+    parser.add_argument('--collect_ranges', default=None, metavar='JSON',
+                        help='Collect mode: write no plots; merge the y-ranges of the fitted points of this run into JSON.')
+    parser.add_argument('--pt_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                        help='x-range of the pT plots (default: up to the last filled bin).')
+    parser.add_argument('--mult_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                        help='x-range of the multiplicity plots (default: up to the last filled bin).')
+    parser.add_argument('--response_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                        help='x-range of the projected response plots (default: the filled range).')
 
     args = parser.parse_args()
     if args.response_ylim:
         RESPONSE_YLIM = tuple(args.response_ylim)
+    if args.pt_xlim:
+        PT_XLIM = tuple(args.pt_xlim)
+    if args.mult_xlim:
+        MULT_XLIM = tuple(args.mult_xlim)
+    if args.response_xlim:
+        RESPONSE_XLIM = tuple(args.response_xlim)
     if args.resolution_ylim:
         RESOLUTION_YLIM = tuple(args.resolution_ylim)
     if args.width_ylim:
         WIDTH_YLIM = tuple(args.width_ylim)
+    if args.ranges:
+        import json
+        SHARED_RANGES = {k: tuple(v) for k, v in json.load(open(args.ranges)).items()}
+    if args.collect_ranges:
+        import atexit
+        NO_SAVE = True
+        atexit.register(lambda: writeRanges(args.collect_ranges))
     if args.compare_files and not args.compare_files_labels:
         parser.error('`--compare_files` requires `--compare_files_labels`')
 
@@ -837,6 +1042,7 @@ if __name__ == '__main__':
             name = key.GetName()
             cached_histos[name] = key.ReadObj()
     utils.debug(' ...done.')
+    setAxisMax([cached_histos])
 
     # create and setup folders
     for subdir in subdirs:
@@ -1017,13 +1223,13 @@ if __name__ == '__main__':
     varsOverlay = {
         "Eff_vs_En"                     : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='SimCluster Energy [GeV]'),
         "Eff_vs_EnFrac"                 : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='Energy Fraction'),
-        "Eff_vs_EnSimTrack"             : InputArgs(ytitle=titles['eff'], rebin=6, xtitle='SimTrack Energy'),
+        "Eff_vs_EnSimTrack"             : InputArgs(ytitle=titles['eff'], rebin=5, xtitle='SimTrack Energy'),
         "Eff_vs_Pt"                     : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='$p_{T} [GeV]$'),
         "Eff_vs_Eta"                    : InputArgs(ytitle=titles['eff'], xtitle=r'$\eta$'),
         "Eff_vs_Phi"                    : InputArgs(ytitle=titles['eff'], xtitle=r'$\phi$'),
         "Eff_vs_Mult"                   : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='Multiplicity'),
         "Split_vs_En"                   : InputArgs(ytitle=titles['split'], rebin=4, xtitle='SimCluster Energy [GeV]'),
-        "Split_vs_EnFrac"               : InputArgs(ytitle=titles['split'], rebin=6, xtitle='Energy Fraction'),
+        "Split_vs_EnFrac"               : InputArgs(ytitle=titles['split'], rebin=5, xtitle='Energy Fraction'),
         "Split_vs_EnSimTrack"           : InputArgs(ytitle=titles['split'], rebin=4, xtitle='SimTrack Energy [GeV]'),
         "Split_vs_Pt"                   : InputArgs(ytitle=titles['split'], rebin=4, xtitle='$p_{T} [GeV]$'),
         "Split_vs_Eta"                  : InputArgs(ytitle=titles['split'], xtitle=r'$\eta$'),
@@ -1047,38 +1253,38 @@ if __name__ == '__main__':
     vars2DProjection = {
         **{f'{subdir}/ResponseE_En':
            InputArgs(
-               fit=True, xtitle=titles['response'], ytitle='# Clusters', var=r'E', unit='[GeV]',
+               fit=True, trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'E', unit='[GeV]',
                rebin=(0., 20., 40., 60, 80., 100.)
            ) for subdir in subdirs},
         **{f'{subdir}/ResponseE_EnFrac':
            InputArgs(
-               xtitle=titles['response'], ytitle='# Clusters', var=r'Energy Fraction',
+               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'Energy Fraction',
                rebin=(0., 0.1, 0.5, 0.9, 1.)
            ) for subdir in subdirs},
         **{f'{subdir}/ResponseE_EnSimTrack':
            InputArgs(
-               xtitle=titles['response'], ytitle='# Clusters', var=r'$E_{SimTrack}$', unit='[GeV]',
+               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'$E_{SimTrack}$', unit='[GeV]',
                rebin=(0., 20., 40., 60, 80., 100.)
            ) for subdir in subdirs},
         **{f'{subdir}/ResponseE_Pt':
            InputArgs(
-               xtitle=titles['response'], ytitle='# Clusters', var=r'$p_{T}$', unit='[GeV]',
-               rebin=(0., 20., 40., 60, 80., 100.)
+               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'$p_{T}$', unit='[GeV]',
+               rebin=trimEdges((0., 20., 40., 60, 80., 100.), ptHigh())
            ) for subdir in subdirs},
         **{f'{subdir}/ResponseE_Eta':
            InputArgs(
-               xtitle=titles['response'], ytitle='# Clusters', var=r'$\eta$',
+               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'$\eta$',
                rebin=(-1.5, -0.75, 0., 0.75, 1.5)
            ) for subdir in subdirs},
         **{f'{subdir}/ResponseE_Phi':
            InputArgs(
-               xtitle=titles['response'], ytitle='# Clusters', var=r'$\phi$',
+               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var=r'$\phi$',
                rebin=(-3.15, -1.5, 0., 1.5, 3.15)
            ) for subdir in subdirs},
         **{f'{subdir}/ResponseE_Mult':
            InputArgs(
-               xtitle=titles['response'], ytitle='# Clusters', var='Multiplicity',
-               rebin=(0, 50, 100, 150, 200)
+               trim_x=True, xtitle=titles['response'], ytitle='# Clusters', var='Multiplicity',
+               rebin=trimEdges((0, 50, 100, 150, 200), multHigh('truth'))
            ) for subdir in subdirs},
         'SimClustersEnFrac_Mult':
         InputArgs(
@@ -1095,7 +1301,7 @@ if __name__ == '__main__':
         fitpars[name] = fp
 
     # Gaussian core fit of the response in x-slices (mean, sigma, sigma/mean)
-    for var, (xtitle, edges) in LEGACY_RESPONSE.items():
+    for var, (xtitle, edges) in legacyResponse().items():
         rname = f'ResponseE_{var}'
         if f'{subdirs[0]}/{rname}' not in cached_histos:
             continue
