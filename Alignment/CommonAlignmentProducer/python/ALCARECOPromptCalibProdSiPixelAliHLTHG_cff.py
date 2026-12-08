@@ -9,6 +9,12 @@ ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG = hltHighLevel.clone(
     TriggerResultsTag = "TriggerResults::RECO"
 )
 
+# Phase-2: select directly on the status of the ALCARECO path
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toReplaceWith(ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG,
+                            cms.EDFilter("PathStatusFilter",
+                                         logicalExpression = cms.string("pathALCARECOTkAlHLTTracks")))
+
 from Alignment.CommonAlignmentProducer.ALCARECOPromptCalibProdSiPixelAliHLT_cff import *
 from Alignment.CommonAlignmentProducer.LSNumberFilter_cfi import *
 
@@ -50,6 +56,9 @@ SiPixelAliMilleAlignmentProducerHLTHG = SiPixelAliMilleAlignmentProducerHLT.clon
         monitorFile = 'millePedeMonitorHLTHG.root'
     )
 )
+
+from Alignment.CommonAlignmentProducer.SiPixelAliHLTHGAlignParams_cff import setPhase2AlignParamsHLTHG
+setPhase2AlignParamsHLTHG(SiPixelAliMilleAlignmentProducerHLTHG)
 
 # Ingredient: SiPixelAliTrackerTrackHitFilter
 SiPixelAliTrackerTrackHitFilterHLTHG = SiPixelAliTrackerTrackHitFilterHLT.clone(

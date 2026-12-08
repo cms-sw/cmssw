@@ -1,0 +1,82 @@
+#!/bin/bash -e
+
+# Configuration-level test of the HLT-based pixel alignment PCL in Phase-2:
+# build the ALCA and ALCAHARVEST configurations (no input needed) and check the
+# Phase-2 specific choices. The Run-3 ALCA configuration is checked as well, to
+# make sure it is not affected.
+
+function die { echo "FAILURE: $1"; exit 1; }
+
+PH2_OPTS="--mc --conditions auto:phase2_realistic_T35 --era Phase2C26I13M9 --geometry ExtendedRun4D128 -n 10"
+
+echo "=== Phase-2 ALCA step"
+cmsDriver.py stepAlCaPh2 -s ALCA:TkAlHLTTracks+TkAlHLTTracksZMuMu+PromptCalibProdSiPixelAliHLTHGC \
+    ${PH2_OPTS} --datatier ALCARECO --eventcontent ALCARECO --filein file:step2.root \
+    --customise Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.doNotFilterLS \
+    --python_filename alcaPh2_cfg.py --no_exec || die "cmsDriver Phase-2 ALCA"
+
+python3 - <<'EOF' || die "Phase-2 ALCA checks"
+exec(open('alcaPh2_cfg.py').read())
+def check(cond, what):
+    if not cond: raise SystemExit('check failed: ' + what)
+p = process
+# HLT inputs
+check(p.ALCARECOTkAlHLTTracks.src.value() == 'hltGeneralTracks', 'TkAlHLTTracks input')
+check(p.ALCARECOTkAlHLTTracksZMuMu.src.value() == 'hltGeneralTracks', 'TkAlHLTTracksZMuMu input')
+check(p.ALCARECOTkAlHLTTracksZMuMuGoodMuons.src.value() == 'hltPhase2L3Muons', 'muon input')
+# no DCS filter in the Phase-2 sequences
+check('ALCARECOTkAlHLTTracksDCSFilter' not in p.seqALCARECOTkAlHLTTracks.dumpPython(), 'DCS filter in TkAlHLTTracks')
+check('ALCARECOTkAlHLTTracksZMuMuDCSFilter' not in p.seqALCARECOTkAlHLTTracksZMuMu.dumpPython(), 'DCS filter in TkAlHLTTracksZMuMu')
+# event selection on the ALCARECO paths of the same process
+for f in ('ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG', 'ALCARECOTkAlZMuMuFilterForSiPixelAliHLT'):
+    check(getattr(p, f).type_() == 'PathStatusFilter', f + ' type')
+# refit ESProducers from the 75e33 menu, under the Run-3 labels
+ttrhb = p.hltESPTTRHBWithTrackAngle
+check(ttrhb.ComponentName.value() == 'hltESPTTRHBWithTrackAngle', 'TTRH builder name')
+check(ttrhb.Phase2StripCPE.value() == 'Phase2StripCPEHLT', 'TTRH builder OT CPE')
+check(ttrhb.StripCPE.value() == 'Fake' and ttrhb.Matcher.value() == 'Fake', 'TTRH builder strip CPE / matcher')
+check(p.hltESPStripCPEfromTrackAngle.type_() == 'Phase2StripCPEESProducer', 'OT CPE producer')
+check(p.hltESPStripCPEfromTrackAngle.ComponentType.value() + p.hltESPStripCPEfromTrackAngle.appendToDataLabel.value() == 'Phase2StripCPEHLT', 'OT CPE label')
+check(p.hltESPPixelCPEGeneric.isPhase2.value(), 'pixel CPE isPhase2')
+# Phase-2 HG alignables, the same for both Mille producers
+for m in ('SiPixelAliMilleAlignmentProducerHLTHG', 'SiPixelAliMilleAlignmentProducerHLTHGDimuon'):
+    check(list(getattr(p, m).ParameterBuilder.Selector.alignParams) == ['TrackerP2PXBLadder,111111', 'TrackerP2PXECPanel,111111'], m + ' alignParams')
+print('Phase-2 ALCA checks passed')
+EOF
+
+echo "=== Phase-2 ALCAHARVEST step"
+cmsDriver.py stepHarvestPh2 -s ALCAHARVEST:SiPixelAliHLTHGCombined \
+    ${PH2_OPTS} --scenario pp --filein file:PromptCalibProdSiPixelAliHLTHGC.root \
+    --customise Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.lowerHitsPerStructureHLT \
+    --python_filename harvestPh2_cfg.py --no_exec || die "cmsDriver Phase-2 ALCAHARVEST"
+
+python3 - <<'EOF' || die "Phase-2 ALCAHARVEST checks"
+exec(open('harvestPh2_cfg.py').read())
+def check(cond, what):
+    if not cond: raise SystemExit('check failed: ' + what)
+pede = process.SiPixelAliPedeAlignmentProducerHLTHGCombined
+check(list(pede.ParameterBuilder.Selector.alignParams) == ['TrackerP2PXBLadder,111111', 'TrackerP2PXECPanel,111111'], 'pede alignParams')
+check('entries 10' in list(pede.algoConfig.pedeSteerer.options), 'lowerHitsPerStructureHLT')
+print('Phase-2 ALCAHARVEST checks passed')
+EOF
+
+echo "=== Run-3 ALCA step (unchanged)"
+cmsDriver.py stepAlCaRun3 -s ALCA:PromptCalibProdSiPixelAliHLTHGC \
+    --data --conditions auto:run3_data_express --era Run3_2024 --scenario pp -n 10 \
+    --datatier ALCARECO --eventcontent ALCARECO --filein file:TkAlHLTTracks.root \
+    --python_filename alcaRun3_cfg.py --no_exec || die "cmsDriver Run-3 ALCA"
+
+python3 - <<'EOF' || die "Run-3 ALCA checks"
+exec(open('alcaRun3_cfg.py').read())
+def check(cond, what):
+    if not cond: raise SystemExit('check failed: ' + what)
+p = process
+for f in ('ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG', 'ALCARECOTkAlZMuMuFilterForSiPixelAliHLT'):
+    check(getattr(p, f).type_() == 'HLTHighLevel', f + ' type')
+check(p.hltESPTTRHBWithTrackAngle.StripCPE.value() != 'Fake', 'Run-3 TTRH builder')
+check(p.hltESPStripCPEfromTrackAngle.type_() == 'StripCPEESProducer', 'Run-3 strip CPE')
+check(list(p.SiPixelAliMilleAlignmentProducerHLTHG.ParameterBuilder.Selector.alignParams) == ['TrackerP1PXBLadder,111111', 'TrackerP1PXECPanel,111111'], 'Run-3 alignParams')
+print('Run-3 ALCA checks passed')
+EOF
+
+echo "All checks passed"
