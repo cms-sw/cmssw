@@ -32,3 +32,19 @@ def lowerHitsPerStructure(process):
             'skipemptycons'
         )
     return process
+
+##
+## Same as above, for the HLT-based HG PCL alignment
+## (used in the Phase-2 HLT PCL relval)
+##
+
+def lowerHitsPerStructureHLT(process):
+    if hasattr(process,'SiPixelAliPedeAlignmentProducerHLTHGCombined'):
+        process.SiPixelAliPedeAlignmentProducerHLTHGCombined.algoConfig.pedeSteerer.options = cms.vstring(
+            'entries 10',
+            'chisqcut  30.0  4.5',
+            'threads 1 1',
+            'closeandreopen',
+            'skipemptycons'
+        )
+    return process
