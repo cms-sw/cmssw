@@ -31,6 +31,7 @@ check(p.ALCARECOTkAlHLTPixelZMuMuVertexTracks.src.value() == 'hltPhase2PixelTrac
 check(p.ALCARECOTkAlHLTPixelZMuMuVertexTracks.vertices.value() == 'hltPhase2PixelVertices', 'ZMuMu vertices input')
 check(p.ALCARECOTkAlHLTTracksZMuMuTkAlDQM.ReferenceTrackProducer.value() == 'hltGeneralTracks', 'ZMuMu DQM reference tracks')
 check(p.ALCARECOTkAlHLTTracksZMuMuVtxDQM.vertices.value() == 'hltPhase2PixelVertices', 'ZMuMu DQM vertices')
+check(p.ALCARECOTkAlHLTTracksZMuMuMassBiasDQM.vertices.value() == 'hltPhase2PixelVertices', 'ZMuMu mass-bias DQM vertices')
 # no pixel template-quality cut with the Generic CPE of the HLT
 for f in ('SiPixelAliTrackerTrackHitFilterHLTHG', 'SiPixelAliTrackerTrackHitFilterHLTHGDimuon'):
     check(not getattr(p, f).usePixelQualityFlag.value(), f + ' usePixelQualityFlag')
