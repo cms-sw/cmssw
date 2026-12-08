@@ -75,6 +75,8 @@ private:
   const double recoEnergyCut_;
   const bool doMatchByScore_;
   const bool requireZeroEligibility_;
+  const double responseMax_;
+  const unsigned responseBins_;
   const std::string outFolder_;
 
   const std::unordered_map<std::string, Range1D> varsTruth_ = {
@@ -143,8 +145,9 @@ private:
 
   UMap h_truth_, h2d_truth_, h_reco_, h2d_reco_, h2d_recoHits_;
   std::vector<UMap> h_truthMatched_, h_truthMulti_, h_truthSplitBrem_, h_truthSplitAlgo_;
-  std::vector<UMap> h2d_truthMatched_, h2d_respBest_, h2d_respSum_;
-  std::vector<UMap> h_recoMatched_, h_recoMulti_, h2d_recoMatched_;
+  std::vector<UMap> h2d_truthMatched_, h2d_truthMulti_, h2d_truthSplitBrem_, h2d_truthSplitAlgo_, h2d_respBest_,
+      h2d_respSum_;
+  std::vector<UMap> h_recoMatched_, h_recoMulti_, h2d_recoMatched_, h2d_recoMulti_;
   std::vector<MonitorElement*> h_nTruthMatchedToOneReco_, h_nRecoMatchedToOneTruth_, h_splitClass_;
 };
 
@@ -166,12 +169,18 @@ PFClusterTruthGraphTester::PFClusterTruthGraphTester(const edm::ParameterSet& iC
       recoEnergyCut_(iConfig.getParameter<double>("recoEnergyCut")),
       doMatchByScore_(iConfig.getParameter<bool>("doMatchByScore")),
       requireZeroEligibility_(iConfig.getParameter<bool>("requireZeroEligibility")),
+      responseMax_(iConfig.getParameter<double>("responseMax")),
+      responseBins_(iConfig.getParameter<unsigned>("responseBins")),
       outFolder_(iConfig.getParameter<std::string>("outFolder")) {
   for (auto* v : {&h_truthMatched_,
                   &h_truthMulti_,
                   &h_truthSplitBrem_,
                   &h_truthSplitAlgo_,
                   &h2d_truthMatched_,
+                  &h2d_truthMulti_,
+                  &h2d_truthSplitBrem_,
+                  &h2d_truthSplitAlgo_,
+                  &h2d_recoMulti_,
                   &h2d_respBest_,
                   &h2d_respSum_,
                   &h_recoMatched_,
@@ -329,15 +338,23 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
         book1DSet(ibook, "TruthSplitAlgo", "Truth objects with an algorithmic split cluster", varsTruth_);
     h2d_truthMatched_[ithr] =
         book2DSet(ibook, "TruthMatchedReco", "Truth objects matched to RecoClusters", vars2dTruth_);
+    h2d_truthMulti_[ithr] =
+        book2DSet(ibook, "TruthMultiMatchedReco", "Truth objects multi-matched to RecoClusters", vars2dTruth_);
+    h2d_truthSplitBrem_[ithr] =
+        book2DSet(ibook, "TruthSplitBrem", "Truth objects with a brem/conversion split cluster", vars2dTruth_);
+    h2d_truthSplitAlgo_[ithr] =
+        book2DSet(ibook, "TruthSplitAlgo", "Truth objects with an algorithmic split cluster", vars2dTruth_);
     h_recoMatched_[ithr] = book1DSet(ibook, "RecoMatchedTruth", "RecoClusters matched to truth", varsReco_);
     h_recoMulti_[ithr] = book1DSet(ibook, "RecoMultiMatchedTruth", "RecoClusters multi-matched to truth", varsReco_);
     h2d_recoMatched_[ithr] = book2DSet(ibook, "RecoMatchedTruth", "RecoClusters matched to truth", vars2dReco_);
+    h2d_recoMulti_[ithr] =
+        book2DSet(ibook, "RecoMultiMatchedTruth", "RecoClusters multi-matched to truth", vars2dReco_);
     for (auto const& [var, r] : varsTruth_) {
       auto const& [n, lo, hi] = r;
-      h2d_respBest_[ithr][var] =
-          ibook.book2D("ResponseBestE_" + var, "Response (best cluster) Energy;" + var, n, lo, hi, 150, 0., 1.5);
-      h2d_respSum_[ithr][var] =
-          ibook.book2D("ResponseSumE_" + var, "Response (sum of clusters) Energy;" + var, n, lo, hi, 150, 0., 1.5);
+      h2d_respBest_[ithr][var] = ibook.book2D(
+          "ResponseBestE_" + var, "Response (best cluster) Energy;" + var, n, lo, hi, responseBins_, 0., responseMax_);
+      h2d_respSum_[ithr][var] = ibook.book2D(
+          "ResponseSumE_" + var, "Response (sum of clusters) Energy;" + var, n, lo, hi, responseBins_, 0., responseMax_);
     }
   }
 }
@@ -465,6 +482,7 @@ void PFClusterTruthGraphTester::analyze(const edm::Event& iEvent, const edm::Eve
 
         if (matched.size() > 1) {
           fill1D(h_truthMulti_[ithr], tv);
+          fill2D(h2d_truthMulti_[ithr], tv);
           // classify each extra cluster by its best particle among all candidates
           bool anyBrem = false, anyAlgo = false;
           for (size_t i = 1; i < matched.size(); ++i) {
@@ -473,10 +491,14 @@ void PFClusterTruthGraphTester::analyze(const edm::Event& iEvent, const edm::Eve
             (brem ? anyBrem : anyAlgo) = true;
             h_splitClass_[ithr]->Fill(brem ? 1 : 0);
           }
-          if (anyBrem)
+          if (anyBrem) {
             fill1D(h_truthSplitBrem_[ithr], tv);
-          if (anyAlgo)
+            fill2D(h2d_truthSplitBrem_[ithr], tv);
+          }
+          if (anyAlgo) {
             fill1D(h_truthSplitAlgo_[ithr], tv);
+            fill2D(h2d_truthSplitAlgo_[ithr], tv);
+          }
         }
       }
       h_nRecoMatchedToOneTruth_[ithr]->Fill(matched.size());
@@ -526,8 +548,10 @@ void PFClusterTruthGraphTester::analyze(const edm::Event& iEvent, const edm::Eve
       if (nTruthMatched > 0) {
         fill1D(h_recoMatched_[ithr], rv);
         fill2D(h2d_recoMatched_[ithr], rv);
-        if (nTruthMatched > 1)
+        if (nTruthMatched > 1) {
           fill1D(h_recoMulti_[ithr], rv);
+          fill2D(h2d_recoMulti_[ithr], rv);
+        }
       }
       h_nTruthMatchedToOneReco_[ithr]->Fill(nTruthMatched);
     }
@@ -560,6 +584,8 @@ void PFClusterTruthGraphTester::fillDescriptions(edm::ConfigurationDescriptions&
   desc.add<double>("ptCut", 0.1);
   desc.add<double>("etaCut", 1.479);
   desc.add<double>("recoEnergyCut", 1.0);
+  desc.add<double>("responseMax", 3.0);
+  desc.add<unsigned>("responseBins", 300);
   descriptions.addWithDefaultLabel(desc);
 }
 

@@ -53,6 +53,8 @@ hltPFClusterTesterECAL = cms.EDProducer("PFClusterTester",
     enFracCut = cms.double(0.),
     ptCut = cms.double(0.),
     etaCut = cms.double(3.0),
+    responseMax = cms.double(3.0),
+    responseBins = cms.uint32(300),
 )
 from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
 phase2_common.toModify(hltPFClusterTesterECAL, PFCand = cms.InputTag("hltParticleFlowTmp"), etaCut = cms.double(1.48))
@@ -142,6 +144,8 @@ hltPFClusterTruthGraphTesterECAL = cms.EDProducer("PFClusterTruthGraphTester",
     ptCut = cms.double(0.1),
     etaCut = cms.double(1.479),
     recoEnergyCut = cms.double(1.0),
+    responseMax = cms.double(3.0),
+    responseBins = cms.uint32(300),
 )
 
 # truth-to-reco match based on shared energy fraction

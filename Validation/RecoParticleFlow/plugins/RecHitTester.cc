@@ -70,8 +70,8 @@ void RecHitTester::bookHistograms(DQMStore::IBooker& ibook, edm::Run const&, edm
 
   for (auto& h2dVar : histo2dVarsReco) {
     auto [nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY] = h2dVar.second;
-    auto x_title = h2dVar.first.substr(0, h2dVar.first.find("_"));
-    auto y_title = h2dVar.first.substr(h2dVar.first.find("_") + 1);
+    auto x_title = h2dVar.first.substr(0, h2dVar.first.find('_'));
+    auto y_title = h2dVar.first.substr(h2dVar.first.find('_') + 1);
     h2d_ebsimHits_[h2dVar.first] = ibook.book2D(
         "EBSimHits" + h2dVar.first, "EBSimHits;" + x_title + ";" + y_title, nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY);
     h2d_eesimHits_[h2dVar.first] = ibook.book2D(
