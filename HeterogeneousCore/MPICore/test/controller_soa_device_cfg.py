@@ -40,7 +40,7 @@ process.producePortableObjects = cms.EDProducer("TestAlpakaProducer@alpaka",
 )
 
 # an empty std::vector, whose data may have a null address, sent as a trivially-copied product
-process.emptyVector = cms.EDProducer("IntVectorProducer", count = cms.int32(0))
+process.emptyVector = cms.EDProducer("edmtest::GlobalVectorProducer", values = cms.vdouble())
 
 process.sender = cms.EDProducer("MPISenderPortable@alpaka",
     upstream = cms.InputTag("mpiController"),
@@ -63,7 +63,7 @@ process.sender = cms.EDProducer("MPISenderPortable@alpaka",
             name = cms.InputTag("producePortableObjects", ""),
         ),
         cms.PSet(
-            type = cms.string("std::vector<int>"),
+            type = cms.string("std::vector<double>"),
             name = cms.InputTag("emptyVector"),
         ),
     )
