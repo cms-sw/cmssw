@@ -27,13 +27,6 @@ ALCARECOTkAlHLTTracks = Alignment.CommonAlignmentProducer.AlignmentTrackSelector
 ALCARECOTkAlHLTTracks.src = cms.InputTag("hltMergedTracks") # run on hltMergedTracks instead of generalTracks
 ALCARECOTkAlHLTTracks.filter = True ##do not store empty events	
 
-## modify input tracks and acceptance for the Phase-2 HLT (hltGeneralTracks, |eta| < 4)
-from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
-phase2_common.toModify(ALCARECOTkAlHLTTracks,
-                       src = "hltGeneralTracks",
-                       etaMin = -4.0,
-                       etaMax = 4.0)
-
 ## modify input tracks for HLT Aligmment PCL during Heavy Ions
 from Configuration.Eras.Modifier_pp_on_PbPb_run3_cff import pp_on_PbPb_run3
 pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTTracks,
@@ -46,6 +39,15 @@ ALCARECOTkAlHLTTracks.pMin = 1.5 ##GeV
 ALCARECOTkAlHLTTracks.etaMin = -3.5
 ALCARECOTkAlHLTTracks.etaMax = 3.5
 ALCARECOTkAlHLTTracks.nHitMin = 7 ## at least 7 hits required
+
+## modify input tracks and acceptance for the Phase-2 HLT (hltGeneralTracks, |eta| < 4),
+## after the common cuts above, which would otherwise override the acceptance
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(ALCARECOTkAlHLTTracks,
+                       src = "hltGeneralTracks",
+                       etaMin = -4.0,
+                       etaMax = 4.0)
+
 ALCARECOTkAlHLTTracks.GlobalSelector.applyIsolationtest = False
 ALCARECOTkAlHLTTracks.GlobalSelector.applyGlobalMuonFilter = False
 ALCARECOTkAlHLTTracks.TwoBodyDecaySelector.applyMassrangeFilter = False

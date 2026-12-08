@@ -41,12 +41,6 @@ ALCARECOTkAlHLTTracksZMuMu = Alignment.CommonAlignmentProducer.AlignmentTrackSel
 ALCARECOTkAlHLTTracksZMuMu.src = cms.InputTag("hltMergedTracks") 
 ALCARECOTkAlHLTTracksZMuMu.filter = True ##do not store empty events
 
-## modify input tracks and acceptance for the Phase-2 HLT (hltGeneralTracks, |eta| < 4)
-phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMu,
-                       src = "hltGeneralTracks",
-                       etaMin = -4.0,
-                       etaMax = 4.0)
-
 ## modify input tracks for HLT Aligmment PCL during Heavy Ions
 from Configuration.Eras.Modifier_pp_on_PbPb_run3_cff import pp_on_PbPb_run3
 pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTTracksZMuMu,
@@ -57,6 +51,13 @@ ALCARECOTkAlHLTTracksZMuMu.ptMin = 15.0 ##GeV
 ALCARECOTkAlHLTTracksZMuMu.etaMin = -3.5
 ALCARECOTkAlHLTTracksZMuMu.etaMax = 3.5
 ALCARECOTkAlHLTTracksZMuMu.nHitMin = 0
+
+## modify input tracks and acceptance for the Phase-2 HLT (hltGeneralTracks, |eta| < 4),
+## after the common cuts above, which would otherwise override the acceptance
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMu,
+                       src = "hltGeneralTracks",
+                       etaMin = -4.0,
+                       etaMax = 4.0)
 
 ALCARECOTkAlHLTTracksZMuMu.GlobalSelector.muonSource = 'ALCARECOTkAlHLTTracksZMuMuRelCombIsoMuons'
 # Isolation is shifted to the muon preselection, and then applied intrinsically if applyGlobalMuonFilter = True

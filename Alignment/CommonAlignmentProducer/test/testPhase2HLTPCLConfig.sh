@@ -24,6 +24,8 @@ p = process
 check(p.ALCARECOTkAlHLTTracks.src.value() == 'hltGeneralTracks', 'TkAlHLTTracks input')
 check(p.ALCARECOTkAlHLTTracksZMuMu.src.value() == 'hltGeneralTracks', 'TkAlHLTTracksZMuMu input')
 check(p.ALCARECOTkAlHLTTracksZMuMuGoodMuons.src.value() == 'hltPhase2L3Muons', 'muon input')
+for m in ('ALCARECOTkAlHLTTracks', 'ALCARECOTkAlHLTTracksZMuMu'):
+    check(getattr(p, m).etaMin.value() == -4.0 and getattr(p, m).etaMax.value() == 4.0, m + ' |eta| < 4 acceptance')
 # no DCS filter in the Phase-2 sequences
 check('ALCARECOTkAlHLTTracksDCSFilter' not in p.seqALCARECOTkAlHLTTracks.dumpPython(), 'DCS filter in TkAlHLTTracks')
 check('ALCARECOTkAlHLTTracksZMuMuDCSFilter' not in p.seqALCARECOTkAlHLTTracksZMuMu.dumpPython(), 'DCS filter in TkAlHLTTracksZMuMu')
