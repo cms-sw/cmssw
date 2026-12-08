@@ -78,16 +78,16 @@ private:
   const std::string outFolder_;
 
   const std::unordered_map<std::string, Range1D> varsTruth_ = {
-      {"En", {100, 0., 100.}},
-      {"Pt", {200, 0., 100.}},
+      {"En", {250, 0., 250.}},
+      {"Pt", {200, 0., 200.}},
       {"PtLow", {100, 0., 10.}},
       {"Eta", {50, -6.5, 6.5}},
       {"Phi", {50, -3.5, 3.5}},
       {"Mult", {200, 0., 200.}},
   };
   const std::unordered_map<std::string, Range1D> varsReco_ = {
-      {"En", {100, 0., 100.}},
-      {"Pt", {200, 0., 100.}},
+      {"En", {250, 0., 250.}},
+      {"Pt", {200, 0., 200.}},
       {"PtLow", {100, 0., 10.}},
       {"Eta", {50, -6.5, 6.5}},
       {"Phi", {50, -3.5, 3.5}},
@@ -95,36 +95,36 @@ private:
       {"Time", {60, -60., 60.}},
   };
   const std::unordered_map<std::string, Range2D> vars2dRecoHits_ = {
-      {"En_Eta", {100, 0., 100., 50, -6.5, 6.5}},
-      {"En_Phi", {100, 0., 100., 50, -3.5, 3.5}},
+      {"En_Eta", {125, 0., 250., 50, -6.5, 6.5}},
+      {"En_Phi", {125, 0., 250., 50, -3.5, 3.5}},
       {"Eta_Phi", {50, -6.5, 6.5, 50, -3.5, 3.5}},
-      {"En_Time", {100, 0., 100., 200, -100., 100.}},
+      {"En_Time", {125, 0., 250., 200, -100., 100.}},
       {"Eta_Time", {50, -6.5, 6.5, 200, -100., 100.}},
       {"Phi_Time", {50, -3.5, 3.5, 200, -100., 100.}},
   };
   const std::unordered_map<std::string, Range2D> vars2dReco_ = {
-      {"En_Eta", {100, 0., 100., 50, -6.5, 6.5}},
-      {"En_Phi", {100, 0., 100., 50, -3.5, 3.5}},
-      {"En_Mult", {100, 0., 100., 200, 0., 200.}},
+      {"En_Eta", {125, 0., 250., 50, -6.5, 6.5}},
+      {"En_Phi", {125, 0., 250., 50, -3.5, 3.5}},
+      {"En_Mult", {125, 0., 250., 200, 0., 200.}},
       {"Eta_Phi", {50, -6.5, 6.5, 50, -3.5, 3.5}},
-      {"Pt_Eta", {100, 0., 40., 50, -6.5, 6.5}},
-      {"Pt_Phi", {100, 0., 40., 50, -3.5, 3.5}},
-      {"Pt_Mult", {100, 0., 40., 200, 0., 200.}},
+      {"Pt_Eta", {100, 0., 200., 50, -6.5, 6.5}},
+      {"Pt_Phi", {100, 0., 200., 50, -3.5, 3.5}},
+      {"Pt_Mult", {100, 0., 200., 200, 0., 200.}},
       {"Mult_Eta", {200, 0., 200., 50, -6.5, 6.5}},
       {"Mult_Phi", {200, 0., 200., 50, -3.5, 3.5}},
-      {"En_Time", {100, 0., 100., 200, -100., 100.}},
+      {"En_Time", {125, 0., 250., 200, -100., 100.}},
       {"Eta_Time", {50, -6.5, 6.5, 200, -100., 100.}},
       {"Phi_Time", {50, -3.5, 3.5, 200, -100., 100.}},
       {"Mult_Time", {200, 0., 200., 200, -100., 100.}},
   };
   const std::unordered_map<std::string, Range2D> vars2dTruth_ = {
-      {"En_Eta", {100, 0., 100., 50, -6.5, 6.5}},
-      {"En_Phi", {100, 0., 100., 50, -3.5, 3.5}},
-      {"En_Mult", {100, 0., 100., 200, 0., 200.}},
+      {"En_Eta", {125, 0., 250., 50, -6.5, 6.5}},
+      {"En_Phi", {125, 0., 250., 50, -3.5, 3.5}},
+      {"En_Mult", {125, 0., 250., 200, 0., 200.}},
       {"Eta_Phi", {50, -6.5, 6.5, 50, -3.5, 3.5}},
-      {"Pt_Eta", {100, 0., 40., 50, -6.5, 6.5}},
-      {"Pt_Phi", {100, 0., 40., 50, -3.5, 3.5}},
-      {"Pt_Mult", {100, 0., 40., 200, 0., 200.}},
+      {"Pt_Eta", {100, 0., 200., 50, -6.5, 6.5}},
+      {"Pt_Phi", {100, 0., 200., 50, -3.5, 3.5}},
+      {"Pt_Mult", {100, 0., 200., 200, 0., 200.}},
       {"Mult_Eta", {200, 0., 200., 50, -6.5, 6.5}},
       {"Mult_Phi", {200, 0., 200., 50, -3.5, 3.5}},
   };
@@ -268,9 +268,9 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
                                         51,
                                         0,
                                         1.02,
-                                        100,
+                                        125,
                                         0.,
-                                        100.);
+                                        250.);
   h_truthToRecoShEnF_Mult_ = ibook.book2D("truthToRecoShEnF_Mult",
                                           "truthToRecoSharedEnergy vs Multiplicity;Truth #rightarrow Reco shared "
                                           "energy fraction;Multiplicity",
@@ -285,9 +285,9 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
                                         51,
                                         0,
                                         1.02,
-                                        100,
+                                        125,
                                         0.,
-                                        100.);
+                                        250.);
   h_truthToRecoScore_Mult_ = ibook.book2D("truthToRecoScore_Mult",
                                           "truthToRecoScore vs Multiplicity;Truth #rightarrow Reco "
                                           "score;Multiplicity",
