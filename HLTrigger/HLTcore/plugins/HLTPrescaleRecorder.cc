@@ -47,8 +47,9 @@ HLTPrescaleRecorder::HLTPrescaleRecorder(const edm::ParameterSet& ps)
     hltRunInputToken_ = consumes<trigger::HLTPrescaleTable, edm::Run, edm::TransitionAction::BeginRun>(hltInputTag_);
   } else if (src_ == 2) {
     // Lumi
-    hltLumiInputToken_ = consumes<trigger::HLTPrescaleTable, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
-        hltInputTag_);
+    hltLumiInputToken_ =
+        consumes<trigger::HLTPrescaleTable, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+            hltInputTag_);
   } else if (src_ == 3) {
     // Event
     hltEventInputToken_ = consumes<trigger::HLTPrescaleTable>(hltInputTag_);

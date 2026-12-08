@@ -40,8 +40,8 @@ namespace edmtest {
 
   TestGetterOfProducts::TestGetterOfProducts(edm::ParameterSet const& par)
       : processName_(par.getParameter<std::string>("processName")),
-        expectedInputTagLabels_(par.getParameter<std::vector<std::string> >("expectedInputTagLabels")),
-        expectedLabelsAfterGet_(par.getParameter<std::vector<std::string> >("expectedLabelsAfterGet")),
+        expectedInputTagLabels_(par.getParameter<std::vector<std::string>>("expectedInputTagLabels")),
+        expectedLabelsAfterGet_(par.getParameter<std::vector<std::string>>("expectedLabelsAfterGet")),
         getterOfProducts_(edm::ProcessMatch(processName_), this) {
     callWhenNewProductsRegistered(getterOfProducts_);
   }
@@ -76,7 +76,7 @@ namespace edmtest {
     }
 
     // A handle is added to this vector for each product that is found in the event.
-    std::vector<edm::Handle<Thing> > handles;
+    std::vector<edm::Handle<Thing>> handles;
     getterOfProducts_.fillHandles(event, handles);
 
     if (expectedLabelsAfterGet_.size() != handles.size()) {
@@ -142,8 +142,8 @@ namespace edmtest {
   TestGetterOfProductsA::TestGetterOfProductsA(edm::ParameterSet const& par)
       : processName_(par.getParameter<std::string>("processName")),
         branchType_(edm::InEvent),
-        expectedInputTagLabels_(par.getParameter<std::vector<std::string> >("expectedInputTagLabels")),
-        expectedLabelsAfterGet_(par.getParameter<std::vector<std::string> >("expectedLabelsAfterGet")),
+        expectedInputTagLabels_(par.getParameter<std::vector<std::string>>("expectedInputTagLabels")),
+        expectedLabelsAfterGet_(par.getParameter<std::vector<std::string>>("expectedLabelsAfterGet")),
         expectedNumberOfThingsWithLabelA_(par.getParameter<unsigned>("expectedNumberOfThingsWithLabelA")),
         getterOfIntProducts_(),
         getterOfProductsRun_(),
@@ -218,7 +218,7 @@ namespace edmtest {
       ++iter;
     }
 
-    std::vector<edm::Handle<Thing> > handles;
+    std::vector<edm::Handle<Thing>> handles;
     getterOfProductsEvent_.fillHandles(event, handles);
 
     if (expectedLabelsAfterGet_.size() != handles.size()) {
@@ -290,7 +290,7 @@ namespace edmtest {
       ++iter;
     }
 
-    std::vector<edm::Handle<Thing> > handles;
+    std::vector<edm::Handle<Thing>> handles;
     getterOfProductsLumi_.fillHandles(lumi, handles);
 
     if (expectedLabelsAfterGet_.size() != handles.size()) {
@@ -361,7 +361,7 @@ namespace edmtest {
       ++iter;
     }
 
-    std::vector<edm::Handle<Thing> > handles;
+    std::vector<edm::Handle<Thing>> handles;
     getterOfProductsRun_.fillHandles(run, handles);
 
     if (expectedLabelsAfterGet_.size() != handles.size()) {
@@ -462,7 +462,8 @@ namespace edmtest {
 
   private:
     edm::GetterOfProducts<ThingCollection, edm::Run, edm::TransitionAction::BeginRun> runGetter_;
-    edm::GetterOfProducts<ThingCollection, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock> lumiGetter_;
+    edm::GetterOfProducts<ThingCollection, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>
+        lumiGetter_;
     edm::GetterOfProducts<ThingCollection, edm::Run, edm::TransitionAction::BeginRun> runWithLumiBranch_;
     edm::GetterOfProducts<ThingCollection, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>
         lumiWithRunBranch_;

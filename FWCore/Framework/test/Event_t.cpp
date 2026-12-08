@@ -80,9 +80,9 @@ namespace {
       checkRetrieval<Event, gettoken::DefaultTransition, Product, true> &&
       checkRetrieval<Event, Event, Product, true> && checkRetrieval<Event, Run, Product, false> &&
       checkRetrieval<Event, LuminosityBlock, Product, false> && checkRetrieval<Event, ProcessBlock, Product, false> &&
-      checkRetrieval<Run, gettoken::DefaultTransition, Product, false> &&
-      checkRetrieval<Run, Event, Product, false> && checkRetrieval<Run, Run, Product, true> &&
-      checkRetrieval<Run, LuminosityBlock, Product, false> && checkRetrieval<Run, ProcessBlock, Product, false> &&
+      checkRetrieval<Run, gettoken::DefaultTransition, Product, false> && checkRetrieval<Run, Event, Product, false> &&
+      checkRetrieval<Run, Run, Product, true> && checkRetrieval<Run, LuminosityBlock, Product, false> &&
+      checkRetrieval<Run, ProcessBlock, Product, false> &&
       checkRetrieval<LuminosityBlock, gettoken::DefaultTransition, Product, false> &&
       checkRetrieval<LuminosityBlock, Event, Product, false> && checkRetrieval<LuminosityBlock, Run, Product, false> &&
       checkRetrieval<LuminosityBlock, LuminosityBlock, Product, true> &&

@@ -156,9 +156,8 @@ GenXSecAnalyzer::GenXSecAnalyzer(const edm::ParameterSet &iConfig)
       hepMCFilterEffStat_(0, 0, 0, 0, 0., 0., 0., 0.) {
   genFilterInfoToken_ = consumes<GenFilterInfo, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("genFilterEfficiencyProducer", ""));
-  hepMCFilterInfoToken_ =
-      consumes<GenFilterInfo, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
-          edm::InputTag("generator", ""));
+  hepMCFilterInfoToken_ = consumes<GenFilterInfo, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+      edm::InputTag("generator", ""));
   genLumiInfoToken_ = consumes<GenLumiInfoProduct, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("generator", ""));
   lheRunInfoToken_ =

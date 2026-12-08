@@ -89,8 +89,7 @@ SiStripOfflineDQM::SiStripOfflineDQM(edm::ParameterSet const& pSet)
 
   // explicit dependency to make sure the QTest reults needed here are present
   // already in endRun.
-  consumes<DQMToken, edm::Run, edm::TransitionAction::EndRun>(
-      edm::InputTag("siStripQTester", "DQMGenerationQTestRun"));
+  consumes<DQMToken, edm::Run, edm::TransitionAction::EndRun>(edm::InputTag("siStripQTester", "DQMGenerationQTestRun"));
   consumes<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("siStripQTester", "DQMGenerationQTestLumi"));
   usesResource("DQMStore");

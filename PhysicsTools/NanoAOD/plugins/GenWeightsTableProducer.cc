@@ -256,11 +256,11 @@ public:
         lheLabel_(params.getParameter<std::vector<edm::InputTag>>("lheInfo")),
         lheTag_(edm::vector_transform(lheLabel_,
                                       [this](const edm::InputTag& tag) { return consumes<LHEEventProduct>(tag); })),
-        lheRunTag_(edm::vector_transform(
-            lheLabel_,
-            [this](const edm::InputTag& tag) {
-              return consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
-            })),
+        lheRunTag_(
+            edm::vector_transform(lheLabel_,
+                                  [this](const edm::InputTag& tag) {
+                                    return consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
+                                  })),
         genLumiInfoHeadTag_(
             consumes<GenLumiInfoHeader, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
                 params.getParameter<edm::InputTag>("genLumiInfoHeader"))),

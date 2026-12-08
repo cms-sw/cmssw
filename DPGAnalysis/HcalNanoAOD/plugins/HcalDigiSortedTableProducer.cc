@@ -73,18 +73,14 @@ private:
 
 public:
   explicit HcalDigiSortedTableProducer(const edm::ParameterSet& iConfig)
-      : tokenHBDetIdList_(
-            consumes<edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
-                "HBDetIdList", edm::InputTag("hcalDetIdTable", "HBDetIdList")))),
-        tokenHEDetIdList_(
-            consumes<edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
-                "HEDetIdList", edm::InputTag("hcalDetIdTable", "HEDetIdList")))),
-        tokenHFDetIdList_(
-            consumes<edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
-                "HFDetIdList", edm::InputTag("hcalDetIdTable", "HFDetIdList")))),
-        tokenHODetIdList_(
-            consumes<edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
-                "HODetIdList", edm::InputTag("hcalDetIdTable", "HODetIdList")))),
+      : tokenHBDetIdList_(consumes<edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
+            "HBDetIdList", edm::InputTag("hcalDetIdTable", "HBDetIdList")))),
+        tokenHEDetIdList_(consumes<edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
+            "HEDetIdList", edm::InputTag("hcalDetIdTable", "HEDetIdList")))),
+        tokenHFDetIdList_(consumes<edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
+            "HFDetIdList", edm::InputTag("hcalDetIdTable", "HFDetIdList")))),
+        tokenHODetIdList_(consumes<edm::TransitionAction::BeginRun>(iConfig.getUntrackedParameter<edm::InputTag>(
+            "HODetIdList", edm::InputTag("hcalDetIdTable", "HODetIdList")))),
         tagQIE11_(iConfig.getUntrackedParameter<edm::InputTag>("tagQIE11", edm::InputTag("hcalDigis"))),
         tagQIE10_(iConfig.getUntrackedParameter<edm::InputTag>("tagQIE10", edm::InputTag("hcalDigis"))),
         tagHO_(iConfig.getUntrackedParameter<edm::InputTag>("tagHO", edm::InputTag("hcalDigis"))),
