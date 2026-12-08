@@ -6,7 +6,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
 import matplotlib.collections as coll
-from matplotlib.ticker import MultipleLocator
 import matplotlib.cm as cm
 import matplotlib.colors as mcolors
 import mplhep as hep
@@ -39,8 +38,8 @@ def plotGeom(df):
     # ax.yaxis.set_major_locator(MultipleLocator(0.02))
     # ax.yaxis.set_minor_locator(MultipleLocator(0.005))
     
-    plt.xlabel(f'$\eta$')
-    plt.ylabel(f'$\phi$')
+    plt.xlabel(r'$\eta$')
+    plt.ylabel(r'$\phi$')
     plt.grid(True, which='both', linestyle='--', linewidth=0.5)
     plt.tight_layout()
     fig.savefig('test.pdf')
@@ -104,8 +103,8 @@ def plotEvent(geom, hits, clusters, out, zoom,
                 color='red', marker='x', s=100, linewidth=4,
                 label='Clusters')
 
-    plt.xlabel(f'$\eta$')
-    plt.ylabel(f'$\phi$')
+    plt.xlabel(r'$\eta$')
+    plt.ylabel(r'$\phi$')
     if zoom:
         ax.set_xlim(zoom[0], zoom[1])
         ax.set_ylim(zoom[2], zoom[3])

@@ -27,6 +27,9 @@ RESOLUTION_YLIM = None
 WIDTH_YLIM = None
 SHARED_RANGES = {}    # folder -> kind -> (low, high), read from --ranges
 RECORDS = {}          # folder -> kind -> [min, max] of the points plotted in this run (--collect_ranges)
+REBIN2D = None        # (NX, NY) requested 2D rebin factors; None = automatic per axis
+TARGET_BINS_2D = 15   # automatic target of visible bins per 2D axis
+TARGET_BINS_1D = 25   # same for the multiplicity axis of 1D rate plots
 NO_SAVE = False       # collect mode: do not write plots
 FALLBACK = set()      # 'prefix/FromFitMean_name' curves computed from the slice mean instead of a fit
 BADFIT = set()        # (curve key, bin) of fits whose mean lies outside the fit window or has no error
@@ -522,16 +525,20 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
     if ylim: plotter.limits(y=ylim)
     for isub, sub in enumerate(subdirs):
         root_hist = cached_histos[f"{sub}/{name}"]
-        if props.rebin is not None:
+        rebin = props.rebin
+        if multClass(name) and '_vs_' in name:  # rate plots: from the displayed range, not below 1 unit per bin
+            lim = xLimits(name, define_bins(root_hist)[1])
+            rebin = autoFactor(root_hist.GetNbinsX(), (lim[1] - lim[0]) / root_hist.GetBinWidth(1), TARGET_BINS_1D)
+        if rebin is not None:
             root_hist = root_hist.Clone(f"{name}" + "_clone")
             root_hist.SetDirectory(0) # detach from file
-            if isinstance(props.rebin, (int, float)):
-                root_hist = root_hist.Rebin(int(props.rebin), f"{name}" + "_rebin")
-            elif hasattr(props.rebin, '__iter__'):
-                bin_edges_c = array.array('d', props.rebin)
+            if isinstance(rebin, (int, float)):
+                root_hist = root_hist.Rebin(int(rebin), f"{name}" + "_rebin")
+            elif hasattr(rebin, '__iter__'):
+                bin_edges_c = array.array('d', rebin)
                 root_hist = root_hist.Rebin(len(bin_edges_c) - 1, f"{name}" + "_rebin", bin_edges_c)
             else:
-                raise ValueError(f"Unknown type for rebin: {type(props.rebin)}")
+                raise ValueError(f"Unknown type for rebin: {type(rebin)}")
 
         nbins, bin_edges, bin_centers, bin_widths = define_bins(root_hist)
         values, errors = histo_values_errors(root_hist)
@@ -651,6 +658,39 @@ def props2D(name, h, titles, var='# entries', rate=False):
     return dict(xtitle=(side if x != 'Time' else 'Cluster ') + AXIS_TITLES[x], ytitle=(side if y != 'Time' else 'Cluster ') + AXIS_TITLES[y],
                 var=var, logz=not rate, xlim=axisLimit2D(x, cls, h, 'x'), ylim=axisLimit2D(y, cls, h, 'y'))
 
+def divisorFactor(n, want):
+    """Divisor of n nearest to want (ties go to the smaller one)."""
+    return min((d for d in range(1, n + 1) if n % d == 0), key=lambda d: (abs(d - want), d))
+
+def autoFactor(n, visible, target):
+    """Divisor of n whose merged bins are nearest (in log) to visible/target visible bins per axis, at least 1."""
+    want = max(visible / target, 1.)
+    return min((d for d in range(1, n + 1) if n % d == 0), key=lambda d: (abs(np.log(d / want)), d))
+
+def visibleBins(h, axis, lim):
+    """Number of bins of a 2D axis shown: within lim if given, else within the filled range."""
+    ax = h.GetXaxis() if axis == 'x' else h.GetYaxis()
+    if lim is None:
+        lim = filledRange2D(h, axis)
+    lo, hi = (ax.GetXmin(), ax.GetXmax()) if lim[0] is None else (max(lim[0], ax.GetXmin()), min(lim[1], ax.GetXmax()))
+    return max((hi - lo) / ax.GetBinWidth(1), 1.)
+
+def rebinFactors(h, xlim=None, ylim=None):
+    """Rebin2D factors of a 2D histogram: --rebin2d if given, else aiming at TARGET_BINS_2D visible bins per axis."""
+    nx, ny = h.GetNbinsX(), h.GetNbinsY()
+    if REBIN2D:
+        return divisorFactor(nx, REBIN2D[0]), divisorFactor(ny, REBIN2D[1])
+    return autoFactor(nx, visibleBins(h, 'x', xlim), TARGET_BINS_2D), autoFactor(ny, visibleBins(h, 'y', ylim), TARGET_BINS_2D)
+
+def rebin2D(h, factors):
+    """Coarser copy of a 2D histogram."""
+    fx, fy = factors
+    if fx == 1 and fy == 1:
+        return h
+    out = h.Rebin2D(fx, fy, h.GetName() + '_rb')
+    out.SetDirectory(0)
+    return out
+
 def rateMap(num, den, fake=False):
     """num/den as a new TH2 (efficiency, or 1 - num/den for the fake rate); empty denominator bins are NaN."""
     out = den.Clone(den.GetName() + ('_fake' if fake else '_eff'))
@@ -662,6 +702,8 @@ def rateMap(num, den, fake=False):
             out.SetBinContent(i, j, 1. - r if fake else r)
     return out
 
+RATE_ONLY_2D = ('TruthMatched', 'TruthMultiMatched', 'TruthSplit')
+
 def makeMaps2D(cached, subdirs, args, titles):
     """
     2D plots: raw maps (top-level ones in odir, per-threshold ones in odir/<subdir>) and
@@ -672,9 +714,11 @@ def makeMaps2D(cached, subdirs, args, titles):
     utils.debug('Start 2D plots...')
     def draw(h, name, props, outdir, ref=None):
         if h and is2D(h) and nonEmpty(ref or h) and props:
-            plot2D(h, args.sample_label, args.era, props, os.path.join(outdir, name))
+            plot2D(h if ref is not None else rebin2D(h, rebinFactors(h, props.get('xlim'), props.get('ylim'))), args.sample_label, args.era, props, os.path.join(outdir, name))
     for key, h in cached.items():
         if '/' in key or not is2D(h) or key.startswith(('Eff_vs', 'Fake_vs')):
+            continue
+        if key == 'truthToRecoShEnF_Score':
             continue
         if key.startswith('truthToReco'):
             axes = {'Score': 'Truth to Reco score', 'ShEnF': 'Truth to Reco shared energy fraction'}
@@ -690,6 +734,8 @@ def makeMaps2D(cached, subdirs, args, titles):
         for key, h in cached.items():
             if key.startswith(sub + '/') and is2D(h) and not key.split('/', 1)[1].startswith(('Eff_vs', 'Fake_vs')):
                 name = key.split('/', 1)[1]
+                if name.startswith(RATE_ONLY_2D): # only used as numerators/denominators of the rate maps
+                    continue
                 draw(h, name, props2D(name, h, titles, var='# clusters' if name.startswith('Reco') else '# truth objects'), outdir)
         for key in [k for k in cached if '/' not in k and is2D(cached[k])]:
             m = PAIR_RE.match(key)
@@ -705,8 +751,9 @@ def makeMaps2D(cached, subdirs, args, titles):
                 nname = f"{sub}/{num}{suffix}"
                 if nname not in cached:
                     continue
-                rate = rateMap(cached[nname], den, fake=fake)
                 props = props2D(key, den, titles, var=label, rate=True)
+                fac = rebinFactors(den, props.get('xlim'), props.get('ylim'))
+                rate = rateMap(rebin2D(cached[nname], fac), rebin2D(den, fac), fake=fake)
                 props.update(zlim=(0., 1.), keepzero=True)
                 draw(rate, prefix + suffix, props, outdir, ref=den)
     utils.debug('2D plots done.')
@@ -763,7 +810,6 @@ def comparisonNames(titles):
     """
     Quantities overlaid in comparison mode: {name: InputArgs}.
     """
-    ptbins = trimEdges((0., 5., 10., 20., 40., 60., 100., 150., 200.), ptHigh())
     axes = {'En': ('Energy [GeV]', 5), 'Pt': (r'$p_{T}$ [GeV]', 4), 'Eta': (r'$\eta$', None),
             'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', 4)}
     rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split', 'Fake': 'fake', 'Merge': 'merge'}
@@ -983,6 +1029,12 @@ Comparison mode writes the same 1D plots with one curve per file."""
     g_ax.add_argument('--width_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
                       help='y-range of the fitted width plots; overrides the per-folder shared range of --ranges.')
 
+    g_2d = parser.add_argument_group('2D maps')
+    g_2d.add_argument('--rebin2d', nargs=2, type=int, metavar=('NX', 'NY'), default=None,
+                      help='Rebin factors of the x and y axes of all 2D plots (num and den are rebinned before the rate maps are divided). '
+                      'A factor that does not divide the number of bins is replaced by the nearest divisor. '
+                      f'Default: per axis, the divisor giving the number of bins closest to {TARGET_BINS_2D}.')
+
     g_rng = parser.add_argument_group('per-folder shared y-ranges of the fitted plots (two-pass flow)')
     g_rng.add_argument('--collect_ranges', default=None, metavar='JSON',
                        help='Pass 1: write no plots; merge the y-range of the well-fitted points of this run into JSON, per output folder and quantity '
@@ -1004,8 +1056,11 @@ Comparison mode writes the same 1D plots with one curve per file."""
         RESOLUTION_YLIM = tuple(args.resolution_ylim)
     if args.width_ylim:
         WIDTH_YLIM = tuple(args.width_ylim)
+    if args.rebin2d:
+        if min(args.rebin2d) < 1:
+            parser.error('`--rebin2d` factors must be >= 1')
+        REBIN2D = tuple(args.rebin2d)
     if args.ranges:
-        import json
         SHARED_RANGES = {f: {k: tuple(v) for k, v in kinds.items()} for f, kinds in json.load(open(args.ranges)).items()}
     if args.collect_ranges:
         import atexit
