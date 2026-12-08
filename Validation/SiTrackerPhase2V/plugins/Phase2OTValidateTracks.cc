@@ -1162,7 +1162,7 @@ void Phase2OTValidateTracks::fillDescriptions(edm::ConfigurationDescriptions &de
   // Tracking particle kinematics
   addHist("TH1TrackParts_Eta", 50, -2.5, 2.5);
   addHist("TH1TrackParts_Phi", 60, -3.141592653589793, 3.141592653589793);
-  addHist("TH1TrackParts_Pt", 45, 0.0, 100.0);
+  addHist("TH1TrackParts_Pt", 50, 0.0, 100.0);
   addHist("n_trackParticles", 100, 0.0, 600.0);
 
   // Efficiency plots
