@@ -16,7 +16,7 @@
 #include "DataFormats/SoATemplate/interface/SoALayout.h"
 
 #define _DECLARE_SOA_BLOCKS_STREAM_INFO_IMPL(NAME, LAYOUT_NAME)                               \
-  _soa_impl_os << BOOST_PP_CAT(NAME, _);                                                      \
+  _soa_impl_os << _SOA_CAT(NAME, _);                                                          \
   _soa_impl_offset += LayoutFor<LAYOUT_NAME>::computeDataSize(                                \
       cms::soa::detail::extractSegment<LayoutFor<LAYOUT_NAME>, blocksNumber>(sizes_, index)); \
   index += cms::soa::detail::nBlocks<LayoutFor<LAYOUT_NAME>>();
@@ -29,7 +29,7 @@
  */
 #define _DECLARE_ACCESSORS_VIEW_BLOCKS_IMPL(NAME, LAYOUT_NAME)                            \
   SOA_HOST_DEVICE SOA_INLINE ViewFor<LayoutFor<LAYOUT_NAME>> NAME() {                     \
-    return LayoutFor<LAYOUT_NAME>::const_cast_View(base_type::BOOST_PP_CAT(NAME, View_)); \
+    return LayoutFor<LAYOUT_NAME>::const_cast_View(base_type::_SOA_CAT(NAME, View_));     \
   }
 
 #define _DECLARE_ACCESSORS_VIEW_BLOCKS(DATA, SPEC) \
@@ -55,12 +55,12 @@
 /**
  * Pointers to blocks for referencing by name
  */
-#define _DECLARE_BLOCKS_POINTERS_IMPL(NAME)                                       \
-  SOA_HOST_DEVICE SOA_INLINE auto const* BOOST_PP_CAT(addressOf_, NAME)() const { \
-    return parent_.BOOST_PP_CAT(NAME, _).metadata().data();                       \
-  }                                                                               \
-  SOA_HOST_DEVICE SOA_INLINE auto* BOOST_PP_CAT(addressOf_, NAME)() {             \
-    return parent_.BOOST_PP_CAT(NAME, _).metadata().data();                       \
+#define _DECLARE_BLOCKS_POINTERS_IMPL(NAME)                                   \
+  SOA_HOST_DEVICE SOA_INLINE auto const* _SOA_CAT(addressOf_, NAME)() const { \
+    return parent_._SOA_CAT(NAME, _).metadata().data();                       \
+  }                                                                           \
+  SOA_HOST_DEVICE SOA_INLINE auto* _SOA_CAT(addressOf_, NAME)() {             \
+    return parent_._SOA_CAT(NAME, _).metadata().data();                       \
   }
 
 #define _DECLARE_BLOCKS_POINTERS(DATA, SPEC) \
@@ -71,7 +71,7 @@
  */
 #define _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS_IMPL(NAME, LAYOUT_NAME)                   \
   SOA_HOST_DEVICE SOA_INLINE const ConstViewFor<LayoutFor<LAYOUT_NAME>> NAME() const { \
-    return BOOST_PP_CAT(NAME, View_);                                                  \
+    return _SOA_CAT(NAME, View_);                                                      \
   }
 
 #define _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS(DATA, SPEC) \
@@ -81,7 +81,7 @@
  * Build the ConstView of each block from the corresponding Layout
  */
 #define _DECLARE_MEMBER_CONST_VIEW_CONSTRUCTION_BLOCKS_IMPL(NAME) \
-  (BOOST_PP_CAT(NAME, View_)(blocks.BOOST_PP_CAT(NAME, _)))
+  (_SOA_CAT(NAME, View_)(blocks._SOA_CAT(NAME, _)))
 
 #define _DECLARE_MEMBER_CONST_VIEW_CONSTRUCTION_BLOCKS(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_MEMBER_CONST_VIEW_CONSTRUCTION_BLOCKS_IMPL, (_BLOCK_GET_NAME(SPEC)))
@@ -98,7 +98,7 @@
 /*
  * Build the ConstView of each block
  */
-#define _INITIALIZE_MEMBER_CONST_VIEW_BLOCKS_IMPL(NAME) (BOOST_PP_CAT(NAME, View_){NAME})
+#define _INITIALIZE_MEMBER_CONST_VIEW_BLOCKS_IMPL(NAME) (_SOA_CAT(NAME, View_){NAME})
 
 #define _INITIALIZE_MEMBER_CONST_VIEW_BLOCKS(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _INITIALIZE_MEMBER_CONST_VIEW_BLOCKS_IMPL, (_BLOCK_GET_NAME(SPEC)))
@@ -108,12 +108,12 @@
  */
 #define _DECLARE_CONST_VIEW_SIZES_IMPL(NAME, LAYOUT_NAME)                  \
   if constexpr (requires { LayoutFor<LAYOUT_NAME>::blocksNumber; }) {      \
-    const auto sizes = BOOST_PP_CAT(NAME, View_).metadata().size();        \
+    const auto sizes = _SOA_CAT(NAME, View_).metadata().size();            \
     for (size_type i = 0; i < LayoutFor<LAYOUT_NAME>::blocksNumber; ++i) { \
       sizes_[idx++] = sizes[i];                                            \
     }                                                                      \
   } else {                                                                 \
-    sizes_[idx++] = BOOST_PP_CAT(NAME, View_).metadata().size();           \
+    sizes_[idx++] = _SOA_CAT(NAME, View_).metadata().size();               \
   }
 
 #define _DECLARE_CONST_VIEW_SIZES(DATA, SPEC) \
@@ -123,7 +123,7 @@
  * Declare the data members for the ConstView of the SoA by blocks
  */
 #define _DECLARE_MEMBERS_CONST_VIEW_BLOCKS_IMPL(NAME, LAYOUT_NAME) \
-  ConstViewFor<LayoutFor<LAYOUT_NAME>> BOOST_PP_CAT(NAME, View_);
+  ConstViewFor<LayoutFor<LAYOUT_NAME>> _SOA_CAT(NAME, View_);
 
 #define _DECLARE_MEMBERS_CONST_VIEW_BLOCKS(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_MEMBERS_CONST_VIEW_BLOCKS_IMPL, (_BLOCK_GET_NAME(SPEC), _BLOCK_GET_LAYOUT(SPEC)))
@@ -141,7 +141,7 @@
  * Declare accessors for the Layout of each block
  */
 #define _DECLARE_LAYOUTS_ACCESSORS_IMPL(NAME, LAYOUT_NAME) \
-  LayoutFor<LAYOUT_NAME> NAME() { return BOOST_PP_CAT(NAME, _); }
+  LayoutFor<LAYOUT_NAME> NAME() { return _SOA_CAT(NAME, _); }
 
 #define _DECLARE_LAYOUTS_ACCESSORS(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_LAYOUTS_ACCESSORS_IMPL, (_BLOCK_GET_NAME(SPEC), _BLOCK_GET_LAYOUT(SPEC)))
@@ -201,7 +201,7 @@
  * Computation of the block location in the memory layout (at SoA by blocks construction time)
  */
 #define _DECLARE_MEMBER_CONSTRUCTION_BLOCKS_IMPL(NAME, LAYOUT_NAME)                                         \
-  BOOST_PP_CAT(NAME, _) = LayoutFor<LAYOUT_NAME>(                                                           \
+  _SOA_CAT(NAME, _) = LayoutFor<LAYOUT_NAME>(                                                               \
       mem + offset, cms::soa::detail::extractSegment<LayoutFor<LAYOUT_NAME>, blocksNumber>(sizes_, index)); \
   offset += LayoutFor<LAYOUT_NAME>::computeDataSize(                                                        \
       cms::soa::detail::extractSegment<LayoutFor<LAYOUT_NAME>, blocksNumber>(sizes_, index));               \
@@ -213,7 +213,7 @@
 /*
  * Call default constructor for each block
  */
-#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS_IMPL(NAME) (BOOST_PP_CAT(NAME, _)())
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS_IMPL(NAME) (_SOA_CAT(NAME, _)())
 
 #define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS_IMPL, (_BLOCK_GET_NAME(SPEC)))
@@ -229,7 +229,7 @@
  * Call the copy constructor for each block
  */
 #define _DECLARE_BLOCK_MEMBER_COPY_CONSTRUCTION_IMPL(NAME) \
-  (BOOST_PP_CAT(NAME, _)(_soa_impl_other.BOOST_PP_CAT(NAME, _)))
+  (_SOA_CAT(NAME, _)(_soa_impl_other._SOA_CAT(NAME, _)))
 
 #define _DECLARE_BLOCK_MEMBER_COPY_CONSTRUCTION(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_BLOCK_MEMBER_COPY_CONSTRUCTION_IMPL, (_BLOCK_GET_NAME(SPEC)))
@@ -237,7 +237,7 @@
 /*
  * Call the assignment operator for each block
  */
-#define _DECLARE_BLOCKS_MEMBER_ASSIGNMENT_IMPL(NAME) BOOST_PP_CAT(NAME, _) = _soa_impl_other.BOOST_PP_CAT(NAME, _);
+#define _DECLARE_BLOCKS_MEMBER_ASSIGNMENT_IMPL(NAME) _SOA_CAT(NAME, _) = _soa_impl_other._SOA_CAT(NAME, _);
 
 #define _DECLARE_BLOCKS_MEMBER_ASSIGNMENT(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_BLOCKS_MEMBER_ASSIGNMENT_IMPL, (_BLOCK_GET_NAME(SPEC)))
@@ -256,16 +256,15 @@
 /*
  * Call the deepCopy method for each block
  */
-#define _DEEP_COPY_VIEW_COLUMNS_IMPL(NAME) BOOST_PP_CAT(NAME, _).deepCopy(view.NAME());
+#define _DEEP_COPY_VIEW_COLUMNS_IMPL(NAME) _SOA_CAT(NAME, _).deepCopy(view.NAME());
 
-#define _DEEP_COPY_VIEW_COLUMNS(DATA, SPEC) \
-  _EXEC_IF_BLOCK(SPEC, _DEEP_COPY_VIEW_COLUMNS_IMPL, (_BLOCK_GET_NAME(SPEC)))
+#define _DEEP_COPY_VIEW_COLUMNS(DATA, SPEC) _EXEC_IF_BLOCK(SPEC, _DEEP_COPY_VIEW_COLUMNS_IMPL, (_BLOCK_GET_NAME(SPEC)))
 
 /*
  * Call ROOTReadstreamer for each block.
  */
 #define _STREAMER_READ_SOA_BLOCK_DATA_MEMBER_IMPL(NAME) \
-  BOOST_PP_CAT(NAME, _).ROOTReadStreamer(onfile.BOOST_PP_CAT(NAME, _));
+  _SOA_CAT(NAME, _).ROOTReadStreamer(onfile._SOA_CAT(NAME, _));
 
 #define _STREAMER_READ_SOA_BLOCK_DATA_MEMBER(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _STREAMER_READ_SOA_BLOCK_DATA_MEMBER_IMPL, (_BLOCK_GET_NAME(SPEC)))
@@ -273,7 +272,7 @@
 /*
  * Call ROOTStreamerCleaner for each block.
  */
-#define _ROOT_FREE_SOA_BLOCK_COLUMN_OR_SCALAR_IMPL(NAME) BOOST_PP_CAT(NAME, _).ROOTStreamerCleaner();
+#define _ROOT_FREE_SOA_BLOCK_COLUMN_OR_SCALAR_IMPL(NAME) _SOA_CAT(NAME, _).ROOTStreamerCleaner();
 
 #define _ROOT_FREE_SOA_BLOCK_COLUMN_OR_SCALAR(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _ROOT_FREE_SOA_BLOCK_COLUMN_OR_SCALAR_IMPL, (_BLOCK_GET_NAME(SPEC)))
@@ -281,7 +280,7 @@
 /*
  * Declare the data members for the SoA by blocks
  */
-#define _DECLARE_MEMBERS_BLOCKS_IMPL(NAME, LAYOUT_NAME) LayoutFor<LAYOUT_NAME> BOOST_PP_CAT(NAME, _);
+#define _DECLARE_MEMBERS_BLOCKS_IMPL(NAME, LAYOUT_NAME) LayoutFor<LAYOUT_NAME> _SOA_CAT(NAME, _);
 
 #define _DECLARE_MEMBERS_BLOCKS(DATA, SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_MEMBERS_BLOCKS_IMPL, (_BLOCK_GET_NAME(SPEC), _BLOCK_GET_LAYOUT(SPEC)))
@@ -374,7 +373,7 @@
     template <std::size_t VIEW_ALIGNMENT, bool VIEW_ALIGNMENT_ENFORCEMENT,                                             \
               bool RESTRICT_QUALIFY, cms::soa::RangeChecking::Mode RANGE_CHECKING>                                     \
     struct ConstViewTemplateFreeParams {                                                                               \
-      using BOOST_PP_CAT(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                    \
+      using _SOA_CAT(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                        \
                                                                                                                        \
       template <typename LayoutT>                                                                                      \
       using ConstViewFor = typename LayoutT::template ConstViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING>;             \
@@ -399,7 +398,7 @@
       /* Helper/friend class allowing SoA by blocks ConstView introspection. */                                        \
       struct Metadata {                                                                                                \
         friend ConstViewTemplateFreeParams;                                                                            \
-        using TypeOf_Layout = BOOST_PP_CAT(CLASS, _parametrized);                                                      \
+        using TypeOf_Layout = _SOA_CAT(CLASS, _parametrized);                                                          \
         SOA_HOST_DEVICE SOA_INLINE std::array<size_type, blocksNumber> size() const { return parent_.sizes_; }         \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
@@ -462,7 +461,7 @@
       struct ViewTemplateFreeParams                                                                                    \
       : public ConstViewTemplateFreeParams<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT,                                 \
                                            RESTRICT_QUALIFY, RANGE_CHECKING> {                                         \
-      using BOOST_PP_CAT(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                    \
+      using _SOA_CAT(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                        \
       template <typename LayoutT>                                                                                      \
       using ViewFor = typename LayoutT::template ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING>;                       \
       using base_type =                                                                                                \
@@ -484,7 +483,7 @@
       /* Helper/friend class allowing SoA by blocks View introspection. */                                             \
       struct Metadata {                                                                                                \
         friend ViewTemplateFreeParams;                                                                                 \
-        using TypeOf_Layout = BOOST_PP_CAT(CLASS, _parametrized);                                                      \
+        using TypeOf_Layout = _SOA_CAT(CLASS, _parametrized);                                                          \
         SOA_HOST_DEVICE SOA_INLINE std::array<size_type, blocksNumber> size() const { return parent_.sizes_; }         \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \

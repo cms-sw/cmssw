@@ -24,6 +24,7 @@
   <use name="boost"/>
   <use name="catch2"/>
   <use name="DataFormats/SoATemplate"/>
+  <flags cppflags="-fmem-report"/>
 </bin>
 
 <bin file="SoAGenericView_t.cc" name="SoAGenericView_t">

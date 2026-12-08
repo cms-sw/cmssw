@@ -97,56 +97,15 @@
 #define _VALUE_TYPE_VIEW_METHOD 6
 #define _VALUE_TYPE_CONST_VIEW_METHOD 7
 
-#define _IS_SCALAR_COLUMN_0 1
-#define _IS_SCALAR_COLUMN_1 0
-#define _IS_SCALAR_COLUMN_2 0
-#define _IS_SCALAR_COLUMN_3 0
-#define _IS_SCALAR_COLUMN_4 0
-#define _IS_SCALAR_COLUMN_5 0
-#define _IS_SCALAR_COLUMN_6 0
-#define _IS_SCALAR_COLUMN_7 0
-
-#define _IS_NON_SCALAR_COLUMN_0 0
-#define _IS_NON_SCALAR_COLUMN_1 1
-#define _IS_NON_SCALAR_COLUMN_2 1
-#define _IS_NON_SCALAR_COLUMN_3 0
-#define _IS_NON_SCALAR_COLUMN_4 0
-#define _IS_NON_SCALAR_COLUMN_5 0
-#define _IS_NON_SCALAR_COLUMN_6 0
-#define _IS_NON_SCALAR_COLUMN_7 0
-
-#define _IS_COLUMN_0 0
-#define _IS_COLUMN_1 1
-#define _IS_COLUMN_2 0
-#define _IS_COLUMN_3 0
-#define _IS_COLUMN_4 0
-#define _IS_COLUMN_5 0
-#define _IS_COLUMN_6 0
-#define _IS_COLUMN_7 0
-
-#define _IS_EIGEN_0 0
-#define _IS_EIGEN_1 0
-#define _IS_EIGEN_2 1
-#define _IS_EIGEN_3 0
-#define _IS_EIGEN_4 0
-#define _IS_EIGEN_5 0
-#define _IS_EIGEN_6 0
-#define _IS_EIGEN_7 0
-
-#define _IS_COLUM_TYPE_0 1
-#define _IS_COLUM_TYPE_1 1
-#define _IS_COLUM_TYPE_2 1
-#define _IS_COLUM_TYPE_3 0
-#define _IS_COLUM_TYPE_4 0
-#define _IS_COLUM_TYPE_5 0
-#define _IS_COLUM_TYPE_6 0
-#define _IS_COLUM_TYPE_7 0
-
-/* declare the value of last valid column */
-#define _VALUE_LAST_COLUMN_TYPE _VALUE_TYPE_EIGEN_COLUMN
-
-/* declare a macro useful for passing a valid but not used value*/
-#define _VALUE_TYPE_UNUSED BOOST_PP_LIMIT_MAG
+#define _SOA_NONE(...)
+#define _SOA_PICK_0(SPEC, M, ...) M SPEC          // SCALAR
+#define _SOA_PICK_1(SPEC, _0, M, ...) M SPEC      // COLUMN
+#define _SOA_PICK_2(SPEC, _0, _1, M, ...) M SPEC  // EIGEN_COLUMN
+#define _SOA_PICK_3(...)
+#define _SOA_PICK_4(...)
+#define _SOA_PICK_5(...)
+#define _SOA_PICK_6(...)
+#define _SOA_PICK_7(...)
 
 /* The size type need to be "hardcoded" in the template parameters for classes serialized by ROOT */
 /* In practice, using a typedef as a template parameter to the Layout or its ViewTemplateFreeParams member
@@ -609,7 +568,7 @@ namespace cms::soa {
 
 #define _SOA_PARENS ()
 
-#define _SOA_EXPAND(...)  _SOA_EXPAND3(__VA_ARGS__)
+#define _SOA_EXPAND(...) _SOA_EXPAND3(__VA_ARGS__)
 #define _SOA_EXPAND3(...) _SOA_EXPAND2(_SOA_EXPAND2(_SOA_EXPAND2(_SOA_EXPAND2(__VA_ARGS__))))
 #define _SOA_EXPAND2(...) _SOA_EXPAND1(_SOA_EXPAND1(_SOA_EXPAND1(_SOA_EXPAND1(__VA_ARGS__))))
 #define _SOA_EXPAND1(...) __VA_ARGS__
@@ -625,8 +584,7 @@ namespace cms::soa {
 #define _SOA_ITER_5(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_6(M, D, __VA_ARGS__))
 #define _SOA_ITER_6(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_7(M, D, __VA_ARGS__))
 #define _SOA_ITER_7(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_8(M, D, __VA_ARGS__))
-#define _SOA_ITER_8(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_NEXT _SOA_PARENS (M, D, __VA_ARGS__))
-
+#define _SOA_ITER_8(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_NEXT _SOA_PARENS(M, D, __VA_ARGS__))
 #define _SOA_ITER_NEXT() _SOA_ITER_1
 
 /* Iterate on the macro MACRO and return the result as a comma separated list  */
@@ -640,26 +598,9 @@ namespace cms::soa {
 #define _C_CPP_TYPE(SPEC) _SOA_GET_1 SPEC
 #define _C_NAME(SPEC) _SOA_GET_2 SPEC
 
-#define _APPLY_IF_1(...) __VA_ARGS__
-#define _APPLY_IF_0(...)
-#define _APPLY_IF(COND, ...) _SOA_CAT(_APPLY_IF_, COND)(__VA_ARGS__)
-
-#define _SOA_PICK_0(SPEC, RESULT, ...)          RESULT SPEC
-#define _SOA_PICK_1(SPEC, _0, RESULT, ...)      RESULT SPEC
-#define _SOA_PICK_2(SPEC, _0, _1, RESULT, ...)  RESULT SPEC
-#define _SOA_PICK_3(...)
-#define _SOA_PICK_4(...)
-#define _SOA_PICK_5(...)
-#define _SOA_PICK_6(...)
-#define _SOA_PICK_7(...)
-
 #define _SOA_SWITCH(SPEC, ...) _SOA_CAT(_SOA_PICK_, _C_KIND(SPEC))(SPEC, __VA_ARGS__)
-
-#define _APPLY_FOR_SCALAR(SPEC, ...)           _APPLY_IF(_SOA_CAT(_IS_SCALAR_COLUMN_, _C_KIND(SPEC)), __VA_ARGS__)
-#define _APPLY_FOR_NON_SCALAR(SPEC, ...)       _APPLY_IF(_SOA_CAT(_IS_NON_SCALAR_COLUMN_, _C_KIND(SPEC)), __VA_ARGS__)
-#define _APPLY_FOR_COLUMN(SPEC, ...)           _APPLY_IF(_SOA_CAT(_IS_COLUMN_, _C_KIND(SPEC)), __VA_ARGS__)
-#define _APPLY_FOR_EIGEN(SPEC, ...)            _APPLY_IF(_SOA_CAT(_IS_EIGEN_, _C_KIND(SPEC)), __VA_ARGS__)
-#define _APPLY_FOR_ALL_COLUMN_TYPES(SPEC, ...) _APPLY_IF(_SOA_CAT(_IS_COLUM_TYPE_, _C_KIND(SPEC)), __VA_ARGS__)
+#define _SOA_SWITCH_ALL(SPEC, M) _SOA_SWITCH(SPEC, M, M, M)
+#define _SOA_SWITCH_NON_SCALAR(SPEC, M) _SOA_SWITCH(SPEC, _SOA_NONE, M, M)
 
 // Extract the type, name and layout from a block specification
 #define _BLOCK_GET_TYPE(SPEC) _SOA_GET_0 SPEC
