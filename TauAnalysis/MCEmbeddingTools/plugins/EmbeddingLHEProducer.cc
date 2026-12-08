@@ -179,6 +179,10 @@ void EmbeddingLHEProducer::produce(edm::Event &iEvent, const edm::EventSetup &iS
 
   double originalXWGTUP_ = 1.;
   std::unique_ptr<LHEEventProduct> product(new LHEEventProduct(hepeup, originalXWGTUP_));
+  // The LHEEventProduct constructor does not initialize the number of partons, so set them explicitly.
+  // The embedded leptons are not accompanied by any additional partons.
+  product->setNpLO(0);
+  product->setNpNLO(0);
 
   if (write_lheout)
     std::copy(product->begin(), product->end(), std::ostream_iterator<std::string>(file));
