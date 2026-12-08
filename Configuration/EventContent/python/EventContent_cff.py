@@ -1088,8 +1088,6 @@ from TauAnalysis.MCEmbeddingTools.Embedding_EventContent_cff import (
     TauEmbMerge,
     TauEmbNano,
     TauEmbSelection,
-    TauEmbSimGen,
-    TauEmbSimHLT,
     TauEmbSimReco,
 )
 
@@ -1098,12 +1096,6 @@ TauEmbeddingSelectionEventContent.outputCommands.extend(TauEmbSelection.outputCo
 
 TauEmbeddingCleaningEventContent = RAWRECOEventContent.clone()
 TauEmbeddingCleaningEventContent.outputCommands.extend(TauEmbCleaning.outputCommands)
-
-TauEmbeddingSimGenEventContent = RAWSIMEventContent.clone()
-TauEmbeddingSimGenEventContent.outputCommands.extend(TauEmbSimGen.outputCommands)
-
-TauEmbeddingSimHLTEventContent = RAWSIMEventContent.clone()
-TauEmbeddingSimHLTEventContent.outputCommands.extend(TauEmbSimHLT.outputCommands)
 
 TauEmbeddingSimRecoEventContent = RAWRECOSIMHLTEventContent.clone()
 TauEmbeddingSimRecoEventContent.outputCommands.extend(TauEmbSimReco.outputCommands)
