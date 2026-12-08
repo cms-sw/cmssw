@@ -60,45 +60,10 @@ cmsDriver.py \
     -n -1 \
     --python_filename lheproduction.py || die 'Failure during LHE step' $?
 
-# Simulation (MC & Detector)
-echo "################ Simulation (MC & Detector) ################"
+# Simulation (MC & Detector & Trigger & Reconstruction)
+echo "################ Simulation (MC & Detector & Trigger & Reconstruction) ################"
 cmsDriver.py TauAnalysis/MCEmbeddingTools/python/Simulation_GEN_cfi.py \
-    --step GEN,SIM,DIGI,L1,DIGI2RAW \
-    --processName SIMembeddingpreHLT \
-    --mc \
-    --beamspot Realistic25ns13TeV2016Collision \
-    --geometry DB:Extended \
-    --era Run2_2016_HIPM \
-    --conditions auto:run2_mc_pre_vfp \
-    --eventcontent TauEmbeddingSimGen \
-    --datatier RAWSIM \
-    --procModifiers tau_embedding_sim,tau_embedding_mutauh \
-    --filein file:lhe.root \
-    --fileout file:simulated_and_cleaned_prehlt.root \
-    -n -1 \
-    --python_filename generator_preHLT.py || die 'Failure during MC & Detector simulation step' $?
-
-# Simulation (Trigger)
-echo "################ Simulation (Trigger) ################"
-cmsDriver.py \
-    --step HLT:Fake2+TauAnalysis/MCEmbeddingTools/Simulation_HLT_customiser_cff.embeddingHLTCustomiser \
-    --processName SIMembeddingHLT \
-    --mc \
-    --beamspot Realistic25ns13TeV2016Collision \
-    --geometry DB:Extended \
-    --era Run2_2016_HIPM \
-    --conditions auto:run2_mc_pre_vfp \
-    --eventcontent TauEmbeddingSimHLT \
-    --datatier RAWSIM \
-    --filein file:simulated_and_cleaned_prehlt.root \
-    --fileout file:simulated_and_cleaned_hlt.root \
-    -n -1 \
-    --python_filename generator_HLT.py || die 'Failure during Fake Trigger simulation step' $?
-
-# Simulation (Reconstruction)
-echo "################ Simulation (Reconstruction) ################"
-cmsDriver.py \
-    --step RAW2DIGI,L1Reco,RECO,RECOSIM \
+    --step GEN,SIM,DIGI,L1,DIGI2RAW,HLT:Fake2+TauAnalysis/MCEmbeddingTools/Simulation_HLT_customiser_cff.embeddingHLTCustomiser,RAW2DIGI,L1Reco,RECO,RECOSIM \
     --processName SIMembedding \
     --mc \
     --beamspot Realistic25ns13TeV2016Collision \
@@ -107,11 +72,11 @@ cmsDriver.py \
     --conditions auto:run2_mc_pre_vfp \
     --eventcontent TauEmbeddingSimReco \
     --datatier RAW-RECO-SIM \
-    --procModifiers tau_embedding_sim \
-    --filein file:simulated_and_cleaned_hlt.root \
+    --procModifiers tau_embedding_sim,tau_embedding_mutauh \
+    --filein file:lhe.root \
     --fileout file:simulated_and_cleaned_posthlt.root \
     -n -1 \
-    --python_filename generator_postHLT.py || die 'Failure during reconstruction simulation step' $?
+    --python_filename simulation.py || die 'Failure during the simulation step' $?
 
 # Merging
 echo "################ Merging ################"
