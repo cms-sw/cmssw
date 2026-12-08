@@ -1,4 +1,17 @@
-<use name="FWIO/RNTupleTempOutput"/>
-<library file="Module.cc" name="FWIORNTupleTempOutputPlugins">
+<use name="rootntuple"/>
+<use name="rootcore"/>
+<use name="tbb"/>
+<use name="DataFormats/Common"/>
+<use name="DataFormats/Provenance"/>
+<use name="FWCore/AbstractServices"/>
+<use name="FWCore/Framework"/>
+<use name="FWCore/MessageLogger"/>
+<use name="FWCore/ParameterSet"/>
+<use name="FWCore/ServiceRegistry"/>
+<use name="FWCore/Utilities"/>
+<use name="FWCore/Version"/>
+<use name="IOPool/Common"/>
+<use name="IOPool/Provenance"/>
+<library file="*.cc" name="FWIORNTupleTempOutputPlugins">
   <flags EDM_PLUGIN="1"/>
 </library>

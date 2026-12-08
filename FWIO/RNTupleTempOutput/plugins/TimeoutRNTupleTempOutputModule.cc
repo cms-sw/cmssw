@@ -1,7 +1,8 @@
-#include "FWIO/RNTupleTempOutput/interface/TimeoutRNTupleTempOutputModule.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
+
+#include "TimeoutRNTupleTempOutputModule.h"
 
 namespace edm::rntuple_temp {
 
@@ -53,3 +54,7 @@ namespace edm::rntuple_temp {
     return true;
   }
 }  // namespace edm::rntuple_temp
+
+#include "FWCore/Framework/interface/MakerMacros.h"
+using edm::rntuple_temp::TimeoutRNTupleTempOutputModule;
+DEFINE_FWK_MODULE(TimeoutRNTupleTempOutputModule);

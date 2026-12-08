@@ -1,6 +1,4 @@
 
-#include "FWIO/RNTupleTempOutput/src/RootOutputFile.h"
-
 #include "FWCore/Utilities/interface/GlobalIdentifier.h"
 
 #include "DataFormats/Provenance/interface/EventAuxiliary.h"
@@ -41,6 +39,8 @@
 #include "FWCore/Utilities/interface/ConvertException.h"
 #include "IOPool/Common/interface/getWrapperBasePtr.h"
 #include "IOPool/Provenance/interface/CommonProvenanceFiller.h"
+
+#include "RootOutputFile.h"
 
 #include "TFile.h"
 #include "TClass.h"

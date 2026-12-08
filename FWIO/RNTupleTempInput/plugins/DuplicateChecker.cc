@@ -1,9 +1,9 @@
-
-#include "FWIO/RNTupleTempInput/src/DuplicateChecker.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
+
+#include "DuplicateChecker.h"
 
 #include <cassert>
 #include <algorithm>
