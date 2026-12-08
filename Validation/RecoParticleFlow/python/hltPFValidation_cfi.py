@@ -141,6 +141,7 @@ hltPFClusterTruthGraphTesterECAL = cms.EDProducer("PFClusterTruthGraphTester",
     requireZeroEligibility = cms.bool(True),
     ptCut = cms.double(0.1),
     etaCut = cms.double(1.479),
+    recoEnergyCut = cms.double(1.0),
 )
 
 # truth-to-reco match based on shared energy fraction
