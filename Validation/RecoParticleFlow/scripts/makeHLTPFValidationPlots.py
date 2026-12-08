@@ -543,6 +543,13 @@ def cacheDir(afile, dqm_dir):
                 cached[f"{obj.GetName()}/{subkey.GetName()}"] = subkey.ReadObj()
     return subdirs, cached
 
+_EBINS = (0., 5., 10., 20., 40., 60., 100.)
+LEGACY_RESPONSE = {'En': ('SimCluster Energy [GeV]', _EBINS), 'EnSimTrack': ('SimTrack Energy [GeV]', _EBINS),
+                   'Pt': (r'$p_{T}$ [GeV]', _EBINS),
+                   'EnFrac': ('Energy Fraction', (0., 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.)),
+                   'Eta': (r'$\eta$', (-1.56, -1.04, -0.52, 0., 0.52, 1.04, 1.56)),
+                   'Phi': (r'$\phi$', tuple(round(-3.5 + 0.7 * i, 1) for i in range(11))),
+                   'Mult': ('Multiplicity', (0., 20., 40., 60., 80., 100., 150., 200.))}
 RESPONSE_SLICES = {'En': (0., 10., 20., 40., 60., 100., 150., 250.), 'Pt': (0., 5., 10., 20., 40., 60., 100., 200.),
                    'Eta': (-1.56, -1.04, -0.52, 0., 0.52, 1.04, 1.56), 'Phi': (-3.5, -2.1, -0.7, 0.7, 2.1, 3.5),
                    'Mult': (0., 20., 40., 60., 80., 100., 150., 200.)}
@@ -551,9 +558,10 @@ def fitProps(titles, resp, var, xtitle):
     """
     InputArgs of the fitted response mean and resolution overlays: {FromFit name: InputArgs}.
     """
-    return {f'FromFitMean_Response{resp}E_{var}': InputArgs(ytitle=titles['response'] + f' ({resp.lower()}), fit', xtitle=xtitle),
-            f'FromFitResolution_Response{resp}E_{var}': InputArgs(ytitle=titles['resolution'] + f' ({resp.lower()}), fit', xtitle=xtitle),
-            f'FromFitWidth_Response{resp}E_{var}': InputArgs(ytitle=r'$\sigma(E^{Reco}/E^{Sim})$' + f' ({resp.lower()}), fit', xtitle=xtitle)}
+    suffix = f' ({resp.lower()}), fit' if resp else ', fit'
+    return {f'FromFitMean_Response{resp}E_{var}': InputArgs(ytitle=titles['response'] + suffix, xtitle=xtitle),
+            f'FromFitResolution_Response{resp}E_{var}': InputArgs(ytitle=titles['resolution'] + suffix, xtitle=xtitle),
+            f'FromFitWidth_Response{resp}E_{var}': InputArgs(ytitle=r'$\sigma(E^{Reco}/E^{Sim})$' + suffix, xtitle=xtitle)}
 
 def comparisonNames(titles, truth_graph):
     """
@@ -579,14 +587,7 @@ def comparisonNames(titles, truth_graph):
         for rate, key in rates.items():
             names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitles.get(rate, titles[key + '_cut' if truth_graph and key in ('fake', 'merge') else key]), rebin=rebin,
                                                   xtitle=pref.get(rate, default_pref) + xtitle)
-        if truth_graph:  # fitted response/resolution replace the (rebinned) mean and sigma
-            continue
-        for fmt, suffix, resname in resp:
-            mean = InputArgs(ytitle=titles['response'] + suffix, rebin=rrebin, xtitle=rtitle + xtitle)
-            names[fmt.format(var) + '_Mean'] = mean
-            resolutions.append((fmt.format(var) + '_Sigma', fmt.format(var) + '_Mean',
-                                InputArgs(name=resname.format(var), ytitle=titles['resolution'] + suffix,
-                                          xtitle=rtitle + xtitle, rebin=rrebin)))
+        # fitted response/resolution replace the (rebinned) mean and sigma
     if not truth_graph:
         names['Fake_vs_Time'] = InputArgs(ytitle=titles['fake'], rebin=4, xtitle='Time [ns]')
         names['Merge_vs_Time'] = InputArgs(ytitle=titles['merge'], rebin=4, xtitle='Time [ns]')
@@ -629,6 +630,14 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
                     fitResponseSlices(merged, labels, rname, edges)
                     for fname, props in fitProps(titles, resp, var, 'Truth ' + axes_titles[var]).items():
                         plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
+        else:
+            for var, (xtitle, edges) in LEGACY_RESPONSE.items():
+                rname = f'ResponseE_{var}'
+                if f'{labels[0]}/{rname}' not in merged:
+                    continue
+                fitResponseSlices(merged, labels, rname, edges)
+                for fname, props in fitProps(titles, '', var, xtitle).items():
+                    plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
         for num, den, props in resolutions:
             if f'{labels[0]}/{num}' in merged:
                 plotOverlayRatio(labels, merged, num, den, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
@@ -990,16 +999,6 @@ if __name__ == '__main__':
                           sample_label=args.sample_label, era=args.era, suffix=f'')
 
     varsOverlay = {
-        "ResponseE_En_Mean"             : InputArgs(ytitle=titles['response'], rebin=(0., 5., 10., 20., 40., 60., 100.),
-                                                    xtitle='SimCluster Energy [GeV]'),
-        "ResponseE_EnFrac_Mean"         : InputArgs(ytitle=titles['response'], rebin=(0., 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.),
-                                                    xtitle='Energy Fraction'),
-        "ResponseE_EnSimTrack_Mean"         : InputArgs(ytitle=titles['response'], rebin=(0., 5., 10., 20., 40., 60., 100.),
-                                                    xtitle='SimTrack Energy [GeV]'),
-        "ResponseE_Pt_Mean"             : InputArgs(ytitle=titles['response'], rebin=(0., 5., 10., 20., 40., 60., 100.), xtitle=r'$p_{T} [GeV]$'),
-        "ResponseE_Eta_Mean"            : InputArgs(ytitle=titles['response'], xtitle=r'$\eta$'),
-        "ResponseE_Phi_Mean"            : InputArgs(ytitle=titles['response'], xtitle=r'$\phi$'),
-        "ResponseE_Mult_Mean"           : InputArgs(ytitle=titles['response'], rebin=4, xtitle='Multiplicity'),
         "Eff_vs_En"                     : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='SimCluster Energy [GeV]'),
         "Eff_vs_EnFrac"                 : InputArgs(ytitle=titles['eff'], rebin=4, xtitle='Energy Fraction'),
         "Eff_vs_EnSimTrack"             : InputArgs(ytitle=titles['eff'], rebin=6, xtitle='SimTrack Energy'),
@@ -1028,43 +1027,6 @@ if __name__ == '__main__':
         }
     for name, props in varsOverlay.items():
         plotOverlay(subdirs, cached_histos, name, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
-
-    varsResponse = {
-        ("ResponseE_En_Sigma", "ResponseE_En_Mean"):
-        InputArgs(
-            name='ResolutionEn', ytitle=titles['resolution'], xtitle=r'SimCluster Energy [GeV]',
-            rebin=(0., 5., 10., 20., 40., 60., 100.)
-        ),
-        ("ResponseE_EnFrac_Sigma", "ResponseE_EnFrac_Mean"):
-        InputArgs(
-            name='ResolutionEnFrac', ytitle=titles['resolution'], xtitle=r'Energy Fraction',
-            rebin=(0., 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.)
-        ),
-        ("ResponseE_EnSimTrack_Sigma", "ResponseE_EnSimTrack_Mean"):
-        InputArgs(
-            name='ResolutionEnSimTrack', ytitle=titles['resolution'], xtitle=r'SimTrack Energy [GeV]',
-            rebin=(0., 5., 10., 20., 40., 60., 100.)
-        ),
-        ("ResponseE_Pt_Sigma", "ResponseE_Pt_Mean"):
-        InputArgs(
-            name='ResolutionPt', ytitle=titles['resolution'], xtitle=r'$p_{T} [GeV]$',
-            rebin=(0., 5., 10., 20., 40., 60., 100.)
-        ),
-        ("ResponseE_Eta_Sigma", "ResponseE_Eta_Mean"):
-        InputArgs(
-            name='ResolutionEta', ytitle=titles['resolution'], xtitle=r'$\eta$'
-        ),
-        ("ResponseE_Phi_Sigma", "ResponseE_Phi_Mean"):
-        InputArgs(
-            name='ResolutionPhi', ytitle=titles['resolution'], xtitle=r'$\phi$'
-        ),
-        ("ResponseE_Mult_Sigma", "ResponseE_Mult_Mean"):
-        InputArgs(
-            name='ResolutionMult', ytitle=titles['resolution'], xtitle='Multiplicity', rebin=4
-        ),
-    }
-    for (num, den), props in varsResponse.items():
-        plotOverlayRatio(subdirs, cached_histos, num, den, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
 
     vars2DProjection = {
         **{f'{subdir}/ResponseE_En':
@@ -1116,31 +1078,14 @@ if __name__ == '__main__':
                          outname=os.path.join(args.odir, name + '_Projected'))
         fitpars[name] = fp
 
-        if props.fit and fp is not None:
-            n_bins = len(fp)
-            xmin = min(low for low, _ in fp.keys())
-            xmax = max(high for _, high in fp.keys())
-
-            fitstr = 'FromFit{}_'+os.path.basename(name)
-            fitdir = os.path.dirname(name) + '/' + fitstr
-            cached_histos[fitdir.format('Mean')] = ROOT.TH1F(fitdir.format('Mean').replace('/','_'), fitstr.format('Mean'), n_bins, xmin, xmax)
-            cached_histos[fitdir.format('Width')] = ROOT.TH1F(fitdir.format('Width').replace('/','_'), fitstr.format('Width'), n_bins, xmin, xmax)
-
-            for i, ((low, high), (mean, width, mean_err, width_err)) in enumerate(fp.items(), 1):
-                if mean is not None:
-                    cached_histos[fitdir.format('Mean')].SetBinContent(i, mean)
-                    cached_histos[fitdir.format('Mean')].SetBinError(i, mean_err)
-                    cached_histos[fitdir.format('Width')].SetBinContent(i, width)
-                    cached_histos[fitdir.format('Width')].SetBinError(i, width_err)
-
-    for name, props in vars2DProjection.items():
-        if props.fit and fitpars[name] is not None:
-            fitstr = 'FromFit{}_'+os.path.basename(name)
-            props.xtitle = 'Energy [GeV]'
-            props.ytitle = 'Response'
-            plotOverlay(subdirs, cached_histos, fitstr.format('Mean'), args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
-            props.ytitle = 'Resolution'
-            plotOverlay(subdirs, cached_histos, fitstr.format('Width'), args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
+    # Gaussian core fit of the response in x-slices (mean, sigma, sigma/mean)
+    for var, (xtitle, edges) in LEGACY_RESPONSE.items():
+        rname = f'ResponseE_{var}'
+        if f'{subdirs[0]}/{rname}' not in cached_histos:
+            continue
+        fitResponseSlices(cached_histos, subdirs, rname, edges)
+        for fname, fprops in fitProps(titles, '', var, xtitle).items():
+            plotOverlay(subdirs, cached_histos, fname, args.match_by_score, args.sample_label, args.era, fprops, outdir=args.odir)
 
     vars2D = {
         # Clusters
