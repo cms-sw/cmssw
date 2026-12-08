@@ -35,6 +35,7 @@ check(p.ALCARECOTkAlHLTTracksZMuMuMassBiasDQM.vertices.value() == 'hltPhase2Pixe
 # no pixel template-quality cut with the Generic CPE of the HLT
 for f in ('SiPixelAliTrackerTrackHitFilterHLTHG', 'SiPixelAliTrackerTrackHitFilterHLTHGDimuon'):
     check(not getattr(p, f).usePixelQualityFlag.value(), f + ' usePixelQualityFlag')
+    check(getattr(p, f).removeDuplicateHits.value(), f + ' removeDuplicateHits')
 # no DCS filter in the Phase-2 sequences
 check('ALCARECOTkAlHLTTracksDCSFilter' not in p.seqALCARECOTkAlHLTTracks.dumpPython(), 'DCS filter in TkAlHLTTracks')
 check('ALCARECOTkAlHLTTracksZMuMuDCSFilter' not in p.seqALCARECOTkAlHLTTracksZMuMu.dumpPython(), 'DCS filter in TkAlHLTTracksZMuMu')
@@ -87,6 +88,7 @@ for f in ('ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG', 'ALCARECOTkAlZMuMuFilte
 check(p.hltESPTTRHBWithTrackAngle.StripCPE.value() != 'Fake', 'Run-3 TTRH builder')
 check(p.ALCARECOTkAlHLTPixelZMuMuVertexTracks.src.value() == 'hltPixelTracks', 'Run-3 ZMuMu vertex tracks input')
 check(p.SiPixelAliTrackerTrackHitFilterHLTHG.usePixelQualityFlag.value(), 'Run-3 usePixelQualityFlag')
+check(not p.SiPixelAliTrackerTrackHitFilterHLTHG.removeDuplicateHits.value(), 'Run-3 removeDuplicateHits')
 check(p.hltESPStripCPEfromTrackAngle.type_() == 'StripCPEESProducer', 'Run-3 strip CPE')
 check(list(p.SiPixelAliMilleAlignmentProducerHLTHG.ParameterBuilder.Selector.alignParams) == ['TrackerP1PXBLadder,111111', 'TrackerP1PXECPanel,111111'], 'Run-3 alignParams')
 print('Run-3 ALCA checks passed')

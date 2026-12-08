@@ -137,6 +137,8 @@ namespace reco {
       bool stripFrontInvalidHits_;
       bool stripBackInvalidHits_;
       bool stripAllInvalidHits_;
+      bool removeDuplicateHits_;
+      void removeDuplicateHits(std::vector<TrackingRecHit *> &hits) const;
 
       bool isPhase2_;
       bool rejectBadStoNHits_;
@@ -315,6 +317,7 @@ namespace reco {
           stripFrontInvalidHits_(iConfig.getParameter<bool>("stripFrontInvalidHits")),
           stripBackInvalidHits_(iConfig.getParameter<bool>("stripBackInvalidHits")),
           stripAllInvalidHits_(iConfig.getParameter<bool>("stripAllInvalidHits")),
+          removeDuplicateHits_(iConfig.getParameter<bool>("removeDuplicateHits")),
           isPhase2_(iConfig.getParameter<bool>("isPhase2")),
           rejectBadStoNHits_(iConfig.getParameter<bool>("rejectBadStoNHits")),
           CMNSubtractionMode_(iConfig.getParameter<std::string>("CMNSubtractionMode")),
@@ -448,6 +451,8 @@ namespace reco {
           const Track *trk = &(*tkref);
           const Trajectory *myTrajectory = &(*traj);
           produceFromTrajectory(iSetup, myTrajectory, hits);
+          if (removeDuplicateHits_)
+            removeDuplicateHits(hits);
 
           std::vector<TrackingRecHit *>::iterator begin = hits.begin(), end = hits.end();
 
@@ -503,6 +508,8 @@ namespace reco {
           const Track *trk = &(*ittrk);
 
           produceFromTrack(iSetup, trk, hits);
+          if (removeDuplicateHits_)
+            removeDuplicateHits(hits);
           //-----------------------
           /*
       std::cout<<"Hit collection in output has size "<<hits.size()<<". Dumping hit positions..."<<std::endl;
@@ -1101,6 +1108,27 @@ namespace reco {
 
     }  //end TrackerTrackHitFilter::checkPXLCorrClustCharge
 
+    void TrackerTrackHitFilter::removeDuplicateHits(std::vector<TrackingRecHit *> &hits) const {
+      // Drop a valid hit that repeats the previous valid one (same module and same cluster):
+      // a hit measured twice gives a zero-length step in the refit and in the alignment trajectories.
+      const TrackingRecHit *previousValid = nullptr;
+      auto kept = hits.begin();
+      for (auto it = hits.begin(); it != hits.end(); ++it) {
+        TrackingRecHit *hit = *it;
+        if (hit != nullptr && hit->isValid()) {
+          if (previousValid != nullptr && hit->geographicalId() == previousValid->geographicalId() &&
+              hit->sharesInput(previousValid, TrackingRecHit::all)) {
+            LogDebug("TrackerTrackHitFilter") << "Removing duplicate hit on DetId " << hit->geographicalId().rawId();
+            delete hit;
+            continue;
+          }
+          previousValid = hit;
+        }
+        *kept++ = hit;
+      }
+      hits.erase(kept, hits.end());
+    }
+
     int TrackerTrackHitFilter::layerFromId(const DetId &id, const TrackerTopology *tTopo) const {
       return tTopo->layer(id);
     }
@@ -1130,6 +1158,8 @@ namespace reco {
       desc.add<bool>("stripBackInvalidHits", false)
           ->setComment("strip invalid & inactive hits from any end of the track");
       desc.add<bool>("stripAllInvalidHits", false)->setComment("dangerous to turn on, you might forget about MS");
+      desc.add<bool>("removeDuplicateHits", false)
+          ->setComment("remove a valid hit repeating the previous valid one (same module and cluster)");
       desc.add<bool>("isPhase2", false);
       desc.add<bool>("rejectBadStoNHits", false);
       desc.add<std::string>("CMNSubtractionMode", std::string("Median"))->setComment("TT6");
