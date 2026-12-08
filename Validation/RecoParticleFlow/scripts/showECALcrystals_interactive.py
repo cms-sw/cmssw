@@ -12,15 +12,14 @@ import awkward as ak
 import utils
 import numpy as np
 import pandas as pd
-import utils
 from dataclasses import dataclass
 
 from bokeh.plotting import figure, output_file, save, ColumnDataSource
-from bokeh.models import (HoverTool, Rect, ColumnDataSource, LinearColorMapper, LogColorMapper,
+from bokeh.models import (HoverTool, LinearColorMapper, LogColorMapper,
                           Div, Button, ColorBar, NumericInput, Dropdown, CDSView, GroupFilter,
                           BooleanFilter, CustomJS, Slider)
 from bokeh.palettes import Viridis256, Category20
-from bokeh.transform import linear_cmap, log_cmap
+from bokeh.transform import log_cmap
 from bokeh.layouts import layout
 
 def writeIntructions():

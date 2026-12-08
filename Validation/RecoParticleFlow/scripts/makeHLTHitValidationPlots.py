@@ -2,7 +2,6 @@
 
 import os
 import argparse
-import numpy as np
 import utils
 import matplotlib.pyplot as plt
 plt.style.use('tableau-colorblind10')

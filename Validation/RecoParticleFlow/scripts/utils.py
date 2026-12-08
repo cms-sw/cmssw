@@ -55,7 +55,6 @@ def findBestGaussianCoreFit(histo, quiet=True, meanForRange=1., rmsForRange=0.1)
         debug(f'[findBestGaussianCoreFit] The fit needs at least {nDataMin} data elements. Skipping.')
         return None
     
-    Xmax = histo.GetXaxis().GetBinCenter(histo.GetMaximumBin())
 
     gausTF1 = ROOT.TF1()
     Pvalue = 0.
