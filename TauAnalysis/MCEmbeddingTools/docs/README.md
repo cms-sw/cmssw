@@ -72,73 +72,39 @@ The input of the first step must be RAW, and the inputs of the other samples are
 
 4. **Simulation**
 
-   This step is divided into three different steps to give the possibility to change to an older CMSSW version for the HLT step, if needed. This is needed because we want to run the same HLT menu which was used to record the data.
-   For all three steps the beamspot needs to be set to the one measured in the data. For the generation and HLT step the vertex is also set to the one measured in the data.
+   The generation of the Z -> tau tau events, the detector simulation, the trigger simulation (HLT) and the reconstruction of the simulated taus run together in one step.
+   The beamspot needs to be set to the one measured in the data. For the generation, the HLT and the reconstruction also the vertex is set to the one measured in the data.
 
-   1. **Generation**
+   The generation is done with the Pythia8Hadronizer. The input is the output of the LHE step.
+   The `embeddingHLTCustomiser` adjusts the HLT to the embedding (beamspot and vertex taken from the data, detector state filters disabled) and makes sure that the HLT only runs on events which passed the generator filter.
 
-      The generation of the Z -> tau tau events is done with the Pythia8Hadronizer. The input is the LHE file produced in the previous step.
+   The HLT needs to be run with the same menu which was used to record the data. Therefore, this step needs to be run in a CMSSW version in which this HLT menu is still available, which may be an older version than the one used for the other steps.
+   As the HLT runs in the same step as the generation, the detector simulation and the reconstruction, the whole simulation step runs in this CMSSW version.
+   The example below and the tests in the `test` folder use the `Fake2` menu (`HLT:Fake2`) instead, which is available in all CMSSW versions. For the production, replace it with the menu which was used to record the data.
 
-      This step needs to be modified using the following `--procModifiers` options to specify the final state of the taus:
-      - `tau_embedding_emu`: One tau decays to an electron and the other to a muon.
-      - `tau_embedding_etauh`: One tau decays to an electron and the other to a hadronic tau decay.
-      - `tau_embedding_mutauh`: One tau decays to a muon and the other to a hadronic tau decay.
-      - `tau_embedding_tauhtauh`: Both taus decay to hadronic tau decays.
-      - `tau_embedding_mu_to_e`: Must also be specified in the LHE step. Simulates electrons instead of a taus.
-      - `tau_embedding_mu_to_mu`: Must also be specified in the LHE step. Simulates muons instead of a taus.
+   This step needs to be modified using the following `--procModifiers` options to specify the final state of the taus:
+   - `tau_embedding_emu`: One tau decays to an electron and the other to a muon.
+   - `tau_embedding_etauh`: One tau decays to an electron and the other to a hadronic tau decay.
+   - `tau_embedding_mutauh`: One tau decays to a muon and the other to a hadronic tau decay.
+   - `tau_embedding_tauhtauh`: Both taus decay to hadronic tau decays.
+   - `tau_embedding_mu_to_e`: Must also be specified in the LHE step. Simulates electrons instead of a taus.
+   - `tau_embedding_mu_to_mu`: Must also be specified in the LHE step. Simulates muons instead of a taus.
 
-      ```bash
-      cmsDriver.py TauAnalysis/MCEmbeddingTools/python/Simulation_GEN_cfi.py \
-         --step GEN,SIM,DIGI,L1,DIGI2RAW \
-         --processName SIMembeddingpreHLT \
-         --mc \
-         --beamspot DBrealistic \
-         --geometry DB:Extended \
-         --eventcontent TauEmbeddingSimGen \
-         --datatier RAWSIM \
-         --procModifiers tau_embedding_sim,tau_embedding_mutauh \
-         --era ... \
-         --conditions ... \
-         --filein ... \
-         --fileout ...
-      ```
-
-   2. **HLT**
-
-      The HLT needs to be run with the same menu as used for the data taking. Therefore, this steps may need to be run in an older CMSSW version, where the HLT menu is still available.
-
-      ```bash
-      cmsDriver.py \
-         --step HLT:Fake2+TauAnalysis/MCEmbeddingTools/Simulation_HLT_customiser_cff.embeddingHLTCustomiser \
-         --processName SIMembeddingHLT \
-         --mc \
-         --beamspot DBrealistic \
-         --geometry DB:Extended \
-         --eventcontent TauEmbeddingSimHLT \
-         --datatier RAWSIM \
-         --era ... \
-         --conditions ... \
-         --filein ... \
-         --fileout ...
-      ```
-
-   3. **Reconstruction**
-
-      ```bash
-      cmsDriver.py \
-      --step RAW2DIGI,L1Reco,RECO,RECOSIM \
+   ```bash
+   cmsDriver.py TauAnalysis/MCEmbeddingTools/python/Simulation_GEN_cfi.py \
+      --step GEN,SIM,DIGI,L1,DIGI2RAW,HLT:Fake2+TauAnalysis/MCEmbeddingTools/Simulation_HLT_customiser_cff.embeddingHLTCustomiser,RAW2DIGI,L1Reco,RECO,RECOSIM \
       --processName SIMembedding \
       --mc \
       --beamspot DBrealistic \
       --geometry DB:Extended \
       --eventcontent TauEmbeddingSimReco \
       --datatier RAW-RECO-SIM \
-      --procModifiers tau_embedding_sim \
+      --procModifiers tau_embedding_sim,tau_embedding_mutauh \
       --era ... \
       --conditions ... \
       --filein ... \
       --fileout ...
-      ```
+   ```
 
 5. **Merge**
 
@@ -171,6 +137,7 @@ The input of the first step must be RAW, and the inputs of the other samples are
       --scenario pp \
       --eventcontent TauEmbeddingNANOAOD \
       --datatier NANOAODSIM \
+      --procModifiers tau_embedding_merging \
       --conditions ... \
       --era ... \
       --filein ... \
