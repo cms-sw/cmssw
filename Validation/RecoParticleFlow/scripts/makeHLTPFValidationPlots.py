@@ -269,7 +269,7 @@ def plotProject(h, sample_label, era, props, rebin_edges, outname):
     plotter.save(outname)
     return fit_params
 
-def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era, props, outdir):
+def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era, props, outdir, legend_title=''):
     """
     Plots 1D distributions, overlaying plots with identical names in different 'subdirs'.
     """
@@ -315,12 +315,12 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
                             fmt='s', label=sublabel, **errorbar_kwargs)
             plotter.limits(x=(bin_edges[0], bin_edges[-1]))
 
-    plotter.labels(x=props.xtitle, y=props.ytitle, legend_title='')
+    plotter.labels(x=props.xtitle, y=props.ytitle, legend_title=legend_title)
     plotter.ax.grid(color='grey')
     plt.tight_layout()
     plotter.save( os.path.join(outdir, name) )
 
-def plotOverlayRatio(subdirs, cached_histos, num, den, match_by_score, sample_label, era, props, outdir):
+def plotOverlayRatio(subdirs, cached_histos, num, den, match_by_score, sample_label, era, props, outdir, legend_title=''):
     """
     Plots 1D distributions of numerator / denominator.
     """
@@ -370,7 +370,7 @@ def plotOverlayRatio(subdirs, cached_histos, num, den, match_by_score, sample_la
     plotter.limits(x=(bin_edges[0], bin_edges[-1]))
     if "Resolution" in props.name:
         plotter.limits(y=(0, 0.7))
-    plotter.labels(x=props.xtitle, y=props.ytitle, legend_title='')    
+    plotter.labels(x=props.xtitle, y=props.ytitle, legend_title=legend_title)    
     plotter.ax.grid(color='grey')    
     plt.tight_layout()
     plotter.save( os.path.join(outdir, props.name) )
@@ -603,12 +603,12 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
         merged = {f'{lab}/{key[len(thr)+1:]}': h for lab, c in zip(labels, caches)
                   for key, h in c.items() if key.startswith(thr + '/')}
         thr_text = re.sub(r"Score(\d+)p(\d+)", rf"{'score' if args.match_by_score else 'shared energy fraction'} = \1.\2", thr)
-        sample = f'{args.sample_label} | {thr_text}' if args.sample_label else thr_text
+        sample = args.sample_label
         for name, props in names.items():
             if f'{labels[0]}/{name}' not in merged:
                 utils.debug(f'Histogram {name} not found, skipping.')
                 continue
-            plotOverlay(labels, merged, name, args.match_by_score, sample, args.era, props, outdir=outdir)
+            plotOverlay(labels, merged, name, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
         if truth_graph:
             for resp in ('Best', 'Sum'):
                 for var, edges in RESPONSE_SLICES.items():
@@ -617,10 +617,10 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
                         continue
                     fitResponseSlices(merged, labels, rname, edges)
                     for fname, props in fitProps(titles, resp, var, 'Truth ' + axes_titles[var]).items():
-                        plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir)
+                        plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
         for num, den, props in resolutions:
             if f'{labels[0]}/{num}' in merged:
-                plotOverlayRatio(labels, merged, num, den, args.match_by_score, sample, args.era, props, outdir=outdir)
+                plotOverlayRatio(labels, merged, num, den, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text)
     utils.debug('Comparison plots done.')
 
 def makeTruthGraphPlots(afile, dqm_dir, args, titles):
