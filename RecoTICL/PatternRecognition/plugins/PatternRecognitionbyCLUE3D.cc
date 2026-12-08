@@ -147,7 +147,7 @@ void PatternRecognitionbyCLUE3D<TILES>::setGeometry(ticlgeom::Tools const &rhtoo
   this->rhtools_ = &rhtools;
 
   layersPosZ_.clear();
-  const unsigned int nLayers = (isBarrel_) ? this->rhtools_->lastLayerBarrel() : this->rhtools_->lastLayer();
+  const unsigned int nLayers = (isBarrel_) ? this->rhtools_->lastLayerBarrel() + 1 : this->rhtools_->lastLayer();
   layersPosZ_.reserve(nLayers);
 
   // Layers inside the HGCAL geometry start from 1.
@@ -188,7 +188,6 @@ void PatternRecognitionbyCLUE3D<TILES>::makeTracksters(
   clusters_.clear();
   tracksterSeedAlgoId_.clear();
 
-  clusters_.resize(2 * rhtools->lastLayer(false));
   if constexpr (isBarrel_)
     clusters_.resize(rhtools->lastLayerBarrel() + 1);
   else
@@ -436,8 +435,8 @@ void PatternRecognitionbyCLUE3D<TILES>::calculateLocalDensity(
     int minLayer = 0;
     int maxLayer = 2 * lastLayerPerSide - 1;
     if constexpr (isBarrel_) {
-      lastLayerPerSide = this->rhtools_->lastLayerBarrel();
-      maxLayer = lastLayerPerSide;
+      lastLayerPerSide = this->rhtools_->lastLayerBarrel() + 1;
+      maxLayer = lastLayerPerSide - 1;
     }
 
     if (layerId < lastLayerPerSide) {
@@ -611,8 +610,8 @@ void PatternRecognitionbyCLUE3D<TILES>::calculateDistanceToHigher(
     int maxLayer = 2 * lastLayerPerSide - 1;
     auto algoId = clustersOnLayer.algoId[i];
     if constexpr (isBarrel_) {
-      lastLayerPerSide = this->rhtools_->lastLayerBarrel();
-      maxLayer = lastLayerPerSide;
+      lastLayerPerSide = this->rhtools_->lastLayerBarrel() + 1;
+      maxLayer = lastLayerPerSide - 1;
     }
     if (layerId < lastLayerPerSide) {
       minLayer = std::max(layerId - densitySiblingLayers_[algoId], minLayer);
