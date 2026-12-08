@@ -2375,6 +2375,8 @@ upgradeWFs['L1NGTScoutingWithNanoValid'].step2['--eventcontent'] += ',FEVTDEBUGH
 # The ALCARECO paths and the PromptCalibProd run in the same process, as the
 # PromptCalibProd selects events on the status of the ALCARECO paths (PathStatusFilter).
 # The HLT products (hltGeneralTracks, hltPhase2L3Muons, clusters) are read from the step2 FEVTDEBUGHLT output.
+# The ALCA and ALCAHARVEST steps need an AlignPCLThresholdsHGRcd payload with the Phase-2 partitions
+# in the Phase-2 global tag (see CondFormats/PCLConfig/python/ThresholdsHG_cff.py, 'phase2').
 class UpgradeWorkflow_HLTAlCaPCLPhase2(UpgradeWorkflow):
     def setup_(self, step, stepName, stepDict, k, properties):
         if step == 'ALCAHarvestHLTPCL':
