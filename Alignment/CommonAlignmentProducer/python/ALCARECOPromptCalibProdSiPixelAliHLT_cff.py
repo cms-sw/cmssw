@@ -88,10 +88,15 @@ SiPixelAliTrackerTrackHitFilterHLT = SiPixelAliTrackerTrackHitFilter.clone(
 	src = 'SiPixelAliTrackRefitterHLT0'
 )
 
-# Phase-2: the HLT pixel CPE is the Generic one, which does not fill the template
-# probabilities: the pixel quality cut would turn all the pixel hits into inactive hits
+# Phase-2:
+# - the HLT pixel CPE is the Generic one, which does not fill the template
+#   probabilities: the pixel quality cut would turn all the pixel hits into inactive hits
+# - the HLT initialStep tracks can carry the same Outer Tracker hit twice in a row, which
+#   gives zero-length steps in the alignment trajectories (and makes the GBL fit fail)
 from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
-phase2_common.toModify(SiPixelAliTrackerTrackHitFilterHLT, usePixelQualityFlag = False)
+phase2_common.toModify(SiPixelAliTrackerTrackHitFilterHLT,
+                       usePixelQualityFlag = False,
+                       removeDuplicateHits = True)
 
 # Ingredient: SiPixelAliTrackFitterHLT
 import RecoTracker.TrackProducer.CTFFinalFitWithMaterial_cff as fitWithMaterial
