@@ -13,7 +13,7 @@
 //
 //////////////////////////////////////////////////////////////////////
 
-#include "FWIO/RNTupleTempOutput/interface/RNTupleTempOutputModule.h"
+#include "RNTupleTempOutputModule.h"
 
 namespace edm {
   class ConfigurationDescriptions;
