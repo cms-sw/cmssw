@@ -45,14 +45,14 @@ private:
   edm::EDGetTokenT<edm::HepMCProduct> hepMCToken1_;
   edm::EDGetTokenT<edm::HepMCProduct> hepMCToken2_;
 
-  edm::EDGetTokenT<GenLumiInfoHeader> lumiHeaderToken1_;
-  edm::EDGetTokenT<GenLumiInfoHeader> lumiHeaderToken2_;
+  edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock> lumiHeaderToken1_;
+  edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock> lumiHeaderToken2_;
 
-  edm::EDGetTokenT<GenLumiInfoProduct> lumiProductToken1_;
-  edm::EDGetTokenT<GenLumiInfoProduct> lumiProductToken2_;
+  edm::EDGetTokenT<GenLumiInfoProduct, edm::LuminosityBlock> lumiProductToken1_;
+  edm::EDGetTokenT<GenLumiInfoProduct, edm::LuminosityBlock> lumiProductToken2_;
 
-  edm::EDGetTokenT<GenRunInfoProduct> runProductToken1_;
-  edm::EDGetTokenT<GenRunInfoProduct> runProductToken2_;
+  edm::EDGetTokenT<GenRunInfoProduct, edm::Run> runProductToken1_;
+  edm::EDGetTokenT<GenRunInfoProduct, edm::Run> runProductToken2_;
 
   bool allowXSecDifferences_;
 };
@@ -64,12 +64,16 @@ CompareGeneratorResultsAnalyzer::CompareGeneratorResultsAnalyzer(edm::ParameterS
       evToken2_{consumes<GenEventInfoProduct>(mod2_)},
       hepMCToken1_{consumes<edm::HepMCProduct>(edm::InputTag(mod1_, "unsmeared"))},
       hepMCToken2_{consumes<edm::HepMCProduct>(edm::InputTag(mod2_, "unsmeared"))},
-      lumiHeaderToken1_{consumes<GenLumiInfoHeader, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(mod1_)},
-      lumiHeaderToken2_{consumes<GenLumiInfoHeader, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(mod2_)},
-      lumiProductToken1_{consumes<GenLumiInfoProduct, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(mod1_)},
-      lumiProductToken2_{consumes<GenLumiInfoProduct, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(mod2_)},
-      runProductToken1_{consumes<GenRunInfoProduct, edm::InRun, edm::TransitionAction::EndRun>(mod1_)},
-      runProductToken2_{consumes<GenRunInfoProduct, edm::InRun, edm::TransitionAction::EndRun>(mod2_)},
+      lumiHeaderToken1_{
+          consumes<GenLumiInfoHeader, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(mod1_)},
+      lumiHeaderToken2_{
+          consumes<GenLumiInfoHeader, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(mod2_)},
+      lumiProductToken1_{
+          consumes<GenLumiInfoProduct, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(mod1_)},
+      lumiProductToken2_{
+          consumes<GenLumiInfoProduct, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(mod2_)},
+      runProductToken1_{consumes<GenRunInfoProduct, edm::Run, edm::TransitionAction::EndRun>(mod1_)},
+      runProductToken2_{consumes<GenRunInfoProduct, edm::Run, edm::TransitionAction::EndRun>(mod2_)},
       allowXSecDifferences_{iPSet.getUntrackedParameter<bool>("allowXSecDifferences", false)} {}
 
 std::shared_ptr<cgra::DummyCache> CompareGeneratorResultsAnalyzer::globalBeginRun(edm::Run const&,

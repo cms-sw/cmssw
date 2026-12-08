@@ -45,9 +45,10 @@ DQMFileSaverBase::DQMFileSaverBase(const edm::ParameterSet &ps) {
   runNumber_ = ps.getUntrackedParameter<int>("runNumber", 111);
 
   // This makes sure a file saver runs in a very end
-  lumigetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock>(
+  lumigetter_ = edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::ProcessMatch("*"), this, edm::InLumi);
-  rungetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun>(edm::ProcessMatch("*"), this, edm::InRun);
+  rungetter_ = edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun>(
+      edm::ProcessMatch("*"), this, edm::InRun);
   callWhenNewProductsRegistered([this](edm::ProductDescription const &bd) {
     this->lumigetter_(bd);
     this->rungetter_(bd);

@@ -73,8 +73,10 @@ private:
   std::string psetName_;
   /// InputTag   of HLTPrescaleTable product (src=1,2,3)
   edm::InputTag hltInputTag_;
-  /// InputToken of HLTPrescaleTable product (src=1,2,3)
-  edm::EDGetTokenT<trigger::HLTPrescaleTable> hltInputToken_;
+  /// InputTokens of HLTPrescaleTable product (src=1,2,3)
+  edm::EDGetTokenT<trigger::HLTPrescaleTable, edm::Run> hltRunInputToken_;
+  edm::EDGetTokenT<trigger::HLTPrescaleTable, edm::LuminosityBlock> hltLumiInputToken_;
+  edm::EDGetTokenT<trigger::HLTPrescaleTable> hltEventInputToken_;
   /// Tag of DB entry (HLT Key Name) (src=4)
   std::string hltDBTag_;
   edm::ESGetToken<trigger::HLTPrescaleTableCond, HLTPrescaleTableRcd> const hltPrescaleTableCondToken_;

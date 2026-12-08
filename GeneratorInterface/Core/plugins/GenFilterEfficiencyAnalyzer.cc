@@ -43,7 +43,7 @@ private:
   void globalEndLuminosityBlock(edm::LuminosityBlock const&, edm::EventSetup const&) const final;
   void endJob() final;
 
-  edm::EDGetTokenT<GenFilterInfo> genFilterInfoToken_;
+  edm::EDGetTokenT<GenFilterInfo, edm::LuminosityBlock> genFilterInfoToken_;
   mutable std::mutex mutex_;
   CMS_THREAD_GUARD(mutex_) mutable GenFilterInfo totalGenFilterInfo_;
 
@@ -51,7 +51,7 @@ private:
 };
 
 GenFilterEfficiencyAnalyzer::GenFilterEfficiencyAnalyzer(const edm::ParameterSet& pset)
-    : genFilterInfoToken_(consumes<GenFilterInfo, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+    : genFilterInfoToken_(consumes<GenFilterInfo, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
           pset.getParameter<edm::InputTag>("genFilterInfoTag"))),
       totalGenFilterInfo_(0, 0, 0, 0, 0., 0., 0., 0.) {}
 

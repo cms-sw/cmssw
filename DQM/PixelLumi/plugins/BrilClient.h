@@ -28,8 +28,8 @@ protected:
   void dqmEndJob(DQMStore::IBooker &, DQMStore::IGetter &) override {}
 
 private:
-  edm::EDGetTokenT<std::string> pathToken_;
-  edm::EDGetTokenT<std::string> jsonToken_;
+  edm::EDGetTokenT<std::string, edm::LuminosityBlock> pathToken_;
+  edm::EDGetTokenT<std::string, edm::LuminosityBlock> jsonToken_;
 };
 
 #endif

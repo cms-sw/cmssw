@@ -41,7 +41,7 @@ private:
   void produce(edm::StreamID, edm::Event& iEvent, const edm::EventSetup& iSetup) const final;
 
   //input object labels
-  edm::EDGetTokenT<reco::PixelClusterCounts> pccToken_;
+  edm::EDGetTokenT<reco::PixelClusterCounts, edm::LuminosityBlock> pccToken_;
   //background corrections from DB
   const edm::ESGetToken<LumiCorrections, LumiCorrectionsRcd> lumiCorrectionsToken_;
   //The list of modules to skip in the lumi calc.
@@ -62,9 +62,10 @@ private:
 
 //--------------------------------------------------------------------------------------------------
 RawPCCProducer::RawPCCProducer(const edm::ParameterSet& iConfig)
-    : pccToken_(consumes<reco::PixelClusterCounts, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(edm::InputTag(
-          iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::string>("inputPccLabel"),
-          iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::string>("ProdInst")))),
+    : pccToken_(consumes<reco::PixelClusterCounts, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+          edm::InputTag(
+              iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::string>("inputPccLabel"),
+              iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::string>("ProdInst")))),
       lumiCorrectionsToken_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
       modVeto_(
           iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::vector<int>>("modVeto")),

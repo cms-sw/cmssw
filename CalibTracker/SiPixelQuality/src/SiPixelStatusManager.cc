@@ -34,7 +34,8 @@ SiPixelStatusManager::SiPixelStatusManager(const ParameterSet& iConfig, edm::Con
                  .getUntrackedParameter<std::string>("label")) {
   edm::InputTag siPixelStatusTag_(moduleName_, label_);
   siPixelStatusToken_ =
-      iC.consumes<SiPixelDetectorStatus, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(siPixelStatusTag_);
+      iC.consumes<SiPixelDetectorStatus, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+          siPixelStatusTag_);
 
   LogInfo("SiPixelStatusManager") << "Output base: " << outputBase_ << std::endl;
   reset();

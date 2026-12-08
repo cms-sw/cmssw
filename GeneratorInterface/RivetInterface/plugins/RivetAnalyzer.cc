@@ -1,6 +1,7 @@
 #include "GeneratorInterface/RivetInterface/interface/RivetAnalyzer.h"
 
 #include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/Framework/interface/Run.h"
 
@@ -28,12 +29,12 @@ RivetAnalyzer::RivetAnalyzer(const edm::ParameterSet& pset)
   usesResource("Rivet");
 
   _hepmcCollection = consumes<HepMC3Product>(pset.getParameter<edm::InputTag>("HepMCCollection"));
-  _genLumiInfoToken = consumes<GenLumiInfoHeader, edm::InLumi, edm::TransitionAction::Event>(
+  _genLumiInfoToken = consumes<GenLumiInfoHeader, edm::LuminosityBlock, edm::TransitionAction::Event>(
       pset.getParameter<edm::InputTag>("genLumiInfo"));
 
   _useLHEweights = pset.getParameter<bool>("useLHEweights");
   if (_useLHEweights) {
-    _lheRunInfoToken = consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(_lheLabel);
+    _lheRunInfoToken = consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(_lheLabel);
     _LHECollection = consumes<LHEEventProduct>(_lheLabel);
   }
 

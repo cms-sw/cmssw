@@ -83,7 +83,7 @@ private:
   const edm::InputTag lheLabel_;
   const edm::EDGetTokenT<reco::GenParticleCollection> genParticleToken_;
   const edm::EDGetTokenT<LHEEventProduct> lheEvtToken_;
-  const edm::EDGetTokenT<LHERunInfoProduct> lheRunToken_;
+  const edm::EDGetTokenT<LHERunInfoProduct, edm::Run> lheRunToken_;
   const edm::EDGetTokenT<reco::GenJetCollection> genJetToken_;
 
   const bool dumpLHEheader_;

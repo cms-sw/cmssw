@@ -95,11 +95,11 @@ private:
   void combine(GenLumiInfoProduct::XSec &, double &, const GenLumiInfoProduct::XSec &, const double &) const;
   void combine(double &, double &, double &, const double &, const double &, const double &) const;
 
-  edm::EDGetTokenT<GenFilterInfo> genFilterInfoToken_;
-  edm::EDGetTokenT<GenFilterInfo> hepMCFilterInfoToken_;
-  edm::EDGetTokenT<GenLumiInfoProduct> genLumiInfoToken_;
-  edm::EDGetTokenT<LHERunInfoProduct> lheRunInfoToken_;
-  edm::EDGetTokenT<GenRunInfoProduct> genRunInfoToken_;
+  edm::EDGetTokenT<GenFilterInfo, edm::LuminosityBlock> genFilterInfoToken_;
+  edm::EDGetTokenT<GenFilterInfo, edm::LuminosityBlock> hepMCFilterInfoToken_;
+  edm::EDGetTokenT<GenLumiInfoProduct, edm::LuminosityBlock> genLumiInfoToken_;
+  edm::EDGetTokenT<LHERunInfoProduct, edm::Run> lheRunInfoToken_;
+  edm::EDGetTokenT<GenRunInfoProduct, edm::Run> genRunInfoToken_;
   edm::EDGetTokenT<LHEEventProduct> lheEventProductToken_;
 
   // details on cross section values and uncertainties from different products
@@ -154,17 +154,18 @@ GenXSecAnalyzer::GenXSecAnalyzer(const edm::ParameterSet &iConfig)
       xsec_(-1, -1),
       filterOnlyEffStat_(0, 0, 0, 0, 0., 0., 0., 0.),
       hepMCFilterEffStat_(0, 0, 0, 0, 0., 0., 0., 0.) {
-  genFilterInfoToken_ = consumes<GenFilterInfo, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+  genFilterInfoToken_ = consumes<GenFilterInfo, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("genFilterEfficiencyProducer", ""));
   hepMCFilterInfoToken_ =
-      consumes<GenFilterInfo, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(edm::InputTag("generator", ""));
-  genLumiInfoToken_ = consumes<GenLumiInfoProduct, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+      consumes<GenFilterInfo, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+          edm::InputTag("generator", ""));
+  genLumiInfoToken_ = consumes<GenLumiInfoProduct, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("generator", ""));
   lheRunInfoToken_ =
-      consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::EndRun>(edm::InputTag("externalLHEProducer", ""));
+      consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::EndRun>(edm::InputTag("externalLHEProducer", ""));
   genRunInfoToken_ =
-      consumes<GenRunInfoProduct, edm::InRun, edm::TransitionAction::EndRun>(edm::InputTag("generator", ""));
-  lheEventProductToken_ = consumes<LHEEventProduct, edm::InEvent>(edm::InputTag("externalLHEProducer", ""));
+      consumes<GenRunInfoProduct, edm::Run, edm::TransitionAction::EndRun>(edm::InputTag("generator", ""));
+  lheEventProductToken_ = consumes<LHEEventProduct>(edm::InputTag("externalLHEProducer", ""));
 }
 
 GenXSecAnalyzer::~GenXSecAnalyzer() {}

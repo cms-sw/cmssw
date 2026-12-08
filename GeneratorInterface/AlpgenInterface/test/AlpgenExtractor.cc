@@ -31,7 +31,7 @@ private:
   const std::string unwParFile_;
   const std::string wgtFile_;
   const std::string parFile_;
-  const edm::EDGetTokenT<LHERunInfoProduct> tokenLHERun_;
+  const edm::EDGetTokenT<LHERunInfoProduct, edm::Run> tokenLHERun_;
 };
 
 //
@@ -49,7 +49,7 @@ AlpgenExtractor::AlpgenExtractor(const edm::ParameterSet& iConfig)
     : unwParFile_(iConfig.getUntrackedParameter<std::string>("unwParFile")),
       wgtFile_(iConfig.getUntrackedParameter<std::string>("wgtFile")),
       parFile_(iConfig.getUntrackedParameter<std::string>("parFile")),
-      tokenLHERun_(consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(edm::InputTag("source"))) {
+      tokenLHERun_(consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(edm::InputTag("source"))) {
   //now do what ever initialization is needed
 }
 

@@ -33,7 +33,9 @@ HLTPrescaleRecorder::HLTPrescaleRecorder(const edm::ParameterSet& ps)
       condDB_(ps.getParameter<bool>("condDB")),
       psetName_(ps.getParameter<string>("psetName")),
       hltInputTag_(ps.getParameter<InputTag>("hltInputTag")),
-      hltInputToken_(),
+      hltRunInputToken_(),
+      hltLumiInputToken_(),
+      hltEventInputToken_(),
       hltDBTag_(ps.getParameter<string>("hltDBTag")),
       hltPrescaleTableCondToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", hltDBTag_))),
       ps_(nullptr),
@@ -42,14 +44,14 @@ HLTPrescaleRecorder::HLTPrescaleRecorder(const edm::ParameterSet& ps)
       hlt_() {
   if (src_ == 1) {
     // Run
-    hltInputToken_ = consumes<trigger::HLTPrescaleTable, edm::InRun, edm::TransitionAction::BeginRun>(hltInputTag_);
+    hltRunInputToken_ = consumes<trigger::HLTPrescaleTable, edm::Run, edm::TransitionAction::BeginRun>(hltInputTag_);
   } else if (src_ == 2) {
     // Lumi
-    hltInputToken_ =
-        consumes<trigger::HLTPrescaleTable, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(hltInputTag_);
+    hltLumiInputToken_ = consumes<trigger::HLTPrescaleTable, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+        hltInputTag_);
   } else if (src_ == 3) {
     // Event
-    hltInputToken_ = consumes<trigger::HLTPrescaleTable>(hltInputTag_);
+    hltEventInputToken_ = consumes<trigger::HLTPrescaleTable>(hltInputTag_);
   }
 
   LogInfo("HLTPrescaleRecorder") << "src:run-lumi-event-condDB+psetName+tags: " << src_ << ":" << run_ << "-" << lumi_
@@ -141,7 +143,7 @@ void HLTPrescaleRecorder::beginRun(edm::Run const& iRun, const edm::EventSetup& 
     }
   } else if (src_ == 1) {
     /// From Run Block
-    if (iRun.getByToken(hltInputToken_, hltHandle_)) {
+    if (iRun.getByToken(hltRunInputToken_, hltHandle_)) {
       hlt_ = *hltHandle_;
     } else {
       LogError("HLTPrescaleRecorder") << "HLTPrescaleTable not found in Run!";
@@ -167,7 +169,7 @@ void HLTPrescaleRecorder::beginLuminosityBlock(edm::LuminosityBlock const& iLumi
     }
   } else if (src_ == 2) {
     /// From Lumi Block
-    if (iLumi.getByToken(hltInputToken_, hltHandle_)) {
+    if (iLumi.getByToken(hltLumiInputToken_, hltHandle_)) {
       hlt_ = *hltHandle_;
     } else {
       hlt_ = HLTPrescaleTable();
@@ -181,7 +183,7 @@ void HLTPrescaleRecorder::beginLuminosityBlock(edm::LuminosityBlock const& iLumi
 void HLTPrescaleRecorder::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) {
   if (src_ == 3) {
     /// From Event Block
-    if (iEvent.getByToken(hltInputToken_, hltHandle_)) {
+    if (iEvent.getByToken(hltEventInputToken_, hltHandle_)) {
       hlt_ = *hltHandle_;
     } else {
       hlt_ = HLTPrescaleTable();

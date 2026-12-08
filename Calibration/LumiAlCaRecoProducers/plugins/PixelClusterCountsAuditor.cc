@@ -26,7 +26,7 @@ public:
   static void fillDescriptions(edm::ConfigurationDescriptions&);
 
 private:
-  std::vector<edm::EDGetTokenT<reco::PixelClusterCounts>> tokens_;
+  std::vector<edm::EDGetTokenT<reco::PixelClusterCounts, edm::LuminosityBlock>> tokens_;
 };
 
 PixelClusterCountsAuditor::PixelClusterCountsAuditor(edm::ParameterSet const& iPSet) {
@@ -34,7 +34,7 @@ PixelClusterCountsAuditor::PixelClusterCountsAuditor(edm::ParameterSet const& iP
   tokens_.reserve(tags.size());
   for (auto const& t : tags) {
     tokens_.emplace_back(
-        consumes<reco::PixelClusterCounts, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(t));
+        consumes<reco::PixelClusterCounts, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(t));
   }
 }
 void PixelClusterCountsAuditor::fillDescriptions(edm::ConfigurationDescriptions& iConfig) {

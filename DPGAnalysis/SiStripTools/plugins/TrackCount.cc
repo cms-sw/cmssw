@@ -113,7 +113,7 @@ private:
   const bool m_runHisto;
   const bool m_dump;
   edm::EDGetTokenT<reco::TrackCollection> m_trkcollToken;
-  edm::EDGetTokenT<LumiDetails> m_lumiProducerToken;
+  edm::EDGetTokenT<LumiDetails, edm::LuminosityBlock> m_lumiProducerToken;
   const unsigned int m_nptbin;
   const double m_ptmin;
   const double m_ptmax;
@@ -139,7 +139,7 @@ TrackCount::TrackCount(const edm::ParameterSet& iConfig)
       m_dump(iConfig.getUntrackedParameter<bool>("dumpTracks", false)),
       m_trkcollToken(consumes<reco::TrackCollection>(iConfig.getParameter<edm::InputTag>("trackCollection"))),
       m_lumiProducerToken(
-          consumes<LumiDetails, edm::InLumi, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"))),
+          consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"))),
       m_nptbin(iConfig.getUntrackedParameter<unsigned int>("numberPtBins", 200)),
       m_ptmin(iConfig.getUntrackedParameter<double>("ptMin", 0.)),
       m_ptmax(iConfig.getUntrackedParameter<double>("ptMax", 20.))

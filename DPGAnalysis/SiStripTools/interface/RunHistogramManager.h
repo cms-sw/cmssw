@@ -241,7 +241,7 @@ public:
 private:
   bool _fillHistograms;
   std::vector<BaseHistoParams*> _histograms;
-  edm::EDGetTokenT<edm::ConditionsInRunBlock> _conditionsInRunToken;
+  edm::EDGetTokenT<edm::ConditionsInRunBlock, edm::Run> _conditionsInRunToken;
 };
 
 #endif  // DPGAnalysis_SiStripTools_RunHistogramManager_H

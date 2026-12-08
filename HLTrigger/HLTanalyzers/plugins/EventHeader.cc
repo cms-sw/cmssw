@@ -29,7 +29,7 @@ void EventHeader::setup(edm::ConsumesCollector&& iC, TTree* HltTree) {
   HltTree->Branch("Orbit", &fOrbit, "Orbit/I");
   HltTree->Branch("AvgInstDelLumi", &fAvgInstDelLumi, "AvgInstDelLumi/D");
 
-  lumi_Token = iC.consumes<LumiSummary, edm::InLumi, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"));
+  lumi_Token = iC.consumes<LumiSummary, edm::LuminosityBlock, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"));
 }
 
 /* **Analyze the event** */

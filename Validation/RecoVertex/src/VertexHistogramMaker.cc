@@ -39,7 +39,7 @@ VertexHistogramMaker::VertexHistogramMaker(const edm::ParameterSet& iConfig, edm
       m_runHisto2D(iConfig.getUntrackedParameter<bool>("runHisto2D", false)),
       m_bsConstrained(iConfig.getParameter<bool>("bsConstrained")),
       m_histoParameters(iConfig.getUntrackedParameter<edm::ParameterSet>("histoParameters", edm::ParameterSet())),
-      m_lumiDetailsToken(iC.consumes<LumiDetails, edm::InLumi, edm::TransitionAction::Event>(
+      m_lumiDetailsToken(iC.consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::Event>(
           edm::InputTag(std::string("lumiProducer")))),
       m_rhm(iC, false),
       m_fhm(iC, true) {}

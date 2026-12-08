@@ -36,6 +36,8 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Framework/interface/stream/EDProducer.h"
 #include "FWCore/Framework/interface/GetterOfProducts.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/Run.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/InputTag.h"
 #include "DataFormats/PatCandidates/interface/TriggerObjectStandAlone.h"
@@ -82,8 +84,8 @@ namespace pat {
     edm::InputTag tagTriggerEvent_;  // configuration (optional with default)
     // Conditions
     edm::InputTag tagCondGt_;  // configuration (optional with default)
-    edm::EDGetTokenT<edm::ConditionsInRunBlock> tagCondGtRunToken_;
-    edm::EDGetTokenT<edm::ConditionsInLumiBlock> tagCondGtLumiToken_;
+    edm::EDGetTokenT<edm::ConditionsInRunBlock, edm::Run> tagCondGtRunToken_;
+    edm::EDGetTokenT<edm::ConditionsInLumiBlock, edm::LuminosityBlock> tagCondGtLumiToken_;
     edm::EDGetTokenT<edm::ConditionsInEventBlock> tagCondGtEventToken_;
     edm::ConditionsInRunBlock condRun_;
     edm::ConditionsInLumiBlock condLumi_;
@@ -133,8 +135,9 @@ PATTriggerEventProducer::PATTriggerEventProducer(const ParameterSet& iConfig)
   triggerObjectCollectionToken_ = consumes<TriggerObjectCollection>(tagTriggerProducer_);
   if (iConfig.exists("condGtTag")) {
     tagCondGt_ = iConfig.getParameter<InputTag>("condGtTag");
-    tagCondGtRunToken_ = consumes<ConditionsInRunBlock, InRun, TransitionAction::BeginRun>(tagCondGt_);
-    tagCondGtLumiToken_ = consumes<ConditionsInLumiBlock, InLumi, TransitionAction::BeginLuminosityBlock>(tagCondGt_);
+    tagCondGtRunToken_ = consumes<ConditionsInRunBlock, Run, TransitionAction::BeginRun>(tagCondGt_);
+    tagCondGtLumiToken_ =
+        consumes<ConditionsInLumiBlock, LuminosityBlock, TransitionAction::BeginLuminosityBlock>(tagCondGt_);
     tagCondGtEventToken_ = consumes<ConditionsInEventBlock>(tagCondGt_);
   }
   if (iConfig.exists("l1GtTag"))

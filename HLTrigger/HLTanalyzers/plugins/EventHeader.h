@@ -36,7 +36,7 @@ private:
 
   // input variables
   bool _Debug;
-  edm::EDGetTokenT<LumiSummary> lumi_Token;
+  edm::EDGetTokenT<LumiSummary, edm::LuminosityBlock> lumi_Token;
 
   // trigger names
 };

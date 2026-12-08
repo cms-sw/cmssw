@@ -1,5 +1,6 @@
 #include "FWCore/Framework/interface/global/EDProducer.h"
 #include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "DataFormats/NanoAOD/interface/FlatTable.h"
@@ -258,10 +259,11 @@ public:
         lheRunTag_(edm::vector_transform(
             lheLabel_,
             [this](const edm::InputTag& tag) {
-              return consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(tag);
+              return consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
             })),
-        genLumiInfoHeadTag_(consumes<GenLumiInfoHeader, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(
-            params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
+        genLumiInfoHeadTag_(
+            consumes<GenLumiInfoHeader, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+                params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
         namedWeightIDs_(params.getParameter<std::vector<std::string>>("namedWeightIDs")),
         namedWeightLabels_(params.getParameter<std::vector<std::string>>("namedWeightLabels")),
         lheWeightPrecision_(params.getParameter<int32_t>("lheWeightPrecision")),
@@ -1294,8 +1296,8 @@ protected:
   const edm::EDGetTokenT<GenEventInfoProduct> genTag_;
   const std::vector<edm::InputTag> lheLabel_;
   const std::vector<edm::EDGetTokenT<LHEEventProduct>> lheTag_;
-  const std::vector<edm::EDGetTokenT<LHERunInfoProduct>> lheRunTag_;
-  const edm::EDGetTokenT<GenLumiInfoHeader> genLumiInfoHeadTag_;
+  const std::vector<edm::EDGetTokenT<LHERunInfoProduct, edm::Run>> lheRunTag_;
+  const edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock> genLumiInfoHeadTag_;
 
   std::vector<uint32_t> preferredPDFLHAIDs_;
   std::unordered_map<std::string, uint32_t> lhaNameToID_;
