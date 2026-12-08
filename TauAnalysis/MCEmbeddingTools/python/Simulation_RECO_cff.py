@@ -1,23 +1,9 @@
 """
 This config fragment is used to modify the RECO step to reconstruct the simulated taus (or electrons/muons) in the embedding samples.
 The execution of a BeamSpotProducer is removed, as well as the vertex is put to the same as the measured one.
-The Simulation HLT step must be carried out beforehand.
-To use this config fragment, a cmsDriver command like the following can be used:
-```
-cmsDriver.py \
-	--step RAW2DIGI,L1Reco,RECO:TauAnalysis/MCEmbeddingTools/Simulation_RECO_cff.reconstruction,RECOSIM \
-	--processName SIMembedding \
-	--mc \
-	--beamspot DBrealistic \
-	--geometry DB:Extended \
-	--eventcontent TauEmbeddingSimReco \
-	--datatier RAW-RECO-SIM \
-	--procModifiers tau_embedding_sim \
-    --era ... \
-    --conditions ... \
-    --filein ... \
-    --fileout ...
-```
+It is used in the combined simulation step (process name SIMembedding), which runs generation, detector simulation,
+trigger simulation and reconstruction in one go. The LHE step must be carried out beforehand.
+See TauAnalysis/MCEmbeddingTools/python/Simulation_GEN_cfi.py for the full cmsDriver command.
 """
 
 import FWCore.ParameterSet.Config as cms

@@ -65,28 +65,6 @@ TauEmbCleaning = cms.PSet(
     )
 )
 
-TauEmbSimGen = cms.PSet(
-    outputCommands = cms.untracked.vstring(
-        'keep *_*_*_CLEAN',
-        'keep *_*_*_LHEembedding',
-        'keep *_*_*_SELECT',
-        'drop *_muonReducedTrackExtras_*_*',
-        'drop *_*_uncleanedConversions_*',
-        'drop *_diamondSampicLocalTracks_*_*',
-        'keep *_*_unsmeared_*'
-    )
-)
-
-TauEmbSimHLT = cms.PSet(
-    outputCommands = cms.untracked.vstring(
-        'keep *_*_*_SELECT',
-        'keep *_*_*_CLEAN',
-        'keep *_*_*_LHEembedding',
-        'keep *_*_unsmeared_SIMembeddingpreHLT',
-        'keep DcsStatuss_hltScalersRawToDigi_*_*'
-    )
-)
-
 TauEmbSimReco = cms.PSet(
     outputCommands = cms.untracked.vstring(
         'keep *_*_*_CLEAN',
@@ -144,8 +122,19 @@ TauEmbSimReco = cms.PSet(
         'keep *_horeco_*_SIMembedding',
         'keep *_hfreco_*_SIMembedding',
         'keep *_offlinePrimaryVertices_*_SIMembedding',
-        'keep *_*_unsmeared_SIMembeddingpreHLT',
-        'keep *_hltScalersRawToDigi_*_SIMembeddingHLT'
+        'keep *_*_unsmeared_SIMembedding',
+        # products of the cleaning step, which are not needed anymore (previously dropped by the separate GEN step)
+        'drop *_muonReducedTrackExtras_*_CLEAN',
+        'drop *_*_uncleanedConversions_CLEAN',
+        'drop *_diamondSampicLocalTracks_*_CLEAN',
+        # intermediate HLT products of the simulation step, which are not needed anymore (previously dropped by the separate HLT step)
+        'drop *_hltGtStage2Digis_*_SIMembedding',
+        'drop *_hltOnlineBeamSpot_*_SIMembedding',
+        'drop *_hltTriggerSummaryRAW_*_SIMembedding',
+        'drop triggerTriggerFilterObjectWithRefs_*_*_SIMembedding',
+        # of the HLT scalers only the DCS status is needed (as previously kept by the separate HLT step)
+        'drop *_hltScalersRawToDigi_*_SIMembedding',
+        'keep DcsStatuss_hltScalersRawToDigi_*_SIMembedding'
     )
 )
 
@@ -153,8 +142,6 @@ TauEmbMerge = cms.PSet(
     outputCommands = cms.untracked.vstring(
         'drop *_*_*_SELECT',
         'keep *_prunedGenParticles_*_MERGE',
-        'keep *_generator_*_SIMembeddingpreHLT',
-        'keep *_generator_*_SIMembeddingHLT',
         'keep *_generator_*_SIMembedding',
         'keep *_selectedMuonsForEmbedding_*_*',
         'keep *_unpackedPatTrigger_*_*',
@@ -182,8 +169,6 @@ TauEmbMerge = cms.PSet(
 
 TauEmbNano = cms.PSet(
     outputCommands = cms.untracked.vstring(
-        'keep edmTriggerResults_*_*_SIMembeddingpreHLT',
-        'keep edmTriggerResults_*_*_SIMembeddingHLT',
         'keep edmTriggerResults_*_*_SIMembedding',
         'keep edmTriggerResults_*_*_MERGE',
         'keep edmTriggerResults_*_*_NANO'
