@@ -58,7 +58,11 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
 
         if (match) {
           // get the TP sample for BX0 (index 0)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpragmas"
+#pragma GCC diagnostic ignored "-Wdangling-reference"
           auto const& inTPDigi = inTPDigis[tpIdx].data();
+#pragma GCC diagnostic pop
           auto const tpSample0 = EcalEBPhase2TriggerPrimitiveSample{inTPDigi[0]};
 
           // get the ZS threshold from the conditions
@@ -101,7 +105,11 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
 
       // divide the grid into uniform elements
       for (auto tx : uniform_elements(acc, nchannels)) {
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wpragmas"
+#pragma GCC diagnostic ignored "-Wdangling-reference"
         auto const& inDigi = inDigis[tx].data();
+#pragma GCC diagnostic pop
 
         auto const did = DetId{digiDid[tx]};
         auto const hashedId = ecal::simulation::hashedIndexEB(did.rawId());
