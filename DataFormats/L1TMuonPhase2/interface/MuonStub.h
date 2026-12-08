@@ -164,13 +164,13 @@ namespace l1t {
       int eta2_;         // eta coordinate - in units of 3.0/512.
       int z_;            // global z coordinate. units 1500./(1 << 16)
       int kSlope_;       // slope of stub (dz/dR). units 2./(1 << 16)
-      int etaQuality_;   // quality of the eta information
-      int type_;         //Type: 0 TwinMux or DT, 1 RPC Barrel, 2 CSC, 3 RPC endcap
+      int etaQuality_;   // quality of the eta information, used in TPS for endcap, KMTF for barrel
+      int type_;         // Type: 0 barrel stub, 1 endcap stub
       /////////members that are not hardware but used for offline studies///////////////////////////////
       double offline_coord1_;  //offline coordinate 1
       double offline_coord2_;  //offline coordinate two
-      double offline_eta1_;    //offline eta1
-      double offline_eta2_;    //offline eta2
+      double offline_eta1_;    //offline eta1 for endcap, course eta for barrel
+      double offline_eta2_;    //offline eta2 for endcap, course eta for barrel
     };
 
   }  // namespace io_v1
