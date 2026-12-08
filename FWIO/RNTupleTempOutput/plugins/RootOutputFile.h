@@ -34,8 +34,9 @@
 #include "DataFormats/Provenance/interface/RunAuxiliary.h"
 #include "DataFormats/Provenance/interface/SelectedProducts.h"
 #include "DataFormats/Provenance/interface/CompactEventAuxiliaryVector.h"
-#include "FWIO/RNTupleTempOutput/interface/RNTupleTempOutputModule.h"
-#include "FWIO/RNTupleTempOutput/src/RootOutputRNTuple.h"
+
+#include "RNTupleTempOutputModule.h"
+#include "RootOutputRNTuple.h"
 
 class TFile;
 class TClass;
