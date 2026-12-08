@@ -14,6 +14,7 @@
 /*** system includes ***/
 #include <array>
 #include <memory>
+#include <vector>
 
 /*** core framework functionality ***/
 #include "FWCore/Framework/interface/ESWatcher.h"
@@ -64,7 +65,9 @@ public:  //====================================================================
 
   static void fillDescriptions(edm::ConfigurationDescriptions& descriptions);
 
-  enum { SIZE_LG_STRUCTS = 6, SIZE_HG_STRUCTS = 820, SIZE_INDEX = 8 };
+  // SIZE_HG_STRUCTS is gone: the number of HG alignables is now taken from the
+  // MillePedeFileReader at run time (Phase-1: 820, Phase-2: a few thousand).
+  enum { SIZE_LG_STRUCTS = 6, SIZE_INDEX = 8 };
 
   //========================= PRIVATE METHODS ==================================
 private:  //===================================================================
@@ -93,8 +96,8 @@ private:  //===================================================================
                           const std::array<double, SIZE_INDEX>& sigCut,
                           const std::array<double, SIZE_INDEX>& maxMoveCut,
                           const std::array<double, SIZE_INDEX>& maxErrorCut,
-                          const std::array<double, SIZE_HG_STRUCTS>& obs,
-                          const std::array<double, SIZE_HG_STRUCTS>& obsErr);
+                          const std::vector<double>& obs,
+                          const std::vector<double>& obsErr);
 
   bool setupChanged(const edm::EventSetup&);
   int getIndexFromString(const std::string& alignableId);
@@ -118,6 +121,7 @@ private:  //===================================================================
   std::shared_ptr<PixelTopologyMap> pixelTopologyMap_;
   std::shared_ptr<SiPixelQuality> pixelQuality_;
 
+  // (label, number of alignables) per HG partition, taken from the reader
   std::vector<std::pair<std::string, int>> layerVec;
 
   edm::ESWatcher<TrackerTopologyRcd> watchTrackerTopologyRcd_;
