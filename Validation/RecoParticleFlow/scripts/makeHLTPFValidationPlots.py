@@ -100,6 +100,9 @@ class InputArgs:
     name: str = ''
     unit: str = ''
     fit: bool = False
+    fit_mean: float = 0.9
+    fit_rms: float = 0.05
+    exclusive: bool = False
     logy: bool = False
     normalize: bool = False
 
@@ -173,6 +176,48 @@ class Plotter:
             plt.savefig(name + '.' + ext)
         plt.close()
 
+def projectSlice(h, low, high, name, exclusive=False):
+    """
+    Y projection of an x-slice; if exclusive, the bin at the upper edge is not included.
+    """
+    ax = h.GetXaxis()
+    if exclusive:
+        eps = 1e-6 * (high - low)
+        return h.ProjectionY(name, ax.FindBin(low + eps), ax.FindBin(high - eps), "e")
+    return h.ProjectionY(name, ax.FindBin(low), ax.FindBin(high), "e")
+
+def fitResponseSlices(histos, prefixes, name, edges, mean0=0.97, rms0=0.05):
+    """
+    Gaussian core fit of each x-slice of a 2D response histogram, for every prefix.
+    Adds FromFitMean_/FromFitWidth_/FromFitResolution_<name> 1D histograms to `histos`
+    (width = sigma, resolution = sigma/mean); slices without a fit are left empty.
+    """
+    edges_c = array.array('d', edges)
+    base = os.path.basename(name)
+    for prefix in prefixes:
+        h = histos[f'{prefix}/{name}']
+        out = {kind: ROOT.TH1F(f'{prefix}_FromFit{kind}_{base}'.replace('/', '_'), f'FromFit{kind}_{base}',
+                               len(edges) - 1, edges_c) for kind in ('Mean', 'Width', 'Resolution')}
+        for kind in out:
+            out[kind].SetDirectory(0)
+            histos[f'{prefix}/FromFit{kind}_{base}'] = out[kind]
+        for i, (low, high) in enumerate(zip(edges[:-1], edges[1:]), 1):
+            hproj = projectSlice(h, low, high, f'{prefix}_{base}_fit{i}'.replace('/', '_'), True)
+            gaus = utils.findBestGaussianCoreFit(hproj, meanForRange=mean0, rmsForRange=rms0, quiet=True)
+            if gaus is None:
+                continue
+            m, sig = gaus.GetParameter(1), abs(gaus.GetParameter(2))
+            em, esig = gaus.GetParError(1), gaus.GetParError(2)
+            if m <= 0:
+                continue
+            res = sig / m
+            out['Mean'].SetBinContent(i, m)
+            out['Mean'].SetBinError(i, em)
+            out['Width'].SetBinContent(i, sig)
+            out['Width'].SetBinError(i, esig)
+            out['Resolution'].SetBinContent(i, res)
+            out['Resolution'].SetBinError(i, res * np.hypot(esig / sig if sig else 0., em / m))
+
 def plotProject(h, sample_label, era, props, rebin_edges, outname):
     """
     Project and plot slices of a 2D histogram.
@@ -184,8 +229,7 @@ def plotProject(h, sample_label, era, props, rebin_edges, outname):
     plotter = Plotter(sample_label, grid_color=None, era=era)
     
     for ibin, (low, high) in enumerate(zip(rebin_edges[:-1],rebin_edges[1:])):
-        hproj = h.ProjectionY(h.GetName() + "_proj" + str(ibin),
-                              h.GetXaxis().FindBin(low), h.GetXaxis().FindBin(high), "e")
+        hproj = projectSlice(h, low, high, h.GetName() + "_proj" + str(ibin), props.exclusive)
     
         nbins, bin_edges, bin_centers, bin_widths = define_bins(hproj)
         values, errors = histo_values_errors(hproj)
@@ -202,7 +246,7 @@ def plotProject(h, sample_label, era, props, rebin_edges, outname):
                             fmt='s', label=label, **errorbar_kwargs)
 
         if props.fit:
-            gausTF1 = utils.findBestGaussianCoreFit(hproj, meanForRange=0.9, rmsForRange=0.05, quiet=True)
+            gausTF1 = utils.findBestGaussianCoreFit(hproj, meanForRange=props.fit_mean, rmsForRange=props.fit_rms, quiet=True)
             if gausTF1 is None:
                 fit_params[(low,high)] = (None, None, None, None)
             else:
@@ -252,6 +296,7 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
         nbins, bin_edges, bin_centers, bin_widths = define_bins(root_hist)
         values, errors = histo_values_errors(root_hist)
         if 'Fake' in name: values = np.array([1-i if i != 0 else np.nan for i in values])
+        if 'FromFit' in name: values = np.where(values == 0, np.nan, values)
         errors /= 2
     
         line = plotter.ax.stairs(values, bin_edges, linewidth=2,
@@ -487,6 +532,18 @@ def cacheDir(afile, dqm_dir):
                 cached[f"{obj.GetName()}/{subkey.GetName()}"] = subkey.ReadObj()
     return subdirs, cached
 
+RESPONSE_SLICES = {'En': (0., 10., 20., 40., 60., 100., 150., 250.), 'Pt': (0., 5., 10., 20., 40., 60., 100., 200.),
+                   'Eta': (-1.56, -1.04, -0.52, 0., 0.52, 1.04, 1.56), 'Phi': (-3.5, -2.1, -0.7, 0.7, 2.1, 3.5),
+                   'Mult': (0., 20., 40., 60., 80., 100., 150., 200.)}
+
+def fitProps(titles, resp, var, xtitle):
+    """
+    InputArgs of the fitted response mean and resolution overlays: {FromFit name: InputArgs}.
+    """
+    return {f'FromFitMean_Response{resp}E_{var}': InputArgs(ytitle=titles['response'] + f' ({resp.lower()}), fit', xtitle=xtitle),
+            f'FromFitResolution_Response{resp}E_{var}': InputArgs(ytitle=titles['resolution'] + f' ({resp.lower()}), fit', xtitle=xtitle),
+            f'FromFitWidth_Response{resp}E_{var}': InputArgs(ytitle=r'$\sigma(E^{Reco}/E^{Sim})$' + f' ({resp.lower()}), fit', xtitle=xtitle)}
+
 def comparisonNames(titles, truth_graph):
     """
     Quantities overlaid in comparison mode: ({name: InputArgs}, [(sigma, mean, InputArgs)]).
@@ -509,8 +566,10 @@ def comparisonNames(titles, truth_graph):
         pref, default_pref, rtitle = {}, '', ''
     for var, (xtitle, rebin, rrebin) in axes.items():
         for rate, key in rates.items():
-            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitles.get(rate, titles[key]), rebin=rebin,
+            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitles.get(rate, titles[key + '_cut' if truth_graph and key in ('fake', 'merge') else key]), rebin=rebin,
                                                   xtitle=pref.get(rate, default_pref) + xtitle)
+        if truth_graph:  # fitted response/resolution replace the (rebinned) mean and sigma
+            continue
         for fmt, suffix, resname in resp:
             mean = InputArgs(ytitle=titles['response'] + suffix, rebin=rrebin, xtitle=rtitle + xtitle)
             names[fmt.format(var) + '_Mean'] = mean
@@ -537,18 +596,28 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
         caches.append(cached)
 
     names, resolutions = comparisonNames(titles, truth_graph)
+    axes_titles = {'En': 'Energy [GeV]', 'Pt': r'$p_{T}$ [GeV]', 'Eta': r'$\eta$', 'Phi': r'$\phi$', 'Mult': 'Multiplicity'}
     for thr in thresholds:
         outdir = utils.createDir(os.path.join(args.odir, thr))
         # re-key histograms by file label, so that plotOverlay overlays the files
         merged = {f'{lab}/{key[len(thr)+1:]}': h for lab, c in zip(labels, caches)
                   for key, h in c.items() if key.startswith(thr + '/')}
-        thr_text = re.sub(r"Score(\d+)p(\d+)", r"score = \1.\2", thr)
+        thr_text = re.sub(r"Score(\d+)p(\d+)", rf"{'score' if args.match_by_score else 'shared energy fraction'} = \1.\2", thr)
         sample = f'{args.sample_label} | {thr_text}' if args.sample_label else thr_text
         for name, props in names.items():
             if f'{labels[0]}/{name}' not in merged:
                 utils.debug(f'Histogram {name} not found, skipping.')
                 continue
             plotOverlay(labels, merged, name, args.match_by_score, sample, args.era, props, outdir=outdir)
+        if truth_graph:
+            for resp in ('Best', 'Sum'):
+                for var, edges in RESPONSE_SLICES.items():
+                    rname = f'Response{resp}E_{var}'
+                    if f'{labels[0]}/{rname}' not in merged:
+                        continue
+                    fitResponseSlices(merged, labels, rname, edges)
+                    for fname, props in fitProps(titles, resp, var, 'Truth ' + axes_titles[var]).items():
+                        plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir)
         for num, den, props in resolutions:
             if f'{labels[0]}/{num}' in merged:
                 plotOverlayRatio(labels, merged, num, den, args.match_by_score, sample, args.era, props, outdir=outdir)
@@ -581,26 +650,28 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
         for rate, key in rates.items():
             ytitle = {'SplitBrem': 'Brem/conversion split rate', 'SplitAlgo': 'Algorithmic split rate'}.get(rate, titles[key])
             names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitle, rebin=rebin, xtitle='Truth ' + xtitle)
-        for rate, key in (('Fake', 'fake'), ('Merge', 'merge')):
+        for rate, key in (('Fake', 'fake_cut'), ('Merge', 'merge_cut')):
             names[f'{rate}_vs_{var}'] = InputArgs(ytitle=titles[key], rebin=rebin, xtitle='Cluster ' + xtitle)
-        kind = {'En': energy_bins, 'Pt': energy_bins, 'Eta': None, 'Phi': None, 'Mult': 4}[var]
-        for resp in ('Best', 'Sum'):
-            names[f'Response{resp}E_{var}_Mean'] = InputArgs(ytitle=titles['response'] + f' ({resp.lower()})',
-                                                            rebin=kind, xtitle='Truth ' + xtitle)
     for name, props in names.items():
         if f"{subdirs[0]}/{name}" not in cached_histos:
             utils.debug(f'Histogram {name} not found, skipping.')
             continue
         plotOverlay(subdirs, cached_histos, name, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
 
+    # Gaussian core fit of the response in x-slices (mean and sigma/mean)
     for resp in ('Best', 'Sum'):
-        for var in ('En', 'Pt', 'Eta', 'Phi', 'Mult'):
-            num, den = f'Response{resp}E_{var}_Sigma', f'Response{resp}E_{var}_Mean'
-            if f"{subdirs[0]}/{num}" not in cached_histos:
+        for var, edges in RESPONSE_SLICES.items():
+            rname = f'Response{resp}E_{var}'
+            if f'{subdirs[0]}/{rname}' not in cached_histos:
                 continue
-            props = InputArgs(name=f'Resolution{resp}{var}', ytitle=titles['resolution'] + f' ({resp.lower()})',
-                              xtitle='Truth ' + axes[var][0], rebin=names[den].rebin)
-            plotOverlayRatio(subdirs, cached_histos, num, den, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
+            fitResponseSlices(cached_histos, subdirs, rname, edges)
+            for fname, props in fitProps(titles, resp, var, 'Truth ' + axes[var][0]).items():
+                plotOverlay(subdirs, cached_histos, fname, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
+            pprops = InputArgs(fit=True, exclusive=True, fit_mean=0.97, fit_rms=0.05, xtitle=titles['response'],
+                               ytitle='# truth objects', var=axes[var][0].split(' [')[0], unit='[GeV]' if var in ('En', 'Pt') else '')
+            for subdir in subdirs:
+                plotProject(cached_histos[f'{subdir}/{rname}'], args.sample_label, args.era, pprops, rebin_edges=edges,
+                            outname=os.path.join(args.odir, subdir, rname + '_Projected'))
 
     for subdir in subdirs:
         for hname in ('TruthSplitClass',):
@@ -643,6 +714,8 @@ if __name__ == '__main__':
     parser.add_argument('--EnFracCut', default=0.01, help='Cut on the sim cluster energy fraction.')
     parser.add_argument('--PtCut', default=0.1, help='Cut on the sim cluster energy fraction.')
     parser.add_argument('--match_by_score', default=1, type=int, help='Use association based on score (if false, use shared energy fraction).')
+    parser.add_argument('--reco_energy_cut', default=1.0, type=float,
+                        help='Reco cluster energy cut [GeV] used in the truth-graph tester (label only).')
     parser.add_argument('--ticl', default=False, action='store_true', help='Use TiclBarrel folder.')
     parser.add_argument('--truth-graph', default=False, action='store_true',
                         help='Plot the truth-graph tester folders. Chosen automatically if the legacy folders are absent.')
@@ -681,7 +754,9 @@ if __name__ == '__main__':
               'eff': 'Efficiency',
               'fake': 'Fake Rate',
               'split': 'Split Rate',
-              'merge': 'Merge Rate'}
+              'merge': 'Merge Rate',
+              'fake_cut': f'Fake Rate ($E_{{cluster}} \\geq$ {args.reco_energy_cut:g} GeV)',
+              'merge_cut': f'Merge Rate ($E_{{cluster}} \\geq$ {args.reco_energy_cut:g} GeV)'}
 
     if args.match_by_score == 1:
         matching = 'MatchByScore'
