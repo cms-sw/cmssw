@@ -52,12 +52,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     namespace {
 
       template <typename Payload>
-      const auto& findModulePayload(const std::string& moduleTypecode,
-                                    const Payload& payload,
-                                    const char* condition) {
+      const auto& findModulePayload(const std::string& moduleTypecode, const Payload& payload, const char* condition) {
         if (payload.modules.empty()) {
-          throw cms::Exception("InvalidData")
-              << "Condition '" << condition << "' contains no module entries.";
+          throw cms::Exception("InvalidData") << "Condition '" << condition << "' contains no module entries.";
         }
 
         // Preserve the JSON search_modkey behaviour:
@@ -67,17 +64,14 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
           if (std::regex_match(moduleTypecode, expression)) {
             edm::LogInfo("HGCalCalibrationDBESProducer")
-                << "Matched module '" << moduleTypecode
-                << "' to conditions payload key '"
-                << module.typecode << "'.";
+                << "Matched module '" << moduleTypecode << "' to conditions payload key '" << module.typecode << "'.";
 
             return module;
           }
         }
 
         throw cms::Exception("InvalidData")
-            << "Could not find " << condition << " conditions matching module '"
-            << moduleTypecode << "'.";
+            << "Could not find " << condition << " conditions matching module '" << moduleTypecode << "'.";
       }
 
       template <typename T>
@@ -87,8 +81,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                            const std::string& typecode) {
         if (values.size() != expected) {
           throw cms::Exception("InvalidData")
-              << "Conditions field '" << field << "' for module '"
-              << typecode << "' contains " << values.size()
+              << "Conditions field '" << field << "' for module '" << typecode << "' contains " << values.size()
               << " entries; expected " << expected << ".";
         }
       }
@@ -97,126 +90,87 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
     class HGCalCalibrationDBESProducer : public ESProducer {
     public:
-      explicit HGCalCalibrationDBESProducer(
-          const edm::ParameterSet& configuration)
+      explicit HGCalCalibrationDBESProducer(const edm::ParameterSet& configuration)
           : ESProducer(configuration),
-            filenameEnergy_(
-                configuration.getParameter<edm::FileInPath>(
-                    "filenameEnergyLoss")) {
+            filenameEnergy_(configuration.getParameter<edm::FileInPath>("filenameEnergyLoss")) {
         auto collector = setWhatProduced(this);
 
         const auto payloadSource = configuration.getParameter<edm::ESInputTag>("payloadSource");
         adcPedestalsToken_ = collector.consumesFrom<HGCalADCPedestalsPayload, HGCalADCPedestalsRcd>(payloadSource);
         noiseToken_ = collector.consumesFrom<HGCalNoisePayload, HGCalNoiseRcd>(payloadSource);
-        commonModePedestalsToken_ = collector.consumesFrom<HGCalCommonModePedestalsPayload, HGCalCommonModePedestalsRcd>(payloadSource);
-        commonModeSlopeToken_ = collector.consumesFrom<HGCalCommonModeSlopePayload, HGCalCommonModeSlopeRcd>(payloadSource);
-        validityToken_ = collector.consumesFrom<HGCalCalibrationValidityPayload, HGCalCalibrationValidityRcd>(payloadSource);
+        commonModePedestalsToken_ =
+            collector.consumesFrom<HGCalCommonModePedestalsPayload, HGCalCommonModePedestalsRcd>(payloadSource);
+        commonModeSlopeToken_ =
+            collector.consumesFrom<HGCalCommonModeSlopePayload, HGCalCommonModeSlopeRcd>(payloadSource);
+        validityToken_ =
+            collector.consumesFrom<HGCalCalibrationValidityPayload, HGCalCalibrationValidityRcd>(payloadSource);
 
-        indexToken_ =
-            collector.consumesFrom<HGCalMappingModuleIndexer,
-                                   HGCalElectronicsMappingRcd>(
-                configuration.getParameter<edm::ESInputTag>(
-                    "indexSource"));
+        indexToken_ = collector.consumesFrom<HGCalMappingModuleIndexer, HGCalElectronicsMappingRcd>(
+            configuration.getParameter<edm::ESInputTag>("indexSource"));
 
-        mapToken_ =
-            collector.consumesFrom<
-                ::hgcal::HGCalMappingModuleParamHost,
-                HGCalElectronicsMappingRcd>(
-                configuration.getParameter<edm::ESInputTag>(
-                    "mapSource"));
+        mapToken_ = collector.consumesFrom<::hgcal::HGCalMappingModuleParamHost, HGCalElectronicsMappingRcd>(
+            configuration.getParameter<edm::ESInputTag>("mapSource"));
       }
 
-      static void fillDescriptions(
-          edm::ConfigurationDescriptions& descriptions) {
+      static void fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
         edm::ParameterSetDescription description;
 
-        description
-            .add<edm::FileInPath>("filenameEnergyLoss")
+        description.add<edm::FileInPath>("filenameEnergyLoss")
             ->setComment(
                 "JSON file containing energy-loss and thickness "
                 "corrections.");
 
-        description
-            .add<edm::ESInputTag>(
-                "payloadSource",
-                edm::ESInputTag(""))
-            ->setComment(
-                "Input label shared by the five pedestal condition payloads.");
+        description.add<edm::ESInputTag>("payloadSource", edm::ESInputTag(""))
+            ->setComment("Input label shared by the five pedestal condition payloads.");
 
-        description
-            .add<edm::ESInputTag>(
-                "indexSource",
-                edm::ESInputTag(""))
+        description.add<edm::ESInputTag>("indexSource", edm::ESInputTag(""))
             ->setComment("HGCal module indexer source.");
 
-        description
-            .add<edm::ESInputTag>(
-                "mapSource",
-                edm::ESInputTag(""))
-            ->setComment("HGCal module mapping source.");
+        description.add<edm::ESInputTag>("mapSource", edm::ESInputTag(""))->setComment("HGCal module mapping source.");
 
         descriptions.addWithDefaultLabel(description);
       }
 
-      std::optional<::hgcalrechit::HGCalCalibParamHost> produce(
-          const HGCalCalibrationRcd& record) {
+      std::optional<::hgcalrechit::HGCalCalibParamHost> produce(const HGCalCalibrationRcd& record) {
         const auto& adcPedestalsPayload = record.get(adcPedestalsToken_);
         const auto& noisePayload = record.get(noiseToken_);
         const auto& commonModePedestalsPayload = record.get(commonModePedestalsToken_);
         const auto& commonModeSlopePayload = record.get(commonModeSlopeToken_);
         const auto& validityPayload = record.get(validityToken_);
 
-        const auto& moduleIndexer =
-            record.get(indexToken_);
+        const auto& moduleIndexer = record.get(indexToken_);
 
-        const auto& moduleMapper =
-            record.get(mapToken_);
+        const auto& moduleMapper = record.get(mapToken_);
 
-        const uint32_t totalChannels =
-            moduleIndexer.maxDataSize();
+        const uint32_t totalChannels = moduleIndexer.maxDataSize();
 
-        ::hgcalrechit::HGCalCalibParamHost product(
-            cms::alpakatools::host(),
-            totalChannels);
+        ::hgcalrechit::HGCalCalibParamHost product(cms::alpakatools::host(), totalChannels);
 
-        std::ifstream energyFile(
-            filenameEnergy_.fullPath().c_str());
+        std::ifstream energyFile(filenameEnergy_.fullPath().c_str());
 
         if (!energyFile.is_open()) {
           throw cms::Exception("FileOpenError")
-              << "Could not open energy-loss file '"
-              << filenameEnergy_.fullPath() << "'.";
+              << "Could not open energy-loss file '" << filenameEnergy_.fullPath() << "'.";
         }
 
-        json energyData =
-            json::parse(
-                energyFile,
-                nullptr,
-                true,
-                /*ignore_comments=*/true);
+        json energyData = json::parse(energyFile,
+                                      nullptr,
+                                      true,
+                                      /*ignore_comments=*/true);
 
-        const std::vector<std::string> energyKeys = {
-            "dEdx",
-            "SF_thickness_Si",
-            "SF_thickness_SiPM"};
+        const std::vector<std::string> energyKeys = {"dEdx", "SF_thickness_Si", "SF_thickness_SiPM"};
 
-        check_keys(
-            energyData,
-            energyKeys,
-            filenameEnergy_.fullPath());
+        check_keys(energyData, energyKeys, filenameEnergy_.fullPath());
 
-        const auto energyLosses =
-            energyData["dEdx"].get<std::vector<float>>();
+        const auto energyLosses = energyData["dEdx"].get<std::vector<float>>();
 
         if (energyLosses.size() != 47) {
           edm::LogError("HGCalCalibrationDBESProducer")
-              << "Expected 47 energy-loss layers, but found "
-              << energyLosses.size() << " in "
+              << "Expected 47 energy-loss layers, but found " << energyLosses.size() << " in "
               << filenameEnergy_.fullPath() << ".";
         }
 
-        for (const auto& [moduleTypecode, ids] :
-             moduleIndexer.typecodeMap()) {
+        for (const auto& [moduleTypecode, ids] : moduleIndexer.typecodeMap()) {
           const auto [fedId, moduleId] = ids;
 
           const auto& adcPedestals = findModulePayload(moduleTypecode, adcPedestalsPayload, "ADC_ped");
@@ -225,31 +179,18 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           const auto& commonModeSlope = findModulePayload(moduleTypecode, commonModeSlopePayload, "CM_slope");
           const auto& validity = findModulePayload(moduleTypecode, validityPayload, "Valid");
 
-          const uint32_t moduleIndex =
-              moduleIndexer.getIndexForModule(
-                  fedId,
-                  moduleId);
+          const uint32_t moduleIndex = moduleIndexer.getIndexForModule(fedId, moduleId);
 
-          const uint32_t offset =
-              moduleIndexer.getIndexForModuleData(
-                  moduleTypecode);
+          const uint32_t offset = moduleIndexer.getIndexForModuleData(moduleTypecode);
 
-          const uint32_t mappedChannels =
-              moduleIndexer.getNumChannels(
-                  moduleTypecode);
+          const uint32_t mappedChannels = moduleIndexer.getNumChannels(moduleTypecode);
 
-          uint32_t rows =
-              static_cast<uint32_t>(
-                  adcPedestals.adcPed.size());
+          uint32_t rows = static_cast<uint32_t>(adcPedestals.adcPed.size());
 
           if (mappedChannels != rows) {
-            edm::LogWarning(
-                "HGCalCalibrationDBESProducer")
-                << "Channel count differs for module '"
-                << moduleTypecode << "': mapping has "
-                << mappedChannels
-                << ", conditions payload has "
-                << rows << ".";
+            edm::LogWarning("HGCalCalibrationDBESProducer")
+                << "Channel count differs for module '" << moduleTypecode << "': mapping has " << mappedChannels
+                << ", conditions payload has " << rows << ".";
 
             rows = std::min(rows, mappedChannels);
           }
@@ -281,95 +222,64 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             output.TOA_TW().setZero();
           }
 
-          const int layer =
-              moduleMapper.view().plane()[moduleIndex];
+          const int layer = moduleMapper.view().plane()[moduleIndex];
 
-          if (layer <= 0 ||
-              static_cast<std::size_t>(layer) >
-                  energyLosses.size()) {
+          if (layer <= 0 || static_cast<std::size_t>(layer) > energyLosses.size()) {
             throw cms::Exception("InvalidData")
-                << "Invalid HGCal layer " << layer
-                << " for module '" << moduleTypecode
-                << "'.";
+                << "Invalid HGCal layer " << layer << " for module '" << moduleTypecode << "'.";
           }
 
-          float energyLoss =
-              energyLosses[layer - 1];
+          float energyLoss = energyLosses[layer - 1];
 
-          const bool isSiPM =
-              moduleMapper.view().isSiPM()[moduleIndex];
+          const bool isSiPM = moduleMapper.view().isSiPM()[moduleIndex];
 
-          const int cellType =
-              moduleMapper.view().celltype()[moduleIndex];
+          const int cellType = moduleMapper.view().celltype()[moduleIndex];
 
-          const uint32_t detectorId =
-              moduleMapper.view().detid()[moduleIndex];
+          const uint32_t detectorId = moduleMapper.view().detid()[moduleIndex];
 
           float thicknessScale = 0.f;
 
           if (isSiPM) {
-            thicknessScale =
-                energyData["SF_thickness_SiPM"][0];
+            thicknessScale = energyData["SF_thickness_SiPM"][0];
           } else {
-            thicknessScale =
-                getThicknessCorrection(
-                    energyData["SF_thickness_Si"],
-                    detectorId,
-                    cellType);
+            thicknessScale = getThicknessCorrection(energyData["SF_thickness_Si"], detectorId, cellType);
           }
 
           if (thicknessScale <= 0.f) {
-            throw cms::Exception("ConfigError")
-                << "HGCal thickness scale factor is not positive.";
+            throw cms::Exception("ConfigError") << "HGCal thickness scale factor is not positive.";
           }
 
-          energyLoss *=
-              (1.f / thicknessScale) * 1.e-3f;
+          energyLoss *= (1.f / thicknessScale) * 1.e-3f;
 
-          fill_SoA_column_single<float>(
-              product.view().EM_scale().data(),
-              energyLoss,
-              offset,
-              rows);
+          fill_SoA_column_single<float>(product.view().EM_scale().data(), energyLoss, offset, rows);
         }
 
         return product;
       }
 
     private:
-      float getThicknessCorrection(
-          const std::vector<float>& scaleFactors,
-          uint32_t detectorId,
-          int cellType) const {
+      float getThicknessCorrection(const std::vector<float>& scaleFactors, uint32_t detectorId, int cellType) const {
         using waferType = HGCSiliconDetId::waferType;
 
         const HGCSiliconDetId detId(detectorId);
-        const bool isCEE =
-            detId.det() == DetId::HGCalEE;
+        const bool isCEE = detId.det() == DetId::HGCalEE;
 
         uint32_t index = 0;
 
         if (cellType == waferType::HGCalHD120) {
           index = isCEE ? 0 : 3;
-        } else if (
-            cellType == waferType::HGCalHD200 ||
-            cellType == waferType::HGCalLD200) {
+        } else if (cellType == waferType::HGCalHD200 || cellType == waferType::HGCalLD200) {
           index = isCEE ? 1 : 4;
-        } else if (
-            cellType == waferType::HGCalLD300) {
+        } else if (cellType == waferType::HGCalLD300) {
           index = isCEE ? 2 : 5;
         } else {
-          throw cms::Exception("InvalidData")
-              << "Could not determine thickness correction "
-              << "for cell type " << cellType
-              << ", layer " << detId.layer() << ".";
+          throw cms::Exception("InvalidData") << "Could not determine thickness correction "
+                                              << "for cell type " << cellType << ", layer " << detId.layer() << ".";
         }
 
         if (index >= scaleFactors.size()) {
           throw cms::Exception("InvalidData")
-              << "Thickness-correction index " << index
-              << " exceeds the vector size "
-              << scaleFactors.size() << ".";
+              << "Thickness-correction index " << index << " exceeds the vector size " << scaleFactors.size() << ".";
         }
 
         return scaleFactors[index];
@@ -381,15 +291,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       edm::ESGetToken<HGCalCommonModeSlopePayload, HGCalCommonModeSlopeRcd> commonModeSlopeToken_;
       edm::ESGetToken<HGCalCalibrationValidityPayload, HGCalCalibrationValidityRcd> validityToken_;
 
-      edm::ESGetToken<
-          HGCalMappingModuleIndexer,
-          HGCalElectronicsMappingRcd>
-          indexToken_;
+      edm::ESGetToken<HGCalMappingModuleIndexer, HGCalElectronicsMappingRcd> indexToken_;
 
-      edm::ESGetToken<
-          hgcal::HGCalMappingModuleParamHost,
-          HGCalElectronicsMappingRcd>
-          mapToken_;
+      edm::ESGetToken<hgcal::HGCalMappingModuleParamHost, HGCalElectronicsMappingRcd> mapToken_;
 
       const edm::FileInPath filenameEnergy_;
     };
@@ -398,5 +302,4 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
 }  // namespace ALPAKA_ACCELERATOR_NAMESPACE
 
-DEFINE_FWK_EVENTSETUP_ALPAKA_MODULE(
-    hgcalrechit::HGCalCalibrationDBESProducer);
+DEFINE_FWK_EVENTSETUP_ALPAKA_MODULE(hgcalrechit::HGCalCalibrationDBESProducer);

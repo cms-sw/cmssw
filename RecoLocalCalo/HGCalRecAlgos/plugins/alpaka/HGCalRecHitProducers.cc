@@ -73,7 +73,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
   HGCalRecHitsProducer::HGCalRecHitsProducer(const edm::ParameterSet& iConfig)
       : SynchronizingEDProducer(iConfig),
         digisToken_{consumes<hgcaldigi::HGCalDigiHost>(iConfig.getParameter<edm::InputTag>("digis"))},
-        calibToken_{esConsumes<hgcalrechit::HGCalCalibParamHost, HGCalCalibrationRcd>()},
+        calibToken_{esConsumes<hgcalrechit::HGCalCalibParamHost, HGCalCalibrationRcd>(
+            iConfig.getParameter<edm::ESInputTag>("calibSource"))},
         mappingToken_{esConsumes(iConfig.getParameter<edm::ESInputTag>("mappingSource"))},
         indexingToken_{esConsumes(iConfig.getParameter<edm::ESInputTag>("indexingSource"))},
         econdToken_{consumes<hgcaldigi::HGCalECONDPacketInfoHost>(iConfig.getParameter<edm::InputTag>("econd"))},

@@ -3,7 +3,6 @@
 
 #include "FWCore/Framework/interface/EventSetupRecordImplementation.h"
 
-class HGCalNoiseRcd
-    : public edm::eventsetup::EventSetupRecordImplementation<HGCalNoiseRcd> {};
+class HGCalNoiseRcd : public edm::eventsetup::EventSetupRecordImplementation<HGCalNoiseRcd> {};
 
 #endif

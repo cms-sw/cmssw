@@ -3,7 +3,6 @@
 
 #include "FWCore/Framework/interface/EventSetupRecordImplementation.h"
 
-class HGCalCommonModeSlopeRcd
-    : public edm::eventsetup::EventSetupRecordImplementation<HGCalCommonModeSlopeRcd> {};
+class HGCalCommonModeSlopeRcd : public edm::eventsetup::EventSetupRecordImplementation<HGCalCommonModeSlopeRcd> {};
 
 #endif

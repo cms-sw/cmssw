@@ -16,13 +16,12 @@
  * The JSON producer consumes only the electronics mapping.
  */
 class HGCalCalibrationRcd
-    : public edm::eventsetup::DependentRecordImplementation<
-          HGCalCalibrationRcd,
-          edm::mpl::Vector<HGCalElectronicsMappingRcd,
-                           HGCalADCPedestalsRcd,
-                           HGCalNoiseRcd,
-                           HGCalCommonModePedestalsRcd,
-                           HGCalCommonModeSlopeRcd,
-                           HGCalCalibrationValidityRcd>> {};
+    : public edm::eventsetup::DependentRecordImplementation<HGCalCalibrationRcd,
+                                                            edm::mpl::Vector<HGCalElectronicsMappingRcd,
+                                                                             HGCalADCPedestalsRcd,
+                                                                             HGCalNoiseRcd,
+                                                                             HGCalCommonModePedestalsRcd,
+                                                                             HGCalCommonModeSlopeRcd,
+                                                                             HGCalCalibrationValidityRcd>> {};
 
 #endif

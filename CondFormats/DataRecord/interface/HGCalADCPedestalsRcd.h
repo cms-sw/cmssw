@@ -3,7 +3,6 @@
 
 #include "FWCore/Framework/interface/EventSetupRecordImplementation.h"
 
-class HGCalADCPedestalsRcd
-    : public edm::eventsetup::EventSetupRecordImplementation<HGCalADCPedestalsRcd> {};
+class HGCalADCPedestalsRcd : public edm::eventsetup::EventSetupRecordImplementation<HGCalADCPedestalsRcd> {};
 
 #endif

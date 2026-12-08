@@ -20,9 +20,9 @@
 #include "CondFormats/HGCalObjects/interface/HGCalMappingParameterHost.h"
 #include "CondFormats/HGCalObjects/interface/alpaka/HGCalCalibrationParameterDevice.h"
 #include "CondFormats/DataRecord/interface/HGCalElectronicsMappingRcd.h"
-#include "CondFormats/DataRecord/interface/HGCalCalibrationRcd.h"  // depends on HGCalElectronicsMappingRcd
-#include "DataFormats/ForwardDetId/interface/HGCSiliconDetId.h"            // for HGCSiliconDetId::waferType
-#include "RecoLocalCalo/HGCalRecAlgos/interface/HGCalESProducerTools.h"    // for json, search_modkey
+#include "CondFormats/DataRecord/interface/HGCalCalibrationRcd.h"        // depends on HGCalElectronicsMappingRcd
+#include "DataFormats/ForwardDetId/interface/HGCSiliconDetId.h"          // for HGCSiliconDetId::waferType
+#include "RecoLocalCalo/HGCalRecAlgos/interface/HGCalESProducerTools.h"  // for json, search_modkey
 
 // includes for standard libraries
 #include <string>

@@ -32,9 +32,7 @@ namespace {
 
   void checkModuleObject(const json& moduleData, const std::string& typecode) {
     if (!moduleData.is_object()) {
-      throw cms::Exception("InvalidData")
-          << "Calibration entry for module '" << typecode
-          << "' is not a JSON object.";
+      throw cms::Exception("InvalidData") << "Calibration entry for module '" << typecode << "' is not a JSON object.";
     }
   }
 
@@ -45,64 +43,48 @@ namespace {
                                      bool required = true) {
     if (!moduleData.contains(key)) {
       if (required) {
-        throw cms::Exception("InvalidData")
-            << "Missing required key '" << key
-            << "' for module '" << typecode << "'.";
+        throw cms::Exception("InvalidData") << "Missing required key '" << key << "' for module '" << typecode << "'.";
       }
 
       return std::vector<float>(nrows, 0.f);
     }
 
     if (!moduleData.at(key).is_array()) {
-      throw cms::Exception("InvalidData")
-          << "Field '" << key << "' for module '" << typecode
-          << "' is not an array.";
+      throw cms::Exception("InvalidData") << "Field '" << key << "' for module '" << typecode << "' is not an array.";
     }
 
     auto values = moduleData.at(key).get<std::vector<float>>();
 
     if (values.size() < nrows) {
-      throw cms::Exception("InvalidData")
-          << "Field '" << key << "' for module '" << typecode
-          << "' contains only " << values.size()
-          << " values, but at least " << nrows << " are required.";
+      throw cms::Exception("InvalidData") << "Field '" << key << "' for module '" << typecode << "' contains only "
+                                          << values.size() << " values, but at least " << nrows << " are required.";
     }
 
     if (values.size() > nrows) {
       edm::LogWarning("HGCalCalibrationDBWriter")
-          << "Field '" << key << "' for module '" << typecode
-          << "' contains " << values.size() << " values; using the first "
-          << nrows << " to preserve the existing JSON reconstruction behaviour.";
+          << "Field '" << key << "' for module '" << typecode << "' contains " << values.size()
+          << " values; using the first " << nrows << " to preserve the existing JSON reconstruction behaviour.";
       values.resize(nrows);
     }
 
     return values;
   }
 
-  std::vector<unsigned char> readValidVector(const json& moduleData,
-                                             std::size_t nrows,
-                                             const std::string& typecode) {
-    if (!moduleData.contains("Valid") ||
-        !moduleData.at("Valid").is_array()) {
-      throw cms::Exception("InvalidData")
-          << "Missing or invalid 'Valid' array for module '"
-          << typecode << "'.";
+  std::vector<unsigned char> readValidVector(const json& moduleData, std::size_t nrows, const std::string& typecode) {
+    if (!moduleData.contains("Valid") || !moduleData.at("Valid").is_array()) {
+      throw cms::Exception("InvalidData") << "Missing or invalid 'Valid' array for module '" << typecode << "'.";
     }
 
     const auto input = moduleData.at("Valid").get<std::vector<int>>();
 
     if (input.size() < nrows) {
-      throw cms::Exception("InvalidData")
-          << "Field 'Valid' for module '" << typecode
-          << "' contains only " << input.size()
-          << " values, but at least " << nrows << " are required.";
+      throw cms::Exception("InvalidData") << "Field 'Valid' for module '" << typecode << "' contains only "
+                                          << input.size() << " values, but at least " << nrows << " are required.";
     }
 
     if (input.size() > nrows) {
-      edm::LogWarning("HGCalCalibrationDBWriter")
-          << "Field 'Valid' for module '" << typecode
-          << "' contains " << input.size() << " values; using the first "
-          << nrows << ".";
+      edm::LogWarning("HGCalCalibrationDBWriter") << "Field 'Valid' for module '" << typecode << "' contains "
+                                                  << input.size() << " values; using the first " << nrows << ".";
     }
 
     std::vector<unsigned char> output;
@@ -112,10 +94,8 @@ namespace {
       const int value = input[channel];
 
       if (value != 0 && value != 1) {
-        throw cms::Exception("InvalidData")
-            << "Field 'Valid' for module '" << typecode
-            << "', channel index " << channel
-            << " has value " << value << "; expected 0 or 1.";
+        throw cms::Exception("InvalidData") << "Field 'Valid' for module '" << typecode << "', channel index "
+                                            << channel << " has value " << value << "; expected 0 or 1.";
       }
 
       output.push_back(static_cast<unsigned char>(value));
@@ -134,9 +114,7 @@ public:
   static void fillDescriptions(edm::ConfigurationDescriptions&);
 
 private:
-  void analyze(edm::StreamID,
-               const edm::Event&,
-               const edm::EventSetup&) const override {}
+  void analyze(edm::StreamID, const edm::Event&, const edm::EventSetup&) const override {}
 
   void endJob() override;
 
@@ -147,10 +125,8 @@ private:
   HGCalCalibrationValidityPayload validity_;
 };
 
-HGCalCalibrationDBWriter::HGCalCalibrationDBWriter(
-    const edm::ParameterSet& config) {
-  const std::string jsonFile =
-      config.getParameter<std::string>("jsonFile");
+HGCalCalibrationDBWriter::HGCalCalibrationDBWriter(const edm::ParameterSet& config) {
+  const std::string jsonFile = config.getParameter<std::string>("jsonFile");
 
   std::unique_ptr<std::ifstream> fileInput;
   std::istream* input = &std::cin;
@@ -159,9 +135,7 @@ HGCalCalibrationDBWriter::HGCalCalibrationDBWriter(
     fileInput = std::make_unique<std::ifstream>(jsonFile);
 
     if (!fileInput->is_open()) {
-      throw cms::Exception("FileOpenError")
-          << "Could not open calibration JSON file '"
-          << jsonFile << "'.";
+      throw cms::Exception("FileOpenError") << "Could not open calibration JSON file '" << jsonFile << "'.";
     }
 
     input = fileInput.get();
@@ -170,17 +144,14 @@ HGCalCalibrationDBWriter::HGCalCalibrationDBWriter(
   json calibrationData;
 
   try {
-    calibrationData =
-        json::parse(*input, nullptr, true, /*ignore_comments=*/true);
+    calibrationData = json::parse(*input, nullptr, true, /*ignore_comments=*/true);
   } catch (const json::exception& error) {
-    throw cms::Exception("InvalidData")
-        << "Failed to parse calibration JSON from '"
-        << jsonFile << "': " << error.what();
+    throw cms::Exception("InvalidData") << "Failed to parse calibration JSON from '" << jsonFile
+                                        << "': " << error.what();
   }
 
   if (!calibrationData.is_object() || calibrationData.empty()) {
-    throw cms::Exception("InvalidData")
-        << "The calibration input must be a non-empty JSON object.";
+    throw cms::Exception("InvalidData") << "The calibration input must be a non-empty JSON object.";
   }
 
   adcPedestals_.modules.reserve(calibrationData.size());
@@ -190,16 +161,13 @@ HGCalCalibrationDBWriter::HGCalCalibrationDBWriter(
   validity_.modules.reserve(calibrationData.size());
 
   for (const auto& item : calibrationData.items()) {
-    const std::string typecode = item.key();
+    const std::string& typecode = item.key();
     const json& moduleData = item.value();
 
     checkModuleObject(moduleData, typecode);
 
-    if (!moduleData.contains("ADC_ped") ||
-        !moduleData.at("ADC_ped").is_array()) {
-      throw cms::Exception("InvalidData")
-          << "Missing or invalid 'ADC_ped' array for module '"
-          << typecode << "'.";
+    if (!moduleData.contains("ADC_ped") || !moduleData.at("ADC_ped").is_array()) {
+      throw cms::Exception("InvalidData") << "Missing or invalid 'ADC_ped' array for module '" << typecode << "'.";
     }
 
     // Match the existing JSON ESProducer: the first JSON field determines
@@ -208,29 +176,26 @@ HGCalCalibrationDBWriter::HGCalCalibrationDBWriter(
 
     if (firstField == moduleData.end() || !firstField.value().is_array()) {
       throw cms::Exception("InvalidData")
-          << "The first field for module '" << typecode
-          << "' must be a channel-level array.";
+          << "The first field for module '" << typecode << "' must be a channel-level array.";
     }
 
     const std::size_t nrows = firstField.value().size();
 
     if (nrows == 0) {
-      throw cms::Exception("InvalidData")
-          << "Module '" << typecode << "' contains no channels.";
+      throw cms::Exception("InvalidData") << "Module '" << typecode << "' contains no channels.";
     }
 
     // These conditions currently support the pedestal workflow only.
     // Reject calibrations that cannot be represented by these payloads.
-    for (const auto* key : {"BXm1_slope", "BXm1_ped", "TOTtoADC", "TOT_ped",
-                           "TOT_lin", "TOT_P0", "TOT_P1", "TOT_P2", "MIPS_scale"}) {
+    for (const auto* key :
+         {"BXm1_slope", "BXm1_ped", "TOTtoADC", "TOT_ped", "TOT_lin", "TOT_P0", "TOT_P1", "TOT_P2", "MIPS_scale"}) {
       if (!moduleData.contains(key))
         continue;
       const float expected = (std::string(key) == "TOTtoADC" || std::string(key) == "MIPS_scale") ? 1.f : 0.f;
       const auto values = readFloatVector(moduleData, key, nrows, typecode);
       if (std::any_of(values.begin(), values.end(), [expected](float value) { return value != expected; }))
-        throw cms::Exception("InvalidData")
-            << "Non-default " << key << " for module '" << typecode
-            << "': this writer supports pedestal conditions only.";
+        throw cms::Exception("InvalidData") << "Non-default " << key << " for module '" << typecode
+                                            << "': this writer supports pedestal conditions only.";
     }
 
     // TOA corrections are outside the scope of these conditions.
@@ -239,9 +204,8 @@ HGCalCalibrationDBWriter::HGCalCalibrationDBWriter(
         continue;
       for (const auto& row : moduleData.at(key).get<std::vector<std::vector<float>>>()) {
         if (std::any_of(row.begin(), row.end(), [](float x) { return x != 0.f; }))
-          throw cms::Exception("InvalidData")
-              << "Nonzero " << key << " for module '" << typecode
-              << "': TOA calibration is not supported by this payload.";
+          throw cms::Exception("InvalidData") << "Nonzero " << key << " for module '" << typecode
+                                              << "': TOA calibration is not supported by this payload.";
       }
     }
 
@@ -278,22 +242,19 @@ HGCalCalibrationDBWriter::HGCalCalibrationDBWriter(
   }
 
   edm::LogInfo("HGCalCalibrationDBWriter")
-      << "Parsed five pedestal condition payloads for "
-      << adcPedestals_.modules.size() << " module typecodes.";
+      << "Parsed five pedestal condition payloads for " << adcPedestals_.modules.size() << " module typecodes.";
 }
 
 void HGCalCalibrationDBWriter::endJob() {
   edm::Service<cond::service::PoolDBOutputService> poolDBService;
 
   if (!poolDBService.isAvailable()) {
-    throw cms::Exception("Configuration")
-        << "PoolDBOutputService is not configured.";
+    throw cms::Exception("Configuration") << "PoolDBOutputService is not configured.";
   }
 
   poolDBService->createOneIOV<HGCalADCPedestalsPayload>(
       adcPedestals_, poolDBService->beginOfTime(), "HGCalADCPedestalsRcd");
-  poolDBService->createOneIOV<HGCalNoisePayload>(
-      noise_, poolDBService->beginOfTime(), "HGCalNoiseRcd");
+  poolDBService->createOneIOV<HGCalNoisePayload>(noise_, poolDBService->beginOfTime(), "HGCalNoiseRcd");
   poolDBService->createOneIOV<HGCalCommonModePedestalsPayload>(
       commonModePedestals_, poolDBService->beginOfTime(), "HGCalCommonModePedestalsRcd");
   poolDBService->createOneIOV<HGCalCommonModeSlopePayload>(
@@ -301,18 +262,13 @@ void HGCalCalibrationDBWriter::endJob() {
   poolDBService->createOneIOV<HGCalCalibrationValidityPayload>(
       validity_, poolDBService->beginOfTime(), "HGCalCalibrationValidityRcd");
 
-  edm::LogInfo("HGCalCalibrationDBWriter")
-      << "Stored five pedestal condition payloads in separate records.";
+  edm::LogInfo("HGCalCalibrationDBWriter") << "Stored five pedestal condition payloads in separate records.";
 }
 
-void HGCalCalibrationDBWriter::fillDescriptions(
-    edm::ConfigurationDescriptions& descriptions) {
+void HGCalCalibrationDBWriter::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription description;
 
-  description
-      .add<std::string>("jsonFile", "-")
-      ->setComment(
-          "Calibration JSON input file; use '-' to read from stdin.");
+  description.add<std::string>("jsonFile", "-")->setComment("Calibration JSON input file; use '-' to read from stdin.");
 
   descriptions.addWithDefaultLabel(description);
 }
