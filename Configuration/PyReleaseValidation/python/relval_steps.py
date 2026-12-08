@@ -1192,6 +1192,18 @@ hgcalTB=upgradeProperties['Run4']['Run4D104'] # so if the default changes, chang
 steps['HGCal_TestBeam']={'--conditions':hgcalTB['GT'],'--era':hgcalTB['Era'],'--customise':'RecoLocalCalo/Configuration/hgcalTestBeamLocalReco_cff.runRecoForSep2024TB','-s':'NONE','--datatier':'RECO','--eventcontent':'FEVTDEBUG','--data':'','--process':'RECO','-n':'10','--filein':'/store/group/dpg_hgcal/comm_hgcal/relval/RAW2DIGI.root'}
 steps['HARVEST_HGCal_TestBeam']={'--conditions':hgcalTB['GT'],'--era':hgcalTB['Era'],'--customise':'RecoLocalCalo/Configuration/hgcalTestBeamLocalReco_cff.setupConditionsForSep2024TB','-s':'HARVESTING:DQM/HGCAL/hgcalDQM_cff.hgcalDQMHarvesting','--data':'','--filetype':'DQM','--scenario':'pp','--geometry':hgcalTB['Geom']}
 
+# Write the reference calibration to SQLite, then run the same reconstruction
+# with the DB ESProducer. Both steps run in the workflow working directory.
+steps['HGCal_TestBeam_WriteSQLite'] = {
+    '--conditions': hgcalTB['GT'], '--era': hgcalTB['Era'],
+    '--customise': 'CondTools/HGCal/hgcalTestBeamCalibrationDB_cff.writeSQLiteForSep2024TB',
+    '-s': 'NONE', '--data': '', '--process': 'WRITECALIB', '-n': '1', '--no_output': '',
+}
+steps['HGCal_TestBeam_SQLite'] = merge([
+    {'--customise': 'CondTools/HGCal/hgcalTestBeamCalibrationDB_cff.runRecoForSep2024TBWithSQLite'},
+    steps['HGCal_TestBeam'],
+])
+
 steps['QCD_Pt_50_80']=genS('QCD_Pt_50_80_8TeV_TuneCUETP8M1_cfi',Kby(25,100))
 steps['QCD_Pt_15_20']=genS('QCD_Pt_15_20_8TeV_TuneCUETP8M1_cfi',Kby(25,100))
 steps['ZTTHS']=merge([Kby(25,100),steps['ZTT']])
