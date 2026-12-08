@@ -423,7 +423,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                                                          hMaxY);
   }
   for (unsigned ithr = 0; ithr < nAssocScoreThresholds_; ++ithr) {
-    std::string threshStr = "Score" + doubleToString(assocScoreThresholds_[ithr]);
+    std::string threshStr = (doMatchByScore_ ? "Score" : "ShEnF") + doubleToString(assocScoreThresholds_[ithr]);
     ibook.setCurrentFolder(pfValidFolder + "/" + threshStr);
     h_nSimMatchedToOneReco_[ithr] = ibook.book1D(
         "nSimMatchedToOneReco",
@@ -504,7 +504,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
   for (auto& hVar : histoVarsSim) {
     auto [nBins, hMin, hMax] = hVar.second;
     for (unsigned ithr = 0; ithr < nAssocScoreThresholds_; ++ithr) {
-      std::string threshStr = "Score" + doubleToString(assocScoreThresholds_[ithr]);
+      std::string threshStr = (doMatchByScore_ ? "Score" : "ShEnF") + doubleToString(assocScoreThresholds_[ithr]);
       ibook.setCurrentFolder(pfValidFolder + "/" + threshStr);
       h2d_responsePt_[ithr][hVar.first] =
           ibook.book2D("ResponsePt_" + hVar.first, "Response p_T;" + hVar.first, nBins, hMin, hMax, 50, 0., 1.5);

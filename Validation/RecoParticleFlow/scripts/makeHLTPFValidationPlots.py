@@ -28,6 +28,11 @@ def isResponseMean(name):  # fitted means only; raw legacy profile means sit at 
     base = os.path.basename(name)
     return base.startswith('FromFitMean_') and 'Response' in base
 
+def thresholdLabel(folder):
+    """Legend text of a threshold folder: Score0p9 -> 'score < 0.9', ShEnF0p9 -> 'ShEnF > 0.9'."""
+    return re.sub(r"(Score|ShEnF)(\d+)p(\d+)",
+                  lambda m: f"{'score <' if m.group(1) == 'Score' else 'ShEnF >'} {m.group(2)}.{m.group(3)}", folder)
+
 class dotdict(dict):
     """dot.notation access to dictionary attributes"""
     __getattr__ = dict.get
@@ -281,9 +286,6 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
     """
     colors_iter = iter(colorblind_palette)
     
-    pattern = r"Score(\d+)p(\d+)"
-    matching = "score" if match_by_score else "shared energy fraction"
-    replacement = lambda m: f"{matching} = {m.group(1)}.{m.group(2)}"
     
     plotter = Plotter(sample_label, grid_color=None, era=era)
     for sub in subdirs:
@@ -308,7 +310,7 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
         line = plotter.ax.stairs(values, bin_edges, linewidth=2,
                                  baseline=None, color=next(colors_iter))
 
-        sublabel = re.sub(pattern, replacement, sub)
+        sublabel = thresholdLabel(sub)
         if any(x in name for x in ('Eff', 'Fake', 'Split', 'Merge')):
             eff_filt, (err_filt_lo, err_filt_hi), up_error, transform = rate_errorbar_declutter(plotter, values, errors, 0)
             plotter.ax.errorbar(bin_centers, values, xerr=None, yerr=[err_filt_lo,err_filt_hi],
@@ -333,9 +335,6 @@ def plotOverlayRatio(subdirs, cached_histos, num, den, match_by_score, sample_la
     Plots 1D distributions of numerator / denominator.
     """
     colors_iter = iter(colorblind_palette)
-    pattern = r"Score(\d+)p(\d+)"
-    matching = "score" if match_by_score else "shared energy fraction"
-    replacement = lambda m: f"{matching} = {m.group(1)}.{m.group(2)}"
     
     plotter = Plotter(sample_label, grid_color=None, era=era)
     for sub in subdirs:
@@ -369,7 +368,7 @@ def plotOverlayRatio(subdirs, cached_histos, num, den, match_by_score, sample_la
         line = plotter.ax.stairs(ratio_vals, bin_edges, linewidth=2,
                                  baseline=None, color=next(colors_iter))
 
-        sublabel = re.sub(pattern, replacement, sub)
+        sublabel = thresholdLabel(sub)
         plotter.ax.errorbar(bin_centers, ratio_vals, xerr=None, yerr=ratio_errors,
                             color=line.get_edgecolor(),
                             fmt='s', label=sublabel, **errorbar_kwargs)
@@ -614,7 +613,7 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles, truth_graph):
         # re-key histograms by file label, so that plotOverlay overlays the files
         merged = {f'{lab}/{key[len(thr)+1:]}': h for lab, c in zip(labels, caches)
                   for key, h in c.items() if key.startswith(thr + '/')}
-        thr_text = re.sub(r"Score(\d+)p(\d+)", rf"{'score' if args.match_by_score else 'shared energy fraction'} = \1.\2", thr)
+        thr_text = thresholdLabel(thr)
         sample = args.sample_label
         for name, props in names.items():
             if f'{labels[0]}/{name}' not in merged:
