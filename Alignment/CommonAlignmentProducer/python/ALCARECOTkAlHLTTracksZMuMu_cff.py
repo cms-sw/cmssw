@@ -88,6 +88,10 @@ pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTPixelZMuMuVertexTracks,
                          src = 'hltPixelTracksPPOnAA',
                          vertices = 'hltPixelVerticesPPOnAA')
 
+phase2_common.toModify(ALCARECOTkAlHLTPixelZMuMuVertexTracks,
+                       src = 'hltPhase2PixelTracks',
+                       vertices = 'hltPhase2PixelVertices')
+
 
 seqALCARECOTkAlHLTTracksZMuMu = cms.Sequence(ALCARECOTkAlHLTTracksZMuMuHLT+
                                              ALCARECOTkAlHLTTracksZMuMuDCSFilter+
