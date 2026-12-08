@@ -60,10 +60,18 @@ public:
     // The inputs of every component, read from the event once
     std::vector<Inputs> inputs;
     inputs.reserve(components_.size());
-    for (const auto& component : components_) {
+    for (unsigned k = 0; k < components_.size(); ++k) {
+      const auto& component = components_[k];
       inputs.push_back({iEvent.get(component.layerClusters).const_view(),
                         iEvent.get(component.recHits).const_view(),
                         iEvent.get(component.clustering).const_view()});
+      // the rechits are read with the indices of the clustering, which has one entry per rechit
+      const auto nRecHits = inputs.back().recHits.metadata().size();
+      const auto nClusterIndices = inputs.back().clustering.metadata().size();
+      if (nRecHits != nClusterIndices) {
+        throw cms::Exception("LogicError") << "HGCalMergedLayerClustersFromSoAProducer: component " << k << " has "
+                                           << nRecHits << " rechits, but " << nClusterIndices << " cluster indices.";
+      }
     }
 
     // The layer clusters of component k are rows offsets[k] to offsets[k + 1] of the merged collection
@@ -73,23 +81,14 @@ public:
     }
     const uint32_t nLayerClusters = offsets.back();
 
-    // The hits of every layer cluster, grouped by layer cluster with a counting sort over the rechits: the hits of
-    // layer cluster c are hits[hitOffsets[c]] to hits[hitOffsets[c + 1]], in the order of the rechits
+    // The hits of every layer cluster, grouped by layer cluster: the hits of layer cluster c are hits[hitOffsets[c]] to
+    // hits[hitOffsets[c + 1]], in the order of the rechits. The size of each segment is the number of cells of the
+    // layer cluster, which the device clustering counts from the same cluster indices.
     std::vector<uint32_t> hitOffsets(nLayerClusters + 1, 0);
     for (unsigned k = 0; k < inputs.size(); ++k) {
-      const auto& clustering = inputs[k].clustering;
-      for (int32_t i = 0; i < clustering.metadata().size(); ++i) {
-        const int32_t c = clustering[i].clusterIndex();
-        if (c >= 0) {
-          // the second loop below indexes the same layer clusters, so this check covers it too
-          if (offsets[k] + static_cast<uint32_t>(c) >= offsets[k + 1]) {
-            throw cms::Exception("LogicError")
-                << "HGCalMergedLayerClustersFromSoAProducer: rechit " << i << " of component " << k
-                << " belongs to layer cluster " << c << ", but the component has only " << offsets[k + 1] - offsets[k]
-                << " layer clusters.";
-          }
-          ++hitOffsets[offsets[k] + c + 1];
-        }
+      const auto& position = inputs[k].layerClusters.position();
+      for (uint32_t i = 0; i < offsets[k + 1] - offsets[k]; ++i) {
+        hitOffsets[offsets[k] + i + 1] = static_cast<uint32_t>(position[i].cells());
       }
     }
     std::partial_sum(hitOffsets.begin(), hitOffsets.end(), hitOffsets.begin());
@@ -101,9 +100,30 @@ public:
       const auto& clustering = inputs[k].clustering;
       for (int32_t i = 0; i < clustering.metadata().size(); ++i) {
         const int32_t c = clustering[i].clusterIndex();
-        if (c >= 0) {
-          hits[next[offsets[k] + c]++] = {DetId(recHits[i].detid()), 1.f};
+        if (c < 0) {
+          continue;
         }
+        const uint32_t merged = offsets[k] + static_cast<uint32_t>(c);
+        if (merged >= offsets[k + 1]) {
+          throw cms::Exception("LogicError")
+              << "HGCalMergedLayerClustersFromSoAProducer: rechit " << i << " of component " << k
+              << " belongs to layer cluster " << c << ", but the component has only " << offsets[k + 1] - offsets[k]
+              << " layer clusters.";
+        }
+        if (next[merged] == hitOffsets[merged + 1]) {
+          throw cms::Exception("LogicError")
+              << "HGCalMergedLayerClustersFromSoAProducer: layer cluster " << c << " of component " << k
+              << " has more rechits than its " << hitOffsets[merged + 1] - hitOffsets[merged] << " cells.";
+        }
+        hits[next[merged]++] = {DetId(recHits[i].detid()), 1.f};
+      }
+    }
+    // every segment is full: the cells of each layer cluster are its rechits
+    for (uint32_t c = 0; c < nLayerClusters; ++c) {
+      if (next[c] != hitOffsets[c + 1]) {
+        throw cms::Exception("LogicError")
+            << "HGCalMergedLayerClustersFromSoAProducer: merged layer cluster " << c << " has "
+            << next[c] - hitOffsets[c] << " rechits, but " << hitOffsets[c + 1] - hitOffsets[c] << " cells.";
       }
     }
 
