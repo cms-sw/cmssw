@@ -10,12 +10,20 @@
  Description: A Token used to get data from the EDM
 
  Usage:
-    A EDGetToken is created by calls to 'consumes' or 'mayConsume' from an EDM module.
- The EDGetToken can then be used to quickly retrieve data from the edm::Event, edm::LuminosityBlock or edm::Run.
- 
-The templated form, EDGetTokenT<T, TR>, is the same as EDGetToken except when used to get data the framework
- will skip checking that the type being requested matches the type specified during the 'consumes' or 'mayConsume' call.
- The template parameter T is the type of the data product being requested and TR is the transition in which the data product is being requested.
+    An EDGetToken is obtained from 'consumes' in an EDM module and can be used
+  to retrieve data from an edm::Event, edm::LuminosityBlock, edm::Run or edm::ProcessBlock.
+
+  EDGetTokenT<T, TR> also encodes the product type T and the record type TR. The default TR
+  denotes event data; edm::Event can also be specified explicitly. Use edm::Run,
+  edm::LuminosityBlock or edm::ProcessBlock for products in those records, even when reading
+  them during an event. Typed retrieval avoids a runtime check of the requested product type.
+
+  The record type is distinct from TransitionAction, which specifies when the consumption
+  occurs. For example, consumes<T, edm::Run, edm::TransitionAction::Event>(tag) declares
+  a run product used during an event. The consumes adaptor can instead infer T and TR from
+  the destination token, as in EDGetTokenT<T, edm::Run>{consumes<edm::TransitionAction::Event>(tag)}.
+  Converting a typed token to EDGetToken erases both types; untyped retrieval cannot enforce
+  the record type at compile time.
 
 */
 //

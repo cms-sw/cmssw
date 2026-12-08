@@ -18,7 +18,6 @@
 #include "catch2/catch_all.hpp"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
-#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/ProductResolverIndexAndSkipBit.h"
 #include "FWCore/Framework/interface/TransitionsFwd.h"
 
@@ -80,6 +79,16 @@ namespace {
     }
 
     std::vector<edm::EDGetTokenT<std::vector<int>>> m_tokens;
+  };
+
+  class TransitionConsumer : public edm::EDConsumerBase {
+  public:
+    TransitionConsumer()
+        : runToken(consumes<int, edm::Run, edm::TransitionAction::Event>(edm::InputTag("runProduct"))),
+          lumiToken(consumesCollector().consumes<edm::TransitionAction::Event>(edm::InputTag("lumiProduct"))) {}
+
+    edm::EDGetTokenT<int, edm::Run> runToken;
+    edm::EDGetTokenT<int, edm::LuminosityBlock> lumiToken;
   };
 }  // namespace
 
@@ -380,4 +389,28 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       }
     }
   }
+}
+
+TEST_CASE("Event-action run and lumi consumes", "[Framework][EDGetToken]") {
+  edm::ProductResolverIndexHelper runLookup;
+  edm::ProductResolverIndexHelper lumiLookup;
+  edm::TypeID type(typeid(int));
+  runLookup.insert(type, "runProduct", "", "TEST");
+  lumiLookup.insert(type, "lumiProduct", "", "TEST");
+  runLookup.setFrozen({"TEST"});
+  lumiLookup.setFrozen({"TEST"});
+
+  TransitionConsumer consumer;
+  consumer.updateLookup(edm::InRun, runLookup);
+  consumer.updateLookup(edm::InLumi, lumiLookup);
+  REQUIRE_FALSE(consumer.runToken.isUninitialized());
+  REQUIRE_FALSE(consumer.lumiToken.isUninitialized());
+  REQUIRE(consumer.indexFrom(consumer.runToken, edm::InRun, type).productResolverIndex() !=
+          edm::ProductResolverIndexInvalid);
+  REQUIRE(consumer.indexFrom(consumer.lumiToken, edm::InLumi, type).productResolverIndex() !=
+          edm::ProductResolverIndexInvalid);
+  REQUIRE(consumer.indexFrom(consumer.runToken, edm::InRun, type).productResolverIndex() ==
+          runLookup.index(edm::PRODUCT_TYPE, type, "runProduct", "", nullptr));
+  REQUIRE(consumer.indexFrom(consumer.lumiToken, edm::InLumi, type).productResolverIndex() ==
+          lumiLookup.index(edm::PRODUCT_TYPE, type, "lumiProduct", "", nullptr));
 }

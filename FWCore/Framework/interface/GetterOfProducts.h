@@ -69,10 +69,13 @@ And that is all you need in most cases. In the above example,
 "YourDataType" is the type of the product you want to get.
 There are some variants for special cases
 
-  - Use an extra argument to the constructor for products
-  in a Run, LuminosityBlock or ProcessBlock For example:
+  - For products in a Run, LuminosityBlock, or ProcessBlock, specify the
+  record type and transition action in the getter type, and pass the matching
+  branch type to the constructor. For example, for a run product:
 
-    getterOfProducts_ = edm::GetterOfProducts<Thing>(edm::ProcessMatch(processName_), this, edm::InRun);
+    edm::GetterOfProducts<Thing, edm::Run, edm::TransitionAction::BeginRun> getterOfProducts_;
+    getterOfProducts_ = edm::GetterOfProducts<Thing, edm::Run, edm::TransitionAction::BeginRun>(
+        edm::ProcessMatch(processName_), this, edm::InRun);
 
   - You can use multiple GetterOfProducts's in the same module. The
   only tricky part is to use a lambda as follows to register the

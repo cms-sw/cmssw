@@ -24,7 +24,10 @@ Test program for edm::Event.
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventPrincipal.h"
 #include "FWCore/Framework/interface/HistoryAppender.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/LuminosityBlockPrincipal.h"
+#include "FWCore/Framework/interface/ProcessBlock.h"
+#include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/RunPrincipal.h"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Framework/interface/ProducerBase.h"
@@ -42,6 +45,7 @@ Test program for edm::Event.
 #include "catch2/catch_all.hpp"
 
 #include <algorithm>
+#include <concepts>
 #include <fstream>
 #include <iterator>
 #include <limits>
@@ -57,6 +61,42 @@ using namespace edm;
 
 // This is a gross hack, to allow us to test the event
 namespace {
+  template <typename Record, typename Token, typename Product>
+  concept HasGet = requires(Record const& record, Token token) {
+    { record.get(token) } -> std::same_as<Product const&>;
+  };
+
+  template <typename Record, typename Token, typename Product>
+  concept HasGetHandle = requires(Record const& record, Token token) {
+    { record.getHandle(token) } -> std::same_as<edm::Handle<Product>>;
+  };
+
+  template <typename Record, typename TR, typename Product, bool Expected>
+  constexpr bool checkRetrieval = HasGet<Record, EDGetTokenT<Product, TR>, Product> == Expected &&
+                                  HasGetHandle<Record, EDGetTokenT<Product, TR>, Product> == Expected;
+
+  template <typename Product>
+  constexpr bool checkRetrievalMatrix =
+      checkRetrieval<Event, gettoken::DefaultTransition, Product, true> &&
+      checkRetrieval<Event, Event, Product, true> && checkRetrieval<Event, Run, Product, false> &&
+      checkRetrieval<Event, LuminosityBlock, Product, false> && checkRetrieval<Event, ProcessBlock, Product, false> &&
+      checkRetrieval<Run, gettoken::DefaultTransition, Product, false> &&
+      checkRetrieval<Run, Event, Product, false> && checkRetrieval<Run, Run, Product, true> &&
+      checkRetrieval<Run, LuminosityBlock, Product, false> && checkRetrieval<Run, ProcessBlock, Product, false> &&
+      checkRetrieval<LuminosityBlock, gettoken::DefaultTransition, Product, false> &&
+      checkRetrieval<LuminosityBlock, Event, Product, false> && checkRetrieval<LuminosityBlock, Run, Product, false> &&
+      checkRetrieval<LuminosityBlock, LuminosityBlock, Product, true> &&
+      checkRetrieval<LuminosityBlock, ProcessBlock, Product, false> &&
+      checkRetrieval<ProcessBlock, gettoken::DefaultTransition, Product, false> &&
+      checkRetrieval<ProcessBlock, Event, Product, false> && checkRetrieval<ProcessBlock, Run, Product, false> &&
+      checkRetrieval<ProcessBlock, LuminosityBlock, Product, false> &&
+      checkRetrieval<ProcessBlock, ProcessBlock, Product, true>;
+
+  static_assert(checkRetrievalMatrix<edmtest::IntProduct>);
+  static_assert(checkRetrieval<Event, gettoken::DefaultTransition, edm::View<edmtest::Thing>, true>);
+  static_assert(checkRetrieval<Event, Event, edm::View<edmtest::Thing>, true>);
+  static_assert(checkRetrieval<Event, Run, edm::View<edmtest::Thing>, false>);
+
   struct IntConsumer : public EDConsumerBase {
     IntConsumer(std::vector<InputTag> const& iTags) {
       m_tokens.reserve(iTags.size());
@@ -74,9 +114,11 @@ namespace {
       for (auto const& tag : iTags) {
         m_tokens.push_back(consumes<edmtest::IntProduct>(tag));
       }
+      explicitEventToken = consumes<edmtest::IntProduct, edm::Event>(InputTag("modMulti", "int1"));
     }
 
     std::vector<EDGetTokenT<edmtest::IntProduct>> m_tokens;
+    EDGetTokenT<edmtest::IntProduct, edm::Event> explicitEventToken;
   };
 
   template <typename T>
@@ -845,6 +887,14 @@ void testEvent::getHandle() {
   REQUIRE(!(h = currentEvent_->getHandle(modMultinomatchToken)));
   REQUIRE(!h.isValid());
   REQUIRE_THROWS_AS(*h, cms::Exception);
+
+  // A missing default token can fall back to an independently registered explicit event token.
+  if (!h) {
+    h = currentEvent_->getHandle(consumer.explicitEventToken);
+  }
+  REQUIRE(h.isValid());
+  REQUIRE(h->value == 200);
+  REQUIRE(currentEvent_->get(consumer.explicitEventToken).value == 200);
 
   REQUIRE((h = currentEvent_->getHandle(modMultiInt1Token)));
   REQUIRE(h->value == 200);

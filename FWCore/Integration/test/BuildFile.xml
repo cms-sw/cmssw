@@ -19,6 +19,7 @@
   <test name="TestIntegrationGetByPlaceHolder" command="cmsRun ${LOCALTOP}/src/FWCore/Integration/test/testGetByPlaceholder_cfg.py"/>
   <test name="TestIntegrationProducesCollector" command="cmsRun ${LOCALTOP}/src/FWCore/Integration/test/testProducesCollector_cfg.py"/>
   <test name="TestIntegrationGetterOfProducts" command="cmsRun ${LOCALTOP}/src/FWCore/Integration/test/testGetterOfProductsWithOutputModule_cfg.py"/>
+  <test name="TestIntegrationGetterOfProductsBranchMismatch" command="cmsRun ${LOCALTOP}/src/FWCore/Integration/test/testGetterOfProductsBranchMismatch_cfg.py"/>
   <test name="TestIntegrationConsumesInfo" command="run_TestConsumesInfo.sh"/>
   <test name="TestIntegrationOutput" command="run_TestOutput.sh"/>
   <test name="TestIntegrationGetProductAtEnd" command="run_getProductAtEnd.sh"/>

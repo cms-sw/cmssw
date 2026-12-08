@@ -2,12 +2,14 @@
 #include "FWCore/Framework/interface/stream/EDFilter.h"
 #include "FWCore/Framework/interface/one/EDAnalyzer.h"
 #include "DataFormats/TestObjects/interface/Thing.h"
+#include "DataFormats/TestObjects/interface/ThingCollection.h"
 #include "DataFormats/TestObjects/interface/ToyProducts.h"
 #include "DataFormats/Provenance/interface/ProductDescriptionFwd.h"
 #include "FWCore/Framework/interface/GetterOfProducts.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/Framework/interface/ModuleLabelMatch.h"
 #include "FWCore/Framework/interface/ProcessMatch.h"
+#include "FWCore/Framework/interface/TypeMatch.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/BranchType.h"
 #include "FWCore/Utilities/interface/Exception.h"
@@ -403,7 +405,74 @@ namespace edmtest {
       ++iter;
     }
   }
+
+  class TestGetterOfProductsBranchMismatch
+      : public edm::one::EDAnalyzer<edm::one::WatchRuns, edm::one::WatchLuminosityBlocks> {
+  public:
+    explicit TestGetterOfProductsBranchMismatch(edm::ParameterSet const&)
+        : runGetter_(edm::TypeMatch(), this, edm::InRun),
+          lumiGetter_(edm::TypeMatch(), this, edm::InLumi),
+          runWithLumiBranch_(edm::TypeMatch(), this, edm::InLumi),
+          lumiWithRunBranch_(edm::TypeMatch(), this, edm::InRun),
+          eventWithRunBranch_(edm::TypeMatch(), this, edm::InRun) {
+      callWhenNewProductsRegistered([this](edm::ProductDescription const& description) {
+        runGetter_(description);
+        lumiGetter_(description);
+        runWithLumiBranch_(description);
+        lumiWithRunBranch_(description);
+        eventWithRunBranch_(description);
+      });
+    }
+
+    void analyze(edm::Event const&, edm::EventSetup const&) override {
+      if (!runWithLumiBranch_.tokens().empty() || !lumiWithRunBranch_.tokens().empty() ||
+          !eventWithRunBranch_.tokens().empty()) {
+        throw cms::Exception("TestFailure") << "A getter with mismatched record and branch types registered tokens";
+      }
+      sawEvent_ = true;
+    }
+
+    void beginRun(edm::Run const& run, edm::EventSetup const&) override {
+      std::vector<edm::Handle<ThingCollection>> handles;
+      runGetter_.fillHandles(run, handles);
+      if (runGetter_.tokens().size() != 2 || handles.size() != 1 ||
+          handles.front().provenance()->productInstanceName() != "beginRun" || handles.front()->size() != 4) {
+        throw cms::Exception("TestFailure") << "Matched run getter did not retrieve the begin-run product";
+      }
+      sawRun_ = true;
+    }
+
+    void beginLuminosityBlock(edm::LuminosityBlock const& lumi, edm::EventSetup const&) override {
+      std::vector<edm::Handle<ThingCollection>> handles;
+      lumiGetter_.fillHandles(lumi, handles);
+      if (lumiGetter_.tokens().size() != 2 || handles.size() != 1 ||
+          handles.front().provenance()->productInstanceName() != "beginLumi" || handles.front()->size() != 4) {
+        throw cms::Exception("TestFailure") << "Matched lumi getter did not retrieve the begin-lumi product";
+      }
+      sawLumi_ = true;
+    }
+
+    void endRun(edm::Run const&, edm::EventSetup const&) override {}
+    void endLuminosityBlock(edm::LuminosityBlock const&, edm::EventSetup const&) override {}
+    void endJob() override {
+      if (!sawRun_ || !sawLumi_ || !sawEvent_) {
+        throw cms::Exception("TestFailure") << "Expected run, lumi and event transitions were not observed";
+      }
+    }
+
+  private:
+    edm::GetterOfProducts<ThingCollection, edm::Run, edm::TransitionAction::BeginRun> runGetter_;
+    edm::GetterOfProducts<ThingCollection, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock> lumiGetter_;
+    edm::GetterOfProducts<ThingCollection, edm::Run, edm::TransitionAction::BeginRun> runWithLumiBranch_;
+    edm::GetterOfProducts<ThingCollection, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>
+        lumiWithRunBranch_;
+    edm::GetterOfProducts<ThingCollection> eventWithRunBranch_;
+    bool sawRun_ = false;
+    bool sawLumi_ = false;
+    bool sawEvent_ = false;
+  };
 }  // namespace edmtest
 using namespace edmtest;
 DEFINE_FWK_MODULE(TestGetterOfProducts);
 DEFINE_FWK_MODULE(TestGetterOfProductsA);
+DEFINE_FWK_MODULE(TestGetterOfProductsBranchMismatch);

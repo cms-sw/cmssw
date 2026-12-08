@@ -5,6 +5,7 @@
 #include "catch2/catch_all.hpp"
 
 namespace edm {
+  class Event;
   class Run;
 
   class TestEDGetToken {
@@ -51,6 +52,20 @@ namespace {
   RunAdapter<TA> consumes() {
     return {};
   }
+
+  using DefaultEventToken = edm::EDGetTokenT<int>;
+  using ExplicitEventToken = edm::EDGetTokenT<int, edm::Event>;
+  using RunToken = edm::EDGetTokenT<int, edm::Run>;
+  static_assert(!std::is_same_v<DefaultEventToken, ExplicitEventToken>);
+  static_assert(!std::is_constructible_v<DefaultEventToken, ExplicitEventToken>);
+  static_assert(!std::is_assignable_v<ExplicitEventToken&, DefaultEventToken>);
+  static_assert(!std::is_constructible_v<RunToken, DefaultEventToken>);
+  static_assert(std::is_convertible_v<DefaultEventToken, edm::EDGetToken>);
+  static_assert(std::is_convertible_v<ExplicitEventToken, edm::EDGetToken>);
+  static_assert(std::is_convertible_v<RunToken, edm::EDGetToken>);
+  static_assert(std::is_constructible_v<RunToken, RunAdapter<edm::TransitionAction::BeginRun>>);
+  static_assert(std::is_assignable_v<RunToken&, RunAdapter<edm::TransitionAction::BeginRun>>);
+  static_assert(!std::is_constructible_v<RunToken, int>);
 }  // namespace
 
 TEST_CASE("Test EDGetToken", "[EDGetToken]") {
@@ -97,6 +112,13 @@ TEST_CASE("Test EDGetToken", "[EDGetToken]") {
       const edm::EDGetTokenT<int, edm::Run> token{consumes<edm::TransitionAction::BeginRun>()};
       REQUIRE(!token.isUninitialized());
       REQUIRE(token.index() == 12);
+
+      edm::EDGetTokenT<int, edm::Run> assigned;
+      REQUIRE(assigned.isUninitialized());
+      assigned = consumes<edm::TransitionAction::BeginRun>();
+      REQUIRE(assigned.index() == 12);
+      edm::EDGetToken erased = assigned;
+      REQUIRE(erased.index() == assigned.index());
     }
   }
 
