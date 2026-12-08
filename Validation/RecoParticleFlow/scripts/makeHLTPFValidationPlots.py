@@ -22,6 +22,12 @@ colorblind_palette = ('#1F77B4', '#AEC7E8', '#FF7F0E', '#FFBB78', '#2CA02C', '#9
 import warnings
 warnings.filterwarnings("ignore", message="The value of the smallest subnormal")
 
+RESPONSE_YLIM = (0.8, 1.1)  # shared y-range of response-mean plots
+
+def isResponseMean(name):  # fitted means only; raw legacy profile means sit at 1.1-1.7
+    base = os.path.basename(name)
+    return base.startswith('FromFitMean_') and 'Response' in base
+
 class dotdict(dict):
     """dot.notation access to dictionary attributes"""
     __getattr__ = dict.get
@@ -314,6 +320,8 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
                             color=line.get_edgecolor(),
                             fmt='s', label=sublabel, **errorbar_kwargs)
             plotter.limits(x=(bin_edges[0], bin_edges[-1]))
+    if isResponseMean(name):
+        plotter.limits(y=RESPONSE_YLIM)
 
     plotter.labels(x=props.xtitle, y=props.ytitle, legend_title=legend_title)
     plotter.ax.grid(color='grey')
@@ -500,7 +508,7 @@ def plot2D(h, sample_label, era, props, outname):
     plt.tight_layout()
     plotter.save(outname)
         
-def plot1D(h, sample_label, era, props, outname):
+def plot1D(h, sample_label, era, props, outname, xticks=None):
 
     plotter = Plotter(sample_label, fontsize=15, era=era)
     nbins, bin_edges, bin_centers, bin_widths = define_bins(h)
@@ -513,6 +521,9 @@ def plot1D(h, sample_label, era, props, outname):
 
     plotter.limits_with_margin(values, errors, logY=props['logy'])
     plotter.labels(x=props['xtitle'], y=props['ytitle'])
+    if xticks is not None:  # tick labels at bin centres only
+        plotter.ax.set_xticks(list(xticks.keys()), list(xticks.values()))
+        plotter.ax.set_xticks([], minor=True)
 
     plt.tight_layout()
     plotter.save( os.path.join(outname) )
@@ -679,7 +690,7 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
                 props = dict(xtitle='0 = algorithmic, 1 = brem/conversion', ytitle='# extra clusters',
                              var='Split classification', logy=False)
                 plot1D(cached_histos[f'{subdir}/{hname}'], args.sample_label, args.era, props,
-                       outname=os.path.join(args.odir, subdir, hname))
+                       outname=os.path.join(args.odir, subdir, hname), xticks={0.5: '0', 1.5: '1'})
     for hname, props in {'truthToRecoShEnF': dict(xtitle='Truth to Reco shared energy fraction', ytitle='# truth objects',
                                                   var='Truth', logy=False),
                          'truthToRecoScore': dict(xtitle='Truth to Reco score', ytitle='# truth objects',
@@ -727,7 +738,12 @@ if __name__ == '__main__':
     parser.add_argument('-y', '--compare_files_labels', nargs='+',
                         action=DependencyAction, help='Compare the same collection in different DQM files.',)
     
+    parser.add_argument('--response_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                        help=f'Shared y-range of the response-mean plots (default: {RESPONSE_YLIM}).')
+
     args = parser.parse_args()
+    if args.response_ylim:
+        RESPONSE_YLIM = tuple(args.response_ylim)
     if args.compare_files and not args.compare_files_labels:
         parser.error('`--compare_files` requires `--compare_files_labels`')
 
