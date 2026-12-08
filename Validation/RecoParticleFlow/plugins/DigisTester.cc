@@ -59,8 +59,8 @@ void DigisTester::bookHistograms(DQMStore::IBooker& ibook, edm::Run const&, edm:
 
   for (auto& ebVar : ebVars) {
     auto [nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY] = ebVar.second;
-    auto x_title = ebVar.first.substr(0, ebVar.first.find("_"));
-    auto y_title = ebVar.first.substr(ebVar.first.find("_") + 1);
+    auto x_title = ebVar.first.substr(0, ebVar.first.find('_'));
+    auto y_title = ebVar.first.substr(ebVar.first.find('_') + 1);
     h2d_ebdigis_[ebVar.first] = ibook.book2D("EcalEBDigis" + ebVar.first,
                                              "EcalEBDigis;" + x_title + ";" + y_title,
                                              nBinsX,
@@ -79,8 +79,8 @@ void DigisTester::bookHistograms(DQMStore::IBooker& ibook, edm::Run const&, edm:
 
   for (auto& eeVar : eeVars) {
     auto [nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY] = eeVar.second;
-    auto x_title = eeVar.first.substr(0, eeVar.first.find("_"));
-    auto y_title = eeVar.first.substr(eeVar.first.find("_") + 1);
+    auto x_title = eeVar.first.substr(0, eeVar.first.find('_'));
+    auto y_title = eeVar.first.substr(eeVar.first.find('_') + 1);
     h2d_eedigis_[eeVar.first] = ibook.book2D("EcalEEDigis" + eeVar.first,
                                              "EcalEEDigis;" + x_title + ";" + y_title,
                                              nBinsX,

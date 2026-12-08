@@ -111,6 +111,8 @@ protected:
   uint nAssocScoreThresholds_;
   double enFracCut_;
   double ptCut_;
+  double responseMax_;
+  unsigned responseBins_;
   double etaCut_;
   bool doMatchByScore_;
   std::string outFolder_;
@@ -222,6 +224,8 @@ PFTesterT<RecoClusterCollection>::PFTesterT(const edm::ParameterSet& iConfig)
       assocScoreThresholds_(iConfig.getParameter<std::vector<double>>("assocScoreThresholds")),
       enFracCut_(iConfig.getParameter<double>("enFracCut")),
       ptCut_(iConfig.getParameter<double>("ptCut")),
+      responseMax_(iConfig.getParameter<double>("responseMax")),
+      responseBins_(iConfig.getParameter<unsigned>("responseBins")),
       etaCut_(iConfig.getParameter<double>("etaCut")),
       doMatchByScore_(iConfig.getParameter<bool>("doMatchByScore")),
       outFolder_(iConfig.getParameter<std::string>("outFolder")) {
@@ -385,8 +389,8 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
 
   for (auto& h2dVar : h2dVarsSim) {
     auto [nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY] = h2dVar.second;
-    auto x_title = h2dVar.first.substr(0, h2dVar.first.find("_"));
-    auto y_title = h2dVar.first.substr(h2dVar.first.find("_") + 1);
+    auto x_title = h2dVar.first.substr(0, h2dVar.first.find('_'));
+    auto y_title = h2dVar.first.substr(h2dVar.first.find('_') + 1);
     h2d_simClusters_[h2dVar.first] = ibook.book2D("SimClusters" + h2dVar.first,
                                                   "SimClusters;" + x_title + ";" + y_title,
                                                   nBinsX,
@@ -398,8 +402,8 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
   }
   for (auto& h2dVar : h2dVarsRecoClusters) {
     auto [nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY] = h2dVar.second;
-    auto x_title = h2dVar.first.substr(0, h2dVar.first.find("_"));
-    auto y_title = h2dVar.first.substr(h2dVar.first.find("_") + 1);
+    auto x_title = h2dVar.first.substr(0, h2dVar.first.find('_'));
+    auto y_title = h2dVar.first.substr(h2dVar.first.find('_') + 1);
     h2d_recoClusters_[h2dVar.first] = ibook.book2D("RecoClusters" + h2dVar.first,
                                                    "RecoClusters;" + x_title + ";" + y_title,
                                                    nBinsX,
@@ -411,8 +415,8 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
   }
   for (auto& h2dVar : h2dVarsRecoHits) {
     auto [nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY] = h2dVar.second;
-    auto x_title = h2dVar.first.substr(0, h2dVar.first.find("_"));
-    auto y_title = h2dVar.first.substr(h2dVar.first.find("_") + 1);
+    auto x_title = h2dVar.first.substr(0, h2dVar.first.find('_'));
+    auto y_title = h2dVar.first.substr(h2dVar.first.find('_') + 1);
     h2d_recoHitsInClusters_[h2dVar.first] = ibook.book2D("RecoHitsInClusters" + h2dVar.first,
                                                          "RecoHitsInClusters;" + x_title + ";" + y_title,
                                                          nBinsX,
@@ -451,10 +455,16 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                        nBins,
                        hMin,
                        hMax);
-      h2d_responsePt_[ithr][hVar.first] =
-          ibook.book2D("ResponsePt_" + hVar.first, "Response p_T;" + hVar.first, nBins, hMin, hMax, 50, 0., 2.);
-      h2d_responseE_[ithr][hVar.first] =
-          ibook.book2D("ResponseE_" + hVar.first, "Response Energy;" + hVar.first, nBins, hMin, hMax, 50, 0., 2.);
+      h2d_responsePt_[ithr][hVar.first] = ibook.book2D(
+          "ResponsePt_" + hVar.first, "Response p_T;" + hVar.first, nBins, hMin, hMax, responseBins_, 0., responseMax_);
+      h2d_responseE_[ithr][hVar.first] = ibook.book2D("ResponseE_" + hVar.first,
+                                                      "Response Energy;" + hVar.first,
+                                                      nBins,
+                                                      hMin,
+                                                      hMax,
+                                                      responseBins_,
+                                                      0.,
+                                                      responseMax_);
     }
     for (auto& hVar : histoVarsReco) {
       auto [nBins, hMin, hMax] = hVar.second;
@@ -473,8 +483,8 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
     }
     for (auto& h2dVar : h2dVarsSim) {
       auto [nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY] = h2dVar.second;
-      auto x_title = h2dVar.first.substr(0, h2dVar.first.find("_"));
-      auto y_title = h2dVar.first.substr(h2dVar.first.find("_") + 1);
+      auto x_title = h2dVar.first.substr(0, h2dVar.first.find('_'));
+      auto y_title = h2dVar.first.substr(h2dVar.first.find('_') + 1);
       h2d_simClustersMatchedRecoClusters_[ithr][h2dVar.first] =
           ibook.book2D("SimClustersMatchedRecoClusters" + h2dVar.first,
                        "SimClusters matched to RecoClusters;" + x_title + ";" + y_title,
@@ -487,8 +497,8 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
     }
     for (auto& h2dVar : h2dVarsRecoClusters) {
       auto [nBinsX, hMinX, hMaxX, nBinsY, hMinY, hMaxY] = h2dVar.second;
-      auto x_title = h2dVar.first.substr(0, h2dVar.first.find("_"));
-      auto y_title = h2dVar.first.substr(h2dVar.first.find("_") + 1);
+      auto x_title = h2dVar.first.substr(0, h2dVar.first.find('_'));
+      auto y_title = h2dVar.first.substr(h2dVar.first.find('_') + 1);
       h2d_recoClustersMatchedSimClusters_[ithr][h2dVar.first] =
           ibook.book2D("RecoClustersMatchedSimClusters" + h2dVar.first,
                        "RecoClusters matched to SimClusters;" + x_title + ";" + y_title,
@@ -506,10 +516,16 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
     for (unsigned ithr = 0; ithr < nAssocScoreThresholds_; ++ithr) {
       std::string threshStr = (doMatchByScore_ ? "Score" : "ShEnF") + doubleToString(assocScoreThresholds_[ithr]);
       ibook.setCurrentFolder(pfValidFolder + "/" + threshStr);
-      h2d_responsePt_[ithr][hVar.first] =
-          ibook.book2D("ResponsePt_" + hVar.first, "Response p_T;" + hVar.first, nBins, hMin, hMax, 50, 0., 1.5);
-      h2d_responseE_[ithr][hVar.first] =
-          ibook.book2D("ResponseE_" + hVar.first, "Response Energy;" + hVar.first, nBins, hMin, hMax, 50, 0., 1.5);
+      h2d_responsePt_[ithr][hVar.first] = ibook.book2D(
+          "ResponsePt_" + hVar.first, "Response p_T;" + hVar.first, nBins, hMin, hMax, responseBins_, 0., responseMax_);
+      h2d_responseE_[ithr][hVar.first] = ibook.book2D("ResponseE_" + hVar.first,
+                                                      "Response Energy;" + hVar.first,
+                                                      nBins,
+                                                      hMin,
+                                                      hMax,
+                                                      responseBins_,
+                                                      0.,
+                                                      responseMax_);
     }
   }
 
@@ -1293,6 +1309,8 @@ void PFTesterT<RecoClusterCollection>::fillDescriptions(edm::ConfigurationDescri
   desc.add<bool>("doMatchByScore", true);
   desc.add<double>("enFracCut", 0.01);
   desc.add<double>("ptCut", 0.1);
+  desc.add<double>("responseMax", 3.0);
+  desc.add<unsigned>("responseBins", 300);
   desc.add<double>("etaCut", 3.0);
   descriptions.addWithDefaultLabel(desc);
 }
