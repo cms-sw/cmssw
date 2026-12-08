@@ -525,13 +525,13 @@ namespace edmtest {
         {
           auto tag = p.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<unsigned int, edm::InProcess>(tag);
+            getTokenBegin_ = consumes<unsigned int, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = p.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<unsigned int, edm::InProcess>(tag);
+            getTokenEnd_ = consumes<unsigned int, edm::ProcessBlock>(tag);
           }
         }
       }
@@ -595,8 +595,8 @@ namespace edmtest {
     private:
       const unsigned int trans_;
       mutable std::atomic<unsigned int> m_count{0};
-      edm::EDGetTokenT<unsigned int> getTokenBegin_;
-      edm::EDGetTokenT<unsigned int> getTokenEnd_;
+      edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenBegin_;
+      edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenEnd_;
     };
 
     class TestBeginProcessBlockProducer : public edm::global::EDProducer<edm::BeginProcessBlockProducer> {
@@ -608,7 +608,7 @@ namespace edmtest {
 
         auto tag = p.getParameter<edm::InputTag>("consumesBeginProcessBlock");
         if (not tag.label().empty()) {
-          getToken_ = consumes<unsigned int, edm::InProcess>(tag);
+          getToken_ = consumes<unsigned int, edm::ProcessBlock>(tag);
         }
       }
 
@@ -647,7 +647,7 @@ namespace edmtest {
       const unsigned int trans_;
       mutable std::atomic<unsigned int> m_count{0};
       edm::EDPutTokenT<unsigned int> token_;
-      edm::EDGetTokenT<unsigned int> getToken_;
+      edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getToken_;
     };
 
     class TestEndProcessBlockProducer : public edm::global::EDProducer<edm::EndProcessBlockProducer> {
@@ -659,7 +659,7 @@ namespace edmtest {
 
         auto tag = p.getParameter<edm::InputTag>("consumesEndProcessBlock");
         if (not tag.label().empty()) {
-          getToken_ = consumes<unsigned int, edm::InProcess>(tag);
+          getToken_ = consumes<unsigned int, edm::ProcessBlock>(tag);
         }
       }
 
@@ -692,7 +692,7 @@ namespace edmtest {
       const unsigned int trans_;
       mutable std::atomic<unsigned int> m_count{0};
       edm::EDPutTokenT<unsigned int> token_;
-      edm::EDGetTokenT<unsigned int> getToken_;
+      edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getToken_;
     };
 
     class TestBeginRunProducer : public edm::global::EDProducer<edm::RunCache<Dummy>, edm::BeginRunProducer> {
@@ -886,25 +886,25 @@ namespace edmtest {
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenBegin_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenEnd_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenBeginM_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenBeginM_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenEndM_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenEndM_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         registerProcessBlockCacheFiller<int>(
@@ -989,10 +989,10 @@ namespace edmtest {
       }
 
     private:
-      edm::EDGetTokenT<IntProduct> getTokenBegin_;
-      edm::EDGetTokenT<IntProduct> getTokenEnd_;
-      edm::EDGetTokenT<IntProduct> getTokenBeginM_;
-      edm::EDGetTokenT<IntProduct> getTokenEndM_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenBegin_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenEnd_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenBeginM_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenEndM_;
       mutable std::atomic<unsigned int> transitions_{0};
       int sum_{0};
       unsigned int expectedTransitions_{0};

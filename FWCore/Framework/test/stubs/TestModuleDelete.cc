@@ -33,13 +33,13 @@ namespace edmtest {
     explicit TestModuleDeleteProducer(edm::ParameterSet const& p)
         : moduleLabel_{p.getParameter<std::string>("@module_label")} {
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginProcess")) {
-        consumes<IntProduct, edm::InProcess>(tag);
+        consumes<IntProduct, edm::ProcessBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun")) {
-        consumes<IntProduct, edm::InRun, edm::TransitionAction::BeginRun>(tag);
+        consumes<IntProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginLumi")) {
-        consumes<IntProduct, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+        consumes<IntProduct, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent")) {
         consumes<IntProduct>(tag);
@@ -69,16 +69,16 @@ namespace edmtest {
     explicit TestModuleDeleteInLumiProducer(edm::ParameterSet const& p)
         : moduleLabel_{p.getParameter<std::string>("@module_label")} {
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginProcess")) {
-        consumes<IntProduct, edm::InProcess>(tag);
+        consumes<IntProduct, edm::ProcessBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun")) {
-        consumes<IntProduct, edm::InRun, edm::TransitionAction::BeginRun>(tag);
+        consumes<IntProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginLumi")) {
-        consumes<IntProduct, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+        consumes<IntProduct, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent")) {
-        consumes<IntProduct, edm::InRun, edm::TransitionAction::Event>(tag);
+        consumes<IntProduct, edm::Run, edm::TransitionAction::Event>(tag);
       }
       produces<IntProduct, edm::TransitionAction::BeginLuminosityBlock>();
       g_lumi_constructed.push_back(moduleLabel_);
@@ -108,16 +108,16 @@ namespace edmtest {
     explicit TestModuleDeleteInRunProducer(edm::ParameterSet const& p)
         : moduleLabel_{p.getParameter<std::string>("@module_label")} {
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginProcess")) {
-        consumes<IntProduct, edm::InProcess>(tag);
+        consumes<IntProduct, edm::ProcessBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun")) {
-        consumes<IntProduct, edm::InRun, edm::TransitionAction::BeginRun>(tag);
+        consumes<IntProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginLumi")) {
-        consumes<IntProduct, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+        consumes<IntProduct, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent")) {
-        consumes<IntProduct, edm::InRun, edm::TransitionAction::Event>(tag);
+        consumes<IntProduct, edm::Run, edm::TransitionAction::Event>(tag);
       }
       produces<IntProduct, edm::TransitionAction::BeginRun>();
       g_run_constructed.push_back(moduleLabel_);
@@ -147,13 +147,13 @@ namespace edmtest {
     explicit TestModuleDeleteInProcessProducer(edm::ParameterSet const& p)
         : moduleLabel_{p.getParameter<std::string>("@module_label")} {
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun")) {
-        consumes<IntProduct, edm::InRun, edm::TransitionAction::BeginRun>(tag);
+        consumes<IntProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginLumi")) {
-        consumes<IntProduct, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+        consumes<IntProduct, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent")) {
-        consumes<IntProduct, edm::InRun, edm::TransitionAction::Event>(tag);
+        consumes<IntProduct, edm::Run, edm::TransitionAction::Event>(tag);
       }
       produces<IntProduct, edm::TransitionAction::BeginProcessBlock>();
       g_process_constructed.push_back(moduleLabel_);
