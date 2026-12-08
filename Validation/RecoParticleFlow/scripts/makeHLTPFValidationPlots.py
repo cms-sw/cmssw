@@ -22,11 +22,19 @@ colorblind_palette = ('#1F77B4', '#AEC7E8', '#FF7F0E', '#FFBB78', '#2CA02C', '#9
 import warnings
 warnings.filterwarnings("ignore", message="The value of the smallest subnormal")
 
-RESPONSE_YLIM = (0.8, 1.1)  # shared y-range of response-mean plots
+RESPONSE_YLIM = (0.8, 1.1)  # shared y-ranges of the fitted response, resolution and width plots
+RESOLUTION_YLIM = (0., 0.3)
+WIDTH_YLIM = (0., 0.3)
 
-def isResponseMean(name):  # fitted means only; raw legacy profile means sit at 1.1-1.7
+def fitYlim(name):
+    """Fixed y-range of a FromFit{Mean,Resolution,Width}_Response* plot, else None."""
     base = os.path.basename(name)
-    return base.startswith('FromFitMean_') and 'Response' in base
+    if 'Response' not in base:
+        return None
+    for key, ylim in (('FromFitMean_', RESPONSE_YLIM), ('FromFitResolution_', RESOLUTION_YLIM), ('FromFitWidth_', WIDTH_YLIM)):
+        if base.startswith(key):
+            return ylim
+    return None
 
 def thresholdLabel(folder):
     """Legend text of a threshold folder: Score0p9 -> 'score < 0.9', ShEnF0p9 -> 'ShEnF > 0.9'."""
@@ -322,8 +330,8 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
                             color=line.get_edgecolor(),
                             fmt='s', label=sublabel, **errorbar_kwargs)
             plotter.limits(x=(bin_edges[0], bin_edges[-1]))
-    if isResponseMean(name):
-        plotter.limits(y=RESPONSE_YLIM)
+    if fitYlim(name):
+        plotter.limits(y=fitYlim(name))
 
     plotter.labels(x=props.xtitle, y=props.ytitle, legend_title=legend_title)
     plotter.ax.grid(color='grey')
@@ -749,9 +757,18 @@ if __name__ == '__main__':
     parser.add_argument('--response_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
                         help=f'Shared y-range of the response-mean plots (default: {RESPONSE_YLIM}).')
 
+    parser.add_argument('--resolution_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                        help=f'Shared y-range of the fitted resolution plots (default: {RESOLUTION_YLIM}).')
+    parser.add_argument('--width_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
+                        help=f'Shared y-range of the fitted width plots (default: {WIDTH_YLIM}).')
+
     args = parser.parse_args()
     if args.response_ylim:
         RESPONSE_YLIM = tuple(args.response_ylim)
+    if args.resolution_ylim:
+        RESOLUTION_YLIM = tuple(args.resolution_ylim)
+    if args.width_ylim:
+        WIDTH_YLIM = tuple(args.width_ylim)
     if args.compare_files and not args.compare_files_labels:
         parser.error('`--compare_files` requires `--compare_files_labels`')
 

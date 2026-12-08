@@ -1,4 +1,5 @@
 import os
+import shutil
 import numpy as np
 import ROOT
 import mplhep as hep
@@ -17,18 +18,28 @@ def checkRootDir(afile, adir):
     if not afile.Get(adir):
         raise RuntimeError(f"Directory '{adir}' not found in {afile}")
 
-def createDir(adir):
-    if not os.path.exists(adir):
-        os.makedirs(adir)
-    return adir
-
 def createIndexPHP(src, dest):
     """
-    Copy index php file used for visualization in the browser.
+    Copy the index php file of `src` into `dest`, unless already there.
     """
     php_file = os.path.join(src, 'index.php')
-    if os.path.exists(php_file) and not os.path.exists(os.path.join(src, 'index.php')):
-        os.system(f'cp {php_file} {dest}')
+    if os.path.exists(php_file) and os.path.isdir(dest) and not os.path.exists(os.path.join(dest, 'index.php')):
+        shutil.copy(php_file, dest)
+
+def createDir(adir):
+    """
+    Create a directory; it and every missing level above it gets the index.php of its parent.
+    """
+    adir = os.path.abspath(adir)
+    chain = []
+    d = adir
+    while d != os.path.dirname(d) and not os.path.exists(os.path.join(d, 'index.php')):
+        chain.append(d)
+        d = os.path.dirname(d)
+    os.makedirs(adir, exist_ok=True)
+    for d in reversed(chain):
+        createIndexPHP(os.path.dirname(d), d)
+    return adir
 
 def debug(mes):
     print('### INFO: ' + mes)
