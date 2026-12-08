@@ -83,7 +83,7 @@ private:
       {"PtLow", {100, 0., 10.}},
       {"Eta", {50, -6.5, 6.5}},
       {"Phi", {50, -3.5, 3.5}},
-      {"Mult", {200, 0., 200.}},
+      {"Mult", {160, 0., 800.}},
   };
   const std::unordered_map<std::string, Range1D> varsReco_ = {
       {"En", {250, 0., 250.}},
@@ -120,13 +120,13 @@ private:
   const std::unordered_map<std::string, Range2D> vars2dTruth_ = {
       {"En_Eta", {125, 0., 250., 50, -6.5, 6.5}},
       {"En_Phi", {125, 0., 250., 50, -3.5, 3.5}},
-      {"En_Mult", {125, 0., 250., 200, 0., 200.}},
+      {"En_Mult", {125, 0., 250., 160, 0., 800.}},
       {"Eta_Phi", {50, -6.5, 6.5, 50, -3.5, 3.5}},
       {"Pt_Eta", {100, 0., 200., 50, -6.5, 6.5}},
       {"Pt_Phi", {100, 0., 200., 50, -3.5, 3.5}},
-      {"Pt_Mult", {100, 0., 200., 200, 0., 200.}},
-      {"Mult_Eta", {200, 0., 200., 50, -6.5, 6.5}},
-      {"Mult_Phi", {200, 0., 200., 50, -3.5, 3.5}},
+      {"Pt_Mult", {100, 0., 200., 160, 0., 800.}},
+      {"Mult_Eta", {160, 0., 800., 50, -6.5, 6.5}},
+      {"Mult_Phi", {160, 0., 800., 50, -3.5, 3.5}},
   };
 
   MonitorElement* h_nTruth_;
@@ -277,9 +277,9 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
                                           51,
                                           0,
                                           1.02,
-                                          200,
+                                          160,
                                           0.,
-                                          200.);
+                                          800.);
   h_truthToRecoScore_En_ = ibook.book2D("truthToRecoScore_En",
                                         "truthToRecoScore vs Energy;Truth #rightarrow Reco score;Energy_{hits}",
                                         51,
@@ -294,9 +294,9 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
                                           51,
                                           0,
                                           1.02,
-                                          200,
+                                          160,
                                           0.,
-                                          200.);
+                                          800.);
 
   h_truth_ = book1DSet(ibook, "Truth", "Truth objects", varsTruth_);
   h_reco_ = book1DSet(ibook, "Reco", "RecoClusters", varsReco_);
