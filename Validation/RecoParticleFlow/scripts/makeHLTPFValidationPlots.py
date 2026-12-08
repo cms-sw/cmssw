@@ -38,6 +38,20 @@ MIN_MEAN_ENTRIES = 10 # minimum entries of a slice for the mean fallback
 RANGE_MARGIN = 0.05
 MAX_REL_ERR = 0.2     # max relative (full) error of a fitted point to enter the shared range
 
+TESTERS = {  # per-tester names: DQM folder, response prefixes, object prefixes of the raw 2D maps, rate numerators
+    'truthgraph': dict(path='TruthGraph/caloBoundary/{matching}/PFClusterValidation', obj='Truth', cls='truth objects',
+                       resp=('Best', 'Sum'), den=('Truth', 'Reco'), axis=('TruthPt', 'TruthMult', 'RecoMult'),
+                       rate_only=('TruthMatched', 'TruthMultiMatched', 'TruthSplit'),
+                       specs=(('TruthMatchedReco', 'Eff2D_', 'Efficiency', False), ('TruthMultiMatchedReco', 'Split2D_', 'Split rate', False),
+                              ('RecoMatchedTruth', 'Fake2D_', 'Fake rate', True), ('RecoMultiMatchedTruth', 'Merge2D_', 'Merge rate', False))),
+    'legacy': dict(path='{matching}/PFClusterValidation', obj='SimCluster', cls='SimClusters',
+                   resp=('',), den=('SimClusters', 'RecoClusters'), axis=('SimClustersPt', 'SimClustersMult', 'RecoClustersMult'),
+                   rate_only=('SimClustersMatched', 'SimClustersMultiMatched'),
+                   specs=(('SimClustersMatchedRecoClusters', 'Eff2D_', 'Efficiency', False), ('SimClustersMultiMatchedRecoClusters', 'Split2D_', 'Split rate', False),
+                          ('RecoClustersMatchedSimClusters', 'Fake2D_', 'Fake rate', True), ('RecoClustersMultiMatchedSimClusters', 'Merge2D_', 'Merge rate', False))),
+}
+TESTER = TESTERS['truthgraph']  # selected by --tester
+
 def fitKind(name):
     """'Mean', 'Resolution' or 'Width' for a FromFit*_Response* plot, else None."""
     base = os.path.basename(name)
@@ -361,11 +375,9 @@ def firstFilledEdge(h):
             return h.GetXaxis().GetBinLowEdge(i)
     return None
 
-AXIS_HISTS = {'pt': ('TruthPt',), 'truth': ('TruthMult',), 'reco': ('RecoMult',)}
-
 def axisHists(af, dqm_dir):
     """Histograms of the file used to trim the pT and multiplicity axes."""
-    return {n: h for names in AXIS_HISTS.values() for n in names for h in [af.Get(f'{dqm_dir}/{n}')] if h}
+    return {n: h for n in TESTER['axis'] for h in [af.Get(f'{dqm_dir}/{n}')] if h}
 
 def setAxisMax(histos):
     """Sets the pT (rounded up to 10 GeV) and multiplicity (to 10) upper limits to the last filled bin over the files."""
@@ -373,10 +385,11 @@ def setAxisMax(histos):
     def top(names):
         edges = [lastFilledEdge(h) for c in histos for k, h in c.items() if k in names]
         return [e for e in edges if e]
-    e = top(AXIS_HISTS['pt'])
+    axis = dict(zip(('pt', 'truth', 'reco'), TESTER['axis']))
+    e = top((axis['pt'],))
     PT_MAX = float(np.ceil(max(e) / 10.) * 10.) if e else None
     for cls in ('truth', 'reco'):
-        e = top(AXIS_HISTS[cls])
+        e = top((axis[cls],))
         MULT_MAX[cls] = float(np.ceil(max(e) / 10.) * 10.) if e else None
     utils.debug(f'pT range: {PT_XLIM if PT_XLIM else (0., PT_MAX)}; multiplicity: {MULT_XLIM if MULT_XLIM else MULT_MAX}')
 
@@ -646,7 +659,7 @@ def props2D(name, h, titles, var='# entries', rate=False):
         x = base.rsplit('_', 1)[1]
         if x not in AXIS_TITLES:
             return None
-        p = dict(xtitle='Truth ' + AXIS_TITLES[x], ytitle=titles['response'], var=var, logz=True)
+        p = dict(xtitle=TESTER['obj'] + ' ' + AXIS_TITLES[x], ytitle=titles['response'], var=var, logz=True)
         p['xlim'] = axisLimit2D(x, 'truth', h, 'x')
         return p
     m = PAIR_RE.match(base)
@@ -654,7 +667,7 @@ def props2D(name, h, titles, var='# entries', rate=False):
         return None
     pre, x, y = m.groups()
     cls = 'reco' if pre.startswith('Reco') else 'truth'
-    side = 'Cluster ' if cls == 'reco' else 'Truth '
+    side = 'Cluster ' if cls == 'reco' else TESTER['obj'] + ' '
     return dict(xtitle=(side if x != 'Time' else 'Cluster ') + AXIS_TITLES[x], ytitle=(side if y != 'Time' else 'Cluster ') + AXIS_TITLES[y],
                 var=var, logz=not rate, xlim=axisLimit2D(x, cls, h, 'x'), ylim=axisLimit2D(y, cls, h, 'y'))
 
@@ -702,8 +715,6 @@ def rateMap(num, den, fake=False):
             out.SetBinContent(i, j, 1. - r if fake else r)
     return out
 
-RATE_ONLY_2D = ('TruthMatched', 'TruthMultiMatched', 'TruthSplit')
-
 def makeMaps2D(cached, subdirs, args, titles):
     """
     2D plots: raw maps (top-level ones in odir, per-threshold ones in odir/<subdir>) and
@@ -734,19 +745,18 @@ def makeMaps2D(cached, subdirs, args, titles):
         for key, h in cached.items():
             if key.startswith(sub + '/') and is2D(h) and not key.split('/', 1)[1].startswith(('Eff_vs', 'Fake_vs')):
                 name = key.split('/', 1)[1]
-                if name.startswith(RATE_ONLY_2D): # only used as numerators/denominators of the rate maps
+                if name.startswith(TESTER['rate_only']): # only used as numerators/denominators of the rate maps
                     continue
-                draw(h, name, props2D(name, h, titles, var='# clusters' if name.startswith('Reco') else '# truth objects'), outdir)
+                draw(h, name, props2D(name, h, titles, var='# clusters' if name.startswith('Reco') else '# ' + TESTER['cls']), outdir)
         for key in [k for k in cached if '/' not in k and is2D(cached[k])]:
             m = PAIR_RE.match(key)
-            if not m or m.group(1) not in ('Truth', 'Reco'):
+            if not m or m.group(1) not in TESTER['den']:
                 continue
-            truth = m.group(1) == 'Truth'
+            truth = m.group(1) == TESTER['den'][0]
             suffix = key[len(m.group(1)):]
             den = cached[key]
             # (numerator, plot prefix, label, fake): efficiency/fake from the matched, split/merge from the multi-matched
-            specs = [('TruthMatchedReco', 'Eff2D_', 'Efficiency', False), ('TruthMultiMatchedReco', 'Split2D_', 'Split rate', False)] if truth \
-                else [('RecoMatchedTruth', 'Fake2D_', 'Fake rate', True), ('RecoMultiMatchedTruth', 'Merge2D_', 'Merge rate', False)]
+            specs = TESTER['specs'][:2] if truth else TESTER['specs'][2:]
             for num, prefix, label, fake in specs:
                 nname = f"{sub}/{num}{suffix}"
                 if nname not in cached:
@@ -814,7 +824,7 @@ def comparisonNames(titles):
             'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', 4)}
     rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split', 'Fake': 'fake', 'Merge': 'merge'}
     ytitles = {'SplitBrem': 'Brem/conversion split rate', 'SplitAlgo': 'Algorithmic split rate'}
-    pref = {'Eff': 'Truth ', 'Split': 'Truth ', 'SplitBrem': 'Truth ', 'SplitAlgo': 'Truth '}
+    pref = {r: TESTER['obj'] + ' ' for r in ('Eff', 'Split', 'SplitBrem', 'SplitAlgo')}
     names = {}
     for var, (xtitle, rebin) in axes.items():
         for rate, key in rates.items():
@@ -851,13 +861,13 @@ def makeComparisonPlots(files, labels, dqm_dir, args, titles):
                 utils.debug(f'Histogram {name} not found, skipping.')
                 continue
             plotOverlay(labels, merged, name, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text, comparison=True)
-        for resp in ('Best', 'Sum'):
+        for resp in TESTER['resp']:
             for var, edges in responseSlices(RESPONSE_SLICES).items():
                 rname = f'Response{resp}E_{var}'
                 if f'{labels[0]}/{rname}' not in merged:
                     continue
                 fitResponseSlices(merged, labels, rname, edges)
-                for fname, props in fitProps(titles, resp, var, 'Truth ' + axes_titles[var]).items():
+                for fname, props in fitProps(titles, resp, var, TESTER['obj'] + ' ' + axes_titles[var]).items():
                     plotOverlay(labels, merged, fname, args.match_by_score, sample, args.era, props, outdir=outdir, legend_title=thr_text, comparison=True)
     utils.debug('Comparison plots done.')
 
@@ -887,7 +897,7 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
     for var, (xtitle, rebin) in axes.items():
         for rate, key in rates.items():
             ytitle = {'SplitBrem': 'Brem/conversion split rate', 'SplitAlgo': 'Algorithmic split rate'}.get(rate, titles[key])
-            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitle, rebin=rebin, xtitle='Truth ' + xtitle)
+            names[f'{rate}_vs_{var}'] = InputArgs(ytitle=ytitle, rebin=rebin, xtitle=TESTER['obj'] + ' ' + xtitle)
         for rate, key in (('Fake', 'fake_cut'), ('Merge', 'merge_cut')):
             names[f'{rate}_vs_{var}'] = InputArgs(ytitle=titles[key], rebin=rebin, xtitle='Cluster ' + xtitle)
     for name, props in names.items():
@@ -897,16 +907,16 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
         plotOverlay(subdirs, cached_histos, name, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
 
     # Gaussian core fit of the response in x-slices (mean and sigma/mean)
-    for resp in ('Best', 'Sum'):
+    for resp in TESTER['resp']:
         for var, edges in responseSlices(RESPONSE_SLICES).items():
             rname = f'Response{resp}E_{var}'
             if f'{subdirs[0]}/{rname}' not in cached_histos:
                 continue
             fitResponseSlices(cached_histos, subdirs, rname, edges)
-            for fname, props in fitProps(titles, resp, var, 'Truth ' + axes[var][0]).items():
+            for fname, props in fitProps(titles, resp, var, TESTER['obj'] + ' ' + axes[var][0]).items():
                 plotOverlay(subdirs, cached_histos, fname, args.match_by_score, args.sample_label, args.era, props, outdir=args.odir)
             pprops = InputArgs(fit=True, exclusive=True, fit_mean=0.97, fit_rms=0.05, trim_x=True, xtitle=titles['response'],
-                               ytitle='# truth objects', var=axes[var][0].split(' [')[0], unit='[GeV]' if var in ('En', 'Pt') else '')
+                               ytitle='# ' + TESTER['cls'], var=axes[var][0].split(' [')[0], unit='[GeV]' if var in ('En', 'Pt') else '')
             for subdir in subdirs:
                 plotProject(cached_histos[f'{subdir}/{rname}'], args.sample_label, args.era, pprops, rebin_edges=edges,
                             outname=os.path.join(args.odir, subdir, rname + '_Projected'))
@@ -951,7 +961,9 @@ Input: DQMIO harvested ROOT file(s), i.e. the output of the HARVESTING step, for
       --filein file:step2_inDQM.root --fileout file:step3.root -n -1 --python_filename step3_cfg.py
   followed by `cmsRun step3_cfg.py`; the plots are read from the DQM folder
   HLT/ParticleFlow/TruthGraph/caloBoundary/{MatchByScore,MatchByShEnF}/PFClusterValidation/<Score*|ShEnF*>
-  (PFClusterTruthGraphTester: truth objects at the calorimeter boundary).
+  (PFClusterTruthGraphTester: truth objects at the calorimeter boundary). With --tester legacy the legacy
+  PFClusterTester output is read instead, from HLT/ParticleFlow/{MatchByScore,MatchByShEnF}/PFClusterValidation
+  (SimCluster-based truth; no split-class or brem/algorithmic split plots, EnFrac/EnSimTrack variants not plotted).
 
 Modes:
   single       -f FILE: one sample, one set of plots per association threshold, plus the 2D histograms
@@ -979,6 +991,10 @@ Comparison mode writes the same 1D plots with one curve per file."""
   python3 makeHLTPFValidationPlots.py -x DQM_d0.root DQM_d10.root -y A B -o OUT/comparison_ShEnF \
       -l 'CloseBy e$^{-}$' --match_by_score 0
 
+  # legacy PFClusterTester output, written to its own folder (also works with -x, --match_by_score and --ranges)
+  python3 makeHLTPFValidationPlots.py -f DQM_SingleElectron_harvested.root -o OUT/SingleElectron/Legacy \
+      -l 'Single e$^{-}$' --tester legacy
+
   # shared y-ranges of the fitted plots, per output folder (Mean, Resolution and Width each share one range
   # among the plots saved in the same folder): pass 1 collects (writes no plots), pass 2 plots with the ranges;
   # repeat the same commands with --ranges
@@ -1005,6 +1021,10 @@ Comparison mode writes the same 1D plots with one curve per file."""
     g_mode = parser.add_argument_group('mode and matching')
     g_mode.add_argument('--match_by_score', default=1, type=int,
                         help='1: associate clusters by score (Score* folders); 0: by shared energy fraction (ShEnF* folders).')
+    g_mode.add_argument('--tester', default='truthgraph', choices=sorted(TESTERS),
+                        help='Which tester wrote the plots: truthgraph = PFClusterTruthGraphTester (TruthGraph/caloBoundary folders), '
+                        'legacy = PFClusterTester (SimCluster/CaloParticle-based, folders directly under ParticleFlow); '
+                        'plots whose histograms the tester does not book are skipped. Use a different --odir (e.g. <sample>/Legacy).')
     g_mode.add_argument('--ticl', default=False, action='store_true',
                         help='Read the TiclBarrel DQM folder instead of ParticleFlow.')
 
@@ -1013,7 +1033,7 @@ Comparison mode writes the same 1D plots with one curve per file."""
     g_lab.add_argument('-l', '--sample_label', default="", help='Sample label written at the top right of the plots (LaTeX allowed).')
     g_lab.add_argument('-e', '--era', default="Phase2", choices=['Phase2', 'Run3'], help='Era, sets the plot header.')
     g_lab.add_argument('--reco_energy_cut', default=1.0, type=float,
-                       help='Reco cluster energy cut [GeV] of the truth-graph tester; only used in the fake/merge y-axis label.')
+                       help='Reco cluster energy cut [GeV] of the truth-graph tester; only used in the fake/merge y-axis label (ignored with --tester legacy).')
 
     g_ax = parser.add_argument_group('axis ranges (default: automatic)')
     g_ax.add_argument('--pt_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
@@ -1092,6 +1112,9 @@ Comparison mode writes the same 1D plots with one curve per file."""
               'fake_cut': f'Fake Rate ($E_{{cluster}} \\geq$ {args.reco_energy_cut:g} GeV)',
               'merge_cut': f'Merge Rate ($E_{{cluster}} \\geq$ {args.reco_energy_cut:g} GeV)'}
 
+    if args.tester == 'legacy':  # the legacy tester has no reco-energy cut
+        titles.update(fake_cut=titles['fake'], merge_cut=titles['merge'])
+
     if args.match_by_score == 1:
         matching = 'MatchByScore'
     else:
@@ -1099,7 +1122,8 @@ Comparison mode writes the same 1D plots with one curve per file."""
         print("### INFO: Using association by shared energy fraction.")
     if args.ticl:   sub_folder = 'TiclBarrel'
     else:           sub_folder = 'ParticleFlow'
-    dqm_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/TruthGraph/caloBoundary/{matching}/PFClusterValidation"
+    TESTER = TESTERS[args.tester]
+    dqm_dir = f"DQMData/Run 1/HLT/Run summary/{sub_folder}/" + TESTER['path'].format(matching=matching)
     if args.compare_files:
         first = ROOT.TFile.Open(args.compare_files[0])
         utils.checkRootDir(first, dqm_dir)
