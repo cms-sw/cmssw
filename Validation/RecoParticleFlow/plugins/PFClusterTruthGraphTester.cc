@@ -335,9 +335,9 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
     for (auto const& [var, r] : varsTruth_) {
       auto const& [n, lo, hi] = r;
       h2d_respBest_[ithr][var] =
-          ibook.book2D("ResponseBestE_" + var, "Response (best cluster) Energy;" + var, n, lo, hi, 50, 0., 1.5);
+          ibook.book2D("ResponseBestE_" + var, "Response (best cluster) Energy;" + var, n, lo, hi, 150, 0., 1.5);
       h2d_respSum_[ithr][var] =
-          ibook.book2D("ResponseSumE_" + var, "Response (sum of clusters) Energy;" + var, n, lo, hi, 50, 0., 1.5);
+          ibook.book2D("ResponseSumE_" + var, "Response (sum of clusters) Energy;" + var, n, lo, hi, 150, 0., 1.5);
     }
   }
 }
