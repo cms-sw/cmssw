@@ -54,7 +54,7 @@ cmsDriver.py \
     --era Run2_2016_HIPM \
     --eventcontent TauEmbeddingCleaning \
     --datatier RAWRECO \
-    --procModifiers tau_embedding_mu_to_mu \
+    --procModifiers tau_embedding_mutauh \
     --filein file:cleaned.root \
     --fileout file:lhe.root \
     -n -1 \
