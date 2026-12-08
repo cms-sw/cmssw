@@ -510,33 +510,138 @@ def plot2D(h, sample_label, era, props, outname):
     """
     Plot with mplhep's hist2d (preserves ROOT bin edges, color bar included)
     empty bins will be invisible (background color).
+    Optional props: logz, xlim, ylim, zlim (low, high), keepzero (draw bins with value 0).
     """
     plotter = Plotter(sample_label, fontsize=15, era=era)
 
     nbins_x, nbins_y, x_edges, y_edges = define_bins_2D(h)
     values = histo_values_2D(h)
 
-    values = np.where(values == 0., np.nan, values)
-    if 'logz' in props and props['logz']:
-        values_log = values[~np.isnan(values)] # avoid log(0) errors
-        pcm = plotter.ax.pcolormesh(
-            x_edges, y_edges, values,
-            cmap='viridis',
-            shading='auto',
-            norm=LogNorm(vmin=values_log.min(), vmax=values_log.max())
-        )
-    else:
-        pcm = plotter.ax.pcolormesh(
-            x_edges, y_edges, values,
-            cmap='viridis',
-            shading='auto'
-        )
+    if not props.get('keepzero'):
+        values = np.where(values == 0., np.nan, values)
+    kw = dict(cmap='viridis', shading='auto')
+    if props.get('zlim'):
+        kw.update(vmin=props['zlim'][0], vmax=props['zlim'][1])
+    valid = values[np.isfinite(values)]
+    if props.get('logz') and valid.size and valid.min() > 0 and valid.min() < valid.max():
+        kw = dict(cmap='viridis', shading='auto', norm=LogNorm(vmin=valid.min(), vmax=valid.max()))
+    pcm = plotter.ax.pcolormesh(x_edges, y_edges, values, **kw)
 
+    plotter.limits(x=props.get('xlim'), y=props.get('ylim'))
     plotter.labels(x=props['xtitle'], y=props['ytitle'])
     plotter.fig.colorbar(pcm, ax=plotter.ax, label=props['var'])
     plt.tight_layout()
     plotter.save(outname)
-        
+
+AXIS_TITLES = {'En': 'Energy [GeV]', 'Pt': r'$p_{T}$ [GeV]', 'PtLow': r'$p_{T}$ [GeV]', 'Eta': r'$\eta$',
+               'Phi': r'$\phi$', 'Mult': 'Multiplicity', 'Time': 'Time [ns]'}
+PAIR_RE = re.compile(r'^(.*?)(En|PtLow|Pt|Eta|Phi|Mult|Time)_(En|PtLow|Pt|Eta|Phi|Mult|Time)$')
+
+def filledRange2D(h, axis):
+    """(low, high) edges of the filled range of one axis of a 2D histogram, None if empty."""
+    p = h.ProjectionX('_px') if axis == 'x' else h.ProjectionY('_py')
+    return firstFilledEdge(p), lastFilledEdge(p)
+
+def axisLimit2D(var, cls, h, axis):
+    """Plot range of one 2D axis: trimmed for pT and multiplicity, to the filled range for eta and time, else None."""
+    ax = h.GetXaxis() if axis == 'x' else h.GetYaxis()
+    lo, hi = ax.GetXmin(), ax.GetXmax()
+    if var in ('Pt', 'PtLow'):
+        top = ptHigh() if var == 'Pt' else None
+        return (PT_XLIM[0], PT_XLIM[1]) if PT_XLIM and var == 'Pt' else (lo, min(hi, top)) if top else None
+    if var == 'Mult':
+        top = multHigh(cls)
+        return (MULT_XLIM[0], MULT_XLIM[1]) if MULT_XLIM else (lo, min(hi, top)) if top else None
+    if var in ('Eta', 'Time'):
+        flo, fhi = filledRange2D(h, axis)
+        return (flo, fhi) if flo is not None and fhi > flo else None
+    return None
+
+def is2D(h):
+    return h.InheritsFrom('TH2')
+
+def nonEmpty(h):
+    return h.GetEntries() > 0 and h.Integral() > 0
+
+def props2D(name, h, titles, var='# entries', rate=False):
+    """plot2D props of a raw map of the truth-graph tester from its name (<prefix><X>_<Y>), None if not recognised."""
+    base = os.path.basename(name)
+    if base.startswith('Response'):
+        x = base.rsplit('_', 1)[1]
+        if x not in AXIS_TITLES:
+            return None
+        p = dict(xtitle='Truth ' + AXIS_TITLES[x], ytitle=titles['response'], var=var, logz=True)
+        p['xlim'] = axisLimit2D(x, 'truth', h, 'x')
+        return p
+    m = PAIR_RE.match(base)
+    if not m:
+        return None
+    pre, x, y = m.groups()
+    cls = 'reco' if pre.startswith('Reco') else 'truth'
+    side = 'Cluster ' if cls == 'reco' else 'Truth '
+    return dict(xtitle=(side if x != 'Time' else 'Cluster ') + AXIS_TITLES[x], ytitle=(side if y != 'Time' else 'Cluster ') + AXIS_TITLES[y],
+                var=var, logz=not rate, xlim=axisLimit2D(x, cls, h, 'x'), ylim=axisLimit2D(y, cls, h, 'y'))
+
+def rateMap(num, den, fake=False):
+    """num/den as a new TH2 (efficiency, or 1 - num/den for the fake rate); empty denominator bins are NaN."""
+    out = den.Clone(den.GetName() + ('_fake' if fake else '_eff'))
+    out.SetDirectory(0)
+    for i in range(1, den.GetNbinsX() + 1):
+        for j in range(1, den.GetNbinsY() + 1):
+            d = den.GetBinContent(i, j)
+            r = num.GetBinContent(i, j) / d if d > 0 else float('nan')
+            out.SetBinContent(i, j, 1. - r if fake else r)
+    return out
+
+def makeMaps2D(cached, subdirs, args, titles):
+    """
+    2D plots: raw maps (top-level ones in odir, per-threshold ones in odir/<subdir>) and
+    efficiency / fake-rate maps (num/den of the raw maps) in odir/<subdir>.
+    """
+    if NO_SAVE:
+        return
+    utils.debug('Start 2D plots...')
+    def draw(h, name, props, outdir, ref=None):
+        if h and is2D(h) and nonEmpty(ref or h) and props:
+            plot2D(h, args.sample_label, args.era, props, os.path.join(outdir, name))
+    for key, h in cached.items():
+        if '/' in key or not is2D(h) or key.startswith(('Eff_vs', 'Fake_vs')):
+            continue
+        if key.startswith('truthToReco'):
+            axes = {'Score': 'Truth to Reco score', 'ShEnF': 'Truth to Reco shared energy fraction'}
+            kind, other = key[len('truthToReco'):].split('_')
+            ytitle = axes[other] if other in axes else {'En': 'Energy [GeV]', 'Mult': 'Truth multiplicity'}[other]
+            props = dict(xtitle=axes[kind], ytitle=ytitle, var='# truth objects', logz=True,
+                         ylim=axisLimit2D(other, 'truth', h, 'y') if other == 'Mult' else None)
+        else:
+            props = props2D(key, h, titles)
+        draw(h, key, props, args.odir)
+    for sub in subdirs:
+        outdir = os.path.join(args.odir, sub)
+        for key, h in cached.items():
+            if key.startswith(sub + '/') and is2D(h) and not key.split('/', 1)[1].startswith(('Eff_vs', 'Fake_vs')):
+                name = key.split('/', 1)[1]
+                draw(h, name, props2D(name, h, titles, var='# clusters' if name.startswith('Reco') else '# truth objects'), outdir)
+        for key in [k for k in cached if '/' not in k and is2D(cached[k])]:
+            m = PAIR_RE.match(key)
+            if not m or m.group(1) not in ('Truth', 'Reco'):
+                continue
+            truth = m.group(1) == 'Truth'
+            suffix = key[len(m.group(1)):]
+            den = cached[key]
+            # (numerator, plot prefix, label, fake): efficiency/fake from the matched, split/merge from the multi-matched
+            specs = [('TruthMatchedReco', 'Eff2D_', 'Efficiency', False), ('TruthMultiMatchedReco', 'Split2D_', 'Split rate', False)] if truth \
+                else [('RecoMatchedTruth', 'Fake2D_', 'Fake rate', True), ('RecoMultiMatchedTruth', 'Merge2D_', 'Merge rate', False)]
+            for num, prefix, label, fake in specs:
+                nname = f"{sub}/{num}{suffix}"
+                if nname not in cached:
+                    continue
+                rate = rateMap(cached[nname], den, fake=fake)
+                props = props2D(key, den, titles, var=label, rate=True)
+                props.update(zlim=(0., 1.), keepzero=True)
+                draw(rate, prefix + suffix, props, outdir, ref=den)
+    utils.debug('2D plots done.')
+
 def plot1D(h, sample_label, era, props, outname, xticks=None):
 
     plotter = Plotter(sample_label, fontsize=15, era=era)
@@ -706,6 +811,7 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
                                                   var='Truth', logy=False)}.items():
         if hname in cached_histos:
             plot1D(cached_histos[hname], args.sample_label, args.era, props, outname=os.path.join(args.odir, hname))
+    makeMaps2D(cached_histos, subdirs, args, titles)
     utils.debug('Truth-graph plots done.')
 
 
@@ -733,12 +839,15 @@ Input: DQMIO harvested ROOT file(s), i.e. the output of the HARVESTING step, for
   (PFClusterTruthGraphTester: truth objects at the calorimeter boundary).
 
 Modes:
-  single       -f FILE: one sample, one set of plots per association threshold.
+  single       -f FILE: one sample, one set of plots per association threshold, plus the 2D histograms
+               (raw maps and efficiency/fake-rate maps).
   comparison   -x FILE1 FILE2 ... -y LABEL1 LABEL2 ...: the same 1D quantities of several files overlaid
+               (no 2D plots).
 
 Output layout (--odir): one sub-directory per association threshold, named after the matching and the
 threshold (Score0p9, Score0p5, ... for --match_by_score 1; ShEnF0p9, ... for --match_by_score 0), each with
-efficiency / split / fake / merge rates, fitted response and resolution, and projected response slices.
+efficiency / split / fake / merge rates, fitted response and resolution, projected response slices and,
+in single mode, the 2D efficiency and fake-rate maps. The raw 2D histograms are written in --odir.
 Comparison mode writes the same 1D plots with one curve per file."""
 
     epilog = r"""examples (paths are placeholders; harvested files are DQM_<sample>_harvested.root):
