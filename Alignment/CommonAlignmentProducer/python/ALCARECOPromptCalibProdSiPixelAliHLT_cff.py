@@ -88,6 +88,11 @@ SiPixelAliTrackerTrackHitFilterHLT = SiPixelAliTrackerTrackHitFilter.clone(
 	src = 'SiPixelAliTrackRefitterHLT0'
 )
 
+# Phase-2: the HLT pixel CPE is the Generic one, which does not fill the template
+# probabilities: the pixel quality cut would turn all the pixel hits into inactive hits
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(SiPixelAliTrackerTrackHitFilterHLT, usePixelQualityFlag = False)
+
 # Ingredient: SiPixelAliTrackFitterHLT
 import RecoTracker.TrackProducer.CTFFinalFitWithMaterial_cff as fitWithMaterial
 SiPixelAliTrackFitterHLT = fitWithMaterial.ctfWithMaterialTracks.clone(

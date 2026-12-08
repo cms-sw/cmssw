@@ -26,6 +26,14 @@ check(p.ALCARECOTkAlHLTTracksZMuMu.src.value() == 'hltGeneralTracks', 'TkAlHLTTr
 check(p.ALCARECOTkAlHLTTracksZMuMuGoodMuons.src.value() == 'hltPhase2L3Muons', 'muon input')
 for m in ('ALCARECOTkAlHLTTracks', 'ALCARECOTkAlHLTTracksZMuMu'):
     check(getattr(p, m).etaMin.value() == -4.0 and getattr(p, m).etaMax.value() == 4.0, m + ' |eta| < 4 acceptance')
+# Phase-2 HLT pixel / vertex inputs of the ZMuMu ALCARECO and DQM
+check(p.ALCARECOTkAlHLTPixelZMuMuVertexTracks.src.value() == 'hltPhase2PixelTracks', 'ZMuMu vertex tracks input')
+check(p.ALCARECOTkAlHLTPixelZMuMuVertexTracks.vertices.value() == 'hltPhase2PixelVertices', 'ZMuMu vertices input')
+check(p.ALCARECOTkAlHLTTracksZMuMuTkAlDQM.ReferenceTrackProducer.value() == 'hltGeneralTracks', 'ZMuMu DQM reference tracks')
+check(p.ALCARECOTkAlHLTTracksZMuMuVtxDQM.vertices.value() == 'hltPhase2PixelVertices', 'ZMuMu DQM vertices')
+# no pixel template-quality cut with the Generic CPE of the HLT
+for f in ('SiPixelAliTrackerTrackHitFilterHLTHG', 'SiPixelAliTrackerTrackHitFilterHLTHGDimuon'):
+    check(not getattr(p, f).usePixelQualityFlag.value(), f + ' usePixelQualityFlag')
 # no DCS filter in the Phase-2 sequences
 check('ALCARECOTkAlHLTTracksDCSFilter' not in p.seqALCARECOTkAlHLTTracks.dumpPython(), 'DCS filter in TkAlHLTTracks')
 check('ALCARECOTkAlHLTTracksZMuMuDCSFilter' not in p.seqALCARECOTkAlHLTTracksZMuMu.dumpPython(), 'DCS filter in TkAlHLTTracksZMuMu')
@@ -76,6 +84,8 @@ p = process
 for f in ('ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG', 'ALCARECOTkAlZMuMuFilterForSiPixelAliHLT'):
     check(getattr(p, f).type_() == 'HLTHighLevel', f + ' type')
 check(p.hltESPTTRHBWithTrackAngle.StripCPE.value() != 'Fake', 'Run-3 TTRH builder')
+check(p.ALCARECOTkAlHLTPixelZMuMuVertexTracks.src.value() == 'hltPixelTracks', 'Run-3 ZMuMu vertex tracks input')
+check(p.SiPixelAliTrackerTrackHitFilterHLTHG.usePixelQualityFlag.value(), 'Run-3 usePixelQualityFlag')
 check(p.hltESPStripCPEfromTrackAngle.type_() == 'StripCPEESProducer', 'Run-3 strip CPE')
 check(list(p.SiPixelAliMilleAlignmentProducerHLTHG.ParameterBuilder.Selector.alignParams) == ['TrackerP1PXBLadder,111111', 'TrackerP1PXECPanel,111111'], 'Run-3 alignParams')
 print('Run-3 ALCA checks passed')

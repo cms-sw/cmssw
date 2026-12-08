@@ -445,6 +445,10 @@ from Configuration.Eras.Modifier_pp_on_PbPb_run3_cff import pp_on_PbPb_run3
 pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTTracksZMuMuTkAlDQM,
                          ReferenceTrackProducer= "hltMergedTracksPPOnAA")
 
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMuTkAlDQM,
+                       runsOnReco = False,
+                       ReferenceTrackProducer= "hltGeneralTracks")
+
 ALCARECOTkAlHLTTracksZMuMuVtxDQM = ALCARECOTkAlDiMuonAndVertexVtxDQM.clone(
     muonTracks = 'ALCARECO'+__selectionName,
     vertices = 'hltPixelVertices',
@@ -453,6 +457,9 @@ ALCARECOTkAlHLTTracksZMuMuVtxDQM = ALCARECOTkAlDiMuonAndVertexVtxDQM.clone(
 
 pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTTracksZMuMuVtxDQM,
                          vertices = 'hltPixelVerticesPPOnAA')
+
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMuVtxDQM,
+                       vertices = 'hltPhase2PixelVertices')
 
 ALCARECOTkAlHLTTracksZMuMuMassBiasDQM = ALCARECOTkAlDiMuonMassBiasDQM.clone(
     muonTracks = 'ALCARECO'+__selectionName,
