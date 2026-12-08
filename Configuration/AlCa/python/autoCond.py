@@ -114,7 +114,7 @@ autoCond = {
     # GlobalTag for MC production with realistic conditions for Phase1 2026 detector for Heavy Ion
     'phase1_2026_realistic_hi'     :    '170X_mcRun3_2026_realistic_HI_v1',
     # GlobalTag for MC production with realistic conditions for Phase2
-    'phase2_realistic'             :    '201X_mcRun4_realistic_v1'
+    'phase2_realistic'             :    '201X_mcRun4_realistic_Candidate_2026_12_08_20_20_32'
 }
 
 aliases = {
