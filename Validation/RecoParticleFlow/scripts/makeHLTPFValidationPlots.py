@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 
 import os
+import json
 import argparse
 import numpy as np
 import re
 import utils
 import matplotlib.pyplot as plt
-from matplotlib.transforms import blended_transform_factory
+from matplotlib.transforms import blended_transform_factory, ScaledTranslation
 from matplotlib.colors import LogNorm
 plt.style.use('tableau-colorblind10')
 from dataclasses import dataclass
@@ -24,12 +25,15 @@ warnings.filterwarnings("ignore", message="The value of the smallest subnormal")
 RESPONSE_YLIM = None  # explicit y-range overrides of the fitted plots (default: automatic shared ranges)
 RESOLUTION_YLIM = None
 WIDTH_YLIM = None
-SHARED_RANGES = {}    # kind -> (low, high), read from --ranges
-RECORDS = {}          # kind -> [min, max] of the points plotted in this run (--collect_ranges)
+SHARED_RANGES = {}    # folder -> kind -> (low, high), read from --ranges
+RECORDS = {}          # folder -> kind -> [min, max] of the points plotted in this run (--collect_ranges)
 NO_SAVE = False       # collect mode: do not write plots
 FALLBACK = set()      # 'prefix/FromFitMean_name' curves computed from the slice mean instead of a fit
+BADFIT = set()        # (curve key, bin) of fits whose mean lies outside the fit window or has no error
+PTFALLBACK = set()    # (curve key, bin) of single slices computed with the mean fallback after a bad fit
 MIN_MEAN_ENTRIES = 10 # minimum entries of a slice for the mean fallback
 RANGE_MARGIN = 0.05
+MAX_REL_ERR = 0.2     # max relative (full) error of a fitted point to enter the shared range
 
 def fitKind(name):
     """'Mean', 'Resolution' or 'Width' for a FromFit*_Response* plot, else None."""
@@ -43,23 +47,36 @@ def fitKind(name):
 
 def goodBins(histos, sub, name):
     """
-    Slices of a fitted curve that enter the shared range: the mean and the resolution must have a relative error
-    below 50% and the resolution must not exceed 1 (sigma > mean is a failed fit). Excluded points are still plotted.
+    Slices of a fitted curve that enter the shared range: the mean, resolution and width must have a relative
+    error (full, unhalved) in (0, MAX_REL_ERR], the resolution must not exceed 1 and the fit must be sane (not in
+    BADFIT). Excluded points are still plotted.
     """
     base = os.path.basename(name)
     def get(kind):
         return histos[f"{sub}/FromFit{kind}_{base.split('_', 1)[1]}"]
-    m, r = get('Mean'), get('Resolution')
-    return [m.GetBinContent(i) > 0 and m.GetBinError(i) / 2 <= 0.5 * m.GetBinContent(i)
-            and 0 < r.GetBinContent(i) <= 1 and r.GetBinError(i) / 2 <= 0.5 * r.GetBinContent(i)
+    m, r, w = get('Mean'), get('Resolution'), get('Width')
+    def ok(h, i):
+        c = h.GetBinContent(i)
+        return c > 0 and 0 < h.GetBinError(i) <= MAX_REL_ERR * c
+    goodBins.nbins = m.GetNbinsX()
+    return [ok(m, i) and ok(r, i) and ok(w, i) and r.GetBinContent(i) <= 1 and (f'{sub}/FromFitMean_{base.split("_", 1)[1]}', i) not in BADFIT
             for i in range(1, m.GetNbinsX() + 1)]
 
 def isFallback(sub, name):
     """True if the Mean/Resolution/Width curve of this plot was computed with the mean fallback."""
     return f"{sub}/FromFitMean_{os.path.basename(name).split('_', 1)[1]}" in FALLBACK
 
-def recordRange(kind, values, errors, good):
-    r = RECORDS.setdefault(kind, [np.inf, -np.inf])
+def ptFallback(sub, name):
+    """Per-bin flags of the slices of this curve computed with the per-slice mean fallback."""
+    key = f"{sub}/FromFitMean_{os.path.basename(name).split('_', 1)[1]}"
+    return [(key, i) in PTFALLBACK for i in range(1, goodBins.nbins + 1)]
+
+def rangeKey(outdir):
+    """Key of an output folder, identical in both passes."""
+    return os.path.normpath(os.path.abspath(outdir))
+
+def recordRange(outdir, kind, values, errors, good, fallback=False):
+    r = RECORDS.setdefault(rangeKey(outdir), {}).setdefault(kind + ('_fallback' if fallback else ''), [np.inf, -np.inf])
     for v, e, g in zip(values, errors, good):
         if g and np.isfinite(v) and np.isfinite(e):
             r[0], r[1] = min(r[0], v - e), max(r[1], v + e)
@@ -72,24 +89,27 @@ def writeRanges(path):
         f.seek(0)
         txt = f.read()
         data = json.loads(txt) if txt.strip() else {}
-        for kind, (lo, hi) in RECORDS.items():
-            if np.isfinite(lo):
-                old = data.get(kind, [np.inf, -np.inf])
-                data[kind] = [min(old[0], lo), max(old[1], hi)]
+        for folder, kinds in RECORDS.items():
+            for kind, (lo, hi) in kinds.items():
+                if np.isfinite(lo):
+                    old = data.setdefault(folder, {}).get(kind, [np.inf, -np.inf])
+                    data[folder][kind] = [min(old[0], lo), max(old[1], hi)]
         f.seek(0)
         f.truncate()
         json.dump(data, f)
 
-def fitYlim(name):
-    """y-range of a FromFit{Mean,Resolution,Width}_Response* plot: explicit override, else shared automatic range, else None."""
+def fitYlim(name, outdir):
+    """y-range of a FromFit{Mean,Resolution,Width}_Response* plot: explicit override, else range shared within outdir, else None."""
     kind = fitKind(name)
     if kind is None:
         return None
     over = {'Mean': RESPONSE_YLIM, 'Resolution': RESOLUTION_YLIM, 'Width': WIDTH_YLIM}[kind]
     if over:
         return over
-    if kind in SHARED_RANGES:
-        lo, hi = SHARED_RANGES[kind]
+    folder = SHARED_RANGES.get(rangeKey(outdir), {})
+    key = kind if kind in folder else kind + '_fallback' # fallback curves only if the folder has no fitted points
+    if key in folder:
+        lo, hi = folder[key]
         pad = RANGE_MARGIN * (hi - lo)
         return (max(lo - pad, 0.) if kind != 'Mean' else lo - pad, hi + pad)
     return None
@@ -285,7 +305,8 @@ def fitResponseSlices(histos, prefixes, name, edges, mean0=0.97, rms0=0.05):
             out['Resolution'].SetBinContent(i, res)
             out['Resolution'].SetBinError(i, res * np.hypot(esig / sig if sig else 0., em / m))
 
-        projs, nfit = [], 0
+        projs, nfit, bad = [], 0, []
+        for k in [k for k in PTFALLBACK if k[0] == f'{prefix}/FromFitMean_{base}']: PTFALLBACK.discard(k)
         for i, (low, high) in enumerate(zip(edges[:-1], edges[1:]), 1):
             hproj = projectSlice(h, low, high, f'{prefix}_{base}_fit{i}'.replace('/', '_'), True)
             projs.append(hproj)
@@ -296,14 +317,26 @@ def fitResponseSlices(histos, prefixes, name, edges, mean0=0.97, rms0=0.05):
             if m <= 0:
                 continue
             fill(i, m, gaus.GetParError(1), abs(gaus.GetParameter(2)), gaus.GetParError(2))
-            nfit += 1
+            if gaus.GetParError(1) <= 0 or not gaus.GetXmin() <= m <= gaus.GetXmax():
+                bad.append(i) # converged outside its window
+            else:
+                nfit += 1
         key = f'{prefix}/FromFitMean_{base}'
         FALLBACK.discard(key)
+        for i in bad:
+            hproj = projs[i - 1]
+            if nfit and hproj.GetEntries() >= MIN_MEAN_ENTRIES and hproj.GetMean() > 0:
+                fill(i, hproj.GetMean(), hproj.GetMeanError(), hproj.GetRMS(), hproj.GetRMSError())
+                PTFALLBACK.add((key, i))
+                print(f'PTFALLBACK {key} {i}')
+            else:
+                BADFIT.add((key, i))
         if nfit == 0:
             for i, hproj in enumerate(projs, 1):
                 if hproj.GetEntries() >= MIN_MEAN_ENTRIES and hproj.GetMean() > 0:
                     fill(i, hproj.GetMean(), hproj.GetMeanError(), hproj.GetRMS(), hproj.GetRMSError())
                     FALLBACK.add(key)
+                    BADFIT.discard((key, i))
 
 PT_XLIM = None    # user override (low, high)
 PT_MAX = None     # auto-trimmed pT upper edge
@@ -444,6 +477,35 @@ def plotProject(h, sample_label, era, props, rebin_edges, outname):
     plotter.save(outname)
     return fit_params
 
+def drawCurve(ax, x, v, err, color, openmask, label, ylim, shift=0., tag=None):
+    """Draws a curve; points outside ylim are pinned to the nearest edge with an outward arrow and their value."""
+    x, v, openmask = np.asarray(x), np.asarray(v, float), np.asarray(openmask, bool)
+    err = np.asarray(err, float)
+    if err.ndim == 1: err = np.array([err, err])
+    fin = np.isfinite(v)
+    lo, hi = ylim if ylim else (-np.inf, np.inf)
+    inside = fin & (v >= lo) & (v <= hi)
+    above, below = fin & (v > hi), fin & (v < lo)
+    kw = dict(color=color, fmt='s', **errorbar_kwargs)
+    ax.errorbar(x, np.where(inside & ~openmask, v, np.nan), xerr=None, yerr=err, label=label, **kw)
+    if (inside & openmask).any():
+        ax.errorbar(x[inside & openmask], v[inside & openmask], xerr=None, yerr=err[:, inside & openmask], mfc='white', **kw)
+    nx = 0
+    trans = blended_transform_factory(ax.transData, ax.transAxes) + ScaledTranslation(shift / 72., 0, ax.figure.dpi_scale_trans)
+    for mask, top in ((above, True), (below, False)):
+        for xi, vi, op in zip(x[mask], v[mask], openmask[mask]):
+            ya, sg = (0.97, 1) if top else (0.03, -1)
+            ax.plot([xi], [ya], marker='s', color=color, mfc='white' if op else color, ms=7, ls='', transform=trans, clip_on=False)
+            ax.annotate('', xy=(xi, ya + 0.03 * sg), xytext=(xi, ya), xycoords=trans, textcoords=trans,
+                        arrowprops=dict(arrowstyle='->', color=color, lw=1.5), annotation_clip=False)
+            ax.annotate(f'{vi:.3g}', xy=(xi, ya), xycoords=trans, xytext=(0, -9 * sg), textcoords='offset points',
+                        rotation=90, ha='center', va='top' if top else 'bottom', fontsize=9, color=color, annotation_clip=False)
+            nx += 1
+    if os.environ.get('PF_POINTCHECK') and tag:
+        print('POINTCHECK ' + json.dumps(dict(tag=tag, ylim=list(ylim) if ylim else None, v=[None if not np.isfinite(a) else float(a) for a in v],
+                                              drawn=int(inside.sum()), pinned=nx)))
+    return fin.any() and openmask[fin].any()
+
 def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era, props, outdir, legend_title='', comparison=False):
     """
     Plots 1D distributions, overlaying plots with identical names in different 'subdirs'.
@@ -454,7 +516,11 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
     plotter = Plotter(sample_label, grid_color=None, era=era)
     kind = fitKind(name)
     nofit = [f"{sub}/{name}" in FALLBACK for sub in subdirs] if kind else []
-    for sub in subdirs:
+    anyopen = False
+    isRate = any(x in name for x in ('Eff', 'Fake', 'Split', 'Merge'))
+    ylim = (0, 1.1) if isRate else fitYlim(name, outdir)
+    if ylim: plotter.limits(y=ylim)
+    for isub, sub in enumerate(subdirs):
         root_hist = cached_histos[f"{sub}/{name}"]
         if props.rebin is not None:
             root_hist = root_hist.Clone(f"{name}" + "_clone")
@@ -471,10 +537,16 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
         values, errors = histo_values_errors(root_hist)
         if 'Fake' in name: values = np.array([1-i if i != 0 else np.nan for i in values])
         if 'FromFit' in name: values = np.where(values == 0, np.nan, values)
-        errors /= 2
-        if kind and not isFallback(sub, name): # mean-fallback curves do not set the shared range
-            recordRange(kind, values, errors, goodBins(cached_histos, sub, name))
+        if 'FromFit' not in name: errors /= 2 # fit errors are full parameter errors
+        if kind: # mean-fallback curves are recorded apart and used only if the folder has no fitted points
+            good, pf = np.array(goodBins(cached_histos, sub, name)), np.array(ptFallback(sub, name))
+            if isFallback(sub, name):
+                recordRange(outdir, kind, values, errors, good, True)
+            else:
+                recordRange(outdir, kind, values, errors, good & ~pf)
+                recordRange(outdir, kind, values, errors, good & pf, True)
     
+        openpts = pf if kind and not isFallback(sub, name) else np.zeros(len(values), bool)
         line = plotter.ax.stairs(values, bin_edges, linewidth=2,
                                  baseline=None, color=next(colors_iter))
 
@@ -482,20 +554,17 @@ def plotOverlay(subdirs, cached_histos, name, match_by_score, sample_label, era,
         if kind and f"{sub}/{name}" in FALLBACK and (comparison or not all(nofit)):
             sublabel += ', mean (no fit)'
         
-        if any(x in name for x in ('Eff', 'Fake', 'Split', 'Merge')):
+        if isRate:
             eff_filt, (err_filt_lo, err_filt_hi), up_error, transform = rate_errorbar_declutter(plotter, values, errors, 0)
-            plotter.ax.errorbar(bin_centers, values, xerr=None, yerr=[err_filt_lo,err_filt_hi],
-                            color=line.get_edgecolor(),
-                            fmt='s', label=sublabel, **errorbar_kwargs)
-            plotter.limits(y=(0,1.1), x=xLimits(name, bin_edges))
+            yerr = [err_filt_lo, err_filt_hi]
         else:
-            plotter.ax.errorbar(bin_centers, values, xerr=None, yerr=errors,
-                            color=line.get_edgecolor(),
-                            fmt='s', label=sublabel, **errorbar_kwargs)
-            plotter.limits(x=xLimits(name, bin_edges))
-    if fitYlim(name):
-        plotter.limits(y=fitYlim(name))
+            yerr = errors
+        anyopen = drawCurve(plotter.ax, bin_centers, values, yerr, line.get_edgecolor(), openpts, sublabel, ylim,
+                            shift=(isub - (len(subdirs) - 1) / 2.) * 6, tag=f'{outdir}/{name}/{sub}') or anyopen
+        plotter.limits(x=xLimits(name, bin_edges))
 
+    if anyopen:
+        plotter.ax.errorbar([], [], yerr=[], color='black', fmt='s', mfc='white', label='open: mean (no fit)', **errorbar_kwargs)
     ytitle = props.ytitle
     if nofit and all(nofit) and not comparison:
         plotter.ax.text(0.97, 0.03, 'mean (no fit)', transform=plotter.ax.transAxes, ha='right', va='bottom',
@@ -864,8 +933,9 @@ Comparison mode writes the same 1D plots with one curve per file."""
   python3 makeHLTPFValidationPlots.py -x DQM_d0.root DQM_d10.root -y A B -o OUT/comparison_ShEnF \
       -l 'CloseBy e$^{-}$' --match_by_score 0
 
-  # shared y-ranges of the fitted plots: pass 1 collects (writes no plots), pass 2 plots with common ranges;
-  # run pass 1 on every file/mode you want to share the range, then repeat the same commands with --ranges
+  # shared y-ranges of the fitted plots, per output folder (Mean, Resolution and Width each share one range
+  # among the plots saved in the same folder): pass 1 collects (writes no plots), pass 2 plots with the ranges;
+  # repeat the same commands with --ranges
   python3 makeHLTPFValidationPlots.py -f DQM_a.root -o OUT/a -l S --collect_ranges ranges.json
   python3 makeHLTPFValidationPlots.py -f DQM_b.root -o OUT/b -l S --collect_ranges ranges.json
   python3 makeHLTPFValidationPlots.py -f DQM_a.root -o OUT/a -l S --ranges ranges.json
@@ -907,18 +977,19 @@ Comparison mode writes the same 1D plots with one curve per file."""
     g_ax.add_argument('--response_xlim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
                       help='x-range of the projected E_reco/E_truth response plots; default: the filled range.')
     g_ax.add_argument('--response_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                      help='y-range of the fitted response-mean plots; overrides the shared range of --ranges.')
+                      help='y-range of the fitted response-mean plots; overrides the per-folder shared range of --ranges.')
     g_ax.add_argument('--resolution_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                      help='y-range of the fitted resolution plots; overrides the shared range of --ranges.')
+                      help='y-range of the fitted resolution plots; overrides the per-folder shared range of --ranges.')
     g_ax.add_argument('--width_ylim', nargs=2, type=float, metavar=('LOW', 'HIGH'), default=None,
-                      help='y-range of the fitted width plots; overrides the shared range of --ranges.')
+                      help='y-range of the fitted width plots; overrides the per-folder shared range of --ranges.')
 
-    g_rng = parser.add_argument_group('shared y-ranges of the fitted plots (two-pass flow)')
+    g_rng = parser.add_argument_group('per-folder shared y-ranges of the fitted plots (two-pass flow)')
     g_rng.add_argument('--collect_ranges', default=None, metavar='JSON',
-                       help='Pass 1: write no plots; merge the y-range of the well-fitted points of this run into JSON '
+                       help='Pass 1: write no plots; merge the y-range of the well-fitted points of this run into JSON, per output folder and quantity '
                        '(curves computed with the mean fallback are ignored).')
     g_rng.add_argument('--ranges', default=None, metavar='JSON',
-                       help='Pass 2: read the shared y-ranges written by --collect_ranges runs and apply them to the fitted plots.')
+                       help='Pass 2: read the y-ranges written by --collect_ranges runs and apply them to the fitted plots of the same output folder '
+                       '(folders are matched by absolute path; Mean, Resolution and Width have one range each per folder).')
 
     args = parser.parse_args()
     if args.response_ylim:
@@ -935,7 +1006,7 @@ Comparison mode writes the same 1D plots with one curve per file."""
         WIDTH_YLIM = tuple(args.width_ylim)
     if args.ranges:
         import json
-        SHARED_RANGES = {k: tuple(v) for k, v in json.load(open(args.ranges)).items()}
+        SHARED_RANGES = {f: {k: tuple(v) for k, v in kinds.items()} for f, kinds in json.load(open(args.ranges)).items()}
     if args.collect_ranges:
         import atexit
         NO_SAVE = True
