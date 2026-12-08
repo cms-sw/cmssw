@@ -3,7 +3,11 @@
 
 /*** system includes ***/
 #include <array>
+#include <bitset>
+#include <map>
 #include <string>
+#include <unordered_map>
+#include <vector>
 #include <iostream>
 
 /*** core framework functionality ***/
@@ -79,6 +83,11 @@ public:  //====================================================================
   void read();
   bool storeAlignments();
 
+  // SIZE_HG_STRUCTS is the Phase-1 ladder+panel count (kept for consumers that
+  // still size histograms with it). The HG containers themselves are now
+  // std::vector<double>, sized from the geometry in read(); use
+  // getNumberOfHGAlignables() (or .size()) to get the actual length, which is
+  // SIZE_HG_STRUCTS for Phase-1 and a few thousand for Phase-2.
   enum { SIZE_LG_STRUCTS = 6, SIZE_HG_STRUCTS = 820 };
 
   const std::array<double, SIZE_LG_STRUCTS>& getXobs() const { return Xobs_; }
@@ -96,20 +105,31 @@ public:  //====================================================================
   const std::array<double, SIZE_LG_STRUCTS>& getTZobs() const { return tZobs_; }
   const std::array<double, SIZE_LG_STRUCTS>& getTZobsErr() const { return tZobsErr_; }
 
-  const std::array<double, SIZE_HG_STRUCTS>& getXobs_HG() const { return Xobs_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getXobsErr_HG() const { return XobsErr_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getTXobs_HG() const { return tXobs_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getTXobsErr_HG() const { return tXobsErr_HG_; }
+  const std::vector<double>& getXobs_HG() const { return Xobs_HG_; }
+  const std::vector<double>& getXobsErr_HG() const { return XobsErr_HG_; }
+  const std::vector<double>& getTXobs_HG() const { return tXobs_HG_; }
+  const std::vector<double>& getTXobsErr_HG() const { return tXobsErr_HG_; }
 
-  const std::array<double, SIZE_HG_STRUCTS>& getYobs_HG() const { return Yobs_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getYobsErr_HG() const { return YobsErr_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getTYobs_HG() const { return tYobs_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getTYobsErr_HG() const { return tYobsErr_HG_; }
+  const std::vector<double>& getYobs_HG() const { return Yobs_HG_; }
+  const std::vector<double>& getYobsErr_HG() const { return YobsErr_HG_; }
+  const std::vector<double>& getTYobs_HG() const { return tYobs_HG_; }
+  const std::vector<double>& getTYobsErr_HG() const { return tYobsErr_HG_; }
 
-  const std::array<double, SIZE_HG_STRUCTS>& getZobs_HG() const { return Zobs_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getZobsErr_HG() const { return ZobsErr_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getTZobs_HG() const { return tZobs_HG_; }
-  const std::array<double, SIZE_HG_STRUCTS>& getTZobsErr_HG() const { return tZobsErr_HG_; }
+  const std::vector<double>& getZobs_HG() const { return Zobs_HG_; }
+  const std::vector<double>& getZobsErr_HG() const { return ZobsErr_HG_; }
+  const std::vector<double>& getTZobs_HG() const { return tZobs_HG_; }
+  const std::vector<double>& getTZobsErr_HG() const { return tZobsErr_HG_; }
+
+  /// number of HG alignables (ladders + panels) indexed for the current geometry
+  int getNumberOfHGAlignables() const { return nHG_; }
+
+  /// HG partitions in the order they are laid out in the *_HG vectors, as
+  /// (label, number of alignables): "Layer1".."Layer4", "Disk-N".."Disk-1",
+  /// "Disk1".."DiskN" with N = 3 (Phase-1) or 12 (Phase-2). Filled by read().
+  const std::vector<std::pair<std::string, int>>& getHGPartitionLayout() const { return hgLayout_; }
+
+  /// true if the AlignableTracker is a Phase-2 (Inner Tracker) geometry
+  bool isPhase2() const { return isPhase2_; }
 
   const AlignPCLThresholdsHG::threshold_map getThresholdMap() const { return theThresholds_.get()->getThreshold_Map(); }
 
@@ -125,6 +145,9 @@ private:
   //========================= PRIVATE ENUMS ====================================
   //============================================================================
 
+  // Values 0..15 are unchanged from the Phase-1 implementation so that the
+  // low-granularity indexing (Xobs_[detIndex]) and the DQM binning stay valid.
+  // Phase-2 IT forward disks (TFPX 1-8, TEPX 9-12 per side) are appended.
   enum class PclHLS : int {
     NotInPCL = -1,
     TPEHalfCylinderXplusZminus = 0,
@@ -143,7 +166,29 @@ private:
     TPEPanelDiskM1 = 13,
     TPEPanelDiskM2 = 14,
     TPEPanelDiskM3 = 15,
+    // --- Phase-2 Inner Tracker only ---
+    TPEPanelDisk4 = 16,
+    TPEPanelDisk5 = 17,
+    TPEPanelDisk6 = 18,
+    TPEPanelDisk7 = 19,
+    TPEPanelDisk8 = 20,
+    TPEPanelDisk9 = 21,
+    TPEPanelDisk10 = 22,
+    TPEPanelDisk11 = 23,
+    TPEPanelDisk12 = 24,
+    TPEPanelDiskM4 = 25,
+    TPEPanelDiskM5 = 26,
+    TPEPanelDiskM6 = 27,
+    TPEPanelDiskM7 = 28,
+    TPEPanelDiskM8 = 29,
+    TPEPanelDiskM9 = 30,
+    TPEPanelDiskM10 = 31,
+    TPEPanelDiskM11 = 32,
+    TPEPanelDiskM12 = 33,
   };
+
+  static constexpr int kMaxDiskPhase1 = 3;
+  static constexpr int kMaxDiskPhase2 = 12;
 
   //========================= PRIVATE METHODS ==================================
   //============================================================================
@@ -156,6 +201,18 @@ private:
   int getIndexForHG(align::ID id, PclHLS HLS);
   void initializeIndexHelper();
   bool isAlignableActive(const Alignable* alignable, const std::shared_ptr<const SiPixelQuality>& pixelQual);
+
+  // Phase-2 additions
+  void initializeIndexHelperPhase1();
+  void initializeIndexHelperPhase2();
+  static const std::array<PclHLS, kMaxDiskPhase2>& panelHLSs(bool plusZ);
+  PclHLS panelHLSFromSignedDisk(int signedDisk) const;
+  static int signedDiskFromPanelHLS(PclHLS HLS);
+  static bool isLadderHLS(PclHLS HLS);
+  static bool isPanelHLS(PclHLS HLS);
+  std::vector<PclHLS> orderedHGPartitions() const;
+  static std::string hgLayoutLabel(PclHLS HLS);
+  static void collectByType(const Alignable* root, align::StructureType type, std::vector<const Alignable*>& out);
 
   //========================== PRIVATE DATA ====================================
   //============================================================================
@@ -172,7 +229,7 @@ private:
   // switch to ignor inactive alignables when vetoing
   const bool ignoreInactiveAlignables_;
 
-  // SiPixelQuality
+  // SiPixelQuality (may be null, e.g. Phase-2)
   const std::shared_ptr<const SiPixelQuality> quality_;
 
   // input directory name
@@ -194,6 +251,9 @@ private:
   bool updateDB_{false};
   bool vetoUpdateDB_{false};
   const bool isHG_;
+
+  // detected from the AlignableTracker geometry
+  bool isPhase2_{false};
 
   // stores in a compact format the 4 decisions:
   // 1st bit: exceeds maximum thresholds
@@ -227,22 +287,30 @@ private:
   std::array<double, SIZE_LG_STRUCTS> tZobs_ = std::array<double, SIZE_LG_STRUCTS>();
   std::array<double, SIZE_LG_STRUCTS> tZobsErr_ = std::array<double, SIZE_LG_STRUCTS>();
 
-  std::array<double, SIZE_HG_STRUCTS> Xobs_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> XobsErr_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> tXobs_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> tXobsErr_HG_ = std::array<double, SIZE_HG_STRUCTS>();
+  // HG results, indexed by getIndexForHG() - 1; sized in initializeIndexHelper()
+  std::vector<double> Xobs_HG_;
+  std::vector<double> XobsErr_HG_;
+  std::vector<double> tXobs_HG_;
+  std::vector<double> tXobsErr_HG_;
 
-  std::array<double, SIZE_HG_STRUCTS> Yobs_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> YobsErr_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> tYobs_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> tYobsErr_HG_ = std::array<double, SIZE_HG_STRUCTS>();
+  std::vector<double> Yobs_HG_;
+  std::vector<double> YobsErr_HG_;
+  std::vector<double> tYobs_HG_;
+  std::vector<double> tYobsErr_HG_;
 
-  std::array<double, SIZE_HG_STRUCTS> Zobs_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> ZobsErr_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> tZobs_HG_ = std::array<double, SIZE_HG_STRUCTS>();
-  std::array<double, SIZE_HG_STRUCTS> tZobsErr_HG_ = std::array<double, SIZE_HG_STRUCTS>();
+  std::vector<double> Zobs_HG_;
+  std::vector<double> ZobsErr_HG_;
+  std::vector<double> tZobs_HG_;
+  std::vector<double> tZobsErr_HG_;
 
+  int nHG_{0};
+  std::vector<std::pair<std::string, int>> hgLayout_;
+
+  // per HG partition: (offset of the x<0 half, offset of the x>0 half)
   std::unordered_map<PclHLS, std::pair<int, int>> indexHelper;
+
+  // Phase-2 only: dense 1-based HG index per alignable id
+  std::map<align::ID, int> hgIndexById_;
 };
 
 const std::array<std::string, 8> coord_str = {{"X", "Y", "Z", "theta_X", "theta_Y", "theta_Z", "extra_DOF", "none"}};
