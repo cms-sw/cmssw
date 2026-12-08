@@ -84,13 +84,15 @@ namespace edm {
         using CacheTypeT = typename std::tuple_element<N, std::tuple<CacheTypes...>>::type;
 
         template <std::size_t ICacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType> const& token, Func&& cacheFiller) {
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token,
+                                             Func&& cacheFiller) {
           registerProcessBlockCacheFiller<ICacheType, CacheTypeT<ICacheType>, DataType, Func>(
               token, std::forward<Func>(cacheFiller));
         }
 
         template <typename CacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType> const& token, Func&& cacheFiller) {
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token,
+                                             Func&& cacheFiller) {
           static_assert(edm::impl::countTypeInParameterPack<CacheType, CacheTypes...>() == 1u,
                         "If registerProcessBlockCacheFiller is called with a type template parameter\n"
                         "then that type must appear exactly once in the template parameters of InputProcessBlockCache");
@@ -124,7 +126,8 @@ namespace edm {
         static void accessInputProcessBlock(edm::ProcessBlock const&, GlobalCacheType*) {}
 
         template <std::size_t ICacheType, typename CacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType> const& token, Func&& cacheFiller) {
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token,
+                                             Func&& cacheFiller) {
           if (!registrationInfo_) {
             registrationInfo_ = std::make_unique<RegistrationInfo>();
             tokenInfos().resize(sizeof...(CacheTypes));

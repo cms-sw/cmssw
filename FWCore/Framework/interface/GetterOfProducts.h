@@ -147,15 +147,17 @@ namespace edm {
     static constexpr BranchType branchType = InProcess;
   };
 
-  template <typename T, edm::TransitionAction Tr = edm::TransitionAction::Event>
+  template <typename T,
+            typename TR = edm::gettoken::DefaultTransition,
+            edm::TransitionAction TA = edm::TransitionAction::Event>
   class GetterOfProducts {
   public:
     GetterOfProducts() : branchType_(edm::InEvent) {}
 
     template <typename U, typename M>
     GetterOfProducts(U const& match, M* module, edm::BranchType branchType = edm::InEvent)
-        : matcher_(WillGetIfMatch<T, Tr>(match, module)),
-          tokens_(new std::vector<edm::EDGetTokenT<T>>),
+        : matcher_(WillGetIfMatch<T, TA, TR>(match, module)),
+          tokens_(new std::vector<edm::EDGetTokenT<T, TR>>()),
           branchType_(branchType) {}
 
     void operator()(edm::ProductDescription const& productDescription) {
@@ -183,14 +185,14 @@ namespace edm {
       }
     }
 
-    std::vector<edm::EDGetTokenT<T>> const& tokens() const { return *tokens_; }
+    std::vector<edm::EDGetTokenT<T, TR>> const& tokens() const { return *tokens_; }
     edm::BranchType branchType() const { return branchType_; }
 
   private:
-    std::function<EDGetTokenT<T>(ProductDescription const&)> matcher_;
+    std::function<EDGetTokenT<T, TR>(ProductDescription const&)> matcher_;
     // A shared pointer is needed because objects of this type get assigned
     // to std::function's and we want the copies in those to share the same vector.
-    std::shared_ptr<std::vector<edm::EDGetTokenT<T>>> tokens_;
+    std::shared_ptr<std::vector<edm::EDGetTokenT<T, TR>>> tokens_;
     edm::BranchType branchType_;
   };
 }  // namespace edm

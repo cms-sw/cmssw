@@ -57,11 +57,11 @@ namespace edm {
     template <typename PROD>
     bool getByToken(EDGetToken token, Handle<PROD>& result) const;
 
-    template <typename PROD>
-    bool getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const;
+    template <typename PROD, typename TR>
+    bool getByToken(EDGetTokenT<PROD, TR> token, Handle<PROD>& result) const;
 
-    template <typename PROD>
-    Handle<PROD> getHandle(EDGetTokenT<PROD> token) const;
+    template <typename PROD, typename TR>
+    Handle<PROD> getHandle(EDGetTokenT<PROD, TR> token) const;
 
     Provenance getProvenance(BranchID const& theID) const;
     StableProvenance const& getStableProvenance(BranchID const& ithID) const;
@@ -102,8 +102,8 @@ namespace edm {
     return true;
   }
 
-  template <typename PROD>
-  bool OccurrenceForOutput::getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const {
+  template <typename PROD, typename TR>
+  bool OccurrenceForOutput::getByToken(EDGetTokenT<PROD, TR> token, Handle<PROD>& result) const {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("RunOrLumi", TypeID(typeid(PROD)), token);
     }
@@ -115,8 +115,8 @@ namespace edm {
     return true;
   }
 
-  template <typename PROD>
-  Handle<PROD> OccurrenceForOutput::getHandle(EDGetTokenT<PROD> token) const {
+  template <typename PROD, typename TR>
+  Handle<PROD> OccurrenceForOutput::getHandle(EDGetTokenT<PROD, TR> token) const {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("RunOrLumi", TypeID(typeid(PROD)), token);
     }

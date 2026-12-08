@@ -28,6 +28,7 @@
 #include "FWCore/Framework/src/insertSelectedProcesses.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/ProcessBlockForOutput.h"
+#include "FWCore/Framework/interface/ProcessBlock.h"  //needed for consumes<ProcessBlock>
 #include "FWCore/Framework/interface/RunForOutput.h"
 #include "FWCore/Framework/interface/RunPrincipal.h"
 #include "FWCore/Framework/src/OutputModuleDescription.h"
@@ -176,21 +177,22 @@ namespace edm {
           break;
         }
         case InLumi: {
-          token = consumes<InLumi, TransitionAction::EndLuminosityBlock>(
+          token = consumes<edm::LuminosityBlock, TransitionAction::EndLuminosityBlock>(
               TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
               InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
           break;
         }
         case InRun: {
-          token = consumes<InRun, TransitionAction::EndRun>(
+          token = consumes<edm::Run, TransitionAction::EndRun>(
               TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
               InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
           break;
         }
         case InProcess: {
           //The writeProcessBlock is called on both the end process block and input process block transitions.
-          token = consumes<InProcess>(TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
-                                      InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
+          token =
+              consumes<edm::ProcessBlock>(TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
+                                          InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
           break;
         }
         default:

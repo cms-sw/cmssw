@@ -53,8 +53,9 @@ namespace edm {
     template <typename T>
     bool getByLabel(InputTag const&, Handle<T>&) const;
 
-    template <typename T>
-    bool getByToken(edm::EDGetTokenT<T> const& token, edm::Handle<T>& result) const;
+    template <typename T, typename TR>
+      requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_base_of_v<EventBase, TR>)
+    bool getByToken(edm::EDGetTokenT<T, TR> const& token, edm::Handle<T>& result) const;
 
     template <typename T>
     bool get(ProductID const&, Handle<T>&) const;
@@ -104,8 +105,9 @@ namespace edm {
     return true;
   }
 
-  template <typename T>
-  bool EventBase::getByToken(edm::EDGetTokenT<T> const& token, edm::Handle<T>& result) const {
+  template <typename T, typename TR>
+    requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_base_of_v<EventBase, TR>)
+  bool EventBase::getByToken(edm::EDGetTokenT<T, TR> const& token, edm::Handle<T>& result) const {
     result.clear();
     edm::BasicHandle bh = this->getByTokenImpl(typeid(T), token);
     result = edm::convert_handle<T>(std::move(bh));

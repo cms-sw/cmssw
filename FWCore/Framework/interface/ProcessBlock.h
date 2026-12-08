@@ -15,6 +15,7 @@
 #include "FWCore/Utilities/interface/EDPutToken.h"
 #include "FWCore/Utilities/interface/ProductResolverIndex.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
+#include "FWCore/Utilities/interface/BranchType.h"
 
 #include <memory>
 #include <type_traits>
@@ -41,13 +42,13 @@ namespace edm {
     bool getByToken(EDGetToken token, Handle<PROD>& result) const;
 
     template <typename PROD>
-    bool getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const;
+    bool getByToken(EDGetTokenT<PROD, edm::ProcessBlock> token, Handle<PROD>& result) const;
 
     template <typename PROD>
-    Handle<PROD> getHandle(EDGetTokenT<PROD> token) const;
+    Handle<PROD> getHandle(EDGetTokenT<PROD, edm::ProcessBlock> token) const;
 
     template <typename PROD>
-    PROD const& get(EDGetTokenT<PROD> token) const noexcept(false);
+    PROD const& get(EDGetTokenT<PROD, edm::ProcessBlock> token) const noexcept(false);
 
     //Used in conjunction with EDGetToken
     void setConsumer(EDConsumerBase const* iConsumer) { provRecorder_.setConsumer(iConsumer); }
@@ -115,7 +116,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  bool ProcessBlock::getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const {
+  bool ProcessBlock::getByToken(EDGetTokenT<PROD, edm::ProcessBlock> token, Handle<PROD>& result) const {
     result.clear();
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(PROD)), PRODUCT_TYPE, token, moduleCallingContext_);
     result = convert_handle<PROD>(std::move(bh));  // throws on conversion error
@@ -126,13 +127,13 @@ namespace edm {
   }
 
   template <typename PROD>
-  Handle<PROD> ProcessBlock::getHandle(EDGetTokenT<PROD> token) const {
+  Handle<PROD> ProcessBlock::getHandle(EDGetTokenT<PROD, edm::ProcessBlock> token) const {
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(PROD)), PRODUCT_TYPE, token, moduleCallingContext_);
     return convert_handle<PROD>(std::move(bh));
   }
 
   template <typename PROD>
-  PROD const& ProcessBlock::get(EDGetTokenT<PROD> token) const noexcept(false) {
+  PROD const& ProcessBlock::get(EDGetTokenT<PROD, edm::ProcessBlock> token) const noexcept(false) {
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(PROD)), PRODUCT_TYPE, token, moduleCallingContext_);
     return *convert_handle<PROD>(std::move(bh));
   }
@@ -221,12 +222,16 @@ namespace edm {
   }
 
   template <typename T>
-  T const& get(ProcessBlock const& processBlock, EDGetTokenT<T> const& token) {
+  T const& get(ProcessBlock const& processBlock, EDGetTokenT<T, edm::ProcessBlock> const& token) {
     Handle<T> handle;
     processBlock.getByToken(token, handle);
     // throw if the handle is not valid
     return *handle.product();
   }
 
+  template <>
+  struct BranchTypeForTransition<ProcessBlock> {
+    static constexpr BranchType value = InProcess;
+  };
 }  // namespace edm
 #endif  // FWCore_Framework_ProcessBlock_h

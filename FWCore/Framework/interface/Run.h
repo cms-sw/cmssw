@@ -26,6 +26,7 @@ For its usage, see "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Utilities/interface/ProductKindOfType.h"
 #include "FWCore/Utilities/interface/RunIndex.h"
 #include "FWCore/Utilities/interface/Likely.h"
+#include "FWCore/Utilities/interface/BranchType.h"
 
 #include <memory>
 #include <string>
@@ -97,13 +98,13 @@ namespace edm {
     bool getByToken(EDGetToken token, Handle<PROD>& result) const;
 
     template <typename PROD>
-    bool getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const;
+    bool getByToken(EDGetTokenT<PROD, edm::Run> token, Handle<PROD>& result) const;
 
     template <typename PROD>
-    Handle<PROD> getHandle(EDGetTokenT<PROD> token) const;
+    Handle<PROD> getHandle(EDGetTokenT<PROD, edm::Run> token) const;
 
     template <typename PROD>
-    PROD const& get(EDGetTokenT<PROD> token) const noexcept(false);
+    PROD const& get(EDGetTokenT<PROD, edm::Run> token) const noexcept(false);
 
     ///Put a new product.
     template <typename PROD>
@@ -328,7 +329,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  bool Run::getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const {
+  bool Run::getByToken(EDGetTokenT<PROD, edm::Run> token, Handle<PROD>& result) const {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Run", TypeID(typeid(PROD)), token);
     }
@@ -342,7 +343,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  Handle<PROD> Run::getHandle(EDGetTokenT<PROD> token) const {
+  Handle<PROD> Run::getHandle(EDGetTokenT<PROD, edm::Run> token) const {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Run", TypeID(typeid(PROD)), token);
     }
@@ -351,7 +352,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  PROD const& Run::get(EDGetTokenT<PROD> token) const noexcept(false) {
+  PROD const& Run::get(EDGetTokenT<PROD, edm::Run> token) const noexcept(false) {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Run", TypeID(typeid(PROD)), token);
     }
@@ -379,13 +380,17 @@ namespace edm {
   }
 
   template <typename T>
-  T const& get(Run const& event, EDGetTokenT<T> const& token) {
+  T const& get(Run const& event, EDGetTokenT<T, edm::Run> const& token) {
     Handle<T> handle;
     event.getByToken(token, handle);
     // throw if the handle is not valid
     return *handle.product();
   }
 
+  template <>
+  struct BranchTypeForTransition<Run> {
+    static constexpr BranchType value = InRun;
+  };
 }  // namespace edm
 
 #endif  // FWCore_Framework_Run_h
