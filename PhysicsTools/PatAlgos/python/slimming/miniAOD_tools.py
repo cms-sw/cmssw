@@ -136,9 +136,9 @@ def miniAOD_customizeCommon(process):
     process.patTrigger.packTriggerPathNames = cms.bool(True)
 
     # Modify for the tau embedding methods merging step
-    # Switch trigger source from HLT to SIMembeddingHLT of patTrigger
+    # Switch trigger source from HLT to SIMembedding of patTrigger
     from Configuration.ProcessModifiers.tau_embedding_merging_cff import tau_embedding_merging
-    tau_embedding_merging.toModify(process.patTrigger, processName = cms.string("SIMembeddingHLT"))
+    tau_embedding_merging.toModify(process.patTrigger, processName = cms.string("SIMembedding"))
     #
     # apply type I + other PFMEt corrections to pat::MET object
     # and estimate systematic uncertainties on MET

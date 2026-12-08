@@ -33,7 +33,6 @@ echo "START_ROOT_FILE: $START_ROOT_FILE"
 
 [ -d "$EMB_CONF_DIR" ] || mkdir "$EMB_CONF_DIR"
 [ -d "$ROOT_FILES_DIR" ] || mkdir "$ROOT_FILES_DIR"
-[ -d "$LOG_FILES_DIR" ] || mkdir "$LOG_FILES_DIR"
 
 # Selection
 echo "################ Selection ################"
@@ -52,65 +51,46 @@ cmsDriver.py \
 	--nThreads 10 \
 	--python_filename $EMB_CONF_DIR/selection.py
 
-# LHE production and cleaning
-echo "################ LHE production and cleaning ################"
+# Cleaning
+echo "################ Cleaning ################"
 cmsDriver.py \
-	--step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask,RAW2DIGI,RECO \
-	--processName LHEembeddingCLEAN \
+	--step RAW2DIGI,L1Reco,RECO \
+	--processName CLEAN \
 	--data \
 	--scenario pp \
 	--conditions auto:run3_data \
 	--era Run3_2024 \
 	--eventcontent TauEmbeddingCleaning \
 	--datatier RAWRECO \
-	--procModifiers tau_embedding_cleaning,tau_embedding_mu_to_mu \
+	--procModifiers tau_embedding_cleaning \
 	--filein file:$ROOT_FILES_DIR/RAWskimmed.root \
-	--fileout file:$ROOT_FILES_DIR/lhe_and_cleaned.root \
+	--fileout file:$ROOT_FILES_DIR/cleaned.root \
 	-n -1 \
 	--nThreads 10 \
-	--python_filename $EMB_CONF_DIR/lheprodandcleaning.py
+	--python_filename $EMB_CONF_DIR/cleaning.py
 
-# Simulation (MC & Detector)
-echo "################ Simulation (MC & Detector) ################"
+# LHE production
+echo "################ LHE production ################"
+cmsDriver.py \
+	--step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask \
+	--processName LHEembedding \
+	--data \
+	--scenario pp \
+	--conditions auto:run3_data \
+	--era Run3_2024 \
+	--eventcontent TauEmbeddingCleaning \
+	--datatier RAWRECO \
+	--procModifiers tau_embedding_mu_to_mu \
+	--filein file:$ROOT_FILES_DIR/cleaned.root \
+	--fileout file:$ROOT_FILES_DIR/lhe.root \
+	-n -1 \
+	--nThreads 10 \
+	--python_filename $EMB_CONF_DIR/lheproduction.py
+
+# Simulation (MC & Detector & Trigger & Reconstruction)
+echo "################ Simulation (MC & Detector & Trigger & Reconstruction) ################"
 cmsDriver.py TauAnalysis/MCEmbeddingTools/python/Simulation_GEN_cfi.py \
-	--step GEN,SIM,DIGI,L1,DIGI2RAW \
-	--processName SIMembeddingpreHLT \
-	--mc \
-	--beamspot DBrealistic \
-	--geometry DB:Extended \
-	--era Run3_2024 \
-	--conditions auto:phase1_2024_realistic \
-	--eventcontent TauEmbeddingSimGen \
-	--datatier RAWSIM \
-	--procModifiers tau_embedding_sim,tau_embedding_mu_to_mu \
-	--filein file:$ROOT_FILES_DIR/lhe_and_cleaned.root \
-	--fileout file:$ROOT_FILES_DIR/simulated_and_cleaned_prehlt.root \
-	-n -1 \
-	--nThreads 10 \
-	--python_filename $EMB_CONF_DIR/generator_preHLT.py
-
-# Simulation (Trigger)
-echo "################ Simulation (Trigger) ################"
-cmsDriver.py \
-	--step HLT:Fake2+TauAnalysis/MCEmbeddingTools/Simulation_HLT_customiser_cff.embeddingHLTCustomiser \
-	--processName SIMembeddingHLT \
-	--mc \
-	--beamspot DBrealistic \
-	--geometry DB:Extended \
-	--era Run3_2024 \
-	--conditions auto:phase1_2024_realistic \
-	--eventcontent TauEmbeddingSimHLT \
-	--datatier RAWSIM \
-	--filein file:$ROOT_FILES_DIR/simulated_and_cleaned_prehlt.root \
-	--fileout file:$ROOT_FILES_DIR/simulated_and_cleaned_hlt.root \
-	-n -1 \
-	--nThreads 10 \
-	--python_filename $EMB_CONF_DIR/generator_HLT.py
-
-# Simulation (Reconstruction)
-echo "################ Simulation (Reconstruction) ################"
-cmsDriver.py \
-	--step RAW2DIGI,L1Reco,RECO,RECOSIM \
+	--step GEN,SIM,DIGI,L1,DIGI2RAW,HLT:Fake2+TauAnalysis/MCEmbeddingTools/Simulation_HLT_customiser_cff.embeddingHLTCustomiser,RAW2DIGI,L1Reco,RECO,RECOSIM \
 	--processName SIMembedding \
 	--mc \
 	--beamspot DBrealistic \
@@ -119,12 +99,12 @@ cmsDriver.py \
 	--conditions auto:phase1_2024_realistic \
 	--eventcontent TauEmbeddingSimReco \
 	--datatier RAW-RECO-SIM \
-	--procModifiers tau_embedding_sim \
-	--filein file:$ROOT_FILES_DIR/simulated_and_cleaned_hlt.root \
+	--procModifiers tau_embedding_sim,tau_embedding_mu_to_mu \
+	--filein file:$ROOT_FILES_DIR/lhe.root \
 	--fileout file:$ROOT_FILES_DIR/simulated_and_cleaned_posthlt.root \
 	-n -1 \
 	--nThreads 10 \
-	--python_filename $EMB_CONF_DIR/generator_postHLT.py
+	--python_filename $EMB_CONF_DIR/simulation.py
 
 # Merging
 echo "################ Merging ################"
@@ -155,6 +135,7 @@ cmsDriver.py \
 	--era Run3_2024 \
 	--eventcontent TauEmbeddingNANOAOD \
 	--datatier NANOAODSIM \
+	--procModifiers tau_embedding_merging \
 	--filein file:$ROOT_FILES_DIR/merged.root \
 	--fileout file:$ROOT_FILES_DIR/merged_nano.root \
 	-n -1 \
