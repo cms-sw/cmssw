@@ -72,6 +72,7 @@ private:
   const unsigned nThr_;
   const double ptCut_;
   const double etaCut_;
+  const double recoEnergyCut_;
   const bool doMatchByScore_;
   const bool requireZeroEligibility_;
   const std::string outFolder_;
@@ -130,6 +131,7 @@ private:
 
   MonitorElement* h_nTruth_;
   MonitorElement* h_nPFClusters_;
+  MonitorElement* h_nPFClustersAboveCut_;
   MonitorElement* h_recoToTruthScore_;
   MonitorElement* h_truthToRecoScore_;
   MonitorElement* h_truthToRecoShEnF_;
@@ -161,6 +163,7 @@ PFClusterTruthGraphTester::PFClusterTruthGraphTester(const edm::ParameterSet& iC
       nThr_(thresholds_.size()),
       ptCut_(iConfig.getParameter<double>("ptCut")),
       etaCut_(iConfig.getParameter<double>("etaCut")),
+      recoEnergyCut_(iConfig.getParameter<double>("recoEnergyCut")),
       doMatchByScore_(iConfig.getParameter<bool>("doMatchByScore")),
       requireZeroEligibility_(iConfig.getParameter<bool>("requireZeroEligibility")),
       outFolder_(iConfig.getParameter<std::string>("outFolder")) {
@@ -241,6 +244,11 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
 
   h_nTruth_ = ibook.book1D("nTruth", "Number of truth objects;Number of truth objects per event", 100, 0, 100);
   h_nPFClusters_ = ibook.book1D("nPFClusters", "Number of PFClusters;Number of PFClusters per event", 100, 0, 100);
+  h_nPFClustersAboveCut_ = ibook.book1D("nPFClustersAboveCut",
+                                        "Number of PFClusters above the reco energy cut;Number of PFClusters per event",
+                                        100,
+                                        0,
+                                        100);
   h_recoToTruthScore_ = ibook.book1D("recoToTruthScore", "recoToTruthScore;Reco #rightarrow Truth score", 51, 0, 1.02);
   h_truthToRecoScore_ = ibook.book1D("truthToRecoScore", "truthToRecoScore;Truth #rightarrow Reco score", 51, 0, 1.02);
   h_truthToRecoShEnF_ = ibook.book1D(
@@ -405,6 +413,11 @@ void PFClusterTruthGraphTester::analyze(const edm::Event& iEvent, const edm::Eve
   }
   h_nTruth_->Fill(truthOrder.size());
   h_nPFClusters_->Fill(clusters->size());
+  unsigned nAboveCut = 0;
+  for (const auto& c : *clusters)
+    if (c.energy() >= recoEnergyCut_)
+      ++nAboveCut;
+  h_nPFClustersAboveCut_->Fill(nAboveCut);
 
   // Efficiency, split and response, per truth object
   for (const uint32_t id : truthOrder) {
@@ -479,8 +492,11 @@ void PFClusterTruthGraphTester::analyze(const edm::Event& iEvent, const edm::Eve
   for (unsigned c = 0; c < clusters->size(); ++c) {
     const auto& cluster = (*clusters)[c];
     const Vals rv = recoVals(cluster);
-    fill1D(h_reco_, rv);
-    fill2D(h2d_reco_, rv);
+    const bool aboveCut = cluster.energy() >= recoEnergyCut_;
+    if (aboveCut) {
+      fill1D(h_reco_, rv);
+      fill2D(h2d_reco_, rv);
+    }
 
     for (const auto& haf : cluster.hitsAndFractions()) {
       const auto it = hitById.find(haf.first.rawId());
@@ -497,6 +513,8 @@ void PFClusterTruthGraphTester::analyze(const edm::Event& iEvent, const edm::Eve
     for (const auto& el : rowOf(recoToTruth, c))
       if (truthObjs.count(el.index()))
         pairs.push_back(el);
+    if (!aboveCut)
+      continue;  // reco-side fake/merge histograms only use clusters above the cut
     for (const auto& el : pairs)
       h_recoToTruthScore_->Fill(el.score());
 
@@ -541,6 +559,7 @@ void PFClusterTruthGraphTester::fillDescriptions(edm::ConfigurationDescriptions&
   desc.add<bool>("requireZeroEligibility", true);
   desc.add<double>("ptCut", 0.1);
   desc.add<double>("etaCut", 1.479);
+  desc.add<double>("recoEnergyCut", 1.0);
   descriptions.addWithDefaultLabel(desc);
 }
 
