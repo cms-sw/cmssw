@@ -466,6 +466,10 @@ ALCARECOTkAlHLTTracksZMuMuMassBiasDQM = ALCARECOTkAlDiMuonMassBiasDQM.clone(
     FolderName = "AlCaReco/"+__selectionName,
 )
 
+# no offline vertices on HLT-only input: use the HLT pixel vertices, as for the vertex monitor
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMuMassBiasDQM,
+                       vertices = 'hltPhase2PixelVertices')
+
 ALCARECOTkAlHLTTracksZMuMuDQM = cms.Sequence( ALCARECOTkAlHLTTracksZMuMuTrackingDQM  + ALCARECOTkAlHLTTracksZMuMuTkAlDQM + ALCARECOTkAlHLTTracksZMuMuVtxDQM + ALCARECOTkAlHLTTracksZMuMuMassBiasDQM)
 
 ########################################################
