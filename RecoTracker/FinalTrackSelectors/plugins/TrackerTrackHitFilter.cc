@@ -1109,13 +1109,38 @@ namespace reco {
     }  //end TrackerTrackHitFilter::checkPXLCorrClustCharge
 
     void TrackerTrackHitFilter::removeDuplicateHits(std::vector<TrackingRecHit *> &hits) const {
-      // Drop a valid hit that repeats the previous valid one (same module and same cluster):
-      // a hit measured twice gives a zero-length step in the refit and in the alignment trajectories.
+      // Consecutive hits on the same module give a zero-length step in the refit and in the alignment
+      // trajectories. Remove:
+      // - a valid hit repeating the previous valid one (same module and same cluster),
+      // - an invalid hit on the same module as the previous hit,
+      // - an invalid hit followed by a valid hit on the same module (the valid one is kept).
+      // Two different valid clusters on the same module are kept.
       const TrackingRecHit *previousValid = nullptr;
       auto kept = hits.begin();
       for (auto it = hits.begin(); it != hits.end(); ++it) {
         TrackingRecHit *hit = *it;
-        if (hit != nullptr && hit->isValid()) {
+        if (hit == nullptr) {
+          *kept++ = hit;
+          continue;
+        }
+        TrackingRecHit *last = (kept != hits.begin()) ? *(kept - 1) : nullptr;
+        if (last != nullptr && hit->geographicalId() == last->geographicalId()) {
+          if (!hit->isValid()) {
+            LogDebug("TrackerTrackHitFilter")
+                << "Removing invalid hit repeating DetId " << hit->geographicalId().rawId();
+            delete hit;
+            continue;
+          }
+          if (!last->isValid()) {
+            LogDebug("TrackerTrackHitFilter")
+                << "Replacing invalid hit by valid hit on DetId " << hit->geographicalId().rawId();
+            delete last;
+            *(kept - 1) = hit;
+            previousValid = hit;
+            continue;
+          }
+        }
+        if (hit->isValid()) {
           if (previousValid != nullptr && hit->geographicalId() == previousValid->geographicalId() &&
               hit->sharesInput(previousValid, TrackingRecHit::all)) {
             LogDebug("TrackerTrackHitFilter") << "Removing duplicate hit on DetId " << hit->geographicalId().rawId();
@@ -1159,7 +1184,9 @@ namespace reco {
           ->setComment("strip invalid & inactive hits from any end of the track");
       desc.add<bool>("stripAllInvalidHits", false)->setComment("dangerous to turn on, you might forget about MS");
       desc.add<bool>("removeDuplicateHits", false)
-          ->setComment("remove a valid hit repeating the previous valid one (same module and cluster)");
+          ->setComment(
+              "remove repeated consecutive hits on the same module: a valid hit repeating the previous valid one "
+              "(same cluster), or an invalid hit next to another hit on the same module");
       desc.add<bool>("isPhase2", false);
       desc.add<bool>("rejectBadStoNHits", false);
       desc.add<std::string>("CMNSubtractionMode", std::string("Median"))->setComment("TT6");
