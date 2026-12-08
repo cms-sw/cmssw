@@ -5,8 +5,6 @@
 <use name="boost"/>
 <use name="clhep"/>
 <use name="pythia8"/>
-<use name="f77compiler"/>
-<use name="pydata"/>
 <export>
   <lib name="1"/>
 </export>
