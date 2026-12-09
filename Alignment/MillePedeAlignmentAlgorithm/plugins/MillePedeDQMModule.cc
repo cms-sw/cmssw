@@ -9,6 +9,9 @@
 /*** header-file ***/
 #include "Alignment/MillePedeAlignmentAlgorithm/plugins/MillePedeDQMModule.h"
 
+/*** system includes ***/
+#include <algorithm>
+
 /*** ROOT objects ***/
 #include "TH1F.h"
 
@@ -186,8 +189,12 @@ void MillePedeDQMModule::beginRun(const edm::Run&, const edm::EventSetup& setup)
 
   // Retrieve the SiPixelQuality object from setup, if there is one. Phase-2
   // conditions do not (yet) carry a SiPixelQuality payload, in which case the
-  // reader treats every alignable as active.
-  const auto qualHandle = setup.getHandle(siPixelQualityToken_);
+  // reader treats every alignable as active. tryToGet covers a missing record
+  // (getHandle would throw), isValid a record without the payload.
+  edm::ESHandle<SiPixelQuality> qualHandle;
+  if (const auto qualRcd = setup.tryToGet<SiPixelQualityFromDbRcd>()) {
+    qualHandle = qualRcd->getHandle(siPixelQualityToken_);
+  }
   if (qualHandle.isValid()) {
     pixelQuality_ = std::make_shared<SiPixelQuality>(*qualHandle);
   } else {
@@ -255,11 +262,29 @@ void MillePedeDQMModule::fillStatusHistoHG(MonitorElement* statusHisto) {
   histo_status->GetXaxis()->SetBinLabel(5, "#Delta#theta_{Y}");
   histo_status->GetXaxis()->SetBinLabel(6, "#Delta#theta_{Z}");
 
+  // Phase-1 keeps the historical (alphabetical) order of the results map. Phase-2 follows the
+  // HG layout, as the map order would put e.g. TPEPanelDisk10 before TPEPanelDisk2.
+  std::vector<std::pair<std::string, std::array<bool, 6>>> orderedResults;
+  if (mpReader_->isPhase2()) {
+    for (const auto& name : mpReader_->getHGPartitionNames()) {
+      const auto it = theResults.find(name);
+      if (it != theResults.end())
+        orderedResults.emplace_back(*it);
+    }
+    for (const auto& result : theResults) {  // partitions not in the layout, if any, at the end
+      if (std::find(mpReader_->getHGPartitionNames().begin(), mpReader_->getHGPartitionNames().end(), result.first) ==
+          mpReader_->getHGPartitionNames().end())
+        orderedResults.emplace_back(result);
+    }
+  } else {
+    orderedResults.assign(theResults.begin(), theResults.end());
+  }
+
   const int nYbins = histo_status->GetNbinsY();
   int i = 0;
-  for (const auto& result : theResults) {
+  for (const auto& result : orderedResults) {
     if (i >= nYbins) {
-      edm::LogWarning("MillePedeDQMModule") << "More HG partitions (" << theResults.size()
+      edm::LogWarning("MillePedeDQMModule") << "More HG partitions (" << orderedResults.size()
                                             << ") than y-bins in statusResults (" << nYbins << "); truncating";
       break;
     }
