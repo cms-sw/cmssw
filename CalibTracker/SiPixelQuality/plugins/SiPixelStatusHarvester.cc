@@ -70,13 +70,12 @@ SiPixelStatusHarvester::SiPixelStatusHarvester(const edm::ParameterSet& iConfig)
                       .getUntrackedParameter<std::string>("moduleName")),
       label_(iConfig.getParameter<ParameterSet>("SiPixelStatusManagerParameters")
                  .getUntrackedParameter<std::string>("label")),
+      siPixelStatusManager_(iConfig, consumesCollector()),
       trackerGeometryToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::EndRun>()),
       trackerTopologyToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::EndRun>()),
       siPixelFedCablingMapToken_(
           esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::TransitionAction::EndRun>()),
       siPixelQualityToken_(esConsumes<SiPixelQuality, SiPixelQualityFromDbRcd, edm::TransitionAction::EndRun>()) {
-  SiPixelStatusManager* siPixelStatusManager = new SiPixelStatusManager(iConfig, consumesCollector());
-  siPixelStatusManager_ = *siPixelStatusManager;
   debug_ = iConfig.getUntrackedParameter<bool>("debug");
   recordName_ = iConfig.getUntrackedParameter<std::string>("recordName", "SiPixelQualityFromDbRcd");
 

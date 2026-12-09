@@ -124,7 +124,6 @@ private:
   std::vector<std::string> HLTNames_;
   bool changed_, firstEvent_;
 
-  edm::EDGetTokenT<LumiDetails> tok_lumi;
   edm::EDGetTokenT<trigger::TriggerEvent> tok_trigEvt;
   edm::EDGetTokenT<edm::TriggerResults> tok_trigRes;
   edm::EDGetTokenT<reco::GenParticleCollection> tok_parts_;
@@ -210,7 +209,6 @@ StudyCaloResponse::StudyCaloResponse(const edm::ParameterSet& iConfig)
   selectionParameters_.maxOutMiss = iConfig.getUntrackedParameter<int>("maxOutMiss");
 
   // define tokens for access
-  tok_lumi = consumes<LumiDetails, edm::InLumi>(edm::InputTag("lumiProducer"));
   tok_trigEvt = consumes<trigger::TriggerEvent>(triggerEvent_);
   tok_trigRes = consumes<edm::TriggerResults>(theTriggerResultsLabel_);
   tok_Muon_ = consumes<reco::MuonCollection>(labelMuon_);

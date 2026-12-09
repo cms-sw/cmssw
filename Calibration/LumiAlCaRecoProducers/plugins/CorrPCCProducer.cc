@@ -153,7 +153,7 @@ CorrPCCProducer::CorrPCCProducer(const edm::ParameterSet& iConfig) {
 
   edm::InputTag inputPCCTag_(pccSrc_, prodInst_);
 
-  lumiInfoToken = consumes<LumiInfo, edm::InLumi>(inputPCCTag_);
+  lumiInfoToken = consumes<LumiInfo, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(inputPCCTag_);
 
   histoFile = new TFile("CorrectionHisto.root", "RECREATE");
 
