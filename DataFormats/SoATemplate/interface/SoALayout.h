@@ -54,7 +54,7 @@ namespace cms::soa {
 // -------- MACROS FOR GENERATING SOA LAYOUT --------
 
 // clang-format off
-#define _DECLARE_SOA_STREAM_INFO_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                 \
+#define _DECLARE_SOA_STREAM_INFO_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                 \
     cms::soa::detail::PrintColumn<_SOA_CAT(typename Metadata::ParametersTypeOf_, NAME)>{} \
     (_soa_impl_os, _SOA_STRINGIZE(NAME), _soa_impl_offset, elements_, alignment);
 // clang-format on
@@ -65,7 +65,7 @@ namespace cms::soa {
  * Metadata member computing column pitch
  */
 // clang-format off
-#define _DEFINE_METADATA_MEMBERS_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                            \
+#define _DEFINE_METADATA_MEMBERS_SCALAR(VALUE_TYPE, CPP_TYPE, NAME)                                            \
   constexpr static cms::soa::SoAColumnType _SOA_CAT(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::scalar;            \
   using _SOA_CAT(ParametersTypeOf_, NAME) =                                                                            \
     cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::scalar, CPP_TYPE>;                                            \
@@ -75,7 +75,7 @@ namespace cms::soa {
             (reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::type*>(parent_._SOA_CAT(NAME, _)));              \
   }
 
-#define _DEFINE_METADATA_MEMBERS_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                            \
+#define _DEFINE_METADATA_MEMBERS_COLUMN(VALUE_TYPE, CPP_TYPE, NAME)                                            \
   constexpr static cms::soa::SoAColumnType _SOA_CAT(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::column;            \
   using _SOA_CAT(ParametersTypeOf_, NAME) =                                                                            \
     cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::column, CPP_TYPE>;                                            \
@@ -85,7 +85,7 @@ namespace cms::soa {
             (reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::type*>(parent_._SOA_CAT(NAME, _)));              \
   }
 
-#define _DEFINE_METADATA_MEMBERS_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                             \
+#define _DEFINE_METADATA_MEMBERS_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                             \
   constexpr static cms::soa::SoAColumnType _SOA_CAT(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::eigen;             \
   using _SOA_CAT(ParametersTypeOf_, NAME) =                                                                            \
     cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::eigen, CPP_TYPE>;                                             \
@@ -94,7 +94,7 @@ namespace cms::soa {
     return _SOA_CAT(ParametersTypeOf_, NAME) (parent_._SOA_CAT(NAME, _),parent_._SOA_CAT(NAME, Stride_));              \
   }
 
-#define _DEFINE_METADATA_MEMBERS_ALL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                               \
+#define _DEFINE_METADATA_MEMBERS_ALL(VALUE_TYPE, CPP_TYPE, NAME)                                               \
   SOA_HOST_DEVICE SOA_INLINE auto* _SOA_CAT(addressOf_, NAME)() {                                                      \
     return parent_.metadata()._SOA_CAT(parametersOf_, NAME)().addr_;                                                   \
   }                                                                                                                    \
@@ -115,7 +115,7 @@ namespace cms::soa {
  * Declare the spans of the const descriptor data member 
  */
 // clang-format off
-#define _DECLARE_CONST_DESCRIPTOR_SPANS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONST_DESCRIPTOR_SPANS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
     (cms::soa::detail::ConstSpanType<typename  Metadata::_SOA_CAT(ParametersTypeOf_, NAME)>)
 // clang-format on
 
@@ -125,13 +125,13 @@ namespace cms::soa {
  * Declare const descriptor parameter types 
  */
 // clang-format off
-#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::SoAConstParametersImpl<cms::soa::SoAColumnType::scalar, CPP_TYPE>)
 
-#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::SoAConstParametersImpl<cms::soa::SoAColumnType::column, CPP_TYPE>)
 
-#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_EIGEN(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::SoAConstParametersImpl<cms::soa::SoAColumnType::eigen, CPP_TYPE>)
 // clang-format on
 
@@ -145,13 +145,13 @@ namespace cms::soa {
  * Declare descriptor parameter types 
  */
 // clang-format off
-#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::scalar, CPP_TYPE>)
 
-#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::column, CPP_TYPE>)
 
-#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_EIGEN(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::eigen, CPP_TYPE>)
 // clang-format on
 
@@ -162,7 +162,7 @@ namespace cms::soa {
               _DECLARE_DESCRIPTOR_PARAMETER_TYPES_EIGEN)
 
 // clang-format off
-#define _ASSIGN_PARAMETER_TO_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _ASSIGN_PARAMETER_TO_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (view.metadata()._SOA_CAT(parametersOf_, NAME)())
 // clang-format on
 
@@ -172,7 +172,7 @@ namespace cms::soa {
  * Declare the spans of the descriptor data member 
  */
 // clang-format off
-#define _DECLARE_DESCRIPTOR_SPANS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_DESCRIPTOR_SPANS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::detail::SpanType<typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME)>)
 // clang-format on
 
@@ -181,17 +181,17 @@ namespace cms::soa {
 /**
  * Build the spans of the (const) descriptor from a (const) view 
  */
-#define _ASSIGN_SPAN_TO_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _ASSIGN_SPAN_TO_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::detail::getSpanToColumn(                                    \
       view.metadata()._SOA_CAT(parametersOf_, NAME)(), view.metadata().size(), alignment))
 
 #define _ASSIGN_SPAN_TO_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _ASSIGN_SPAN_TO_COLUMNS_IMPL)
 
-#define _DECLARE_COLUMN_TYPE_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (cms::soa::SoAColumnType::scalar)
+#define _DECLARE_COLUMN_TYPE_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) (cms::soa::SoAColumnType::scalar)
 
-#define _DECLARE_COLUMN_TYPE_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (cms::soa::SoAColumnType::column)
+#define _DECLARE_COLUMN_TYPE_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) (cms::soa::SoAColumnType::column)
 
-#define _DECLARE_COLUMN_TYPE_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (cms::soa::SoAColumnType::eigen)
+#define _DECLARE_COLUMN_TYPE_EIGEN(VALUE_TYPE, CPP_TYPE, NAME) (cms::soa::SoAColumnType::eigen)
 
 #define _DECLARE_COLUMN_TYPE(SPEC) \
   _SOA_SWITCH(SPEC, _DECLARE_COLUMN_TYPE_SCALAR, _DECLARE_COLUMN_TYPE_COLUMN, _DECLARE_COLUMN_TYPE_EIGEN)
@@ -199,17 +199,17 @@ namespace cms::soa {
 /*
  * Names of the columns, in the same order as the descriptors of each column
  */
-#define _DECLARE_COLUMN_NAME_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (_SOA_STRINGIZE(NAME))
+#define _DECLARE_COLUMN_NAME_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (_SOA_STRINGIZE(NAME))
 #define _DECLARE_COLUMN_NAME(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_COLUMN_NAME_IMPL)
 
 // clang-format off
-#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
   (_SOA_CAT(NAME, _)(nullptr))
 
-#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
   (_SOA_CAT(NAME, _)(nullptr))
 
-#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_EIGEN(VALUE_TYPE, CPP_TYPE, NAME) \
   (_SOA_CAT(NAME, ElementsWithPadding_)(0))                                            \
   (_SOA_CAT(NAME, _)(nullptr))                                                         \
   (_SOA_CAT(NAME, Stride_)(0))
@@ -222,13 +222,13 @@ namespace cms::soa {
               _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_EIGEN)
 
 // clang-format off
-#define _DECLARE_MEMBER_COPY_CONSTRUCTION_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_MEMBER_COPY_CONSTRUCTION_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
   (_SOA_CAT(NAME, _){_soa_impl_other._SOA_CAT(NAME, _)})
 
-#define _DECLARE_MEMBER_COPY_CONSTRUCTION_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_MEMBER_COPY_CONSTRUCTION_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
   (_SOA_CAT(NAME, _){_soa_impl_other._SOA_CAT(NAME, _)})
 
-#define _DECLARE_MEMBER_COPY_CONSTRUCTION_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)            \
+#define _DECLARE_MEMBER_COPY_CONSTRUCTION_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)            \
   (_SOA_CAT(NAME, ElementsWithPadding_){_soa_impl_other._SOA_CAT(NAME, ElementsWithPadding_)}) \
   (_SOA_CAT(NAME, _){_soa_impl_other._SOA_CAT(NAME, _)})                                       \
   (_SOA_CAT(NAME, Stride_){_soa_impl_other._SOA_CAT(NAME, Stride_)})                           \
@@ -243,13 +243,13 @@ namespace cms::soa {
               _DECLARE_MEMBER_COPY_CONSTRUCTION_EIGEN)
 
 // clang-format off
-#define _DECLARE_MEMBER_ASSIGNMENT_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_MEMBER_ASSIGNMENT_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
   _SOA_CAT(NAME, _) = _soa_impl_other._SOA_CAT(NAME, _);
 
-#define _DECLARE_MEMBER_ASSIGNMENT_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_MEMBER_ASSIGNMENT_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
   _SOA_CAT(NAME, _) = _soa_impl_other._SOA_CAT(NAME, _);
 
-#define _DECLARE_MEMBER_ASSIGNMENT_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                   \
+#define _DECLARE_MEMBER_ASSIGNMENT_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                   \
   _SOA_CAT(NAME, ElementsWithPadding_) = _soa_impl_other._SOA_CAT(NAME, ElementsWithPadding_); \
   _SOA_CAT(NAME, _) = _soa_impl_other._SOA_CAT(NAME, _);                                       \
   _SOA_CAT(NAME, Stride_) = _soa_impl_other._SOA_CAT(NAME, Stride_);                           \
@@ -265,7 +265,7 @@ namespace cms::soa {
  * Declare the const_cast version of the columns
  * This is used to convert a ConstView into a View
  */
-#define _DECLARE_CONST_CAST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONST_CAST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::const_cast_SoAParametersImpl(view.metadata()._SOA_CAT(parametersOf_, NAME)()))
 
 #define _DECLARE_CONST_CAST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_CAST_COLUMNS_IMPL)
@@ -273,25 +273,25 @@ namespace cms::soa {
 /**
  * Declare the value_element data members
  */
-#define _DEFINE_VALUE_ELEMENT_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) CPP_TYPE NAME;
+#define _DEFINE_VALUE_ELEMENT_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) CPP_TYPE NAME;
 #define _DEFINE_VALUE_ELEMENT_MEMBERS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DEFINE_VALUE_ELEMENT_MEMBER_IMPL)
 
 /**
  * List of data members in the value_element constructor arguments
  */
-#define _VALUE_ELEMENT_CTOR_ARGS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (CPP_TYPE NAME)
+#define _VALUE_ELEMENT_CTOR_ARGS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (CPP_TYPE NAME)
 #define _VALUE_ELEMENT_CTOR_ARGS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _VALUE_ELEMENT_CTOR_ARGS_IMPL)
 /**
  * List-initalise the value_element data members
  */
 
-#define _VALUE_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (NAME{NAME})
+#define _VALUE_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (NAME{NAME})
 #define _VALUE_ELEMENT_INITIALIZERS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _VALUE_ELEMENT_INITIALIZERS_IMPL)
 
 /**
  * Freeing of the ROOT-allocated column or scalar buffer
  */
-#define _ROOT_FREE_SOA_COLUMN_OR_SCALAR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _ROOT_FREE_SOA_COLUMN_OR_SCALAR_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   delete[] _SOA_CAT(NAME, _);                                                    \
   _SOA_CAT(NAME, _) = nullptr;
 
@@ -301,15 +301,15 @@ namespace cms::soa {
  * Computation of the column or scalar pointer location in the memory layout (at SoA construction time)
  */
 // clang-format off
-#define _ASSIGN_SOA_ENTRY_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                           \
+#define _ASSIGN_SOA_ENTRY_SCALAR(VALUE_TYPE, CPP_TYPE, NAME)                                           \
   _SOA_CAT(NAME, _) = reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::value_type*>(_soa_impl_curMem); \
   _soa_impl_curMem += cms::soa::alignSize(sizeof(CPP_TYPE), alignment);
 
-#define _ASSIGN_SOA_ENTRY_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                           \
+#define _ASSIGN_SOA_ENTRY_COLUMN(VALUE_TYPE, CPP_TYPE, NAME)                                           \
   _SOA_CAT(NAME, _) = reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::value_type*>(_soa_impl_curMem); \
   _soa_impl_curMem += cms::soa::alignSize(elements_ * sizeof(CPP_TYPE), alignment);
 
-#define _ASSIGN_SOA_ENTRY_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                   \
+#define _ASSIGN_SOA_ENTRY_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                   \
   _SOA_CAT(NAME, Stride_) = cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment)      \
                                                 / sizeof(CPP_TYPE::Scalar);                           \
   _SOA_CAT(NAME, ElementsWithPadding_) = _SOA_CAT(NAME, Stride_)                                      \
@@ -320,7 +320,7 @@ namespace cms::soa {
   _soa_impl_curMem += cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment)            \
                                           * CPP_TYPE::RowsAtCompileTime * CPP_TYPE::ColsAtCompileTime;
 
-#define _ASSIGN_SOA_ENTRY_ALL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                             \
+#define _ASSIGN_SOA_ENTRY_ALL(VALUE_TYPE, CPP_TYPE, NAME)                                             \
     if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                     \
       cms::soa::detail::checkAlignment(_SOA_CAT(NAME, _), alignment,                                          \
                                       "In layout constructor: misaligned column: " _SOA_STRINGIZE(NAME));
@@ -334,7 +334,7 @@ namespace cms::soa {
  * Computation of the column or scalar size for SoA size computation
  */
 // clang-format off
-#define _ACCUMULATE_SOA_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                             \
+#define _ACCUMULATE_SOA_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                             \
   _soa_impl_ret += cms::soa::detail::ComputePitch<_SOA_CAT(typename Metadata::ParametersTypeOf_, NAME)>{}(elements,  \
                                                                                                           alignment);
 // clang-format on
@@ -345,21 +345,21 @@ namespace cms::soa {
  * SoA member ROOT streamer read (column pointers).
  */
 // clang-format off
-#define _STREAMER_READ_SOA_DATA_MEMBER_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)   \
+#define _STREAMER_READ_SOA_DATA_MEMBER_SCALAR(VALUE_TYPE, CPP_TYPE, NAME)   \
   if (onfile._SOA_CAT(NAME, _) != nullptr) {                                        \
     memcpy(_SOA_CAT(NAME, _), onfile._SOA_CAT(NAME, _), sizeof(CPP_TYPE));          \
   } else {                                                                          \
     memset(_SOA_CAT(NAME, _), 0x00, sizeof(CPP_TYPE));                              \
   }
 
-#define _STREAMER_READ_SOA_DATA_MEMBER_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)             \
+#define _STREAMER_READ_SOA_DATA_MEMBER_COLUMN(VALUE_TYPE, CPP_TYPE, NAME)             \
   if (onfile._SOA_CAT(NAME, _) != nullptr) {                                                  \
     memcpy(_SOA_CAT(NAME, _), onfile._SOA_CAT(NAME, _), sizeof(CPP_TYPE) * onfile.elements_); \
   } else {                                                                                    \
     memset(_SOA_CAT(NAME, _), 0x00, sizeof(CPP_TYPE) * onfile.elements_);                     \
   }
 
-#define _STREAMER_READ_SOA_DATA_MEMBER_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                 \
+#define _STREAMER_READ_SOA_DATA_MEMBER_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                 \
   if (onfile._SOA_CAT(NAME, _) != nullptr) {                                                                     \
     const int rows = onfile._SOA_CAT(NAME, Rows_);                                                               \
     const int cols = onfile._SOA_CAT(NAME, Cols_);                                                               \
@@ -391,13 +391,13 @@ namespace cms::soa {
               _STREAMER_READ_SOA_DATA_MEMBER_EIGEN)
 
 // clang-format off
-#define _DECLARE_SOA_DATA_MEMBER_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_SOA_DATA_MEMBER_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
   cms::soa::detail::EnumTraits<CPP_TYPE>::value_type* _SOA_CAT(NAME, _) EDM_REFLEX_SIZE(scalar_) = nullptr;
 
-#define _DECLARE_SOA_DATA_MEMBER_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_SOA_DATA_MEMBER_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
   cms::soa::detail::EnumTraits<CPP_TYPE>::value_type* _SOA_CAT(NAME, _) EDM_REFLEX_SIZE(elements_) = nullptr;
 
-#define _DECLARE_SOA_DATA_MEMBER_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                              \
+#define _DECLARE_SOA_DATA_MEMBER_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                              \
   size_type _SOA_CAT(NAME, ElementsWithPadding_) = 0; /* For ROOT serialization */                      \
   CPP_TYPE::Scalar * _SOA_CAT(NAME, _) EDM_REFLEX_SIZE(_SOA_CAT(NAME, ElementsWithPadding_)) = nullptr; \
   byte_size_type _SOA_CAT(NAME, Stride_) = 0;                                                           \
@@ -409,14 +409,14 @@ namespace cms::soa {
   _SOA_SWITCH(SPEC, _DECLARE_SOA_DATA_MEMBER_SCALAR, _DECLARE_SOA_DATA_MEMBER_COLUMN, _DECLARE_SOA_DATA_MEMBER_EIGEN)
 
 // clang-format off
-#define _COPY_VIEW_COLUMNS_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _COPY_VIEW_COLUMNS_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
   memcpy(_SOA_CAT(this->metadata().addressOf_, NAME)(), _SOA_CAT(view.metadata().addressOf_, NAME)(), sizeof(CPP_TYPE));
 
-#define _COPY_VIEW_COLUMNS_COLUMN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                 \
+#define _COPY_VIEW_COLUMNS_COLUMN(VALUE_TYPE, CPP_TYPE, NAME)                                 \
   memcpy(_SOA_CAT(this->metadata().addressOf_, NAME)(), _SOA_CAT(view.metadata().addressOf_, NAME)(), \
          view.metadata().size() * sizeof(CPP_TYPE));
 
-#define _COPY_VIEW_COLUMNS_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                  \
+#define _COPY_VIEW_COLUMNS_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                  \
   memcpy(_SOA_CAT(this->metadata().addressOf_, NAME)(), _SOA_CAT(view.metadata().addressOf_, NAME)(), \
          _SOA_CAT(NAME, ElementsWithPadding_) * sizeof(CPP_TYPE::Scalar));
 // clang-format on
@@ -427,7 +427,7 @@ namespace cms::soa {
 // -------- MACROS FOR GENERATING SOA VIEWS --------
 
 // clang-format off
-#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                 \
+#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                 \
   using _SOA_CAT(ParametersTypeOf_, NAME) = typename TypeOf_Layout::Metadata::_SOA_CAT(ParametersTypeOf_, NAME); \
   using _SOA_CAT(TypeOf_, NAME) = CPP_TYPE;                                                                      \
   constexpr static auto _SOA_CAT(ColumnTypeOf_, NAME) = TypeOf_Layout::Metadata::_SOA_CAT(ColumnTypeOf_, NAME);  \
@@ -440,7 +440,7 @@ namespace cms::soa {
 #define _DECLARE_VIEW_MEMBER_TYPE_ALIAS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL)
 
 // clang-format off
-#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                      \
+#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                      \
   using _SOA_CAT(ParametersTypeOf_, NAME) = typename TypeOf_Layout::Metadata::_SOA_CAT(ParametersTypeOf_, NAME); \
   using _SOA_CAT(TypeOf_, NAME) = CPP_TYPE;                                                                      \
   constexpr static auto _SOA_CAT(ColumnTypeOf_, NAME) = TypeOf_Layout::Metadata::_SOA_CAT(ColumnTypeOf_, NAME);  \
@@ -456,7 +456,7 @@ namespace cms::soa {
 /**
  * Member type const pointers for referencing by name
  */
-#define _DECLARE_VIEW_MEMBER_CONST_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_MEMBER_CONST_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   SOA_HOST_DEVICE SOA_INLINE auto const* _SOA_CAT(addressOf_, NAME)() const {        \
     return parent_._SOA_CAT(NAME, Parameters_).addr_;                                \
   };
@@ -466,7 +466,7 @@ namespace cms::soa {
 /**
  * Assign the value of the records to the column parameters.
  */
-#define _STRUCT_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _STRUCT_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (_SOA_CAT(NAME, _){parent_.metadata()._SOA_CAT(parametersOf_, NAME)()})
 
 #define _STRUCT_ELEMENT_INITIALIZERS(SPEC) _SOA_SWITCH_ALL(SPEC, _STRUCT_ELEMENT_INITIALIZERS_IMPL)
@@ -474,7 +474,7 @@ namespace cms::soa {
 /**
  * Generator of accessors for (const) view Metarecords subclass.
  */
-#define _CONST_ACCESSORS_STRUCT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                        \
+#define _CONST_ACCESSORS_STRUCT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                        \
   std::tuple<typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME)::ConstType, size_type> NAME() const { \
     return std::make_tuple(_SOA_CAT(NAME, _), parent_.elements_);                                       \
   }
@@ -484,7 +484,7 @@ namespace cms::soa {
 /**
  * Generator of members for (const) view Metarecords subclass.
  */
-#define _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME)::ConstType _SOA_CAT(NAME, _);
 
 #define _DECLARE_STRUCT_CONST_DATA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL)
@@ -494,7 +494,7 @@ namespace cms::soa {
  * We use a lambda with auto return type to handle multiple possible return types.
  */
 // clang-format off
-#define _DECLARE_VIEW_MEMBER_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_MEMBER_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (_SOA_CAT(NAME, Parameters_)([&]() -> auto {                                     \
     auto params = layout.metadata()._SOA_CAT(parametersOf_, NAME)();               \
     if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)          \
@@ -509,20 +509,20 @@ namespace cms::soa {
 /**
  * Generator of parameters for (const) view Metarecords subclass.
  */
-#define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (std::tuple<typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME)::ConstType, size_type> NAME)
 
 #define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS(SPEC) \
   _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL)
 
 // clang-format off
-#define _EIGEN_STRIDE_CHECK(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                                       \
+#define _EIGEN_STRIDE_CHECK(VALUE_TYPE, CPP_TYPE, NAME)                                                       \
   if (cms::soa::alignSize(std::get<1>(NAME) * sizeof(CPP_TYPE::Scalar), alignment)                                    \
                           / sizeof(CPP_TYPE::Scalar) != std::get<0>(NAME).stride_) {                                  \
     cms::soa::detail::throwRuntimeError("In constructor by column pointers: stride not equal between eigen columns: " \
                                         _SOA_STRINGIZE(NAME));}
 
-#define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                           \
+#define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                           \
   if (not readyToSet) {                                                                                               \
     elements_ = std::get<1>(NAME);                                                                                    \
     readyToSet = true;                                                                                                \
@@ -545,7 +545,7 @@ namespace cms::soa {
 /**
  * Generator of view member list.
  */
-#define _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::const_cast_SoAParametersImpl(other._SOA_CAT(NAME, Parameters_)))
 
 #define _DECLARE_VIEW_OTHER_MEMBER_LIST(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL)
@@ -553,7 +553,7 @@ namespace cms::soa {
 /**
  * Generator of parameters for (const) element subclass (expanded comma separated).
  */
-#define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (const typename _SOA_CAT(Metadata::ParametersTypeOf_, NAME)::ConstType NAME)
 
 #define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG(SPEC) \
@@ -562,7 +562,7 @@ namespace cms::soa {
 /**
  * Generator of member initialization for constructor of element subclass
  */
-#define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (_SOA_CAT(NAME, _)(_soa_impl_index, NAME))
 
 #define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT(SPEC) \
@@ -572,7 +572,7 @@ namespace cms::soa {
  * Declaration of the members accessors of the const element subclass
  */
 // clang-format off
-#define _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)               \
+#define _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME)               \
   SOA_HOST_DEVICE SOA_INLINE                                                                        \
   const SoAConstValue<_SOA_CAT(Metadata::ColumnTypeOf_, NAME), CPP_TYPE>::RefToConst NAME() const { \
     return _SOA_CAT(NAME, _)();                                                                     \
@@ -585,7 +585,7 @@ namespace cms::soa {
 /**
  * Declaration of the private members of the const element subclass
  */
-#define _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                           \
+#define _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                           \
   const cms::soa::ConstValueTraitsFromC<SoAConstValue<_SOA_CAT(Metadata::ColumnTypeOf_, NAME), CPP_TYPE>> _SOA_CAT( \
       NAME, _);
 
@@ -595,7 +595,7 @@ namespace cms::soa {
 /**
  * Parameters passed to const element subclass constructor in operator[]
  */
-#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (_SOA_CAT(NAME, Parameters_))
+#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (_SOA_CAT(NAME, Parameters_))
 
 #define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL(SPEC) \
   _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL)
@@ -604,7 +604,7 @@ namespace cms::soa {
  * Direct access to column pointer (const) and indexed access.
  */
 // clang-format off
-#define _DECLARE_VIEW_SOA_CONST_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                      \
+#define _DECLARE_VIEW_SOA_CONST_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                      \
   using _SOA_CAT(ConstColumn, NAME) = ConstColumn<CPP_TYPE, _SOA_CAT(Metadata::ColumnTypeOf_, NAME)>;                  \
   SOA_HOST_DEVICE SOA_INLINE                                                                                           \
   _SOA_CAT(ConstColumn, NAME)::NoParamReturnType NAME() const {                                                        \
@@ -625,7 +625,7 @@ namespace cms::soa {
 /**
  * Const SoA class member declaration (column pointers and parameters).
  */
-#define _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   typename _SOA_CAT(Metadata::ParametersTypeOf_, NAME)::ConstType _SOA_CAT(NAME, Parameters_);
 
 #define _DECLARE_CONST_VIEW_SOA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL)
@@ -633,7 +633,7 @@ namespace cms::soa {
 /**
  * Member type pointers for referencing by name
  */
-#define _DECLARE_VIEW_MEMBER_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_MEMBER_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   SOA_HOST_DEVICE SOA_INLINE auto* _SOA_CAT(addressOf_, NAME)() { return _SOA_CAT(parametersOf_, NAME)().addr_; };
 
 #define _DECLARE_VIEW_MEMBER_POINTERS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_POINTERS_IMPL)
@@ -641,7 +641,7 @@ namespace cms::soa {
 /**
  * Generator of accessors for (const) view Metarecords subclass.
  */
-#define _ACCESSORS_STRUCT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                   \
+#define _ACCESSORS_STRUCT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                   \
   std::tuple<typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME), size_type> NAME() const { \
     return std::make_tuple(_SOA_CAT(NAME, _), parent_.elements_);                            \
   }
@@ -651,7 +651,7 @@ namespace cms::soa {
 /**
  * Generator of members for view Metarecords subclass.
  */
-#define _DECLARE_STRUCT_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_STRUCT_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME) _SOA_CAT(NAME, _);
 
 #define _DECLARE_STRUCT_DATA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_STRUCT_DATA_MEMBER_IMPL)
@@ -659,19 +659,19 @@ namespace cms::soa {
 /**
  * Generator of view member list.
  */
-#define _DECLARE_VIEW_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (NAME)
+#define _DECLARE_VIEW_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (NAME)
 #define _DECLARE_VIEW_MEMBER_LIST(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_LIST_IMPL)
 
 /**
  * Generator of parameters for view Metarecords subclass.
  */
-#define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (std::tuple<typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME), size_type> NAME)
 
 #define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL)
 
 // clang-format off
-#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                      \
+#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                      \
   if (not readyToSet) {                                                                                    \
     base_type::elements_ = std::get<1>(NAME);                                                              \
     readyToSet = true;                                                                                     \
@@ -691,26 +691,26 @@ namespace cms::soa {
   _SOA_SWITCH(SPEC, _SOA_NONE, _SOA_NONE, _EIGEN_STRIDE_CHECK) \
   _SOA_SWITCH_ALL(SPEC, _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL)
 
-#define _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (Metadata::_SOA_CAT(ParametersTypeOf_, NAME)::ConstType NAME)
 
 #define _DECLARE_CONSTRUCTOR_CONST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL)
 
-#define _DECLARE_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (Metadata::_SOA_CAT(ParametersTypeOf_, NAME) NAME)
 
 #define _DECLARE_CONSTRUCTOR_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONSTRUCTOR_COLUMNS_IMPL)
 
-#define _INITIALIZE_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (NAME)
+#define _INITIALIZE_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (NAME)
 #define _INITIALIZE_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _INITIALIZE_COLUMNS_IMPL)
 
-#define _INITIALIZE_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (_SOA_CAT(NAME, Parameters_){NAME})
+#define _INITIALIZE_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (_SOA_CAT(NAME, Parameters_){NAME})
 #define _INITIALIZE_CONST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _INITIALIZE_CONST_COLUMNS_IMPL)
 
 /**
  * Generator of parameters for (non-const) element subclass (expanded comma separated).
  */
-#define _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (typename _SOA_CAT(Metadata::ParametersTypeOf_, NAME) NAME)
 
 #define _DECLARE_VIEW_ELEMENT_VALUE_ARG(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL)
@@ -718,25 +718,25 @@ namespace cms::soa {
 /**
  * Generator of element members initializer.
  */
-#define _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (NAME(_soa_impl_index, NAME))
+#define _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (NAME(_soa_impl_index, NAME))
 #define _DECLARE_VIEW_ELEM_MEMBER_INIT(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL)
 
 /**
  * Generator of the member-by-member copy operator of the element subclass.
  */
-#define _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) NAME() = _soa_impl_other.NAME();
+#define _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL(VALUE_TYPE, CPP_TYPE, NAME) NAME() = _soa_impl_other.NAME();
 #define _DECLARE_VIEW_ELEMENT_VALUE_COPY(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL)
 
 /**
  * Assign the value of the view from the values in the value_element.
  */
-#define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) NAME() = _soa_impl_value.NAME;
+#define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME) NAME() = _soa_impl_value.NAME;
 #define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL)
 
 /**
  * Declaration of the private members of the element subclass
  */
-#define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   SoAValue<_SOA_CAT(Metadata::ColumnTypeOf_, NAME), CPP_TYPE> NAME;
 
 #define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL)
@@ -747,7 +747,7 @@ namespace cms::soa {
  * The use of const_cast (inside cms::soa::non_const_ptr) is safe because the constructor of a View binds only to
  * non-const arguments.
  */
-#define _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
   (cms::soa::const_cast_SoAParametersImpl(base_type::_SOA_CAT(NAME, Parameters_)))
 
 #define _DECLARE_VIEW_ELEMENT_CONSTR_CALL(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL)
@@ -756,7 +756,7 @@ namespace cms::soa {
  * Direct access to column pointer and indexed access
  */
 // clang-format off
-#define _DECLARE_VIEW_SOA_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                      \
+#define _DECLARE_VIEW_SOA_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                      \
   using _SOA_CAT(MutableColumn, NAME) = MutableColumn<CPP_TYPE, _SOA_CAT(Metadata::ColumnTypeOf_, NAME)>;        \
   SOA_HOST_DEVICE SOA_INLINE                                                                                     \
   _SOA_CAT(MutableColumn, NAME)::NoParamReturnType NAME() const {                                                \
