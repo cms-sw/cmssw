@@ -1,5 +1,5 @@
-#ifndef CondFormats_EcalObjects_interface_EcalBCPZeroSuppressionThresholdsHost_h
-#define CondFormats_EcalObjects_interface_EcalBCPZeroSuppressionThresholdsHost_h
+#ifndef CondFormats_EcalObjects_EcalBCPZeroSuppressionThresholdsHost_h
+#define CondFormats_EcalObjects_EcalBCPZeroSuppressionThresholdsHost_h
 
 #include "CondFormats/EcalObjects/interface/EcalBCPZeroSuppressionThresholdsSoA.h"
 #include "DataFormats/Portable/interface/PortableHostCollection.h"
