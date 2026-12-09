@@ -20,6 +20,7 @@
 #include "FWCore/Framework/interface/ESWatcher.h"
 #include "CondFormats/HGCalObjects/interface/HGCalConfiguration.h"
 #include "CondFormats/HGCalObjects/interface/HGCalMappingModuleIndexer.h"
+#include "CondFormats/DataRecord/interface/HGCalCalibrationRcd.h"
 #include "CondFormats/DataRecord/interface/HGCalElectronicsMappingRcd.h"
 #include "CondFormats/DataRecord/interface/HGCalModuleConfigurationRcd.h"
 #include "CondFormats/HGCalObjects/interface/HGCalCalibrationParameterHost.h"
@@ -47,7 +48,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     edm::ESWatcher<HGCalModuleConfigurationRcd> configWatcher_;
     edm::ESGetToken<HGCalMappingModuleIndexer, HGCalElectronicsMappingRcd> indexerToken_;
     edm::ESGetToken<HGCalConfiguration, HGCalModuleConfigurationRcd> configToken_;
-    device::ESGetToken<hgcalrechit::HGCalCalibParamDevice, HGCalModuleConfigurationRcd> calibParamToken_;
+    device::ESGetToken<hgcalrechit::HGCalCalibParamDevice, HGCalCalibrationRcd> calibParamToken_;
   };
 
   HGCalRecHitESProducersTest::HGCalRecHitESProducersTest(const edm::ParameterSet& iConfig)
