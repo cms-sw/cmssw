@@ -38,7 +38,7 @@ ecalZSThresholdsPortable = cms.Task(ecalZSThresholdsESProducerPortable)
 
 # ECAL Phase 2 digis producer running on the accelerator
 from RecoLocalCalo.EcalRecProducers.ecalPhase2DigiToPortableProducer_cfi import ecalPhase2DigiToPortableProducer as _ecalPhase2DigiToPortableProducer
-simEcalUnsuppressedDigisSoA = _ecalPhase2DigiToPortableProducer.clone()
+simEcalUnsuppressedDigisSoA = _ecalPhase2DigiToPortableProducer.clone(BarrelDigis = "simEcalUnsuppressedDigis")
 
 # ECAL Phase 2 TP digis producer running on the accelerator
 from SimCalorimetry.EcalZeroSuppressionProducers.ecalPhase2TrigPrimToPortableProducer_cfi import ecalPhase2TrigPrimToPortableProducer as _ecalPhase2TrigPrimToPortableProducer
@@ -80,13 +80,17 @@ from Configuration.Eras.Modifier_phase2_ecal_devel_cff import phase2_ecal_devel
 _phase2_ecalDigiTask_devel = cms.Task(ecalPhase2ZeroSuppressionTask)
 phase2_ecal_devel.toReplaceWith(ecalDigiTask, _phase2_ecalDigiTask_devel)
 
+# Get the digis from the mixing module for premixing
+from Configuration.ProcessModifiers.premix_stage2_cff import premix_stage2
+(phase2_ecal_devel & premix_stage2).toModify(simEcalUnsuppressedDigisSoA, BarrelDigis = 'mixData')
+
 from Configuration.Eras.Modifier_phase2_ecalTP_devel_cff import phase2_ecalTP_devel
 from SimCalorimetry.EcalEBTrigPrimProducers.ecalEBTriggerPrimitivePhase2Digis_cfi import *
 _phase2_ecalDigiTask_devel2 =  cms.Task(simEcalEBTriggerPrimitivePhase2Digis)
 (phase2_ecalTP_devel & ~phase2_ecal_devel).toReplaceWith(ecalDigiTask, _phase2_ecalDigiTask_devel2)
 (phase2_ecalTP_devel & phase2_ecal_devel).toModify(ecalDigiTask, _phase2_ecalDigiTask_devel.add(simEcalEBTriggerPrimitivePhase2Digis))
 
-#phase 2 ecal                                                                                                                                                      
+#phase 2 ecal
 def _modifyEcalForPh2( process ):
     process.load("SimCalorimetry.EcalSimProducers.esEcalLiteDTUPedestalsProducer_cfi")
     process.load("SimCalorimetry.EcalSimProducers.esCATIAGainProducer_cfi")

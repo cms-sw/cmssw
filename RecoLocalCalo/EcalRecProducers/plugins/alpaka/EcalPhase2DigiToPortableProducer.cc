@@ -28,7 +28,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
   void EcalPhase2DigiToPortableProducer::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {
     edm::ParameterSetDescription desc;
 
-    desc.add<edm::InputTag>("BarrelDigis", edm::InputTag("simEcalUnsuppressedDigis", ""));
+    desc.add<edm::InputTag>("BarrelDigis", edm::InputTag("simEcalDigis", "ebDigis"));
     desc.add<std::string>("digisLabelEB", "ebDigis");
 
     descriptions.addWithDefaultLabel(desc);
