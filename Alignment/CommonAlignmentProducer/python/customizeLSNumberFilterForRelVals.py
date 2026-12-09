@@ -30,10 +30,11 @@ def lowerHitsPerStructure(process):
     return process
 
 ##
-## Same as above, for the HLT-based HG PCL alignment
-## (used in the Phase-2 HLT PCL relval)
+## Same as above, for the HLT-based PCL alignments (HG combined and low granularity)
+## (used in the Phase-2 HLT PCL relvals)
 ##
 
 def lowerHitsPerStructureHLT(process):
     _lowerHitsPerStructure(process, 'SiPixelAliPedeAlignmentProducerHLTHGCombined', ['skipemptycons'])
+    _lowerHitsPerStructure(process, 'SiPixelAliPedeAlignmentProducerHLT')
     return process

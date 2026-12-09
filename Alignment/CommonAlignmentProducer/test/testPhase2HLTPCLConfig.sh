@@ -88,6 +88,45 @@ check('entries 10' in list(pede.algoConfig.pedeSteerer.options), 'lowerHitsPerSt
 print('Phase-2 ALCAHARVEST checks passed')
 EOF
 
+echo "=== Phase-2 low-granularity ALCA step, ALCARECO and PromptCalibProd in the same process"
+cmsDriver.py stepAlCaLGPh2 -s ALCA:TkAlHLTTracks+PromptCalibProdSiPixelAliHLT \
+    ${PH2_OPTS} --datatier ALCARECO --eventcontent ALCARECO --filein file:step2.root \
+    --customise Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.doNotFilterLS,Alignment/CommonAlignmentProducer/customizeSiPixelAliHLTForSameProcess.selectOnALCARECOPathsOfThisProcess \
+    --python_filename alcaLGPh2_cfg.py --no_exec || die "cmsDriver Phase-2 LG ALCA"
+
+python3 - <<'EOF' || die "Phase-2 LG ALCA checks"
+exec(open('alcaLGPh2_cfg.py').read())
+def check(cond, what):
+    if not cond: raise SystemExit('check failed: ' + what)
+p = process
+check(p.ALCARECOTkAlMinBiasFilterForSiPixelAliHLT.type_() == 'PathStatusFilter', 'LG filter type')
+check(p.ALCARECOTkAlMinBiasFilterForSiPixelAliHLT.logicalExpression.value() == 'pathALCARECOTkAlHLTTracks', 'LG filter path')
+# the di-muon path is not scheduled here: its filter is left untouched
+check(p.ALCARECOTkAlZMuMuFilterForSiPixelAliHLT.type_() == 'HLTHighLevel', 'di-muon filter untouched')
+check(hasattr(p, 'ALCARECOStreamPromptCalibProdSiPixelAliHLT'), 'LG ALCARECO output module')
+check(p.options.numberOfConcurrentLuminosityBlocks.value() == 1, 'LG: one concurrent lumi for the Mille producer')
+check(p.SiPixelAliTrackerTrackHitFilterHLT.removeDuplicateHits.value(), 'LG removeDuplicateHits')
+print('Phase-2 LG ALCA checks passed')
+EOF
+
+echo "=== Phase-2 low-granularity ALCAHARVEST step"
+cmsDriver.py stepHarvestLGPh2 -s ALCAHARVEST:SiPixelAliHLT \
+    ${PH2_OPTS} --scenario pp --filein file:PromptCalibProdSiPixelAliHLT.root \
+    --customise Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.lowerHitsPerStructureHLT \
+    --python_filename harvestLGPh2_cfg.py --no_exec || die "cmsDriver Phase-2 LG ALCAHARVEST"
+
+python3 - <<'EOF' || die "Phase-2 LG ALCAHARVEST checks"
+exec(open('harvestLGPh2_cfg.py').read())
+def check(cond, what):
+    if not cond: raise SystemExit('check failed: ' + what)
+pede = process.SiPixelAliPedeAlignmentProducerHLT
+check(pede.trackerAlignmentRcdName.value() == 'TrackerAlignmentHLTRcd', 'LG record name')
+check(not pede.algoConfig.MillePedeFileReader.isHG.value(), 'LG reader mode')
+check('entries 10' in list(pede.algoConfig.pedeSteerer.options), 'LG lowerHitsPerStructureHLT')
+check('TrackerAlignmentHLTRcd' in [r.record.value() for r in process.pclMetadataWriter.recordsToMap], 'LG metadata record')
+print('Phase-2 LG ALCAHARVEST checks passed')
+EOF
+
 echo "=== Run-3 ALCA step (unchanged)"
 cmsDriver.py stepAlCaRun3 -s ALCA:PromptCalibProdSiPixelAliHLTHGC \
     --data --conditions auto:run3_data_express --era Run3_2024 --scenario pp -n 10 \
