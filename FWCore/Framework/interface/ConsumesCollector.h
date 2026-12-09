@@ -61,7 +61,7 @@ namespace edm {
     }
 
     template <typename ProductType, typename TR, TransitionAction TA>
-      requires(not std::is_same_v<TR, BranchType>)
+      requires(not std::is_same_v<TR, BranchType> and BranchTypeForTransition_v<TR> < NumBranchTypes)
     EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
       return m_consumer->consumes<ProductType, TR, TA>(tag);
     }
@@ -74,7 +74,7 @@ namespace edm {
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) { return m_consumer->consumes(id, tag); }
 
     template <typename TR, TransitionAction Tr>
-      requires(not std::is_same_v<TR, BranchType>)
+      requires(not std::is_same_v<TR, BranchType> and BranchTypeForTransition_v<TR> < NumBranchTypes)
     EDGetToken consumes(TypeToGet const& id, edm::InputTag const& tag) {
       return m_consumer->consumes<TR, Tr>(id, tag);
     }
