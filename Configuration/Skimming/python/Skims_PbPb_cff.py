@@ -105,3 +105,16 @@ SKIMStreamPbPbEW = cms.FilteredStream(
 
 
 #####################
+
+from Configuration.Skimming.PbPb_JetSkim_cff import *
+JetSkimPathPbPb = cms.Path( PbPbJetSkimSequence )
+SKIMStreamPbPbJets = cms.FilteredStream(
+    responsible = 'HI PAG',
+    name = 'PbPbJets',
+    paths = (JetSkimPathPbPb),
+    content = PbPbJetSkimContent.outputCommands,
+    selectEvents = cms.untracked.PSet(),
+    dataTier = cms.untracked.string('MINIAOD')
+    )
+
+#####################
