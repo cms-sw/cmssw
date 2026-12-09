@@ -33,7 +33,8 @@ PixelClusterCountsAuditor::PixelClusterCountsAuditor(edm::ParameterSet const& iP
   auto tags = iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("counts");
   tokens_.reserve(tags.size());
   for (auto const& t : tags) {
-    tokens_.emplace_back(consumes<reco::PixelClusterCounts, edm::InLumi>(t));
+    tokens_.emplace_back(
+        consumes<reco::PixelClusterCounts, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(t));
   }
 }
 void PixelClusterCountsAuditor::fillDescriptions(edm::ConfigurationDescriptions& iConfig) {
