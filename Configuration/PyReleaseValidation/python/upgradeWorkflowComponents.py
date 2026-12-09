@@ -2372,8 +2372,8 @@ upgradeWFs['L1NGTScoutingWithNanoValid'].step2['--eventcontent'] += ',FEVTDEBUGH
 
 # Phase-2 HLT-based tracker alignment PCL (SiPixelAliHLTHGCombined):
 # GEN-SIM -> DIGI+HLT -> ALCA:TkAlHLTTracks+TkAlHLTTracksZMuMu+PromptCalibProdSiPixelAliHLTHGC -> ALCAHARVEST
-# The ALCARECO paths and the PromptCalibProd run in the same process, as the
-# PromptCalibProd selects events on the status of the ALCARECO paths (PathStatusFilter).
+# The ALCARECO paths and the PromptCalibProd run in the same process: the customise
+# selectOnALCARECOPathsOfThisProcess selects the events on the status of the ALCARECO paths.
 # The HLT products (hltGeneralTracks, hltPhase2L3Muons, clusters) are read from the step2 FEVTDEBUGHLT output.
 # The ALCA and ALCAHARVEST steps need an AlignPCLThresholdsHGRcd payload with the Phase-2 partitions
 # in the Phase-2 global tag (see CondFormats/PCLConfig/python/ThresholdsHG_cff.py, 'phase2').
@@ -2434,7 +2434,8 @@ upgradeWFs['HLTAlCaPCLPhase2'] = UpgradeWorkflow_HLTAlCaPCLPhase2(
 upgradeWFs['HLTAlCaPCLPhase2'].stepAlCa = {
     '-s': 'ALCA:TkAlHLTTracks+TkAlHLTTracksZMuMu+PromptCalibProdSiPixelAliHLTHGC',
     '-n': '-1',
-    '--customise': 'Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.doNotFilterLS',
+    '--customise': 'Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.doNotFilterLS,'
+                   'Alignment/CommonAlignmentProducer/customizeSiPixelAliHLTForSameProcess.selectOnALCARECOPathsOfThisProcess',
 }
 upgradeWFs['HLTAlCaPCLPhase2'].stepHarvest = {
     '-s': 'ALCAHARVEST:SiPixelAliHLTHGCombined',

@@ -9,10 +9,10 @@ function die { echo "FAILURE: $1"; exit 1; }
 
 PH2_OPTS="--mc --conditions auto:phase2_realistic_T35 --era Phase2C26I13M9 --geometry ExtendedRun4D128 -n 10"
 
-echo "=== Phase-2 ALCA step"
+echo "=== Phase-2 ALCA step, ALCARECO and PromptCalibProd in the same process"
 cmsDriver.py stepAlCaPh2 -s ALCA:TkAlHLTTracks+TkAlHLTTracksZMuMu+PromptCalibProdSiPixelAliHLTHGC \
     ${PH2_OPTS} --datatier ALCARECO --eventcontent ALCARECO --filein file:step2.root \
-    --customise Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.doNotFilterLS \
+    --customise Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.doNotFilterLS,Alignment/CommonAlignmentProducer/customizeSiPixelAliHLTForSameProcess.selectOnALCARECOPathsOfThisProcess \
     --python_filename alcaPh2_cfg.py --no_exec || die "cmsDriver Phase-2 ALCA"
 
 python3 - <<'EOF' || die "Phase-2 ALCA checks"
@@ -36,10 +36,11 @@ check(p.ALCARECOTkAlHLTTracksZMuMuMassBiasDQM.vertices.value() == 'hltPhase2Pixe
 for f in ('SiPixelAliTrackerTrackHitFilterHLTHG', 'SiPixelAliTrackerTrackHitFilterHLTHGDimuon'):
     check(not getattr(p, f).usePixelQualityFlag.value(), f + ' usePixelQualityFlag')
     check(getattr(p, f).removeDuplicateHits.value(), f + ' removeDuplicateHits')
+    check(getattr(p, f).isPhase2.value(), f + ' isPhase2')
 # no DCS filter in the Phase-2 sequences
 check('ALCARECOTkAlHLTTracksDCSFilter' not in p.seqALCARECOTkAlHLTTracks.dumpPython(), 'DCS filter in TkAlHLTTracks')
 check('ALCARECOTkAlHLTTracksZMuMuDCSFilter' not in p.seqALCARECOTkAlHLTTracksZMuMu.dumpPython(), 'DCS filter in TkAlHLTTracksZMuMu')
-# event selection on the ALCARECO paths of the same process
+# event selection on the ALCARECO paths of the same process (selectOnALCARECOPathsOfThisProcess)
 for f in ('ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG', 'ALCARECOTkAlZMuMuFilterForSiPixelAliHLT'):
     check(getattr(p, f).type_() == 'PathStatusFilter', f + ' type')
 # refit ESProducers from the 75e33 menu, under the Run-3 labels
@@ -54,6 +55,21 @@ check(p.hltESPPixelCPEGeneric.isPhase2.value(), 'pixel CPE isPhase2')
 for m in ('SiPixelAliMilleAlignmentProducerHLTHG', 'SiPixelAliMilleAlignmentProducerHLTHGDimuon'):
     check(list(getattr(p, m).ParameterBuilder.Selector.alignParams) == ['TrackerP2PXBLadder,111111', 'TrackerP2PXECPanel,111111'], m + ' alignParams')
 print('Phase-2 ALCA checks passed')
+EOF
+
+echo "=== Phase-2 ALCA step, PromptCalibProd on ALCARECO from a previous process"
+cmsDriver.py stepAlCaPh2Sep -s ALCA:PromptCalibProdSiPixelAliHLTHGC \
+    ${PH2_OPTS} --datatier ALCARECO --eventcontent ALCARECO --filein file:TkAlHLTTracks.root \
+    --python_filename alcaPh2Sep_cfg.py --no_exec || die "cmsDriver Phase-2 ALCA (separate process)"
+
+python3 - <<'EOF' || die "Phase-2 ALCA (separate process) checks"
+exec(open('alcaPh2Sep_cfg.py').read())
+def check(cond, what):
+    if not cond: raise SystemExit('check failed: ' + what)
+# the era alone does not change the job topology: the previous-process TriggerResults are used
+for f in ('ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG', 'ALCARECOTkAlZMuMuFilterForSiPixelAliHLT'):
+    check(getattr(process, f).type_() == 'HLTHighLevel', f + ' type')
+print('Phase-2 ALCA (separate process) checks passed')
 EOF
 
 echo "=== Phase-2 ALCAHARVEST step"

@@ -39,6 +39,9 @@ options.register('readPhase2HGpayload',
                 "Read the HG payload with the Phase-2 Inner Tracker partitions")
 options.parseArguments()
 
+# payload flavour, used in the file names
+payloadType = "LG" if options.readLGpayload else ("HGPhase2" if options.readPhase2HGpayload else "HG")
+
 ##
 ## Define record, class and module based on option
 ##
@@ -59,7 +62,7 @@ process.source = cms.Source("EmptyIOVSource",
 ## Get the payload
 ##
 from CondCore.CondDB.CondDB_cfi import *
-inputDBfile = 'sqlite_file:mythresholds_%s.db' % ("LG" if(options.readLGpayload) else ("HGPhase2" if(options.readPhase2HGpayload) else "HG"))
+inputDBfile = 'sqlite_file:mythresholds_%s.db' % payloadType
 
 CondDBThresholds = CondDB.clone(connect = cms.string(inputDBfile))
 
@@ -90,12 +93,12 @@ from CondFormats.PCLConfig.edmtestAlignPCLThresholdsReaderAlignPCLThresholdsHGAl
 if(options.readLGpayload):
     process.ReadDB = edmtestAlignPCLThresholdsReaderAlignPCLThresholdsAlignPCLThresholdsRcd.clone(
         printDebug = True,
-        outputFile = 'AlignPCLThresholds_%s.log' % ("LG" if(options.readLGpayload) else ("HGPhase2" if(options.readPhase2HGpayload) else "HG"))
+        outputFile = 'AlignPCLThresholds_%s.log' % payloadType
     )
 else:
     process.ReadDB = edmtestAlignPCLThresholdsReaderAlignPCLThresholdsHGAlignPCLThresholdsHGRcd.clone(
         printDebug = True,
-        outputFile = 'AlignPCLThresholds_%s.log' % ("LG" if(options.readLGpayload) else ("HGPhase2" if(options.readPhase2HGpayload) else "HG"))
+        outputFile = 'AlignPCLThresholds_%s.log' % payloadType
     )
 
 process.p = cms.Path(process.get+process.ReadDB)
