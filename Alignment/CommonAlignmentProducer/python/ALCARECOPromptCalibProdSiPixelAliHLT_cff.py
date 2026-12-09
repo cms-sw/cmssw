@@ -18,17 +18,6 @@ onlineBeamSpot = RecoVertex.BeamSpotProducer.BeamSpotOnline_cfi.onlineBeamSpotPr
     timeThreshold = 999999 # for express allow >48h old payloads for replays. DO NOT CHANGE
 )
 
-# Ingredient: ALCARECOTkAlMinBiasHLT
-from  Alignment.CommonAlignmentProducer.ALCARECOTkAlMinBias_cff import ALCARECOTkAlMinBias
-ALCARECOTkAlMinBiasHLTTracks = ALCARECOTkAlMinBias.clone(
-    src = cms.InputTag("hltMergedTracks")
-)
-
-## modify input tracks for HLT Aligmment PCL during Heavy Ions
-from Configuration.Eras.Modifier_pp_on_PbPb_run3_cff import pp_on_PbPb_run3
-pp_on_PbPb_run3.toModify(ALCARECOTkAlMinBiasHLTTracks,
-                         src = "hltMergedTracksPPOnAA")
-
 # Ingredient: AlignmentTrackSelector
 # track selector for HighPurity tracks
 #-- AlignmentTrackSelector
@@ -36,7 +25,7 @@ from Alignment.CommonAlignmentProducer.AlignmentTrackSelector_cfi import Alignme
 SiPixelAliLooseSelectorHLT = AlignmentTrackSelector.clone(
     applyBasicCuts = True,
     #filter = True,
-    src = 'ALCARECOTkAlMinBiasHLTTracks',
+    src = 'ALCARECOTkAlHLTTracks', # output of pathALCARECOTkAlHLTTracks (same as the HG variant)
     trackQualities = ["loose"],
     pMin = 4.,
 )
