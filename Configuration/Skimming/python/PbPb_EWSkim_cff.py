@@ -10,7 +10,7 @@ primaryVertexFilterForPbPbEWSkim = cms.EDFilter("VertexSelector",
 # lepton filter
 goodMuonsForPbPbEWSkim = cms.EDFilter("PATMuonSelector",
     src = cms.InputTag("slimmedMuons"),
-    cut = cms.string("pt >= 15.0 && passed('CutBasedIdLoose')")
+    cut = cms.string("pt >= 5.0 && passed('CutBasedIdLoose')")
 )
 goodElectronsForPbPbEWSkim = cms.EDFilter("PATElectronSelector",
     src = cms.InputTag("slimmedElectrons"),
