@@ -20,8 +20,6 @@
 #include <type_traits>
 #include <utility>
 
-#include <boost/preprocessor.hpp>
-
 #ifdef __CUDACC__
 #include <cuda_runtime.h>
 #endif
@@ -199,19 +197,16 @@
 #define _EXEC_IF_BLOCK(SPEC, M) _SOA_CAT(_SOA_IF_, _SOA_IS_BLOCK(SPEC))(M SPEC)
 
 /* Produces text input token if input sequence is not empty */
-#define _APPEND_TOKEN_1(PARAM_NAME)
-#define _APPEND_TOKEN_0(PARAM_NAME) PARAM_NAME
-#define _APPEND_TOKEN(SEQ, PARAM_NAME) _SOA_CAT(_APPEND_TOKEN_, BOOST_PP_IS_EMPTY(SEQ))(PARAM_NAME)
+#define _APPEND_TOKEN(SEQ, PARAM_NAME) _APPEND_TOKEN_I(PARAM_NAME, SEQ)
+#define _APPEND_TOKEN_I(PARAM_NAME, ...) __VA_OPT__(PARAM_NAME)
 
 /* Appends comma if input sequence is not empty */
-#define _APPEND_COMMA_1(SEQ)
-#define _APPEND_COMMA_0(SEQ) , BOOST_PP_SEQ_ENUM(SEQ)
-#define _APPEND_COMMA(SEQ) _SOA_CAT(_APPEND_COMMA_, BOOST_PP_IS_EMPTY(SEQ))(SEQ)
+#define _APPEND_COMMA(SEQ) _APPEND_COMMA_I(SEQ)
+#define _APPEND_COMMA_I(...) __VA_OPT__(, _SEQ_TO_LIST(__VA_ARGS__))
 
 /* Appends list initializer token ":" if input sequence is not empty */
-#define _APPEND_LIST_INIT_1(SEQ)
-#define _APPEND_LIST_INIT_0(SEQ) : BOOST_PP_SEQ_ENUM(SEQ)
-#define _APPEND_LIST_INIT(SEQ) _SOA_CAT(_APPEND_LIST_INIT_, BOOST_PP_IS_EMPTY(SEQ))(SEQ)
+#define _APPEND_LIST_INIT(SEQ) _APPEND_LIST_INIT_I(SEQ)
+#define _APPEND_LIST_INIT_I(...) __VA_OPT__(: _SEQ_TO_LIST(__VA_ARGS__))
 
 /* The size type need to be "hardcoded" in the template parameters for classes serialized by ROOT */
 /* In practice, using a typedef as a template parameter to the Layout or its ViewTemplateFreeParams member
