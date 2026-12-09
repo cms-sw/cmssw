@@ -40,6 +40,9 @@ options.register('writePhase2HGpayload',
                 "Write the HG payload with the Phase-2 Inner Tracker partitions")
 options.parseArguments()
 
+# payload flavour, used in the file names
+payloadType = "LG" if options.writeLGpayload else ("HGPhase2" if options.writePhase2HGpayload else "HG")
+
 ##
 ## Empty source
 ##
@@ -57,7 +60,7 @@ process.load("CondCore.CondDB.CondDB_cfi")
 ##
 ## Output database (in this case local sqlite file)
 ##
-process.CondDB.connect = 'sqlite_file:mythresholds_%s.db' % ("LG" if(options.writeLGpayload) else ("HGPhase2" if(options.writePhase2HGpayload) else "HG"))
+process.CondDB.connect = 'sqlite_file:mythresholds_%s.db' % payloadType
 process.PoolDBOutputService = cms.Service("PoolDBOutputService",
                                           process.CondDB,
                                           timetype = cms.untracked.string('runnumber'),

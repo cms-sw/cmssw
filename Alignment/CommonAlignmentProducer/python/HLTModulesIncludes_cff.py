@@ -5,9 +5,10 @@ import FWCore.ParameterSet.Config as cms
 # so that the consumers need no era-specific code.
 from HLTrigger.Configuration.HLT_FULL_cff import fragment
 
-hltESPStripCPEfromTrackAngle = fragment.hltESPStripCPEfromTrackAngle
-hltESPPixelCPEGeneric = fragment.hltESPPixelCPEGeneric
-hltESPTTRHBWithTrackAngle = fragment.hltESPTTRHBWithTrackAngle
+# clones, so that the Phase-2 replacements below do not modify the objects of the HLT_FULL fragment
+hltESPStripCPEfromTrackAngle = fragment.hltESPStripCPEfromTrackAngle.clone()
+hltESPPixelCPEGeneric = fragment.hltESPPixelCPEGeneric.clone()
+hltESPTTRHBWithTrackAngle = fragment.hltESPTTRHBWithTrackAngle.clone()
 
 # ------------------------------------------------------------------------------
 # Phase-2: same labels, content from the 75e33 menu
