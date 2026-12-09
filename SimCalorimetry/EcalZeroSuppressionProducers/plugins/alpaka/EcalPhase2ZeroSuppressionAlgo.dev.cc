@@ -41,6 +41,20 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
       for (auto idx : uniform_elements(acc, nchannels)) {
         auto const didDigi = digiDid[idx];
 
+        // get the ZS threshold from the conditions
+        auto const did = DetId{didDigi};
+        auto const hashedId = ecal::simulation::hashedIndexEB(did.rawId());
+        auto const zsThr = zsThrDev.zsthr()[hashedId];
+
+        // if there is no ZS just copy the digis without matching to TP digis
+        if (zsThr <= 0) {
+          // copy inDigi to outDigis at index outDigiCtr
+          auto const pos = alpaka::atomicAdd(acc, outDigiCtr, 1u, alpaka::hierarchy::Threads{});
+          outDigis[pos].id() = inDigis[idx].id();
+          outDigis[pos].data() = inDigis[idx].data();
+          continue;
+        }
+
         // find the matching TP
         // starting at the same position than the digis should give a match immediately in case the two collections are sorted
         auto tpIdx = idx;
@@ -64,11 +78,6 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
           auto const& inTPDigi = inTPDigis[tpIdx].data();
 #pragma GCC diagnostic pop
           auto const tpSample0 = EcalEBPhase2TriggerPrimitiveSample{inTPDigi[0]};
-
-          // get the ZS threshold from the conditions
-          auto const did = DetId{didDigi};
-          auto const hashedId = ecal::simulation::hashedIndexEB(did.rawId());
-          auto const zsThr = zsThrDev.zsthr()[hashedId];
 
           if (tpSample0.encodedEt() >= zsThr) {
             // copy inDigi to outDigis at index outDigiCtr
@@ -118,19 +127,23 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal {
         auto const zsThr = zsThrDev.zsthr()[hashedId];
 
         bool pass = false;
-        for (unsigned int s = 0; s < nsamples; ++s) {
-          auto const sample = inDigi[s];
-          // do not suppress if a sample is gain 1
-          if (ecalLiteDTU::gainId(sample) == ecalPh2::gainId1) {
-            pass = true;
-            break;
-          }
+        if (zsThr <= 0) {
+          pass = true;
+        } else {
+          for (unsigned int s = 0; s < nsamples; ++s) {
+            auto const sample = inDigi[s];
+            // do not suppress if a sample is gain 1
+            if (ecalLiteDTU::gainId(sample) == ecalPh2::gainId1) {
+              pass = true;
+              break;
+            }
 
-          // need to consider only gain 10 case here
-          auto const trace = std::max(0, static_cast<int>(ecalLiteDTU::adc(sample)));
-          if (trace >= zsThr) {
-            pass = true;
-            break;
+            // need to consider only gain 10 case here
+            auto const trace = std::max(0, static_cast<int>(ecalLiteDTU::adc(sample)));
+            if (trace >= zsThr) {
+              pass = true;
+              break;
+            }
           }
         }
 
