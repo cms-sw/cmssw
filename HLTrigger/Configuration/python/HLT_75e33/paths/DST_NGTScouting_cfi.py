@@ -11,6 +11,10 @@ from ..modules.hltParticleFlowClusterECALUncorrectedUnseeded_cfi import *
 from ..modules.hltParticleFlowClusterECALUnseeded_cfi import *
 from ..modules.hltParticleFlowRecHitECALUnseeded_cfi import *
 from ..modules.hltPhase2L3MuonCandidates_cfi import *
+from ..modules.hltPhase2L3MuonsEcalIsodR0p3dRVeto0p000MuonSeeded_cfi import *
+from ..modules.hltPhase2L3MuonsHcalIsodR0p3dRVeto0p000_cfi import *
+from ..modules.hltPhase2L3MuonsHgcalLCIsodR0p2dRVetoEM0p00dRVetoHad0p02minEEM0p00minEHad0p00MuonSeeded_cfi import *
+from ..modules.hltPhase2L3MuonsTrkIsoRegionalNewdR0p3dRVeto0p005dz0p25dr0p20ChisqInfPtMin0p0Cut0p07_cfi import *
 from ..modules.hltEgammaEleL1TrkIsoUnseeded_cfi import *
 from ..modules.hltEgammaClusterShapeUnseeded_cfi import *
 from ..modules.hltEgammaR9Unseeded_cfi import *
@@ -31,6 +35,8 @@ from ..sequences.HLTParticleFlowSequence_cfi import *
 from ..sequences.HLTElePixelMatchUnseededSequence_cfi import *
 from ..sequences.HLTGsfElectronUnseededSequence_cfi import *
 from ..sequences.HLTPhase2L3MuonGeneralTracksSequence_cfi import *
+from ..sequences.HLTEcalPFClusteringMuonSeededSequence_cfi import *
+from ..sequences.HLTTICLLocalRecoMuonSeededSequence_cfi import *
 from ..sequences.HLTPFClusteringForEgammaUnseededSequence_cfi import *
 from ..sequences.HLTRawToDigiSequence_cfi import *
 from ..sequences.HLTTrackingSequence_cfi import *
@@ -63,6 +69,12 @@ DST_NGTScouting = cms.Path(
     + hltEgammaHcalPFClusterIsoUnseeded
     + hltPhase2L3MuonCandidates
     + HLTPhase2L3MuonGeneralTracksSequence
+    + HLTEcalPFClusteringMuonSeededSequence
+    + HLTTICLLocalRecoMuonSeededSequence
+    + hltPhase2L3MuonsEcalIsodR0p3dRVeto0p000MuonSeeded
+    + hltPhase2L3MuonsHcalIsodR0p3dRVeto0p000
+    + hltPhase2L3MuonsHgcalLCIsodR0p2dRVetoEM0p00dRVetoHad0p02minEEM0p00minEHad0p00MuonSeeded
+    + hltPhase2L3MuonsTrkIsoRegionalNewdR0p3dRVeto0p005dz0p25dr0p20ChisqInfPtMin0p0Cut0p07
     + HLTAK4PFJetsReconstruction
     + HLTAK4PFPuppiJetsReconstruction
     + HLTJetFlavourTagParticleTransformerSequencePF
