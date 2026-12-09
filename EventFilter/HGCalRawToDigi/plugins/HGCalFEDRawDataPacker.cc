@@ -475,7 +475,7 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent, const edm::EventSetup& i
   }  // fed loop ending
 
   // ooooooooooOOOOOOOOOOOOOOOOOOOOOOooo Packing into Raw data format ooooOOOOOOOOOO
-// OOOOOOOOOOOOOOOoooooooooo OOOOOOOOOOOOOOOooooooooooOOOOOOOOOOOOOOOoooooooooo
+  // OOOOOOOOOOOOOOOoooooooooo OOOOOOOOOOOOOOOooooooooooOOOOOOOOOOOOOOOoooooooooo
 
   std::vector<uint32_t> econdPacket(0), CRC_calc(0), crcvec(0);
   uint16_t header = 340;  // 170;
@@ -599,8 +599,8 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent, const edm::EventSetup& i
           }
         }  // eRx loop ending
 
-// OOOOOOOOOOOOOOOOOOOOOOOOOOoooooo========= CRC Calculation ==========oooooooooOOOOOOO
-// OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+        // OOOOOOOOOOOOOOOOOOOOOOOOOOoooooo========= CRC Calculation ==========oooooooooOOOOOOO
+        // OOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
         crcvec.assign(CRC_calc.begin(), CRC_calc.end());
         std::transform(crcvec.begin(), crcvec.end(), crcvec.begin(), [](uint32_t w) {
           return ((w << 24) & 0xFF000000) | ((w << 8) & 0x00FF0000) | ((w >> 8) & 0x0000FF00) |

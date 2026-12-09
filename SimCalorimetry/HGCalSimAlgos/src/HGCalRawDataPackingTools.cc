@@ -94,7 +94,8 @@ std::vector<uint32_t> hgcal::econd::produceERxData(const ERxChannelEnable& chann
       } else if (nbits_word2 == nbits) {
         *it_data |= (word & ((uint32_t{1} << nbits_word2) - 1u));
       } else {
-        *it_data |= (word & (((uint32_t{1} << nbits_word2) - 1u) << abs(nbits - nbits_word2))) >> abs(nbits - nbits_word2);
+        *it_data |=
+            (word & (((uint32_t{1} << nbits_word2) - 1u) << abs(nbits - nbits_word2))) >> abs(nbits - nbits_word2);
         it_data = data.insert(data.end(), ((word << (32 - nbits + nbits_word2))));
       }
     } else if (msb + nbits > 32) {  // spilling onto the next word
