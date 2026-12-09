@@ -39,6 +39,12 @@ process.producePortableObjects = cms.EDProducer("TestAlpakaProducer@alpaka",
     )
 )
 
+# a host object copied implicitly to the device, sent as the host object
+process.produceHostObject = cms.EDProducer("TestAlpakaGlobalProducerImplicitCopyToDevice@alpaka")
+
+# the same through an EDAlias
+process.aliasHostObject = cms.EDAlias(produceHostObject = cms.VPSet(cms.PSet(type = cms.string("*"))))
+
 # an empty std::vector, whose data may have a null address, sent as a trivially-copied product
 process.emptyVector = cms.EDProducer("edmtest::GlobalVectorProducer", values = cms.vdouble())
 
@@ -80,12 +86,25 @@ process.sender = cms.EDProducer("MPISenderPortable@alpaka",
             type = cms.string("portabletest::TestHostCollection3"),
             name = cms.InputTag("producePortableObjects", ""),
         ),
+        cms.PSet(
+            type = cms.string("ALPAKA_ACCELERATOR_NAMESPACE::portabletest::TestDeviceObject"),
+            name = cms.InputTag("produceHostObject"),
+        ),
+        cms.PSet(
+            type = cms.string("ALPAKA_ACCELERATOR_NAMESPACE::portabletest::TestDeviceObject"),
+            name = cms.InputTag("produceHostObject", "instance", "@currentProcess"),
+        ),
+        cms.PSet(
+            type = cms.string("ALPAKA_ACCELERATOR_NAMESPACE::portabletest::TestDeviceObject"),
+            name = cms.InputTag("aliasHostObject"),
+        ),
     )
 )
 
 process.pathSoA = cms.Path(
     process.mpiController +
     process.producePortableObjects +
+    process.produceHostObject +
     process.emptyVector +
     process.sender
 )

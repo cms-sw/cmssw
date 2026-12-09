@@ -1,5 +1,6 @@
 // C++ include files
 #include <cstring>
+#include <map>
 #include <memory>
 #include <span>
 #include <string>
@@ -15,6 +16,9 @@
 // CMSSW include files
 #include "DataFormats/AlpakaCommon/interface/alpaka/EDMetadata.h"
 #include "DataFormats/Common/interface/PathStateToken.h"
+#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Provenance/interface/BranchType.h"
+#include "DataFormats/Provenance/interface/ProductDescription.h"
 #include "FWCore/Concurrency/interface/Async.h"
 #include "FWCore/Concurrency/interface/WaitingTaskWithArenaHolder.h"
 #include "FWCore/Framework/interface/Event.h"
@@ -133,9 +137,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           // from the event. This typeID is the product type wrapped in
           // edm::DeviceProduct, and includes the alpaka device.
           edm::TypeID typeID{portableSerialiser->productTypeID()};
-          hasDeviceProducts_ = true;
           entry.typeID = typeID;
-          entry.token = this->consumes(edm::TypeToGet{typeID, edm::PRODUCT_TYPE}, name);
+          entry.name = name;
           entry.portableSerialiser = std::move(portableSerialiser);
           entry.deviceProduct = true;
 
@@ -215,6 +218,42 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         products_.emplace_back(std::move(entry));
       }
 
+      // If a device product (or its EDAlias) is the implicit copy of a host
+      // product, registered as a transform, send the host product instead
+      this->callWhenNewProductsRegistered([this](edm::ProductDescription const& description) {
+        if (description.branchType() != edm::InEvent) {
+          return;
+        }
+        if (description.isTransform()) {
+          transforms_.emplace(description.branchID(),
+                              edm::InputTag(description.moduleLabel(), description.productInstanceName()));
+        }
+        auto original = transforms_.find(description.originalBranchID());
+        for (auto& entry : products_) {
+          if (not entry.deviceProduct or not entry.token.isUninitialized() or
+              description.unwrappedTypeID() != entry.typeID or description.moduleLabel() != entry.name.label() or
+              description.productInstanceName() != entry.name.instance() or
+              not processMatches(entry.name.process(), description)) {
+            continue;
+          }
+          if (original != transforms_.end()) {
+            entry.typeID = edm::TypeID{entry.portableSerialiser->hostProductTypeID()};
+            entry.token = this->consumes(
+                edm::TypeToGet{entry.typeID, edm::PRODUCT_TYPE},
+                edm::InputTag(original->second.label(), original->second.instance(), entry.name.process()));
+            entry.deviceProduct = false;
+
+            LogDebug("MPISenderPortable")
+                << "send the host product \"" << entry.typeID << "\" instead of its copy \""
+                << description.unwrappedTypeID() << "\" on the device (" << entry.typeName << "), label \""
+                << original->second.label() << "\" instance \"" << original->second.instance() << "\"";
+            continue;
+          }
+          hasDeviceProducts_ = true;
+          entry.token = this->consumes(edm::TypeToGet{entry.typeID, edm::PRODUCT_TYPE}, entry.name);
+        }
+      });
+
       LogDebug("MPISenderPortable") << "configured to send " << products_.size()
                                     << " products over MPI channel instance " << instance_;
 
@@ -275,6 +314,11 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
       if (isActive) {
         for (auto const& entry : products_) {
+          // a device product that was never registered is missing
+          if (entry.token.isUninitialized()) {
+            productMetadata->addMissing();
+            continue;
+          }
           edm::Handle<edm::WrapperBase> handle(entry.typeID.typeInfo());
           event.getByToken(entry.token, handle);
 
@@ -388,7 +432,19 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     }
 
   private:
+    // match the process name as consumes() does
+    static bool processMatches(std::string const& process, edm::ProductDescription const& description) {
+      if (process.empty()) {
+        return true;
+      }
+      if (process == edm::InputTag::kCurrentProcess) {
+        return description.produced();
+      }
+      return process == description.processName();
+    }
+
     struct Entry {
+      edm::InputTag name;
       std::string typeName;  // type name as written in the config
       edm::TypeID typeID;
       edm::EDGetToken token;
@@ -405,6 +461,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     edm::EDGetTokenT<MPIToken> const upstream_;
     edm::EDPutTokenT<MPIToken> const token_;
     std::vector<Entry> products_;
+    // label and instance of each transform
+    std::map<edm::BranchID, edm::InputTag> transforms_;
     edm::InputTag const activity_;
     int32_t const instance_;
     edm::EDGetTokenT<edm::PathStateToken> activityToken_;
