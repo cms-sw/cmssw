@@ -2446,6 +2446,15 @@ upgradeWFs['HLTAlCaPCLPhase2'].stepHarvest = {
     '--customise': 'Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.lowerHitsPerStructureHLT',
 }
 
+# same, for the low-granularity (half-barrels and half-cylinders) pixel alignment PCL with HLT tracks:
+# ALCA:TkAlHLTTracks+PromptCalibProdSiPixelAliHLT -> ALCAHARVEST:SiPixelAliHLT
+upgradeWFs['HLTAlCaPCLLGPhase2'] = deepcopy(upgradeWFs['HLTAlCaPCLPhase2'])
+upgradeWFs['HLTAlCaPCLLGPhase2'].suffix = '_HLTAlCaPCLLG'
+upgradeWFs['HLTAlCaPCLLGPhase2'].offset = 0.791
+upgradeWFs['HLTAlCaPCLLGPhase2'].stepAlCa['-s'] = 'ALCA:TkAlHLTTracks+PromptCalibProdSiPixelAliHLT'
+upgradeWFs['HLTAlCaPCLLGPhase2'].stepHarvest['-s'] = 'ALCAHARVEST:SiPixelAliHLT'
+upgradeWFs['HLTAlCaPCLLGPhase2'].stepHarvest['--filein'] = 'file:PromptCalibProdSiPixelAliHLT.root'
+
 class UpgradeWorkflow_HLTPhase2_WithNanoAndDQM(UpgradeWorkflow):
     def setup_(self, step, stepName, stepDict, k, properties):
         # skip ALCA and HLT-only steps
