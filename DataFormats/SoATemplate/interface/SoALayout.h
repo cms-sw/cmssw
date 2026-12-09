@@ -53,20 +53,10 @@ namespace cms::soa {
 
 // -------- MACROS FOR GENERATING SOA LAYOUT --------
 
-#define _COUNT_SOA_METHODS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_METHOD), _soa_methods_count++;, BOOST_PP_EMPTY())
-
-#define _COUNT_SOA_METHODS(TYPE_NAME) BOOST_PP_EXPAND(_COUNT_SOA_METHODS_IMPL TYPE_NAME)
-
-#define _COUNT_SOA_CONST_METHODS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_CONST_METHOD), _soa_const_methods_count++;, BOOST_PP_EMPTY())
-
-#define _COUNT_SOA_CONST_METHODS(TYPE_NAME) BOOST_PP_EXPAND(_COUNT_SOA_CONST_METHODS_IMPL TYPE_NAME)
-
 // clang-format off
 #define _DECLARE_SOA_STREAM_INFO_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                 \
     cms::soa::detail::PrintColumn<_SOA_CAT(typename Metadata::ParametersTypeOf_, NAME)>{} \
-    (_soa_impl_os, BOOST_PP_STRINGIZE(NAME), _soa_impl_offset, elements_, alignment);
+    (_soa_impl_os, _SOA_STRINGIZE(NAME), _soa_impl_offset, elements_, alignment);
 // clang-format on
 
 #define _DECLARE_SOA_STREAM_INFO(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_SOA_STREAM_INFO_IMPL)
@@ -209,7 +199,7 @@ namespace cms::soa {
 /*
  * Names of the columns, in the same order as the descriptors of each column
  */
-#define _DECLARE_COLUMN_NAME_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (BOOST_PP_STRINGIZE(NAME))
+#define _DECLARE_COLUMN_NAME_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (_SOA_STRINGIZE(NAME))
 #define _DECLARE_COLUMN_NAME(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_COLUMN_NAME_IMPL)
 
 // clang-format off
@@ -333,7 +323,7 @@ namespace cms::soa {
 #define _ASSIGN_SOA_ENTRY_ALL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                                             \
     if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                     \
       cms::soa::detail::checkAlignment(_SOA_CAT(NAME, _), alignment,                                          \
-                                      "In layout constructor: misaligned column: " BOOST_PP_STRINGIZE(NAME));
+                                      "In layout constructor: misaligned column: " _SOA_STRINGIZE(NAME));
 // clang-format on
 
 #define _ASSIGN_SOA_COLUMN_OR_SCALAR(SPEC)                                                       \
@@ -509,7 +499,7 @@ namespace cms::soa {
     auto params = layout.metadata()._SOA_CAT(parametersOf_, NAME)();               \
     if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)          \
       cms::soa::detail::checkAlignment(params.data(), alignment,                   \
-        "In constructor by layout: misaligned column: " BOOST_PP_STRINGIZE(NAME)); \
+        "In constructor by layout: misaligned column: " _SOA_STRINGIZE(NAME));     \
       return params;                                                               \
     }()))
 // clang-format on
@@ -530,7 +520,7 @@ namespace cms::soa {
   if (cms::soa::alignSize(std::get<1>(NAME) * sizeof(CPP_TYPE::Scalar), alignment)                                    \
                           / sizeof(CPP_TYPE::Scalar) != std::get<0>(NAME).stride_) {                                  \
     cms::soa::detail::throwRuntimeError("In constructor by column pointers: stride not equal between eigen columns: " \
-                                        BOOST_PP_STRINGIZE(NAME));}
+                                        _SOA_STRINGIZE(NAME));}
 
 #define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                           \
   if (not readyToSet) {                                                                                               \
@@ -540,10 +530,10 @@ namespace cms::soa {
   if (elements_ != std::get<1>(NAME)) {                                                                               \
     cms::soa::detail::throwRuntimeError(                                                                              \
                       "In constructor by column pointers: number of elements not equal for every column: "            \
-                      BOOST_PP_STRINGIZE(NAME));}                                                                     \
+                      _SOA_STRINGIZE(NAME));}                                                                         \
   if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced) {                                             \
     cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                             \
-                      "In constructor by column: misaligned column: " BOOST_PP_STRINGIZE(NAME));}                     \
+                      "In constructor by column: misaligned column: " _SOA_STRINGIZE(NAME));}                         \
   _SOA_CAT(NAME, Parameters_) = std::get<0>(NAME);
 // clang-format on
 
@@ -689,10 +679,10 @@ namespace cms::soa {
   if (base_type::elements_ != std::get<1>(NAME)) {                                                         \
     cms::soa::detail::throwRuntimeError(                                                                   \
                       "In constructor by column pointers: number of elements not equal for every column: " \
-                      BOOST_PP_STRINGIZE(NAME));}                                                          \
+                      _SOA_STRINGIZE(NAME));}                                                              \
   if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced){                                   \
     cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                  \
-                      "In constructor by column: misaligned column: " BOOST_PP_STRINGIZE(NAME));}          \
+                      "In constructor by column: misaligned column: " _SOA_STRINGIZE(NAME));}              \
   base_type::_SOA_CAT(NAME, Parameters_) = std::get<0>(NAME);
 // clang-format on
 
@@ -1026,7 +1016,7 @@ namespace cms::soa {
            _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                    \
         _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_ACCESSOR, __VA_ARGS__)                                             \
                                                                                                                        \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__))                                            \
+        _ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__)                                                           \
                                                                                                                        \
         private:                                                                                                       \
         _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                         \
@@ -1046,7 +1036,7 @@ namespace cms::soa {
                                                                                                                        \
       /* const accessors */                                                                                            \
       _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_CONST_ACCESSOR, __VA_ARGS__)                                                   \
-      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_VIEW_METHODS, __VA_ARGS__))                                         \
+      _ITERATE_ON_ALL(GENERATE_CONST_VIEW_METHODS, __VA_ARGS__)                                                        \
                                                                                                                        \
       /* dump the SoA internal structure */                                                                            \
       template <typename T>                                                                                            \
@@ -1224,8 +1214,8 @@ namespace cms::soa {
           return *this;                                                                                                \
         }                                                                                                              \
                                                                                                                        \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_METHODS, __VA_ARGS__))                                                  \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__))                                            \
+        _ITERATE_ON_ALL(GENERATE_METHODS, __VA_ARGS__)                                                                 \
+        _ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__)                                                           \
                                                                                                                        \
         _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                               \
       };                                                                                                               \
@@ -1244,7 +1234,7 @@ namespace cms::soa {
                                                                                                                        \
       /* non-const accessors */                                                                                        \
       _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_ACCESSOR, __VA_ARGS__)                                                         \
-      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_VIEW_METHODS, __VA_ARGS__))                                               \
+      _ITERATE_ON_ALL(GENERATE_VIEW_METHODS, __VA_ARGS__)                                                              \
                                                                                                                        \
       /* dump the SoA internal structure */                                                                            \
       template <typename T>                                                                                            \
@@ -1365,26 +1355,6 @@ namespace cms::soa {
       if (mem_ + byteSize_ != _soa_impl_curMem)                                                                        \
         cms::soa::detail::throwRuntimeError("In " #CLASS "::" #CLASS ": unexpected end pointer.");                     \
     }                                                                                                                  \
-                                                                                                                       \
-    /* Helper function to compute the total number of methods */                                                       \
-    static constexpr std::pair<size_type, size_type> computeMethodsNumber() {                                          \
-      size_type _soa_methods_count = 0;                                                                                \
-      size_type _soa_const_methods_count = 0;                                                                          \
-                                                                                                                       \
-      _ITERATE_ON_ALL(_COUNT_SOA_METHODS, __VA_ARGS__)                                                                 \
-      _ITERATE_ON_ALL(_COUNT_SOA_CONST_METHODS, __VA_ARGS__)                                                           \
-                                                                                                                       \
-      return {_soa_methods_count, _soa_const_methods_count};                                                           \
-    }                                                                                                                  \
-                                                                                                                       \
-    /* compile-time error launched if more than one macro for methods is declared */                                   \
-    static_assert(computeMethodsNumber().first <= 1,                                                                   \
-                  "There can be at most one SOA_ELEMENT_METHODS macro."                                                \
-                  "Please declare all your methods inside the same macro.");                                           \
-                                                                                                                       \
-    static_assert(computeMethodsNumber().second <= 1,                                                                  \
-                  "There can be at most one SOA_CONST_ELEMENT_METHODS macro."                                          \
-                  "Please declare all your methods inside the same macro.");                                           \
                                                                                                                        \
     /* Data members */                                                                                                 \
     std::byte* mem_ EDM_REFLEX_TRANSIENT;                                                                              \

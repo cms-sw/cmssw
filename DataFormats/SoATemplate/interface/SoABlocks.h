@@ -172,7 +172,7 @@
 /*
  * Names of the blocks, in the same order as the descriptors of each block
  */
-#define _DECLARE_BLOCK_NAME_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) (BOOST_PP_STRINGIZE(NAME))
+#define _DECLARE_BLOCK_NAME_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) (_SOA_STRINGIZE(NAME))
 #define _DECLARE_BLOCK_NAME(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_BLOCK_NAME_IMPL)
 
 /*
@@ -403,7 +403,7 @@
                                                                                                                        \
       /* Accessors for the const views for each block */                                                               \
       _ITERATE_ON_ALL(_DECLARE_ACCESSORS_CONST_VIEW_BLOCKS, __VA_ARGS__)                                               \
-      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_VIEW_METHODS, __VA_ARGS__))                                         \
+      _ITERATE_ON_ALL(GENERATE_CONST_VIEW_METHODS, __VA_ARGS__)                                                        \
                                                                                                                        \
       private:                                                                                                         \
         _ITERATE_ON_ALL(_DECLARE_MEMBERS_CONST_VIEW_BLOCKS, __VA_ARGS__)                                               \
@@ -486,7 +486,7 @@
                                                                                                                        \
       /* Accessors for the views for each block */                                                                     \
       _ITERATE_ON_ALL(_DECLARE_ACCESSORS_VIEW_BLOCKS, __VA_ARGS__)                                                     \
-      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_VIEW_METHODS, __VA_ARGS__))                                               \
+      _ITERATE_ON_ALL(GENERATE_VIEW_METHODS, __VA_ARGS__)                                                              \
                                                                                                                        \
        /* Data members inherited from the ConstView */                                                                 \
     };                                                                                                                 \
