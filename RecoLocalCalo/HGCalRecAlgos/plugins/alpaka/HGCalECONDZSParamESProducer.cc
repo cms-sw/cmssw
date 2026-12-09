@@ -58,12 +58,12 @@ class HGCalECONDZSParameterESProducer : public ESProducer {
                                                ncalibParam);
     auto ZSParam_view = ZSParam.view();
     for (int32_t i = 0; i < ncalibParam; ++i) {
-
       ZSParam_view.adcThreshold()[i] =
           calibParam_view[i].ADC_ped() + 3 * calibParam_view[i].Noise();
       ZSParam_view.adcm1Threshold()[i] =
           calibParam_view[i].ADC_ped() +
-          3 * calibParam_view[i].Noise();  // ADC and ADCm1 thtrdholds are same for now!!
+          3 * calibParam_view[i]
+                  .Noise();  // ADC and ADCm1 thtrdholds are same for now!!
     }
     return ZSParam;
   }
