@@ -27,6 +27,7 @@
 #include "DataFormats/Provenance/interface/SelectedProducts.h"
 #include "FWCore/Common/interface/FWCoreCommonFwd.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
+#include "FWCore/Framework/interface/PrincipalCache.h"
 
 // forward declarations
 namespace edm {
@@ -54,6 +55,7 @@ namespace edm {
 
     virtual void writeProcessBlockAsync(WaitingTaskHolder iTask,
                                         ProcessBlockPrincipal const&,
+                                        PrincipalCache::ProcessBlockType,
                                         ProcessContext const*,
                                         ActivityRegistry*) noexcept = 0;
 

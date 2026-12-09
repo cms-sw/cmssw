@@ -29,6 +29,7 @@
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/ProcessBlockForOutput.h"
+#include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"  //needed for consumes<ProcessBlock>
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
@@ -191,7 +192,7 @@ namespace edm {
           break;
         }
         case InProcess: {
-          //The writeProcessBlock is called on both the end process block and input process block transitions.
+          // The selected products can be written for input or present process blocks.
           token =
               consumes<edm::ProcessBlock>(TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
                                           InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
@@ -290,6 +291,12 @@ namespace edm {
       ProcessBlockForOutput pb(pbp, moduleDescription_, mcc, true);
       pb.setConsumer(this);
       writeProcessBlock(pb);
+    }
+
+    void OutputModuleCore::doWriteInputProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
+      InputProcessBlockForOutput pb(pbp, moduleDescription_, mcc, true);
+      pb.setConsumer(this);
+      writeInputProcessBlock(pb);
     }
 
     void OutputModuleCore::doWriteRun(RunPrincipal const& rp, ModuleCallingContext const* mcc) {
