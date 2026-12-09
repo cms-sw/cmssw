@@ -363,7 +363,7 @@ IsoTrig::IsoTrig(const edm::ParameterSet &iConfig)
   selectionParameters_.maxOutMiss = iConfig.getUntrackedParameter<int>("maxOutMiss", 0);
 
   // define tokens for access
-  tok_lumi_ = consumes<LumiDetails, edm::InLumi>(edm::InputTag("lumiProducer"));
+  tok_lumi_ = consumes<LumiDetails, edm::InLumi, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"));
   edm::InputTag triggerEvent_("hltTriggerSummaryAOD", "", processName_);
   tok_trigEvt_ = consumes<trigger::TriggerEvent>(triggerEvent_);
   edm::InputTag theTriggerResultsLabel("TriggerResults", "", processName_);

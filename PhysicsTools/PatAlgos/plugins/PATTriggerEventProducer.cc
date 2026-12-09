@@ -133,8 +133,8 @@ PATTriggerEventProducer::PATTriggerEventProducer(const ParameterSet& iConfig)
   triggerObjectCollectionToken_ = consumes<TriggerObjectCollection>(tagTriggerProducer_);
   if (iConfig.exists("condGtTag")) {
     tagCondGt_ = iConfig.getParameter<InputTag>("condGtTag");
-    tagCondGtRunToken_ = consumes<ConditionsInRunBlock, InRun>(tagCondGt_);
-    tagCondGtLumiToken_ = consumes<ConditionsInLumiBlock, InLumi>(tagCondGt_);
+    tagCondGtRunToken_ = consumes<ConditionsInRunBlock, InRun, TransitionAction::BeginRun>(tagCondGt_);
+    tagCondGtLumiToken_ = consumes<ConditionsInLumiBlock, InLumi, TransitionAction::BeginLuminosityBlock>(tagCondGt_);
     tagCondGtEventToken_ = consumes<ConditionsInEventBlock>(tagCondGt_);
   }
   if (iConfig.exists("l1GtTag"))
