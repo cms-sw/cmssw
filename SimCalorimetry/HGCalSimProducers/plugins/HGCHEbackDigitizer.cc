@@ -268,7 +268,7 @@ void HGCHEbackDigitizer::runRealisticSciDigitizer(std::unique_ptr<HGCalDigiColle
   constexpr bool debug(false);
   constexpr bool doSaturation(true);  // flag to perform emulation of saturation of SiPM pixels
   constexpr bool doSmearing(true);    // flag to perform emulation of statistical fluctiations of n of fired pixels
-  constexpr bool doNoise(true);       // flag to add noise
+  constexpr bool doNoise(false);       // flag to add noise
 
   HGCSimHitData chargeColl, toa;
   // this represents a cell with no signal charge
@@ -318,7 +318,7 @@ void HGCHEbackDigitizer::runRealisticSciDigitizer(std::unique_ptr<HGCalDigiColle
     //set mean for poissonian noise
     float meanN = std::pow(tunedNoise, 2) / nPEperMIP_ * scaledLYPerMip;
     if (scaleByDose_ && doNoise) {
-      pedestal = meanN;
+      pedestal = meanN * gainValue;
       if (scal_.ignoreAutoPedestalSubtraction())
         pedestal = 0.f;
     }
@@ -341,7 +341,7 @@ void HGCHEbackDigitizer::runRealisticSciDigitizer(std::unique_ptr<HGCalDigiColle
             //generate the noise associated to the dark current
             const uint32_t npeN = std::floor(CLHEP::RandPoissonQ::shoot(engine, meanN) + 0.5);
             // subtract pedestal
-            nPixels_sat_smear += npeN - pedestal;
+            nPixels_sat_smear += npeN - meanN;
           }
           if (nPixels_sat_smear > 0) {
             simHitADC = nPixels_sat_smear * gainValue;

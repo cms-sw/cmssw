@@ -97,7 +97,7 @@ public:
       double nTotalPx = fCPerMIP_[2];
       HGCScintillatorDetId scId(dataFrame.id().rawId());
       double edge = pow(geom_->getArea(scId), 0.5);
-      double ly(HGCalSciNoiseMap::lyVsize(scId.type(), 0, edge, 9, 2));
+      double ly(HGCalSciNoiseMap::lyVsize(scId.type(), 0, edge, 9, 1));
       amplitude_ = -nTotalPx * log(1 - ((amplitude_ / gain) / nTotalPx)) / ly;
     } else {
       amplitude_ = amplitude_ / fCPerMIP_[thickness];
