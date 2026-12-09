@@ -307,6 +307,7 @@ pathALCARECOPromptCalibProdSiPixelAli = cms.Path(seqALCARECOPromptCalibProdSiPix
 pathALCARECOPromptCalibProdSiPixelAliHG = cms.Path(seqALCARECOPromptCalibProdSiPixelAliHG)
 pathALCARECOPromptCalibProdSiPixelAliHGMinBias = cms.Path(seqALCARECOPromptCalibProdSiPixelAliHG)
 pathALCARECOPromptCalibProdSiPixelAliHGDiMu = cms.Path(seqALCARECOPromptCalibProdSiPixelAliHGDiMu)
+pathALCARECOPromptCalibProdSiPixelAliHLT = cms.Path(seqALCARECOPromptCalibProdSiPixelAliHLT)
 pathALCARECOPromptCalibProdSiPixelAliHLTHGMinBias = cms.Path(seqALCARECOPromptCalibProdSiPixelAliHLTHG)
 pathALCARECOPromptCalibProdSiPixelAliHLTHGDiMu = cms.Path(seqALCARECOPromptCalibProdSiPixelAliHLTHGDiMu)
 pathALCARECOPromptCalibProdSiPixel = cms.Path(seqALCARECOPromptCalibProdSiPixel)
@@ -1139,6 +1140,15 @@ ALCARECOStreamPromptCalibProdSiPixelAliHLTHGC = cms.FilteredStream(
 	paths  = (pathALCARECOPromptCalibProdSiPixelAliHLTHGMinBias,pathALCARECOPromptCalibProdSiPixelAliHLTHGDiMu),
 	content = OutALCARECOPromptCalibProdSiPixelAliHLTHGC.outputCommands,
 	selectEvents = OutALCARECOPromptCalibProdSiPixelAliHLTHGC.SelectEvents,
+	dataTier = cms.untracked.string('ALCARECO')
+	)
+
+ALCARECOStreamPromptCalibProdSiPixelAliHLT = cms.FilteredStream(
+	responsible = 'Marco Musich',
+	name = 'PromptCalibProdSiPixelAliHLT',
+	paths  = (pathALCARECOPromptCalibProdSiPixelAliHLT),
+	content = OutALCARECOPromptCalibProdSiPixelAliHLT.outputCommands,
+	selectEvents = OutALCARECOPromptCalibProdSiPixelAliHLT.SelectEvents,
 	dataTier = cms.untracked.string('ALCARECO')
 	)
 
