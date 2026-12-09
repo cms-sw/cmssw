@@ -3,9 +3,10 @@
  * its configuration, using the plugin-based NGT trivial serialisation.
  *
  * - Host type aliases (e.g. "portabletest::TestHostCollection") are cloned
- *   using the host TrivialSerialisation mechanism with std::memcpy. If a
- *   matching device serialiser is registered, the H->D transformation is
- *   also registered at construction time.
+ *   with std::memcpy. If a matching portable serialiser is registered, it reads
+ *   the product and allocates the clone through the work queue, and the H->D
+ *   transformation is also registered at construction time. Otherwise the host
+ *   TrivialSerialisation mechanism is used.
  *
  * - Device type aliases (e.g. "sistrip::SiStripClusterDevice") are cloned on
  *   device using alpaka::memcpy. The D->H transformation is registered if
@@ -16,8 +17,10 @@
 
 // C++ include files
 #include <cassert>
+#include <cstddef>
 #include <cstring>
 #include <memory>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -54,6 +57,20 @@
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 
+  namespace {
+    // Copy the memory regions of a host product into the ones of its clone
+    void copyHostRegions(std::vector<std::span<const std::byte>> const& sources,
+                         std::vector<std::span<std::byte>> const& targets) {
+      assert(sources.size() == targets.size());
+      for (size_t j = 0; j < sources.size(); ++j) {
+        assert(sources[j].data() != nullptr);
+        assert(targets[j].data() != nullptr);
+        assert(targets[j].size_bytes() == sources[j].size_bytes());
+        std::memcpy(targets[j].data(), sources[j].data(), sources[j].size_bytes());
+      }
+    }
+  }  // namespace
+
   class GenericClonerPortable : public ProducerBase<edm::stream::EDProducer> {
   public:
     explicit GenericClonerPortable(edm::ParameterSet const& config);
@@ -69,13 +86,20 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
       edm::TypeID typeID;
       edm::EDGetToken getToken;
       edm::EDPutToken putToken;
-      std::unique_ptr<ngt::SerialiserBase> deviceSerialiser;
+      std::unique_ptr<ngt::SerialiserBase> portableSerialiser;
       std::unique_ptr<::ngt::SerialiserBase> hostSerialiser;
       edm::TypeWithDict wrappedType;
+      // whether the product is a device product, read and written by the
+      // reader() and writer() of portableSerialiser rather than by its
+      // hostReader() and hostWriter()
+      bool deviceProduct = false;
     };
 
     std::vector<Entry> eventProducts_;
     bool hasDeviceProducts_ = false;
+    // whether each event needs an EDMetadata, because some products are
+    // allocated through its work queue
+    bool needsMetadata_ = false;
     bool verbose_;
   };
 
@@ -101,7 +125,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
       static std::string const kAlpakaNamespace = std::string(EDM_STRINGIZE(ALPAKA_ACCELERATOR_NAMESPACE)) + "::";
 
       // Name with "ALPAKA_ACCELERATOR_NAMESPACE::" replaced by this backend's
-      // namespace. This will be used to look up a device serialiser.
+      // namespace. This will be used to look up the portable serialiser of a
+      // device type.
       std::string deviceTypeName = type;
 
       bool isDeviceType = false;
@@ -112,7 +137,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
       }
 
       // Name with "ALPAKA_ACCELERATOR_NAMESPACE::" removed. This will be used
-      // to look up a host serialiser or a ROOT dictionary.
+      // to look up the serialiser of a host type or a ROOT dictionary.
       std::string bareType = type;
 
       for (size_t pos = bareType.find(kAlpakaNamespacePlaceholder); pos != std::string::npos;
@@ -120,42 +145,44 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
         bareType.erase(pos, kAlpakaNamespacePlaceholder.size());
       }
 
-      std::unique_ptr<ngt::SerialiserBase> deviceSerialiser;
+      std::unique_ptr<ngt::SerialiserBase> portableSerialiser;
       if (isDeviceType) {
         // Check 1: Use the mangled typeid of the resolved device type (e.g.
         // "alpaka_cuda_async::sistrip::SiStripClusterDevice") to look up a
-        // device serialiser.
+        // portable serialiser.
         edm::TypeWithDict const deviceTypeTwd = edm::TypeWithDict::byName(deviceTypeName);
         if (bool(deviceTypeTwd)) {
-          deviceSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(deviceTypeTwd.typeInfo().name());
+          portableSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(deviceTypeTwd.typeInfo().name());
         }
-        if (!deviceSerialiser) {
+        if (!portableSerialiser) {
           // No ROOT dictionary for this alpaka type alias (e.g. on the
           // CPU/serial backend, where it is just a `using` alias for the
           // host type). Fall back to the namespaced-string key registered by
           // DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN.
-          deviceSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(deviceTypeName);
+          portableSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(deviceTypeName);
         }
       }
 
-      if (deviceSerialiser) {
-        entry.typeID = edm::TypeID{deviceSerialiser->productTypeID()};
+      if (portableSerialiser) {
+        entry.typeID = edm::TypeID{portableSerialiser->productTypeID()};
         entry.getToken = this->consumes(edm::TypeToGet{entry.typeID, edm::PRODUCT_TYPE}, src);
         hasDeviceProducts_ = true;
+        needsMetadata_ = true;
 
-        if (deviceSerialiser->hasCopyToHost()) {
+        if (portableSerialiser->hasCopyToHost()) {
           entry.putToken = this->produces(src.instance())
-                               .deviceProduces(edm::TypeID{deviceSerialiser->productTypeID()},
-                                               edm::TypeID{deviceSerialiser->hostProductTypeID()},
-                                               deviceSerialiser->getQueue(),
-                                               deviceSerialiser->preTransformDtoH(),
-                                               deviceSerialiser->transformDtoH());
+                               .deviceProduces(edm::TypeID{portableSerialiser->productTypeID()},
+                                               edm::TypeID{portableSerialiser->hostProductTypeID()},
+                                               portableSerialiser->getQueue(),
+                                               portableSerialiser->preTransformDtoH(),
+                                               portableSerialiser->transformDtoH());
         } else {
           entry.putToken =
               this->producesCollector().template produces<edm::TransitionAction::Event>(entry.typeID, src.instance());
         }
 
-        entry.deviceSerialiser = std::move(deviceSerialiser);
+        entry.portableSerialiser = std::move(portableSerialiser);
+        entry.deviceProduct = true;
 
         if (verbose_) {
           edm::LogInfo("GenericClonerPortable") << "will clone device product of type '" << type << "', " << src;
@@ -165,18 +192,20 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
         continue;
       }
 
-      // Check 2: "type" could be a host type alias "T" for which a host
-      // serialiser (and perhaps a portable serialiser for the H->D transform)
-      // exists.
+      // Check 2: "type" could be a host type alias "T" for which a portable
+      // serialiser exists, which provides a reader and a writer for the host
+      // type and the H->D transform, or else a host serialiser registered in
+      // the host SerialiserFactory.
       edm::TypeWithDict twd = edm::TypeWithDict::byName(bareType);
-      std::unique_ptr<ngt::SerialiserBase> portableSerialiser;
       std::unique_ptr<::ngt::SerialiserBase> hostSerialiser;
       if (bool(twd)) {
         portableSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(twd.typeInfo().name());
-        hostSerialiser = ::ngt::SerialiserFactory::get()->tryToCreate(twd.typeInfo().name());
+        if (not portableSerialiser) {
+          hostSerialiser = ::ngt::SerialiserFactory::get()->tryToCreate(twd.typeInfo().name());
+        }
       }
 
-      if (hostSerialiser && bool(twd)) {
+      if ((portableSerialiser or hostSerialiser) and bool(twd)) {
         entry.typeID = edm::TypeID{twd.typeInfo()};
         entry.getToken = this->consumes(edm::TypeToGet{entry.typeID, edm::PRODUCT_TYPE}, src);
 
@@ -191,7 +220,14 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
               this->producesCollector().template produces<edm::TransitionAction::Event>(entry.typeID, src.instance());
         }
 
-        entry.hostSerialiser = std::move(hostSerialiser);
+        if (portableSerialiser) {
+          // Allocate the clone through the alpaka queue. This makes memory
+          // allocations more efficient.
+          entry.portableSerialiser = std::move(portableSerialiser);
+          needsMetadata_ = true;
+        } else {
+          entry.hostSerialiser = std::move(hostSerialiser);
+        }
 
         if (verbose_) {
           edm::LogInfo("GenericClonerPortable") << "will clone host product of type '" << type << "', label '"
@@ -244,7 +280,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 
   void GenericClonerPortable::produce(edm::Event& event, edm::EventSetup const& /*unused*/) {
     std::unique_ptr<::ALPAKA_ACCELERATOR_NAMESPACE::detail::EDMetadataSentry> sentry;
-    if (hasDeviceProducts_) {
+    if (needsMetadata_) {
       sentry = std::make_unique<::ALPAKA_ACCELERATOR_NAMESPACE::detail::EDMetadataSentry>(event.streamID(),
                                                                                           this->synchronize());
     }
@@ -258,28 +294,25 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
             << "Product of type '" << entry.typeName << "' not found in event.";
       }
 
-      if (entry.hostSerialiser) {
+      if (entry.portableSerialiser and not entry.deviceProduct) {
+        auto reader = entry.portableSerialiser->hostReader(*wrapper);
+        auto writer = entry.portableSerialiser->hostWriter();
+
+        writer->initialize(sentry->metadata()->queue(), reader->parameters());
+        copyHostRegions(reader->regions(), writer->regions());
+        writer->finalize();
+        event.put(entry.putToken, writer->get(sentry->metadata()));
+      } else if (entry.hostSerialiser) {
         auto reader = entry.hostSerialiser->reader(*wrapper);
         auto writer = entry.hostSerialiser->writer();
 
         writer->initialize(reader->parameters());
-
-        auto targets = writer->regions();
-        auto sources = reader->regions();
-
-        assert(sources.size() == targets.size());
-        for (size_t j = 0; j < sources.size(); ++j) {
-          assert(sources[j].data() != nullptr);
-          assert(targets[j].data() != nullptr);
-          assert(targets[j].size_bytes() == sources[j].size_bytes());
-          std::memcpy(targets[j].data(), sources[j].data(), sources[j].size_bytes());
-        }
-
+        copyHostRegions(reader->regions(), writer->regions());
         writer->finalize();
         event.put(entry.putToken, writer->get());
-      } else if (entry.deviceSerialiser) {
-        auto reader = entry.deviceSerialiser->reader(*wrapper, *sentry->metadata());
-        auto writer = entry.deviceSerialiser->writer();
+      } else if (entry.deviceProduct) {
+        auto reader = entry.portableSerialiser->reader(*wrapper, *sentry->metadata());
+        auto writer = entry.portableSerialiser->writer();
 
         writer->initialize(sentry->metadata()->queue(), reader->parameters());
 
@@ -323,7 +356,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 
     this->putBackend(event);
     if (sentry) {
-      sentry->finish(true);
+      // only the device products launch work on the work queue
+      sentry->finish(hasDeviceProducts_);
     }
   }
 
