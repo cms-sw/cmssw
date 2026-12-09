@@ -53,17 +53,15 @@ namespace cms::soa {
 
 // -------- MACROS FOR GENERATING SOA LAYOUT --------
 
-#define _COUNT_SOA_METHODS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS, DATA) \
-  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_METHOD), DATA++;, BOOST_PP_EMPTY())
+#define _COUNT_SOA_METHODS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
+  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_METHOD), _soa_methods_count++;, BOOST_PP_EMPTY())
 
-#define _COUNT_SOA_METHODS(DATA, TYPE_NAME) \
-  BOOST_PP_EXPAND(_COUNT_SOA_METHODS_IMPL BOOST_PP_TUPLE_PUSH_BACK(TYPE_NAME, DATA))
+#define _COUNT_SOA_METHODS(TYPE_NAME) BOOST_PP_EXPAND(_COUNT_SOA_METHODS_IMPL TYPE_NAME)
 
-#define _COUNT_SOA_CONST_METHODS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS, DATA) \
-  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_CONST_METHOD), DATA++;, BOOST_PP_EMPTY())
+#define _COUNT_SOA_CONST_METHODS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
+  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_CONST_METHOD), _soa_const_methods_count++;, BOOST_PP_EMPTY())
 
-#define _COUNT_SOA_CONST_METHODS(DATA, TYPE_NAME) \
-  BOOST_PP_EXPAND(_COUNT_SOA_CONST_METHODS_IMPL BOOST_PP_TUPLE_PUSH_BACK(TYPE_NAME, DATA))
+#define _COUNT_SOA_CONST_METHODS(TYPE_NAME) BOOST_PP_EXPAND(_COUNT_SOA_CONST_METHODS_IMPL TYPE_NAME)
 
 // clang-format off
 #define _DECLARE_SOA_STREAM_INFO_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                 \
@@ -71,7 +69,7 @@ namespace cms::soa {
     (_soa_impl_os, BOOST_PP_STRINGIZE(NAME), _soa_impl_offset, elements_, alignment);
 // clang-format on
 
-#define _DECLARE_SOA_STREAM_INFO(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_SOA_STREAM_INFO_IMPL)
+#define _DECLARE_SOA_STREAM_INFO(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_SOA_STREAM_INFO_IMPL)
 
 /**
  * Metadata member computing column pitch
@@ -119,7 +117,7 @@ namespace cms::soa {
   }
 // clang-format on
 
-#define _DEFINE_METADATA_MEMBERS(DATA, SPEC)                                                                          \
+#define _DEFINE_METADATA_MEMBERS(SPEC)                                                                                \
   _SOA_SWITCH(SPEC, _DEFINE_METADATA_MEMBERS_SCALAR, _DEFINE_METADATA_MEMBERS_COLUMN, _DEFINE_METADATA_MEMBERS_EIGEN) \
   _SOA_SWITCH_ALL(SPEC, _DEFINE_METADATA_MEMBERS_ALL)
 
@@ -131,7 +129,7 @@ namespace cms::soa {
     (cms::soa::detail::ConstSpanType<typename  Metadata::_SOA_CAT(ParametersTypeOf_, NAME)>)
 // clang-format on
 
-#define _DECLARE_CONST_DESCRIPTOR_SPANS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_DESCRIPTOR_SPANS_IMPL)
+#define _DECLARE_CONST_DESCRIPTOR_SPANS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_DESCRIPTOR_SPANS_IMPL)
 
 /**
  * Declare const descriptor parameter types 
@@ -147,7 +145,7 @@ namespace cms::soa {
   (cms::soa::SoAConstParametersImpl<cms::soa::SoAColumnType::eigen, CPP_TYPE>)
 // clang-format on
 
-#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES(DATA, SPEC)   \
+#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES(SPEC)         \
   _SOA_SWITCH(SPEC,                                             \
               _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_SCALAR, \
               _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_COLUMN, \
@@ -167,7 +165,7 @@ namespace cms::soa {
   (cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::eigen, CPP_TYPE>)
 // clang-format on
 
-#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES(DATA, SPEC)   \
+#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES(SPEC)         \
   _SOA_SWITCH(SPEC,                                       \
               _DECLARE_DESCRIPTOR_PARAMETER_TYPES_SCALAR, \
               _DECLARE_DESCRIPTOR_PARAMETER_TYPES_COLUMN, \
@@ -178,7 +176,7 @@ namespace cms::soa {
   (view.metadata()._SOA_CAT(parametersOf_, NAME)())
 // clang-format on
 
-#define _ASSIGN_PARAMETER_TO_COLUMNS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _ASSIGN_PARAMETER_TO_COLUMNS_IMPL)
+#define _ASSIGN_PARAMETER_TO_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _ASSIGN_PARAMETER_TO_COLUMNS_IMPL)
 
 /**
  * Declare the spans of the descriptor data member 
@@ -188,7 +186,7 @@ namespace cms::soa {
   (cms::soa::detail::SpanType<typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME)>)
 // clang-format on
 
-#define _DECLARE_DESCRIPTOR_SPANS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_DESCRIPTOR_SPANS_IMPL)
+#define _DECLARE_DESCRIPTOR_SPANS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_DESCRIPTOR_SPANS_IMPL)
 
 /**
  * Build the spans of the (const) descriptor from a (const) view 
@@ -197,7 +195,7 @@ namespace cms::soa {
   (cms::soa::detail::getSpanToColumn(                                    \
       view.metadata()._SOA_CAT(parametersOf_, NAME)(), view.metadata().size(), alignment))
 
-#define _ASSIGN_SPAN_TO_COLUMNS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _ASSIGN_SPAN_TO_COLUMNS_IMPL)
+#define _ASSIGN_SPAN_TO_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _ASSIGN_SPAN_TO_COLUMNS_IMPL)
 
 #define _DECLARE_COLUMN_TYPE_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (cms::soa::SoAColumnType::scalar)
 
@@ -205,14 +203,14 @@ namespace cms::soa {
 
 #define _DECLARE_COLUMN_TYPE_EIGEN(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (cms::soa::SoAColumnType::eigen)
 
-#define _DECLARE_COLUMN_TYPE(DATA, SPEC) \
+#define _DECLARE_COLUMN_TYPE(SPEC) \
   _SOA_SWITCH(SPEC, _DECLARE_COLUMN_TYPE_SCALAR, _DECLARE_COLUMN_TYPE_COLUMN, _DECLARE_COLUMN_TYPE_EIGEN)
 
 /*
  * Names of the columns, in the same order as the descriptors of each column
  */
 #define _DECLARE_COLUMN_NAME_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (BOOST_PP_STRINGIZE(NAME))
-#define _DECLARE_COLUMN_NAME(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_COLUMN_NAME_IMPL)
+#define _DECLARE_COLUMN_NAME(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_COLUMN_NAME_IMPL)
 
 // clang-format off
 #define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_SCALAR(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
@@ -227,7 +225,7 @@ namespace cms::soa {
   (_SOA_CAT(NAME, Stride_)(0))
 // clang-format on
 
-#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION(DATA, SPEC)   \
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION(SPEC)         \
   _SOA_SWITCH(SPEC,                                        \
               _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_SCALAR, \
               _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_COLUMN, \
@@ -248,7 +246,7 @@ namespace cms::soa {
   (_SOA_CAT(NAME, Cols_){_soa_impl_other._SOA_CAT(NAME, Cols_)})
 // clang-format on
 
-#define _DECLARE_MEMBER_COPY_CONSTRUCTION(DATA, SPEC)   \
+#define _DECLARE_MEMBER_COPY_CONSTRUCTION(SPEC)         \
   _SOA_SWITCH(SPEC,                                     \
               _DECLARE_MEMBER_COPY_CONSTRUCTION_SCALAR, \
               _DECLARE_MEMBER_COPY_CONSTRUCTION_COLUMN, \
@@ -269,8 +267,8 @@ namespace cms::soa {
   _SOA_CAT(NAME, Cols_) = _soa_impl_other._SOA_CAT(NAME, Cols_);
 // clang-format on
 
-#define _DECLARE_MEMBER_ASSIGNMENT(DATA, SPEC) \
-  _SOA_SWITCH(                                 \
+#define _DECLARE_MEMBER_ASSIGNMENT(SPEC) \
+  _SOA_SWITCH(                           \
       SPEC, _DECLARE_MEMBER_ASSIGNMENT_SCALAR, _DECLARE_MEMBER_ASSIGNMENT_COLUMN, _DECLARE_MEMBER_ASSIGNMENT_EIGEN)
 
 /**
@@ -280,25 +278,25 @@ namespace cms::soa {
 #define _DECLARE_CONST_CAST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (cms::soa::const_cast_SoAParametersImpl(view.metadata()._SOA_CAT(parametersOf_, NAME)()))
 
-#define _DECLARE_CONST_CAST_COLUMNS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_CAST_COLUMNS_IMPL)
+#define _DECLARE_CONST_CAST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_CAST_COLUMNS_IMPL)
 
 /**
  * Declare the value_element data members
  */
 #define _DEFINE_VALUE_ELEMENT_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) CPP_TYPE NAME;
-#define _DEFINE_VALUE_ELEMENT_MEMBERS(DATA, SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DEFINE_VALUE_ELEMENT_MEMBER_IMPL)
+#define _DEFINE_VALUE_ELEMENT_MEMBERS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DEFINE_VALUE_ELEMENT_MEMBER_IMPL)
 
 /**
  * List of data members in the value_element constructor arguments
  */
 #define _VALUE_ELEMENT_CTOR_ARGS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (CPP_TYPE NAME)
-#define _VALUE_ELEMENT_CTOR_ARGS(DATA, SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _VALUE_ELEMENT_CTOR_ARGS_IMPL)
+#define _VALUE_ELEMENT_CTOR_ARGS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _VALUE_ELEMENT_CTOR_ARGS_IMPL)
 /**
  * List-initalise the value_element data members
  */
 
 #define _VALUE_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (NAME{NAME})
-#define _VALUE_ELEMENT_INITIALIZERS(DATA, SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _VALUE_ELEMENT_INITIALIZERS_IMPL)
+#define _VALUE_ELEMENT_INITIALIZERS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _VALUE_ELEMENT_INITIALIZERS_IMPL)
 
 /**
  * Freeing of the ROOT-allocated column or scalar buffer
@@ -307,7 +305,7 @@ namespace cms::soa {
   delete[] _SOA_CAT(NAME, _);                                                    \
   _SOA_CAT(NAME, _) = nullptr;
 
-#define _ROOT_FREE_SOA_COLUMN_OR_SCALAR(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _ROOT_FREE_SOA_COLUMN_OR_SCALAR_IMPL)
+#define _ROOT_FREE_SOA_COLUMN_OR_SCALAR(SPEC) _SOA_SWITCH_ALL(SPEC, _ROOT_FREE_SOA_COLUMN_OR_SCALAR_IMPL)
 
 /**
  * Computation of the column or scalar pointer location in the memory layout (at SoA construction time)
@@ -338,7 +336,7 @@ namespace cms::soa {
                                       "In layout constructor: misaligned column: " BOOST_PP_STRINGIZE(NAME));
 // clang-format on
 
-#define _ASSIGN_SOA_COLUMN_OR_SCALAR(DATA, SPEC)                                                 \
+#define _ASSIGN_SOA_COLUMN_OR_SCALAR(SPEC)                                                       \
   _SOA_SWITCH(SPEC, _ASSIGN_SOA_ENTRY_SCALAR, _ASSIGN_SOA_ENTRY_COLUMN, _ASSIGN_SOA_ENTRY_EIGEN) \
   _SOA_SWITCH_ALL(SPEC, _ASSIGN_SOA_ENTRY_ALL)
 
@@ -351,7 +349,7 @@ namespace cms::soa {
                                                                                                           alignment);
 // clang-format on
 
-#define _ACCUMULATE_SOA_ELEMENT(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _ACCUMULATE_SOA_ELEMENT_IMPL)
+#define _ACCUMULATE_SOA_ELEMENT(SPEC) _SOA_SWITCH_ALL(SPEC, _ACCUMULATE_SOA_ELEMENT_IMPL)
 
 /**
  * SoA member ROOT streamer read (column pointers).
@@ -396,7 +394,7 @@ namespace cms::soa {
   }
 // clang-format on
 
-#define _STREAMER_READ_SOA_DATA_MEMBER(DATA, SPEC)   \
+#define _STREAMER_READ_SOA_DATA_MEMBER(SPEC)         \
   _SOA_SWITCH(SPEC,                                  \
               _STREAMER_READ_SOA_DATA_MEMBER_SCALAR, \
               _STREAMER_READ_SOA_DATA_MEMBER_COLUMN, \
@@ -417,7 +415,7 @@ namespace cms::soa {
   int _SOA_CAT(NAME, Cols_) = 0;
 // clang-format on
 
-#define _DECLARE_SOA_DATA_MEMBER(DATA, SPEC) \
+#define _DECLARE_SOA_DATA_MEMBER(SPEC) \
   _SOA_SWITCH(SPEC, _DECLARE_SOA_DATA_MEMBER_SCALAR, _DECLARE_SOA_DATA_MEMBER_COLUMN, _DECLARE_SOA_DATA_MEMBER_EIGEN)
 
 // clang-format off
@@ -433,7 +431,7 @@ namespace cms::soa {
          _SOA_CAT(NAME, ElementsWithPadding_) * sizeof(CPP_TYPE::Scalar));
 // clang-format on
 
-#define _COPY_VIEW_COLUMNS(DATA, SPEC) \
+#define _COPY_VIEW_COLUMNS(SPEC) \
   _SOA_SWITCH(SPEC, _COPY_VIEW_COLUMNS_SCALAR, _COPY_VIEW_COLUMNS_COLUMN, _COPY_VIEW_COLUMNS_EIGEN)
 
 // -------- MACROS FOR GENERATING SOA VIEWS --------
@@ -449,7 +447,7 @@ namespace cms::soa {
   };
 // clang-format on
 
-#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL)
+#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL)
 
 // clang-format off
 #define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                      \
@@ -462,7 +460,7 @@ namespace cms::soa {
   };
 // clang-format on
 
-#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST(DATA, SPEC) \
+#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST(SPEC) \
   _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST_IMPL)
 
 /**
@@ -473,7 +471,7 @@ namespace cms::soa {
     return parent_._SOA_CAT(NAME, Parameters_).addr_;                                \
   };
 
-#define _DECLARE_VIEW_MEMBER_CONST_POINTERS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_CONST_POINTERS_IMPL)
+#define _DECLARE_VIEW_MEMBER_CONST_POINTERS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_CONST_POINTERS_IMPL)
 
 /**
  * Assign the value of the records to the column parameters.
@@ -481,7 +479,7 @@ namespace cms::soa {
 #define _STRUCT_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (_SOA_CAT(NAME, _){parent_.metadata()._SOA_CAT(parametersOf_, NAME)()})
 
-#define _STRUCT_ELEMENT_INITIALIZERS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _STRUCT_ELEMENT_INITIALIZERS_IMPL)
+#define _STRUCT_ELEMENT_INITIALIZERS(SPEC) _SOA_SWITCH_ALL(SPEC, _STRUCT_ELEMENT_INITIALIZERS_IMPL)
 
 /**
  * Generator of accessors for (const) view Metarecords subclass.
@@ -491,7 +489,7 @@ namespace cms::soa {
     return std::make_tuple(_SOA_CAT(NAME, _), parent_.elements_);                                       \
   }
 
-#define _CONST_ACCESSORS_STRUCT_MEMBERS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _CONST_ACCESSORS_STRUCT_MEMBERS_IMPL)
+#define _CONST_ACCESSORS_STRUCT_MEMBERS(SPEC) _SOA_SWITCH_ALL(SPEC, _CONST_ACCESSORS_STRUCT_MEMBERS_IMPL)
 
 /**
  * Generator of members for (const) view Metarecords subclass.
@@ -499,7 +497,7 @@ namespace cms::soa {
 #define _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME)::ConstType _SOA_CAT(NAME, _);
 
-#define _DECLARE_STRUCT_CONST_DATA_MEMBER(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL)
+#define _DECLARE_STRUCT_CONST_DATA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL)
 
 /**
  * Generator of member initialization from constructor.
@@ -516,7 +514,7 @@ namespace cms::soa {
     }()))
 // clang-format on
 
-#define _DECLARE_VIEW_MEMBER_INITIALIZERS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_INITIALIZERS_IMPL)
+#define _DECLARE_VIEW_MEMBER_INITIALIZERS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_INITIALIZERS_IMPL)
 
 /**
  * Generator of parameters for (const) view Metarecords subclass.
@@ -524,7 +522,7 @@ namespace cms::soa {
 #define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (std::tuple<typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME)::ConstType, size_type> NAME)
 
-#define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS(DATA, SPEC) \
+#define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS(SPEC) \
   _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL)
 
 // clang-format off
@@ -549,7 +547,7 @@ namespace cms::soa {
   _SOA_CAT(NAME, Parameters_) = std::get<0>(NAME);
 // clang-format on
 
-#define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE(DATA, SPEC) \
+#define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE(SPEC)       \
   /* For EIGEN columns we additionally check the stride */     \
   _SOA_SWITCH(SPEC, _SOA_NONE, _SOA_NONE, _EIGEN_STRIDE_CHECK) \
   _SOA_SWITCH_ALL(SPEC, _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE_IMPL)
@@ -560,7 +558,7 @@ namespace cms::soa {
 #define _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (cms::soa::const_cast_SoAParametersImpl(other._SOA_CAT(NAME, Parameters_)))
 
-#define _DECLARE_VIEW_OTHER_MEMBER_LIST(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL)
+#define _DECLARE_VIEW_OTHER_MEMBER_LIST(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL)
 
 /**
  * Generator of parameters for (const) element subclass (expanded comma separated).
@@ -568,7 +566,7 @@ namespace cms::soa {
 #define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (const typename _SOA_CAT(Metadata::ParametersTypeOf_, NAME)::ConstType NAME)
 
-#define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG(DATA, SPEC) \
+#define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG(SPEC) \
   _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG_IMPL)
 
 /**
@@ -577,7 +575,7 @@ namespace cms::soa {
 #define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (_SOA_CAT(NAME, _)(_soa_impl_index, NAME))
 
-#define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT(DATA, SPEC) \
+#define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT(SPEC) \
   _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT_IMPL)
 
 /**
@@ -591,7 +589,7 @@ namespace cms::soa {
   }
 // clang-format on
 
-#define _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR(DATA, SPEC) \
+#define _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR(SPEC) \
   _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR_IMPL)
 
 /**
@@ -601,16 +599,15 @@ namespace cms::soa {
   const cms::soa::ConstValueTraitsFromC<SoAConstValue<_SOA_CAT(Metadata::ColumnTypeOf_, NAME), CPP_TYPE>> _SOA_CAT( \
       NAME, _);
 
-#define _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER(DATA, SPEC) \
+#define _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER(SPEC) \
   _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER_IMPL)
 
 /**
  * Parameters passed to const element subclass constructor in operator[]
  */
-#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
-  (_SOA_CAT(NAME, Parameters_))
+#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (_SOA_CAT(NAME, Parameters_))
 
-#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL(DATA, SPEC) \
+#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL(SPEC) \
   _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL)
 
 /**
@@ -633,8 +630,7 @@ namespace cms::soa {
     return _SOA_CAT(ConstColumn, NAME)(_SOA_CAT(NAME, Parameters_), elements_)(_soa_impl_index.value_);}
 // clang-format on
 
-#define _DECLARE_VIEW_SOA_CONST_ACCESSOR(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_SOA_CONST_ACCESSOR_IMPL)
+#define _DECLARE_VIEW_SOA_CONST_ACCESSOR(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_SOA_CONST_ACCESSOR_IMPL)
 
 /**
  * Const SoA class member declaration (column pointers and parameters).
@@ -642,19 +638,15 @@ namespace cms::soa {
 #define _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   typename _SOA_CAT(Metadata::ParametersTypeOf_, NAME)::ConstType _SOA_CAT(NAME, Parameters_);
 
-#define _DECLARE_CONST_VIEW_SOA_MEMBER(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL)
+#define _DECLARE_CONST_VIEW_SOA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL)
 
 /**
  * Member type pointers for referencing by name
  */
 #define _DECLARE_VIEW_MEMBER_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
-  SOA_HOST_DEVICE SOA_INLINE auto* _SOA_CAT(addressOf_, NAME)() {              \
-    return _SOA_CAT(parametersOf_, NAME)().addr_;                              \
-  };
+  SOA_HOST_DEVICE SOA_INLINE auto* _SOA_CAT(addressOf_, NAME)() { return _SOA_CAT(parametersOf_, NAME)().addr_; };
 
-#define _DECLARE_VIEW_MEMBER_POINTERS(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_POINTERS_IMPL)
+#define _DECLARE_VIEW_MEMBER_POINTERS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_POINTERS_IMPL)
 
 /**
  * Generator of accessors for (const) view Metarecords subclass.
@@ -664,8 +656,7 @@ namespace cms::soa {
     return std::make_tuple(_SOA_CAT(NAME, _), parent_.elements_);                            \
   }
 
-#define _ACCESSORS_STRUCT_MEMBERS(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _ACCESSORS_STRUCT_MEMBERS_IMPL)
+#define _ACCESSORS_STRUCT_MEMBERS(SPEC) _SOA_SWITCH_ALL(SPEC, _ACCESSORS_STRUCT_MEMBERS_IMPL)
 
 /**
  * Generator of members for view Metarecords subclass.
@@ -673,14 +664,13 @@ namespace cms::soa {
 #define _DECLARE_STRUCT_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME) _SOA_CAT(NAME, _);
 
-#define _DECLARE_STRUCT_DATA_MEMBER(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _DECLARE_STRUCT_DATA_MEMBER_IMPL)
+#define _DECLARE_STRUCT_DATA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_STRUCT_DATA_MEMBER_IMPL)
 
 /**
  * Generator of view member list.
  */
 #define _DECLARE_VIEW_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (NAME)
-#define _DECLARE_VIEW_MEMBER_LIST(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_LIST_IMPL)
+#define _DECLARE_VIEW_MEMBER_LIST(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_LIST_IMPL)
 
 /**
  * Generator of parameters for view Metarecords subclass.
@@ -688,26 +678,25 @@ namespace cms::soa {
 #define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (std::tuple<typename Metadata::_SOA_CAT(ParametersTypeOf_, NAME), size_type> NAME)
 
-#define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL)
+#define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL)
 
 // clang-format off
-#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
+#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED)                      \
   if (not readyToSet) {                                                                                    \
-    base_type::elements_ = std::get<1>(NAME);                                                     \
+    base_type::elements_ = std::get<1>(NAME);                                                              \
     readyToSet = true;                                                                                     \
   }                                                                                                        \
-  if (base_type::elements_ != std::get<1>(NAME)) {                                                \
+  if (base_type::elements_ != std::get<1>(NAME)) {                                                         \
     cms::soa::detail::throwRuntimeError(                                                                   \
                       "In constructor by column pointers: number of elements not equal for every column: " \
-                      BOOST_PP_STRINGIZE(NAME));}                                                 \
+                      BOOST_PP_STRINGIZE(NAME));}                                                          \
   if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced){                                   \
-    cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                         \
-                      "In constructor by column: misaligned column: " BOOST_PP_STRINGIZE(NAME));} \
+    cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                  \
+                      "In constructor by column: misaligned column: " BOOST_PP_STRINGIZE(NAME));}          \
   base_type::_SOA_CAT(NAME, Parameters_) = std::get<0>(NAME);
 // clang-format on
 
-#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE(DATA, SPEC)       \
+#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE(SPEC)             \
   /* For EIGEN columns we additionally check the stride */     \
   _SOA_SWITCH(SPEC, _SOA_NONE, _SOA_NONE, _EIGEN_STRIDE_CHECK) \
   _SOA_SWITCH_ALL(SPEC, _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL)
@@ -715,20 +704,18 @@ namespace cms::soa {
 #define _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (Metadata::_SOA_CAT(ParametersTypeOf_, NAME)::ConstType NAME)
 
-#define _DECLARE_CONSTRUCTOR_CONST_COLUMNS(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL)
+#define _DECLARE_CONSTRUCTOR_CONST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL)
 
 #define _DECLARE_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (Metadata::_SOA_CAT(ParametersTypeOf_, NAME) NAME)
 
-#define _DECLARE_CONSTRUCTOR_COLUMNS(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _DECLARE_CONSTRUCTOR_COLUMNS_IMPL)
+#define _DECLARE_CONSTRUCTOR_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONSTRUCTOR_COLUMNS_IMPL)
 
 #define _INITIALIZE_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (NAME)
-#define _INITIALIZE_COLUMNS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _INITIALIZE_COLUMNS_IMPL)
+#define _INITIALIZE_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _INITIALIZE_COLUMNS_IMPL)
 
 #define _INITIALIZE_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (_SOA_CAT(NAME, Parameters_){NAME})
-#define _INITIALIZE_CONST_COLUMNS(DATA, SPEC) _SOA_SWITCH_ALL(SPEC, _INITIALIZE_CONST_COLUMNS_IMPL)
+#define _INITIALIZE_CONST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _INITIALIZE_CONST_COLUMNS_IMPL)
 
 /**
  * Generator of parameters for (non-const) element subclass (expanded comma separated).
@@ -736,35 +723,33 @@ namespace cms::soa {
 #define _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (typename _SOA_CAT(Metadata::ParametersTypeOf_, NAME) NAME)
 
-#define _DECLARE_VIEW_ELEMENT_VALUE_ARG(DATA, SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL)
+#define _DECLARE_VIEW_ELEMENT_VALUE_ARG(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL)
 
 /**
  * Generator of element members initializer.
  */
 #define _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) (NAME(_soa_impl_index, NAME))
-#define _DECLARE_VIEW_ELEM_MEMBER_INIT(DATA, SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL)
+#define _DECLARE_VIEW_ELEM_MEMBER_INIT(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL)
 
 /**
  * Generator of the member-by-member copy operator of the element subclass.
  */
 #define _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) NAME() = _soa_impl_other.NAME();
-#define _DECLARE_VIEW_ELEMENT_VALUE_COPY(DATA, SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL)
+#define _DECLARE_VIEW_ELEMENT_VALUE_COPY(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL)
 
 /**
  * Assign the value of the view from the values in the value_element.
  */
 #define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) NAME() = _soa_impl_value.NAME;
-#define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT(DATA, SPEC) \
-  _SOA_SWITCH_NON_SCALAR(SPEC, _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL)
+#define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL)
 
 /**
  * Declaration of the private members of the element subclass
  */
 #define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
-    SoAValue<_SOA_CAT(Metadata::ColumnTypeOf_, NAME), CPP_TYPE> NAME;
+  SoAValue<_SOA_CAT(Metadata::ColumnTypeOf_, NAME), CPP_TYPE> NAME;
 
-#define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER(DATA, SPEC) \
-  _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL)
+#define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL)
 
 /**
  * Parameters passed to element subclass constructor in operator[]
@@ -775,8 +760,7 @@ namespace cms::soa {
 #define _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME, UNUSED) \
   (cms::soa::const_cast_SoAParametersImpl(base_type::_SOA_CAT(NAME, Parameters_)))
 
-#define _DECLARE_VIEW_ELEMENT_CONSTR_CALL(DATA, SPEC) \
-  _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL)
+#define _DECLARE_VIEW_ELEMENT_CONSTR_CALL(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL)
 
 /**
  * Direct access to column pointer and indexed access
@@ -802,8 +786,7 @@ namespace cms::soa {
                                              base_type::elements_)(_soa_impl_index.value_);}
 // clang-format on
 
-#define _DECLARE_VIEW_SOA_ACCESSOR(DATA, SPEC) \
-  _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_SOA_ACCESSOR_IMPL)
+#define _DECLARE_VIEW_SOA_ACCESSOR(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_SOA_ACCESSOR_IMPL)
 
 /*
  * A macro defining a SoA layout (collection of scalars and columns of equal lengths)
@@ -848,7 +831,7 @@ namespace cms::soa {
          << std::endl;                                                                                                 \
       _soa_impl_os << "  sizeof(" #CLASS "): " << sizeof(CLASS) << std::endl;                                          \
       byte_size_type _soa_impl_offset = 0;                                                                             \
-      _ITERATE_ON_ALL(_DECLARE_SOA_STREAM_INFO, ~, __VA_ARGS__)                                                        \
+      _ITERATE_ON_ALL(_DECLARE_SOA_STREAM_INFO, __VA_ARGS__)                                                           \
       _soa_impl_os << "Final offset = " << _soa_impl_offset << " computeDataSize(...): " << computeDataSize(elements_) \
               << std::endl;                                                                                            \
       _soa_impl_os << std::endl;                                                                                       \
@@ -857,7 +840,7 @@ namespace cms::soa {
     /* Helper function used by caller to externally allocate the storage */                                            \
     static constexpr byte_size_type computeDataSize(size_type elements) {                                              \
       byte_size_type _soa_impl_ret = 0;                                                                                \
-      _ITERATE_ON_ALL(_ACCUMULATE_SOA_ELEMENT, ~, __VA_ARGS__)                                                         \
+      _ITERATE_ON_ALL(_ACCUMULATE_SOA_ELEMENT, __VA_ARGS__)                                                            \
       return _soa_impl_ret;                                                                                            \
     }                                                                                                                  \
                                                                                                                        \
@@ -876,23 +859,23 @@ namespace cms::soa {
         return CLASS(_soa_impl_addr, parent_.elements_);                                                               \
       }                                                                                                                \
                                                                                                                        \
-      _ITERATE_ON_ALL(_DEFINE_METADATA_MEMBERS, ~, __VA_ARGS__)                                                        \
+      _ITERATE_ON_ALL(_DEFINE_METADATA_MEMBERS, __VA_ARGS__)                                                           \
                                                                                                                        \
       struct value_element {                                                                                           \
         SOA_HOST_DEVICE SOA_INLINE value_element                                                                       \
           BOOST_PP_IF(                                                                                                 \
-            BOOST_PP_SEQ_SIZE(_ITERATE_ON_ALL(_VALUE_ELEMENT_CTOR_ARGS, ~, __VA_ARGS__) ),                             \
-            (_ITERATE_ON_ALL_COMMA(_VALUE_ELEMENT_CTOR_ARGS, ~, __VA_ARGS__)):,                                        \
+            BOOST_PP_SEQ_SIZE(_ITERATE_ON_ALL(_VALUE_ELEMENT_CTOR_ARGS, __VA_ARGS__) ),                                \
+            (_ITERATE_ON_ALL_COMMA(_VALUE_ELEMENT_CTOR_ARGS, __VA_ARGS__)):,                                           \
             ())                                                                                                        \
           BOOST_PP_TUPLE_ENUM(BOOST_PP_IF(                                                                             \
-            BOOST_PP_SEQ_SIZE(_ITERATE_ON_ALL(_VALUE_ELEMENT_CTOR_ARGS, ~, __VA_ARGS__)),                              \
-            BOOST_PP_SEQ_TO_TUPLE(_ITERATE_ON_ALL(_VALUE_ELEMENT_INITIALIZERS, ~, __VA_ARGS__)),                       \
+            BOOST_PP_SEQ_SIZE(_ITERATE_ON_ALL(_VALUE_ELEMENT_CTOR_ARGS, __VA_ARGS__)),                                 \
+            BOOST_PP_SEQ_TO_TUPLE(_ITERATE_ON_ALL(_VALUE_ELEMENT_INITIALIZERS, __VA_ARGS__)),                          \
             ()                                                                                                         \
           )                                                                                                            \
         )                                                                                                              \
         {}                                                                                                             \
                                                                                                                        \
-        _ITERATE_ON_ALL(_DEFINE_VALUE_ELEMENT_MEMBERS, ~, __VA_ARGS__)                                                 \
+        _ITERATE_ON_ALL(_DEFINE_VALUE_ELEMENT_MEMBERS, __VA_ARGS__)                                                    \
       };                                                                                                               \
                                                                                                                        \
       Metadata& operator=(const Metadata&) = delete;                                                                   \
@@ -951,8 +934,8 @@ namespace cms::soa {
         using TypeOf_Layout = _SOA_CAT(CLASS, _parametrized);                                                          \
                                                                                                                        \
         /* Alias member types to name-derived identifyer to allow simpler definitions */                               \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_TYPE_ALIAS, ~, __VA_ARGS__)                                               \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_CONST_POINTERS, ~, __VA_ARGS__)                                           \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_TYPE_ALIAS, __VA_ARGS__)                                                  \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_CONST_POINTERS, __VA_ARGS__)                                              \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
         Metadata& operator=(const Metadata&) = delete;                                                                 \
@@ -971,11 +954,11 @@ namespace cms::soa {
         friend ConstViewTemplateFreeParams;                                                                            \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         Metarecords(const ConstViewTemplateFreeParams& _soa_impl_parent) :                                             \
-                    parent_(_soa_impl_parent), _ITERATE_ON_ALL_COMMA(_STRUCT_ELEMENT_INITIALIZERS, ~, __VA_ARGS__) {}  \
-        _ITERATE_ON_ALL(_CONST_ACCESSORS_STRUCT_MEMBERS, ~, __VA_ARGS__)                                               \
+                    parent_(_soa_impl_parent), _ITERATE_ON_ALL_COMMA(_STRUCT_ELEMENT_INITIALIZERS, __VA_ARGS__) {}     \
+        _ITERATE_ON_ALL(_CONST_ACCESSORS_STRUCT_MEMBERS, __VA_ARGS__)                                                  \
         private:                                                                                                       \
           const ConstViewTemplateFreeParams& parent_;                                                                  \
-          _ITERATE_ON_ALL(_DECLARE_STRUCT_CONST_DATA_MEMBER, ~, __VA_ARGS__)                                           \
+          _ITERATE_ON_ALL(_DECLARE_STRUCT_CONST_DATA_MEMBER, __VA_ARGS__)                                              \
       };                                                                                                               \
       SOA_HOST_DEVICE SOA_INLINE const Metadata metadata() const { return Metadata(*this); }                           \
       SOA_HOST_DEVICE SOA_INLINE const Metarecords records() const { return Metarecords(*this); }                      \
@@ -986,13 +969,13 @@ namespace cms::soa {
       /* Constructor relying the layout */                                                                             \
       SOA_HOST_ONLY ConstViewTemplateFreeParams(const Metadata::TypeOf_Layout& layout)                                 \
       : elements_(layout.metadata().size()),                                                                           \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_MEMBER_INITIALIZERS, ~, __VA_ARGS__) {}                                    \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_MEMBER_INITIALIZERS, __VA_ARGS__) {}                                       \
                                                                                                                        \
       /* Constructor relying on individually provided column structs */                                                \
       SOA_HOST_ONLY ConstViewTemplateFreeParams(_ITERATE_ON_ALL_COMMA(                                                 \
-                _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS, ~, __VA_ARGS__)) {                                            \
+                _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS, __VA_ARGS__)) {                                               \
         bool readyToSet = false;                                                                                       \
-        _ITERATE_ON_ALL(_INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE, ~, __VA_ARGS__)                                    \
+        _ITERATE_ON_ALL(_INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE, __VA_ARGS__)                                       \
       }                                                                                                                \
                                                                                                                        \
       /* Copiable */                                                                                                   \
@@ -1007,13 +990,13 @@ namespace cms::soa {
       ConstViewTemplateFreeParams(ConstViewTemplateFreeParams<OTHER_VIEW_ALIGNMENT,                                    \
         OTHER_VIEW_ALIGNMENT_ENFORCEMENT, OTHER_RESTRICT_QUALIFY, OTHER_RANGE_CHECKING> const& other)                  \
         : ConstViewTemplateFreeParams{other.elements_,                                                                 \
-            _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, ~, __VA_ARGS__)                                     \
+            _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, __VA_ARGS__)                                        \
           } {}                                                                                                         \
                                                                                                                        \
       SOA_HOST_DEVICE                                                                                                  \
       ConstViewTemplateFreeParams(size_type elems,                                                                     \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_CONSTRUCTOR_CONST_COLUMNS, ~, __VA_ARGS__)) :                                   \
-        elements_{elems}, _ITERATE_ON_ALL_COMMA(_INITIALIZE_CONST_COLUMNS, ~, __VA_ARGS__) { }                         \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_CONSTRUCTOR_CONST_COLUMNS, __VA_ARGS__)) :                                      \
+        elements_{elems}, _ITERATE_ON_ALL_COMMA(_INITIALIZE_CONST_COLUMNS, __VA_ARGS__) { }                            \
                                                                                                                        \
       /* Copy operator for other parameters */                                                                         \
       template <CMS_SOA_BYTE_SIZE_TYPE OTHER_VIEW_ALIGNMENT,                                                           \
@@ -1038,15 +1021,15 @@ namespace cms::soa {
         using SoAConstValue = cms::soa::SoAConstValue<COLUMN_TYPE, T, conditionalAlignment, restrictQualify>;          \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         const_element(size_type                                                                                        \
-           _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, ~, __VA_ARGS__), _soa_impl_index)      \
-           _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, ~, __VA_ARGS__)))                      \
-           _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEM_MEMBER_INIT, ~, __VA_ARGS__)) {}                 \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_ACCESSOR, ~, __VA_ARGS__)                                          \
+           _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__), _soa_impl_index)         \
+           _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__)))                         \
+           _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                    \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_ACCESSOR, __VA_ARGS__)                                             \
                                                                                                                        \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_METHODS, ~, __VA_ARGS__))                                         \
+        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__))                                            \
                                                                                                                        \
         private:                                                                                                       \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER, ~, __VA_ARGS__)                                      \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                         \
       };                                                                                                               \
                                                                                                                        \
       SOA_HOST_DEVICE SOA_INLINE                                                                                       \
@@ -1057,13 +1040,13 @@ namespace cms::soa {
               _soa_impl_index, elements_)                                                                              \
         }                                                                                                              \
         return const_element{_soa_impl_index.value_                                                                    \
-            _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL, ~, __VA_ARGS__))                    \
+            _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL, __VA_ARGS__))                       \
         };                                                                                                             \
       }                                                                                                                \
                                                                                                                        \
       /* const accessors */                                                                                            \
-      _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_CONST_ACCESSOR, ~, __VA_ARGS__)                                                \
-      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_VIEW_METHODS, ~, __VA_ARGS__))                                      \
+      _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_CONST_ACCESSOR, __VA_ARGS__)                                                   \
+      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_VIEW_METHODS, __VA_ARGS__))                                         \
                                                                                                                        \
       /* dump the SoA internal structure */                                                                            \
       template <typename T>                                                                                            \
@@ -1071,7 +1054,7 @@ namespace cms::soa {
                                                                                                                        \
       private:                                                                                                         \
         size_type elements_ = 0;                                                                                       \
-        _ITERATE_ON_ALL(_DECLARE_CONST_VIEW_SOA_MEMBER, ~, __VA_ARGS__)                                                \
+        _ITERATE_ON_ALL(_DECLARE_CONST_VIEW_SOA_MEMBER, __VA_ARGS__)                                                   \
       };                                                                                                               \
                                                                                                                        \
     template <bool RESTRICT_QUALIFY, cms::soa::RangeChecking::Mode RANGE_CHECKING>                                     \
@@ -1120,9 +1103,9 @@ namespace cms::soa {
         using TypeOf_Layout = _SOA_CAT(CLASS, _parametrized);                                                          \
                                                                                                                        \
         /* Alias member types to name-derived identifyer to allow simpler definitions */                               \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST, ~, __VA_ARGS__)                                    \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_POINTERS, ~, __VA_ARGS__)                                                 \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_CONST_POINTERS, ~, __VA_ARGS__)                                           \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST, __VA_ARGS__)                                       \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_POINTERS, __VA_ARGS__)                                                    \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_CONST_POINTERS, __VA_ARGS__)                                              \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
         Metadata& operator=(const Metadata&) = delete;                                                                 \
@@ -1141,11 +1124,11 @@ namespace cms::soa {
         friend ViewTemplateFreeParams;                                                                                 \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         Metarecords(const ViewTemplateFreeParams& _soa_impl_parent) :                                                  \
-                    parent_(_soa_impl_parent), _ITERATE_ON_ALL_COMMA(_STRUCT_ELEMENT_INITIALIZERS, ~, __VA_ARGS__) {}  \
-        _ITERATE_ON_ALL(_ACCESSORS_STRUCT_MEMBERS, ~, __VA_ARGS__)                                                     \
+                    parent_(_soa_impl_parent), _ITERATE_ON_ALL_COMMA(_STRUCT_ELEMENT_INITIALIZERS, __VA_ARGS__) {}     \
+        _ITERATE_ON_ALL(_ACCESSORS_STRUCT_MEMBERS, __VA_ARGS__)                                                        \
         private:                                                                                                       \
           const ViewTemplateFreeParams& parent_;                                                                       \
-          _ITERATE_ON_ALL(_DECLARE_STRUCT_DATA_MEMBER, ~, __VA_ARGS__)                                                 \
+          _ITERATE_ON_ALL(_DECLARE_STRUCT_DATA_MEMBER, __VA_ARGS__)                                                    \
       };                                                                                                               \
                                                                                                                        \
       SOA_HOST_DEVICE SOA_INLINE const Metadata metadata() const { return Metadata(*this); }                           \
@@ -1162,14 +1145,14 @@ namespace cms::soa {
                                                                                                                        \
       /* Constructor relying on individually provided column structs */                                                \
       SOA_HOST_ONLY ViewTemplateFreeParams(                                                                            \
-                    _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_CONSTRUCTOR_COLUMNS, ~, __VA_ARGS__)) {                        \
+                    _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_CONSTRUCTOR_COLUMNS, __VA_ARGS__)) {                           \
         bool readyToSet = false;                                                                                       \
-        _ITERATE_ON_ALL(_INITIALIZE_VIEW_PARAMETERS_AND_SIZE, ~, __VA_ARGS__)                                          \
+        _ITERATE_ON_ALL(_INITIALIZE_VIEW_PARAMETERS_AND_SIZE, __VA_ARGS__)                                             \
       }                                                                                                                \
                                                                                                                        \
       SOA_HOST_DEVICE ViewTemplateFreeParams(size_type elems,                                                          \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_CONSTRUCTOR_COLUMNS, ~, __VA_ARGS__)) :                                         \
-        base_type{elems, _ITERATE_ON_ALL_COMMA(_INITIALIZE_COLUMNS, ~, __VA_ARGS__)} { }                               \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_CONSTRUCTOR_COLUMNS, __VA_ARGS__)) :                                            \
+        base_type{elems, _ITERATE_ON_ALL_COMMA(_INITIALIZE_COLUMNS, __VA_ARGS__)} { }                                  \
       /* Copiable */                                                                                                   \
       ViewTemplateFreeParams(ViewTemplateFreeParams const&) = default;                                                 \
       ViewTemplateFreeParams& operator=(ViewTemplateFreeParams const&) = default;                                      \
@@ -1181,7 +1164,7 @@ namespace cms::soa {
                 cms::soa::RangeChecking::Mode OTHER_RANGE_CHECKING>                                                    \
       ViewTemplateFreeParams(ViewTemplateFreeParams<OTHER_VIEW_ALIGNMENT, OTHER_VIEW_ALIGNMENT_ENFORCEMENT,            \
                                                     OTHER_RESTRICT_QUALIFY, OTHER_RANGE_CHECKING> const& other)        \
-      : base_type{other.elements_, _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, ~, __VA_ARGS__)} {}          \
+      : base_type{other.elements_, _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, __VA_ARGS__)} {}             \
       /* Copy operator for other parameters */                                                                         \
       template <CMS_SOA_BYTE_SIZE_TYPE OTHER_VIEW_ALIGNMENT,                                                           \
                 bool OTHER_VIEW_ALIGNMENT_ENFORCEMENT,                                                                 \
@@ -1213,17 +1196,17 @@ namespace cms::soa {
         using SoAValue = cms::soa::SoAValue<COLUMN_TYPE, T, conditionalAlignment, restrictQualify>;                    \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element(size_type                                                                                              \
-                _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, ~, __VA_ARGS__), _soa_impl_index)       \
-                _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, ~, __VA_ARGS__)))                       \
-                _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEM_MEMBER_INIT, ~, __VA_ARGS__)) {}                  \
+                _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__), _soa_impl_index)          \
+                _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__)))                          \
+                _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                     \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element& operator=(const element& _soa_impl_other) {                                                           \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, ~, __VA_ARGS__)                                            \
+          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
           return *this;                                                                                                \
         }                                                                                                              \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element& operator=(const const_element& _soa_impl_other) {                                                     \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, ~, __VA_ARGS__)                                            \
+          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
           return *this;                                                                                                \
         }                                                                                                              \
         /* Assignment operator element and const_element coming from a view with different templates */                \
@@ -1231,20 +1214,20 @@ namespace cms::soa {
           requires std::is_convertible_v<typename OTHER_ELEMENT::const_view_type, const_view_type>                     \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element& operator=(const OTHER_ELEMENT& _soa_impl_other) {                                                     \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, ~, __VA_ARGS__)                                            \
+          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
           return *this;                                                                                                \
         }                                                                                                              \
         /* Extra operator=() for mutable element to emulate the aggregate initialisation syntax */                     \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element& operator=(const value_element& _soa_impl_value) {                                                     \
-          _ITERATE_ON_ALL(_TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT, ~, __VA_ARGS__)                                          \
+          _ITERATE_ON_ALL(_TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT, __VA_ARGS__)                                             \
           return *this;                                                                                                \
         }                                                                                                              \
                                                                                                                        \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_METHODS, ~, __VA_ARGS__))                                               \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_METHODS, ~, __VA_ARGS__))                                         \
+        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_METHODS, __VA_ARGS__))                                                  \
+        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__))                                            \
                                                                                                                        \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_MEMBER, ~, __VA_ARGS__)                                            \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                               \
       };                                                                                                               \
                                                                                                                        \
       SOA_HOST_DEVICE SOA_INLINE                                                                                       \
@@ -1255,13 +1238,13 @@ namespace cms::soa {
               _soa_impl_index, base_type::elements_)                                                                   \
         }                                                                                                              \
         return element{                                                                                                \
-          _soa_impl_index.value_ _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_CONSTR_CALL, ~, __VA_ARGS__))     \
+          _soa_impl_index.value_ _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_CONSTR_CALL, __VA_ARGS__))        \
         };                                                                                                             \
       }                                                                                                                \
                                                                                                                        \
       /* non-const accessors */                                                                                        \
-      _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_ACCESSOR, ~, __VA_ARGS__)                                                      \
-      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_VIEW_METHODS, ~, __VA_ARGS__))                                            \
+      _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_ACCESSOR, __VA_ARGS__)                                                         \
+      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_VIEW_METHODS, __VA_ARGS__))                                               \
                                                                                                                        \
       /* dump the SoA internal structure */                                                                            \
       template <typename T>                                                                                            \
@@ -1278,17 +1261,17 @@ namespace cms::soa {
       ConstDescriptor() = default;                                                                                     \
                                                                                                                        \
       explicit ConstDescriptor(ConstView const view)                                                                   \
-          : buff{ _ITERATE_ON_ALL_COMMA(_ASSIGN_SPAN_TO_COLUMNS, ~, __VA_ARGS__)},                                     \
-            parameterTypes{ _ITERATE_ON_ALL_COMMA(_ASSIGN_PARAMETER_TO_COLUMNS, ~, __VA_ARGS__)} {}                    \
+          : buff{ _ITERATE_ON_ALL_COMMA(_ASSIGN_SPAN_TO_COLUMNS, __VA_ARGS__)},                                        \
+            parameterTypes{ _ITERATE_ON_ALL_COMMA(_ASSIGN_PARAMETER_TO_COLUMNS, __VA_ARGS__)} {}                       \
                                                                                                                        \
-      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_SPANS, ~, __VA_ARGS__)> buff;                         \
-      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES, ~, __VA_ARGS__)> parameterTypes;     \
+      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_SPANS, __VA_ARGS__)> buff;                            \
+      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES, __VA_ARGS__)> parameterTypes;        \
       static constexpr size_type num_cols = std::tuple_size<std::tuple<                                                \
-                                    _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_SPANS, ~, __VA_ARGS__)>>::value;   \
+                                    _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_SPANS, __VA_ARGS__)>>::value;      \
       static constexpr std::array<cms::soa::SoAColumnType, num_cols> columnTypes = {{                                  \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, ~, __VA_ARGS__)}};                                                 \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, __VA_ARGS__)}};                                                    \
       static constexpr std::array<std::string_view, num_cols> names = {{                                               \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, ~, __VA_ARGS__)}};                                                 \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, __VA_ARGS__)}};                                                    \
     };                                                                                                                 \
                                                                                                                        \
     /* Helper struct to loop over the columns without using name for mutable data */                                   \
@@ -1296,17 +1279,17 @@ namespace cms::soa {
       Descriptor() = default;                                                                                          \
                                                                                                                        \
       explicit Descriptor(View view)                                                                                   \
-          : buff{ _ITERATE_ON_ALL_COMMA(_ASSIGN_SPAN_TO_COLUMNS, ~, __VA_ARGS__)},                                     \
-            parameterTypes{ _ITERATE_ON_ALL_COMMA(_ASSIGN_PARAMETER_TO_COLUMNS, ~, __VA_ARGS__)} {}                    \
+          : buff{ _ITERATE_ON_ALL_COMMA(_ASSIGN_SPAN_TO_COLUMNS, __VA_ARGS__)},                                        \
+            parameterTypes{ _ITERATE_ON_ALL_COMMA(_ASSIGN_PARAMETER_TO_COLUMNS, __VA_ARGS__)} {}                       \
                                                                                                                        \
-      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_SPANS, ~, __VA_ARGS__)> buff;                               \
-      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_PARAMETER_TYPES, ~, __VA_ARGS__)> parameterTypes;           \
+      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_SPANS, __VA_ARGS__)> buff;                                  \
+      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_PARAMETER_TYPES, __VA_ARGS__)> parameterTypes;              \
       static constexpr size_type num_cols = std::tuple_size<std::tuple<                                                \
-                                    _ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_SPANS, ~, __VA_ARGS__)>>::value;         \
+                                    _ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_SPANS, __VA_ARGS__)>>::value;            \
       static constexpr std::array<cms::soa::SoAColumnType, num_cols> columnTypes = {{                                  \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, ~, __VA_ARGS__)}};                                                 \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, __VA_ARGS__)}};                                                    \
       static constexpr std::array<std::string_view, num_cols> names = {{                                               \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, ~, __VA_ARGS__)}};                                                 \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, __VA_ARGS__)}};                                                    \
     };                                                                                                                 \
                                                                                                                        \
     /* Trivial constuctor */                                                                                           \
@@ -1314,7 +1297,7 @@ namespace cms::soa {
         : mem_(nullptr),                                                                                               \
           elements_(0),                                                                                                \
           byteSize_(0),                                                                                                \
-          _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_TRIVIAL_CONSTRUCTION, ~, __VA_ARGS__) {}                               \
+          _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_TRIVIAL_CONSTRUCTION, __VA_ARGS__) {}                                  \
                                                                                                                        \
     /* Constructor relying on user provided storage (implementation shared with ROOT streamer) */                      \
     SOA_HOST_ONLY CLASS(std::byte* mem, size_type elements) : mem_(mem), elements_(elements), byteSize_(0) {           \
@@ -1326,13 +1309,13 @@ namespace cms::soa {
         : mem_(_soa_impl_other.mem_),                                                                                  \
           elements_(_soa_impl_other.elements_),                                                                        \
           byteSize_(_soa_impl_other.byteSize_),                                                                        \
-          _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_COPY_CONSTRUCTION, ~, __VA_ARGS__) {}                                  \
+          _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_COPY_CONSTRUCTION, __VA_ARGS__) {}                                     \
                                                                                                                        \
     SOA_HOST_ONLY CLASS& operator=(CLASS const& _soa_impl_other) {                                                     \
         mem_ = _soa_impl_other.mem_;                                                                                   \
         elements_ = _soa_impl_other.elements_;                                                                         \
         byteSize_ = _soa_impl_other.byteSize_;                                                                         \
-        _ITERATE_ON_ALL(_DECLARE_MEMBER_ASSIGNMENT, ~, __VA_ARGS__)                                                    \
+        _ITERATE_ON_ALL(_DECLARE_MEMBER_ASSIGNMENT, __VA_ARGS__)                                                       \
         return *this;                                                                                                  \
     }                                                                                                                  \
                                                                                                                        \
@@ -1341,7 +1324,7 @@ namespace cms::soa {
     SOA_HOST_DEVICE SOA_INLINE static ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING> const_cast_View(                  \
       ConstViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING> const& view)  {                                              \
       return ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING>{                                                           \
-        view.metadata().size(), _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_CAST_COLUMNS, ~, __VA_ARGS__)};                   \
+        view.metadata().size(), _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_CAST_COLUMNS, __VA_ARGS__)};                      \
     }                                                                                                                  \
                                                                                                                        \
     /*                                                                                                                 \
@@ -1350,21 +1333,20 @@ namespace cms::soa {
      */                                                                                                                \
     SOA_HOST_ONLY void deepCopy(ConstView const& view) {                                                               \
       if (elements_ < view.metadata().size())                                                                          \
-        cms::soa::detail::throwRuntimeError(                                                                           \
-            "In "#CLASS"::deepCopy method: number of elements mismatch ");                                             \
-      _ITERATE_ON_ALL(_COPY_VIEW_COLUMNS, ~, __VA_ARGS__)                                                              \
+        cms::soa::detail::throwRuntimeError("In "#CLASS"::deepCopy method: number of elements mismatch ");             \
+      _ITERATE_ON_ALL(_COPY_VIEW_COLUMNS, __VA_ARGS__)                                                                 \
     }                                                                                                                  \
                                                                                                                        \
     /* ROOT read streamer */                                                                                           \
     template <typename T>                                                                                              \
     void ROOTReadStreamer(T & onfile) {                                                                                \
-      _ITERATE_ON_ALL(_STREAMER_READ_SOA_DATA_MEMBER, ~, __VA_ARGS__)                                                  \
+      _ITERATE_ON_ALL(_STREAMER_READ_SOA_DATA_MEMBER, __VA_ARGS__)                                                     \
     }                                                                                                                  \
                                                                                                                        \
     /* ROOT allocation cleanup */                                                                                      \
     void ROOTStreamerCleaner() {                                                                                       \
       /* This function should only be called from the PortableCollection ROOT streamer */                              \
-      _ITERATE_ON_ALL(_ROOT_FREE_SOA_COLUMN_OR_SCALAR, ~, __VA_ARGS__)                                                 \
+      _ITERATE_ON_ALL(_ROOT_FREE_SOA_COLUMN_OR_SCALAR, __VA_ARGS__)                                                    \
     }                                                                                                                  \
                                                                                                                        \
     /* Dump the SoA internal structure */                                                                              \
@@ -1377,7 +1359,7 @@ namespace cms::soa {
       if constexpr (alignmentEnforcement == cms::soa::AlignmentEnforcement::enforced)                                  \
         cms::soa::detail::checkAlignment(mem_, alignment, "In " #CLASS "::" #CLASS ": misaligned buffer");             \
       auto _soa_impl_curMem = mem_;                                                                                    \
-      _ITERATE_ON_ALL(_ASSIGN_SOA_COLUMN_OR_SCALAR, ~, __VA_ARGS__)                                                    \
+      _ITERATE_ON_ALL(_ASSIGN_SOA_COLUMN_OR_SCALAR, __VA_ARGS__)                                                       \
       /* Sanity check: we should have reached the computed size, only on host code */                                  \
       byteSize_ = computeDataSize(elements_);                                                                          \
       if (mem_ + byteSize_ != _soa_impl_curMem)                                                                        \
@@ -1389,8 +1371,8 @@ namespace cms::soa {
       size_type _soa_methods_count = 0;                                                                                \
       size_type _soa_const_methods_count = 0;                                                                          \
                                                                                                                        \
-      _ITERATE_ON_ALL(_COUNT_SOA_METHODS, _soa_methods_count, __VA_ARGS__)                                             \
-      _ITERATE_ON_ALL(_COUNT_SOA_CONST_METHODS, _soa_const_methods_count, __VA_ARGS__)                                 \
+      _ITERATE_ON_ALL(_COUNT_SOA_METHODS, __VA_ARGS__)                                                                 \
+      _ITERATE_ON_ALL(_COUNT_SOA_CONST_METHODS, __VA_ARGS__)                                                           \
                                                                                                                        \
       return {_soa_methods_count, _soa_const_methods_count};                                                           \
     }                                                                                                                  \
@@ -1411,7 +1393,7 @@ namespace cms::soa {
     byte_size_type byteSize_ EDM_REFLEX_TRANSIENT;                                                                     \
     /* TODO: The layout will contain SoAParametersImpl as members for the columns, which will allow the use of         \
     * more template helper functions. */                                                                               \
-    _ITERATE_ON_ALL(_DECLARE_SOA_DATA_MEMBER, ~, __VA_ARGS__)                                                          \
+    _ITERATE_ON_ALL(_DECLARE_SOA_DATA_MEMBER, __VA_ARGS__)                                                             \
     /* Making the code conditional is problematic in macros as the commas will interfere with parameter lisings     */ \
     /* So instead we make the code unconditional with paceholder names which are protected by a private protection. */ \
     /* This will be handled later as we handle the integration of the view as a subclass of the layout.             */ \

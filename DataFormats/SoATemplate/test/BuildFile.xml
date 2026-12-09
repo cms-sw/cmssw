@@ -1,5 +1,6 @@
 
 
+
 <iftool name="cuda-gcc-support">
   <bin file="SoALayoutAndView_t.cu" name="testCudaSoALayoutAndView_t">
     <use name="boost"/>
@@ -115,7 +116,6 @@
 </iftool>
 
 <!-- 
-
 <bin file="SoAUnitTests.cc" name="SoAUnitTests">
   <use name="boost"/>
   <use name="catch2"/>

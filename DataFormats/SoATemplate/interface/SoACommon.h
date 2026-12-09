@@ -97,6 +97,9 @@
 #define _VALUE_TYPE_VIEW_METHOD 6
 #define _VALUE_TYPE_CONST_VIEW_METHOD 7
 
+#define _SOA_IS_METHOD_3 ~, 1 // _SOA_IS_METHOD_3 defines 1 as _VALUE_TYPE_METHOD is 3"
+#define _SOA_IS_BLOCK_5 ~, 1 // _SOA_IS_BLOCK_5 defines 1 as _VALUE_TYPE_BLOCK is 5"
+
 #define _SOA_NONE(...)
 #define _SOA_PICK_0(SPEC, M, ...) M SPEC          // SCALAR
 #define _SOA_PICK_1(SPEC, _0, M, ...) M SPEC      // COLUMN
@@ -511,25 +514,25 @@ namespace cms::soa {
 #define SOA_CONST_VIEW_METHODS(...) (_VALUE_TYPE_CONST_VIEW_METHOD, _, _, (__VA_ARGS__))
 
 /* Macro generating customized methods for the element */
-#define GENERATE_METHODS(DATA, FIELD)                                            \
+#define GENERATE_METHODS(FIELD)                                                  \
   BOOST_PP_IF(BOOST_PP_EQUAL(BOOST_PP_TUPLE_ELEM(0, FIELD), _VALUE_TYPE_METHOD), \
               BOOST_PP_TUPLE_ELEM(3, FIELD),                                     \
               BOOST_PP_EMPTY())
 
 /* Macro generating customized methods for the const element*/
-#define GENERATE_CONST_METHODS(DATA, FIELD)                                            \
+#define GENERATE_CONST_METHODS(FIELD)                                                  \
   BOOST_PP_IF(BOOST_PP_EQUAL(BOOST_PP_TUPLE_ELEM(0, FIELD), _VALUE_TYPE_CONST_METHOD), \
               BOOST_PP_TUPLE_ELEM(3, FIELD),                                           \
               BOOST_PP_EMPTY())
 
 /* Macro generating customized methods for the View of an SoA */
-#define GENERATE_VIEW_METHODS(DATA, FIELD)                                            \
+#define GENERATE_VIEW_METHODS(FIELD)                                                  \
   BOOST_PP_IF(BOOST_PP_EQUAL(BOOST_PP_TUPLE_ELEM(0, FIELD), _VALUE_TYPE_VIEW_METHOD), \
               BOOST_PP_TUPLE_ELEM(3, FIELD),                                          \
               BOOST_PP_EMPTY())
 
 /* Macro generating customized methods for the ConstView of an SoA */
-#define GENERATE_CONST_VIEW_METHODS(DATA, FIELD)                                            \
+#define GENERATE_CONST_VIEW_METHODS(FIELD)                                                  \
   BOOST_PP_IF(BOOST_PP_EQUAL(BOOST_PP_TUPLE_ELEM(0, FIELD), _VALUE_TYPE_CONST_VIEW_METHOD), \
               BOOST_PP_TUPLE_ELEM(3, FIELD),                                                \
               BOOST_PP_EMPTY())
@@ -559,6 +562,10 @@ namespace cms::soa {
 
 #define _SOA_CAT_IMPL(a, b) a##b
 #define _SOA_CAT(a, b) _SOA_CAT_IMPL(a, b)
+#define _SOA_CHECK(...) _SOA_CHECK_N(__VA_ARGS__, 0, )
+#define _SOA_CHECK_N(x, n, ...) n
+#define _SOA_IF_1(...) __VA_ARGS__
+#define _SOA_IF_0(...)
 
 // Convert a boost sequence into a comma separated list
 #define _SEQ_TO_LIST(SEQ) _SEQ_TO_LIST_FIRST SEQ() /* trailing () terminates the chain */
@@ -567,7 +574,6 @@ namespace cms::soa {
 #define _SEQ_TO_LIST_B(...) __VA_OPT__(, __VA_ARGS__ _SEQ_TO_LIST_A)
 
 #define _SOA_PARENS ()
-
 #define _SOA_EXPAND(...) _SOA_EXPAND3(__VA_ARGS__)
 #define _SOA_EXPAND3(...) _SOA_EXPAND2(_SOA_EXPAND2(_SOA_EXPAND2(_SOA_EXPAND2(__VA_ARGS__))))
 #define _SOA_EXPAND2(...) _SOA_EXPAND1(_SOA_EXPAND1(_SOA_EXPAND1(_SOA_EXPAND1(__VA_ARGS__))))
@@ -575,43 +581,30 @@ namespace cms::soa {
 
 // Iteration over maximum of 128 variadic arguments with 8 way unrolling.
 // BOOST_PP_SEQ_FOR_EACH allows only 64 and is heavier in macro expansions.
-#define _ITERATE_ON_ALL(M, D, ...) __VA_OPT__(_SOA_EXPAND(_SOA_ITER_1(M, D, __VA_ARGS__)))
+#define _ITERATE_ON_ALL(MACRO, ...) __VA_OPT__(_SOA_EXPAND(_SOA_ITER_1(MACRO, __VA_ARGS__)))
 
-#define _SOA_ITER_1(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_2(M, D, __VA_ARGS__))
-#define _SOA_ITER_2(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_3(M, D, __VA_ARGS__))
-#define _SOA_ITER_3(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_4(M, D, __VA_ARGS__))
-#define _SOA_ITER_4(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_5(M, D, __VA_ARGS__))
-#define _SOA_ITER_5(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_6(M, D, __VA_ARGS__))
-#define _SOA_ITER_6(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_7(M, D, __VA_ARGS__))
-#define _SOA_ITER_7(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_8(M, D, __VA_ARGS__))
-#define _SOA_ITER_8(M, D, H, ...) M(D, H) __VA_OPT__(_SOA_ITER_NEXT _SOA_PARENS(M, D, __VA_ARGS__))
+#define _SOA_ITER_1(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_2(M, __VA_ARGS__))
+#define _SOA_ITER_2(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_3(M, __VA_ARGS__))
+#define _SOA_ITER_3(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_4(M, __VA_ARGS__))
+#define _SOA_ITER_4(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_5(M, __VA_ARGS__))
+#define _SOA_ITER_5(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_6(M, __VA_ARGS__))
+#define _SOA_ITER_6(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_7(M, __VA_ARGS__))
+#define _SOA_ITER_7(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_8(M, __VA_ARGS__))
+#define _SOA_ITER_8(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_NEXT _SOA_PARENS(M, __VA_ARGS__))
 #define _SOA_ITER_NEXT() _SOA_ITER_1
 
 /* Iterate on the macro MACRO and return the result as a comma separated list  */
-#define _ITERATE_ON_ALL_COMMA(MACRO, DATA, ...) _SEQ_TO_LIST(_ITERATE_ON_ALL(MACRO, DATA, __VA_ARGS__))
+#define _ITERATE_ON_ALL_COMMA(MACRO, ...) _SEQ_TO_LIST(_ITERATE_ON_ALL(MACRO, __VA_ARGS__))
 
 #define _SOA_GET_0(a, ...) a
-#define _SOA_GET_1(a, b, ...) b
-#define _SOA_GET_2(a, b, c, ...) c
+#define _SOA_KIND(SPEC) _SOA_GET_0 SPEC
 
-#define _C_KIND(SPEC) _SOA_GET_0 SPEC
-#define _C_CPP_TYPE(SPEC) _SOA_GET_1 SPEC
-#define _C_NAME(SPEC) _SOA_GET_2 SPEC
-
-#define _SOA_SWITCH(SPEC, ...) _SOA_CAT(_SOA_PICK_, _C_KIND(SPEC))(SPEC, __VA_ARGS__)
+#define _SOA_SWITCH(SPEC, ...) _SOA_CAT(_SOA_PICK_, _SOA_KIND(SPEC))(SPEC, __VA_ARGS__)
 #define _SOA_SWITCH_ALL(SPEC, M) _SOA_SWITCH(SPEC, M, M, M)
 #define _SOA_SWITCH_NON_SCALAR(SPEC, M) _SOA_SWITCH(SPEC, _SOA_NONE, M, M)
 
-// Extract the type, name and layout from a block specification
-#define _BLOCK_GET_TYPE(SPEC) _SOA_GET_0 SPEC
-#define _BLOCK_GET_NAME(SPEC) _SOA_GET_1 SPEC
-#define _BLOCK_GET_LAYOUT(SPEC) _SOA_GET_2 SPEC
-
-// Check if argument is a block specification
-#define _IS_BLOCK(SPEC) BOOST_PP_EQUAL(_BLOCK_GET_TYPE(SPEC), _VALUE_TYPE_BLOCK)
-
-// Execute MACRO if specification is a block specification, otherwise do nothing
-#define _EXEC_IF_BLOCK(SPEC, MACRO, ARGS) BOOST_PP_IF(_IS_BLOCK(SPEC), MACRO ARGS, BOOST_PP_EMPTY())
+#define _SOA_IS_BLOCK(SPEC) _SOA_CHECK(_SOA_CAT(_SOA_IS_BLOCK_, _SOA_KIND(SPEC)))
+#define _EXEC_IF_BLOCK(SPEC, M) _SOA_CAT(_SOA_IF_, _SOA_IS_BLOCK(SPEC))(M SPEC)
 
 /* Produces text input token if input sequence is not empty */
 #define _APPEND_TOKEN_1(PARAM_NAME)
