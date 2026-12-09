@@ -20,13 +20,13 @@ For its usage, see "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "DataFormats/Common/interface/Wrapper.h"
 #include "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 #include "FWCore/Common/interface/RunBase.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
 #include "FWCore/Utilities/interface/ProductKindOfType.h"
 #include "FWCore/Utilities/interface/RunIndex.h"
 #include "FWCore/Utilities/interface/Likely.h"
-#include "FWCore/Utilities/interface/BranchType.h"
 
 #include <memory>
 #include <string>
@@ -387,10 +387,6 @@ namespace edm {
     return *handle.product();
   }
 
-  template <>
-  struct BranchTypeForTransition<Run> {
-    static constexpr BranchType value = InRun;
-  };
 }  // namespace edm
 
 #endif  // FWCore_Framework_Run_h

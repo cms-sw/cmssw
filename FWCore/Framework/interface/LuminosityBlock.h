@@ -23,6 +23,7 @@ For its usage, see "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Framework/interface/Run.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
 #include "FWCore/Utilities/interface/ProductKindOfType.h"
@@ -30,7 +31,6 @@ For its usage, see "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
 #include "FWCore/Utilities/interface/Likely.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
-#include "FWCore/Utilities/interface/BranchType.h"
 
 #include <memory>
 #include <string>
@@ -389,11 +389,6 @@ namespace edm {
     // throw if the handle is not valid
     return *handle.product();
   }
-
-  template <>
-  struct BranchTypeForTransition<LuminosityBlock> {
-    static constexpr BranchType value = InLumi;
-  };
 
 }  // namespace edm
 

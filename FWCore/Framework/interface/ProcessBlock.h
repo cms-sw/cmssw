@@ -11,11 +11,11 @@
 #include "DataFormats/Common/interface/Wrapper.h"
 #include "DataFormats/Common/interface/WrapperBase.h"
 #include "FWCore/Framework/interface/PrincipalGetAdapter.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
 #include "FWCore/Utilities/interface/ProductResolverIndex.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
-#include "FWCore/Utilities/interface/BranchType.h"
 
 #include <memory>
 #include <type_traits>
@@ -229,9 +229,5 @@ namespace edm {
     return *handle.product();
   }
 
-  template <>
-  struct BranchTypeForTransition<ProcessBlock> {
-    static constexpr BranchType value = InProcess;
-  };
 }  // namespace edm
 #endif  // FWCore_Framework_ProcessBlock_h

@@ -18,7 +18,9 @@
 #include "catch2/catch_all.hpp"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/ProductResolverIndexAndSkipBit.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/TypeToGet.h"
@@ -30,6 +32,11 @@
 #include "DataFormats/Provenance/interface/ProductID.h"
 
 #include "DataFormats/Common/interface/View.h"
+
+static_assert(edm::BranchTypeForTransition_v<edm::Event> == edm::InEvent);
+static_assert(edm::BranchTypeForTransition_v<edm::LuminosityBlock> == edm::InLumi);
+static_assert(edm::BranchTypeForTransition_v<edm::Run> == edm::InRun);
+static_assert(edm::BranchTypeForTransition_v<edm::ProcessBlock> == edm::InProcess);
 
 namespace {
   class IntsConsumer : public edm::EDConsumerBase {
