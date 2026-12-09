@@ -45,7 +45,7 @@ std::vector<uint32_t> hgcal::econd::produceERxData(const ERxChannelEnable& chann
               else
                 return std::make_pair((0x0 << 20) | ((erx.adcm.at(i) & 0x3ff) << 10) | (erx.adc.at(i) & 0x3ff), 24);
 
-            } else if (!erx.passZSm1.at(i)) {
+            } else {
               if (erx.toa.at(i) != 0)
                 return std::make_pair((0x3 << 20) | ((erx.adc.at(i) & 0x3ff) << 10) | (erx.toa.at(i) & 0x3ff), 24);
               else
@@ -87,19 +87,19 @@ std::vector<uint32_t> hgcal::econd::produceERxData(const ERxChannelEnable& chann
     msb %= 32;  // 0 <= msb < 32
 
     if (msb > 0 and msb < 32) {
-      *it_data &= ((1 << 32) - 1);
+      *it_data &= ((uint64_t{1} << 32) - 1);
       uint8_t nbits_word2 = 32 - msb;
       if (nbits_word2 > nbits) {
-        *it_data |= (word & (((1 << nbits_word2) - 1))) << abs(nbits - nbits_word2);
+        *it_data |= (word & ((uint32_t{1} << nbits_word2) - 1u)) << abs(nbits - nbits_word2);
       } else if (nbits_word2 == nbits) {
-        *it_data |= (word & (1 << nbits_word2) - 1);
+        *it_data |= (word & ((uint32_t{1} << nbits_word2) - 1u));
       } else {
-        *it_data |= (word & (((1 << nbits_word2) - 1) << abs(nbits - nbits_word2))) >> abs(nbits - nbits_word2);
+        *it_data |= (word & (((uint32_t{1} << nbits_word2) - 1u) << abs(nbits - nbits_word2))) >> abs(nbits - nbits_word2);
         it_data = data.insert(data.end(), ((word << (32 - nbits + nbits_word2))));
       }
     } else if (msb + nbits > 32) {  // spilling onto the next word
       uint8_t nbits_word1 = 32 - msb;
-      *it_data |= (word & (((1 << nbits_word1) - 1) << (nbits - nbits_word1))) >> (nbits - nbits_word1);
+      *it_data |= (word & (((uint32_t{1} << nbits_word1) - 1u) << (nbits - nbits_word1))) >> (nbits - nbits_word1);
       it_data = data.insert(data.end(), ((word << (32 - nbits + nbits_word1))));
     }  // everything fits into one word
     else if (msb + nbits == 32) {
