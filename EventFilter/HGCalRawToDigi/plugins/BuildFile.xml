@@ -4,7 +4,6 @@
 <use name="EventFilter/HGCalRawToDigi"/>
 <use name="FWCore/MessageLogger"/>
 <use name="clhep"/>
-<flags EDM_PLUGIN="1"/>
 
 <!-- HGCAL FED RAW data packer -->
 <use name="FWCore/Utilities"/>
@@ -17,6 +16,4 @@
 <use name="SimCalorimetry/HGCalSimAlgos"/>
 <use name="boost"/>
 
-<library file="HGCalFEDRawDataPacker.cc" name="HGCalFEDRawDataPackerPlugins">
-  <flags EDM_PLUGIN="1"/>
-</library>
+<flags EDM_PLUGIN="1"/>
