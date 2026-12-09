@@ -157,7 +157,7 @@
 #define _SOA_EXPAND2(...) _SOA_EXPAND1(_SOA_EXPAND1(_SOA_EXPAND1(_SOA_EXPAND1(__VA_ARGS__))))
 #define _SOA_EXPAND1(...) __VA_ARGS__
 
-// Iteration over maximum of 128 variadic arguments with 8 way unrolling.
+// Iteration over maximum of 184 variadic arguments with 8 way unrolling.
 // BOOST_PP_SEQ_FOR_EACH allows only 64 and is heavier in macro expansions.
 #define _ITERATE_ON_ALL(MACRO, ...) __VA_OPT__(_SOA_EXPAND(_SOA_ITER_1(MACRO, __VA_ARGS__)))
 
@@ -206,7 +206,7 @@
 
 /* Appends list initializer token ":" if input sequence is not empty */
 #define _APPEND_LIST_INIT(SEQ) _APPEND_LIST_INIT_I(SEQ)
-#define _APPEND_LIST_INIT_I(...) __VA_OPT__(: _SEQ_TO_LIST(__VA_ARGS__))
+#define _APPEND_LIST_INIT_I(...) __VA_OPT__( : _SEQ_TO_LIST(__VA_ARGS__))
 
 /* The size type need to be "hardcoded" in the template parameters for classes serialized by ROOT */
 /* In practice, using a typedef as a template parameter to the Layout or its ViewTemplateFreeParams member
