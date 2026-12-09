@@ -106,6 +106,8 @@ check(p.ALCARECOTkAlZMuMuFilterForSiPixelAliHLT.type_() == 'HLTHighLevel', 'di-m
 check(hasattr(p, 'ALCARECOStreamPromptCalibProdSiPixelAliHLT'), 'LG ALCARECO output module')
 check(p.options.numberOfConcurrentLuminosityBlocks.value() == 1, 'LG: one concurrent lumi for the Mille producer')
 check(p.SiPixelAliTrackerTrackHitFilterHLT.removeDuplicateHits.value(), 'LG removeDuplicateHits')
+_src = p.SiPixelAliLooseSelectorHLT.src.getModuleLabel()
+check(_src in p.pathALCARECOTkAlHLTTracks.moduleNames(), 'LG input tracks (' + _src + ') produced on the scheduled TkAlHLTTracks path')
 print('Phase-2 LG ALCA checks passed')
 EOF
 
