@@ -6,9 +6,9 @@
 
 namespace hgcal {
 
-// SoA with channel-level ZS parameters in host memory:
-//   adcThreshold: ADC threshold for zero suppression
-using HGCalECONDZSParameterHost = PortableHostCollection<HGCalECONDZSParamSoA>;
+  // SoA with channel-level ZS parameters in host memory:
+  //   adcThreshold: ADC threshold for zero suppression
+  using HGCalECONDZSParameterHost = PortableHostCollection<HGCalECONDZSParamSoA>;
 
 }  // namespace hgcal
 

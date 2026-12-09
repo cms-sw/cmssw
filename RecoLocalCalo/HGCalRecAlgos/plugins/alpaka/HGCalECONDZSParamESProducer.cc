@@ -33,47 +33,40 @@
 #include "CondFormats/HGCalObjects/interface/HGCalConfiguration.h"
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE {
-namespace hgcal {
-class HGCalECONDZSParameterESProducer : public ESProducer {
- public:
-  HGCalECONDZSParameterESProducer(const edm::ParameterSet& iConfig)
-      : ESProducer(iConfig) {
-    auto cc = setWhatProduced(this);
-    calibToken_ =
-        cc.consumes(iConfig.getParameter<edm::ESInputTag>("calibSource"));
-  }
+  namespace hgcal {
+    class HGCalECONDZSParameterESProducer : public ESProducer {
+    public:
+      HGCalECONDZSParameterESProducer(const edm::ParameterSet& iConfig) : ESProducer(iConfig) {
+        auto cc = setWhatProduced(this);
+        calibToken_ = cc.consumes(iConfig.getParameter<edm::ESInputTag>("calibSource"));
+      }
 
-  static void fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
-    edm::ParameterSetDescription desc;
-    desc.add<edm::ESInputTag>("calibSource", edm::ESInputTag(""));
-    descriptions.addWithDefaultLabel(desc);
-  }
+      static void fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
+        edm::ParameterSetDescription desc;
+        desc.add<edm::ESInputTag>("calibSource", edm::ESInputTag(""));
+        descriptions.addWithDefaultLabel(desc);
+      }
 
-  std::optional<::hgcal::HGCalECONDZSParameterHost> produce(
-      const HGCalModuleConfigurationRcd& iRecord) {
-    auto const& calibParam = iRecord.get(calibToken_);
-    auto const& calibParam_view = calibParam.const_view();
-    int32_t ncalibParam = calibParam_view.metadata().size();
-    ::hgcal::HGCalECONDZSParameterHost ZSParam(cms::alpakatools::host(),
-                                               ncalibParam);
-    auto ZSParam_view = ZSParam.view();
-    for (int32_t i = 0; i < ncalibParam; ++i) {
-      ZSParam_view.adcThreshold()[i] =
-          calibParam_view[i].ADC_ped() + 3 * calibParam_view[i].Noise();
-      ZSParam_view.adcm1Threshold()[i] =
-          calibParam_view[i].ADC_ped() +
-          3 * calibParam_view[i]
-                  .Noise();  // ADC and ADCm1 thtrdholds are same for now!!
-    }
-    return ZSParam;
-  }
+      std::optional<::hgcal::HGCalECONDZSParameterHost> produce(const HGCalModuleConfigurationRcd& iRecord) {
+        auto const& calibParam = iRecord.get(calibToken_);
+        auto const& calibParam_view = calibParam.const_view();
+        int32_t ncalibParam = calibParam_view.metadata().size();
+        ::hgcal::HGCalECONDZSParameterHost ZSParam(cms::alpakatools::host(), ncalibParam);
+        auto ZSParam_view = ZSParam.view();
+        for (int32_t i = 0; i < ncalibParam; ++i) {
+          ZSParam_view.adcThreshold()[i] = calibParam_view[i].ADC_ped() + 3 * calibParam_view[i].Noise();
+          ZSParam_view.adcm1Threshold()[i] =
+              calibParam_view[i].ADC_ped() +
+              3 * calibParam_view[i].Noise();  // ADC and ADCm1 thtrdholds are same for now!!
+        }
+        return ZSParam;
+      }
 
- private:
-  edm::ESGetToken<hgcalrechit::HGCalCalibParamHost, HGCalModuleConfigurationRcd>
-      calibToken_;
-};
+    private:
+      edm::ESGetToken<hgcalrechit::HGCalCalibParamHost, HGCalModuleConfigurationRcd> calibToken_;
+    };
 
-}  // namespace hgcal
+  }  // namespace hgcal
 }  // namespace ALPAKA_ACCELERATOR_NAMESPACE
 
 DEFINE_FWK_EVENTSETUP_ALPAKA_MODULE(hgcal::HGCalECONDZSParameterESProducer);

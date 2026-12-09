@@ -48,18 +48,19 @@
 #include <vector>
 
 uint16_t compressToT(uint16_t totraw) {
-  if (totraw > 0x1ff) return (0x200 | (totraw >> 3));
+  if (totraw > 0x1ff)
+    return (0x200 | (totraw >> 3));
   return (totraw & 0x1ff);
 }
 
 class HGCalFEDRawDataPacker : public edm::stream::EDProducer<> {
- public:
+public:
   explicit HGCalFEDRawDataPacker(const edm::ParameterSet&);
   ~HGCalFEDRawDataPacker() override;
 
   static void fillDescriptions(edm::ConfigurationDescriptions& descriptions);
 
- private:
+private:
   void beginStream(edm::StreamID) override;
   void produce(edm::Event&, const edm::EventSetup&) override;
   void endStream() override;
@@ -68,38 +69,27 @@ class HGCalFEDRawDataPacker : public edm::stream::EDProducer<> {
   edm::EDGetTokenT<hgcaldigi::HGCalDigiHost> digisToken_;
   edm::EDGetTokenT<hgcaldigi::HGCalECONDPacketInfoHost> econdInfoTkn_;
   // edm::EDGetTokenT<hgcaldigi::HGCalFEDPacketInfoHost> fedInfoTkn_;
-  edm::ESGetToken<hgcal::HGCalDenseIndexInfoHost, HGCalDenseIndexInfoRcd>
-      denseIndexInfoTkn_;
-  edm::ESGetToken<hgcal::HGCalMappingCellParamHost, HGCalElectronicsMappingRcd>
-      cellTkn_;
-  edm::ESGetToken<hgcal::HGCalMappingModuleParamHost,
-                  HGCalElectronicsMappingRcd>
-      moduleTkn_;
-  edm::ESGetToken<HGCalMappingModuleIndexer, HGCalElectronicsMappingRcd>
-      moduleIndexTkn_;
+  edm::ESGetToken<hgcal::HGCalDenseIndexInfoHost, HGCalDenseIndexInfoRcd> denseIndexInfoTkn_;
+  edm::ESGetToken<hgcal::HGCalMappingCellParamHost, HGCalElectronicsMappingRcd> cellTkn_;
+  edm::ESGetToken<hgcal::HGCalMappingModuleParamHost, HGCalElectronicsMappingRcd> moduleTkn_;
+  edm::ESGetToken<HGCalMappingModuleIndexer, HGCalElectronicsMappingRcd> moduleIndexTkn_;
   edm::ESGetToken<HGCalConfiguration, HGCalModuleConfigurationRcd> configToken_;
-  edm::ESGetToken<hgcal::HGCalECONDZSParameterHost, HGCalModuleConfigurationRcd>
-      zsParamToken_;
+  edm::ESGetToken<hgcal::HGCalECONDZSParameterHost, HGCalModuleConfigurationRcd> zsParamToken_;
   edm::EDPutTokenT<RawDataBuffer> rawDataBufferPutToken_;
 };
 
 //
 HGCalFEDRawDataPacker::HGCalFEDRawDataPacker(const edm::ParameterSet& iConfig)
-    : digisToken_(consumes<hgcaldigi::HGCalDigiHost>(
-          iConfig.getUntrackedParameter<edm::InputTag>("hgcalDigis"))),
-      econdInfoTkn_(consumes<hgcaldigi::HGCalECONDPacketInfoHost>(
-          iConfig.getUntrackedParameter<edm::InputTag>("econdInfo"))),
+    : digisToken_(consumes<hgcaldigi::HGCalDigiHost>(iConfig.getUntrackedParameter<edm::InputTag>("hgcalDigis"))),
+      econdInfoTkn_(
+          consumes<hgcaldigi::HGCalECONDPacketInfoHost>(iConfig.getUntrackedParameter<edm::InputTag>("econdInfo"))),
       // fedInfoTkn_(consumes<hgcaldigi::HGCalFEDPacketInfoHost>(iConfig.getUntrackedParameter<edm::InputTag>("hgcalDigis"))),
-      denseIndexInfoTkn_(
-          esConsumes<hgcal::HGCalDenseIndexInfoHost, HGCalDenseIndexInfoRcd>()),
+      denseIndexInfoTkn_(esConsumes<hgcal::HGCalDenseIndexInfoHost, HGCalDenseIndexInfoRcd>()),
       cellTkn_(esConsumes()),
       moduleTkn_(esConsumes()),
-      moduleIndexTkn_(
-          esConsumes<HGCalMappingModuleIndexer, HGCalElectronicsMappingRcd>()),
-      configToken_(
-          esConsumes<HGCalConfiguration, HGCalModuleConfigurationRcd>()),
-      zsParamToken_(esConsumes<hgcal::HGCalECONDZSParameterHost,
-                               HGCalModuleConfigurationRcd>()),
+      moduleIndexTkn_(esConsumes<HGCalMappingModuleIndexer, HGCalElectronicsMappingRcd>()),
+      configToken_(esConsumes<HGCalConfiguration, HGCalModuleConfigurationRcd>()),
+      zsParamToken_(esConsumes<hgcal::HGCalECONDZSParameterHost, HGCalModuleConfigurationRcd>()),
       rawDataBufferPutToken_(produces())
 
 {}
@@ -111,21 +101,18 @@ HGCalFEDRawDataPacker::~HGCalFEDRawDataPacker() {}
 //
 
 // ------------ method called to produce the data  ------------
-void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
-                                    const edm::EventSetup& iSetup) {
+void HGCalFEDRawDataPacker::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) {
   using namespace edm;
   using namespace std;
 
-  std::vector<uint16_t> payloadLength(0), BX(0), L1A(0), fedBX(0), cm0(0),
-      cm1(0);
+  std::vector<uint16_t> payloadLength(0), BX(0), L1A(0), fedBX(0), cm0(0), cm1(0);
   std::vector<uint8_t> Orbit(0);
   std::vector<uint32_t> cbBX(0), cbOrbit(0), cbL1a(0), fedObt(0);
   std::vector<uint64_t> fedL1A(0);
 
   const auto& digis = iEvent.getHandle(digisToken_);
   if (!digis.isValid()) {
-    throw cms::Exception("ProductNotFound")
-        << "HGCal digis collection is not available!";
+    throw cms::Exception("ProductNotFound") << "HGCal digis collection is not available!";
   }
   auto const& digis_view = digis->const_view();
   auto const& zsParams = iSetup.getData(zsParamToken_);
@@ -139,8 +126,7 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
   auto const& econdInfo_view = econdInfo->const_view();
 
   if (!econdInfo.isValid()) {
-    throw cms::Exception("ProductNotFound")
-        << "ECOND information collection is not available!";
+    throw cms::Exception("ProductNotFound") << "ECOND information collection is not available!";
   }
 
   // const auto& fedInfo = iEvent.getHandle(fedInfoTkn_);
@@ -159,28 +145,23 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
   }
 
   if (ndigis != ndenseIndices || nzs != ndenseIndices) {
-    throw cms::Exception("SizeMismatch")
-        << "Mismatch between digis, dense indices and ZS parameters!";
+    throw cms::Exception("SizeMismatch") << "Mismatch between digis, dense indices and ZS parameters!";
   }
 
   uint32_t nmodules = moduleIndex.maxModulesCount();
-  std::vector<uint32_t> cbIdx(0), ECONDidx(0), nErx(0), enableErx(0),
-      SLinkIdx(0), fedID(0);
+  std::vector<uint32_t> cbIdx(0), ECONDidx(0), nErx(0), enableErx(0), SLinkIdx(0), fedID(0);
   std::vector<bool> econdPassThrough;
   const auto& config = iSetup.getData(configToken_);
   for (size_t i = 0; i < nmodules; i++) {
     cbIdx.push_back(moduleInfo_view[i].captureblock());
     ECONDidx.push_back(moduleInfo_view[i].econdidx());
-    nErx.push_back(moduleIndex.getNumERxs(
-        moduleInfo_view[i].fedid(),
-        moduleInfo_view[i].econdidx()));  // Total number of eRx in given ECOND
+    nErx.push_back(moduleIndex.getNumERxs(moduleInfo_view[i].fedid(),
+                                          moduleInfo_view[i].econdidx()));  // Total number of eRx in given ECOND
 
     const auto& fedConfig = config.feds[moduleInfo_view[i].fedid()];
-    enableErx.push_back(
-        fedConfig.econds[moduleInfo_view[i].econdidx()].enabledErx);
+    enableErx.push_back(fedConfig.econds[moduleInfo_view[i].econdidx()].enabledErx);
 
-    const auto& econdConfig = config.feds[moduleInfo_view[i].fedid()]
-                                  .econds[moduleInfo_view[i].econdidx()];
+    const auto& econdConfig = config.feds[moduleInfo_view[i].fedid()].econds[moduleInfo_view[i].econdidx()];
 
     econdPassThrough.push_back(econdConfig.passthrough);
     SLinkIdx.push_back(moduleInfo_view[i].slinkidx());
@@ -192,8 +173,7 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
   int TotalERx = std::accumulate(nErx.begin(), nErx.end(), uint32_t{0});
 
   std::vector<hgcal::econd::ERxData> allERxData(TotalERx);
-  std::vector<hgcal::econd::ERxChannelEnable> enableMaps(
-      TotalERx, hgcal::econd::ERxChannelEnable(37, false));
+  std::vector<hgcal::econd::ERxChannelEnable> enableMaps(TotalERx, hgcal::econd::ERxChannelEnable(37, false));
 
   for (int32_t i = 0; i < ndenseIndices && digis.isValid(); i++) {
     uint16_t adc_Thr = zsParams_view.adcThreshold()[i];
@@ -203,8 +183,7 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
     uint32_t modInfoIdx(denseIndexInfo_view.modInfoIdx()[i]);
 
     const auto& econdConfig =
-        config.feds[denseIndexInfo_view.fedId()[i]]
-            .econds[moduleInfo_view.econdidx()[modInfoIdx]];
+        config.feds[denseIndexInfo_view.fedId()[i]].econds[moduleInfo_view.econdidx()[modInfoIdx]];
 
     eRxNum = i / 37;
     chIdx = denseIndexInfo_view.chNumber()[i] % 37;
@@ -224,10 +203,8 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
       allERxData.at(eRxNum).adcm.push_back(digis_view.adcm1()[i]);
       allERxData.at(eRxNum).toa.push_back(digis_view.toa()[i]);
       allERxData.at(eRxNum).tot.push_back(compressToT(digis_view.tot()[i]));
-      allERxData.at(eRxNum).passZS.push_back(
-          (digis_view.adc()[i] > adc_Thr ? true : false));
-      allERxData.at(eRxNum).passZSm1.push_back(
-          (digis_view.adcm1()[i] > adcm1_Thr ? true : false));
+      allERxData.at(eRxNum).passZS.push_back((digis_view.adc()[i] > adc_Thr ? true : false));
+      allERxData.at(eRxNum).passZSm1.push_back((digis_view.adcm1()[i] > adcm1_Thr ? true : false));
 
       if (econdConfig.passthrough == true) {
         enableMaps.at(eRxNum).at(chIdx) = true;
@@ -264,8 +241,7 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
   // oooooooooooOOOOOOOOOOOOOOOOOOOO
 
   struct ECONDGroup {
-    uint32_t econdID, cbID, slinkID, FedId, eRxNum, EnableErx, CBbx, CBL1A,
-        CBOrbit;
+    uint32_t econdID, cbID, slinkID, FedId, eRxNum, EnableErx, CBbx, CBL1A, CBOrbit;
     uint16_t pLoad, econdBX, econdL1A;
     uint8_t econdOrbit;
     bool pThrough;
@@ -305,21 +281,20 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
     chIndex += nErx[i] * 37;  //  37 channels per eRx
   }
 
-  std::sort(groups.begin(), groups.end(),
-            [](const ECONDGroup& a, const ECONDGroup& b) {
-              // Primary sorting: FED ID
-              if (a.FedId != b.FedId) {
-                return a.FedId < b.FedId;
-              }
+  std::sort(groups.begin(), groups.end(), [](const ECONDGroup& a, const ECONDGroup& b) {
+    // Primary sorting: FED ID
+    if (a.FedId != b.FedId) {
+      return a.FedId < b.FedId;
+    }
 
-              // Secondary sorting: Capture Block ID
-              if (a.cbID != b.cbID) {
-                return a.cbID < b.cbID;
-              }
+    // Secondary sorting: Capture Block ID
+    if (a.cbID != b.cbID) {
+      return a.cbID < b.cbID;
+    }
 
-              // Tertiary sorting: ECOND ID
-              return a.econdID < b.econdID;
-            });
+    // Tertiary sorting: ECOND ID
+    return a.econdID < b.econdID;
+  });
 
   std::vector<hgcal::econd::ERxData> oldAllErxData = allERxData;
   std::vector<hgcal::econd::ERxChannelEnable> oldEnableChannel = enableMaps;
@@ -460,8 +435,7 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
 
         for (size_t j = 0; j < info.nErx; ++j) {
           if ((info.enableErx >> j & 1) == 0) {
-            LogDebug("[Packer]") << "Skipping eRx=" << j << " for ECON-D "
-                                 << econd << " @ FED=" << fedPair.first;
+            LogDebug("[Packer]") << "Skipping eRx=" << j << " for ECON-D " << econd << " @ FED=" << fedPair.first;
             continue;
           }
           size_t eRxIndex = info.StartIndex + j;
@@ -470,25 +444,31 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
           const auto& enabledChannels = enableMaps.at(eRxIndex);
 
           bool eRxPresent =
-              std::any_of(enabledChannels.begin(), enabledChannels.end(),
-                          [](bool enabled) { return enabled; });
+              std::any_of(enabledChannels.begin(), enabledChannels.end(), [](bool enabled) { return enabled; });
           bool bitE;
           if (!eRxPresent) {
             bitE = false;
-            const auto eRxheader = hgcal::econd::eRxSubPacketHeader(
-                0, 0, bitE, cm0[eRxIndex], cm1[eRxIndex],
-                enabledChannels);  // eRx Header for each eRX
+            const auto eRxheader = hgcal::econd::eRxSubPacketHeader(0,
+                                                                    0,
+                                                                    bitE,
+                                                                    cm0[eRxIndex],
+                                                                    cm1[eRxIndex],
+                                                                    enabledChannels);  // eRx Header for each eRX
             eRxDataVec.push_back(eRxheader[0]);
           } else {
-            const auto eRxheader = hgcal::econd::eRxSubPacketHeader(
-                0, 0, bitE, cm0[eRxIndex], cm1[eRxIndex],
-                enabledChannels);  // eRx Header for each eRX
+            const auto eRxheader = hgcal::econd::eRxSubPacketHeader(0,
+                                                                    0,
+                                                                    bitE,
+                                                                    cm0[eRxIndex],
+                                                                    cm1[eRxIndex],
+                                                                    enabledChannels);  // eRx Header for each eRX
             eRxDataVec.push_back(eRxheader[0]);
             eRxDataVec.push_back(eRxheader[1]);
 
-            const auto erx_chan_data = hgcal::econd::produceERxData(
-                enabledChannels, erxData, false,
-                info.passThrough);  // eRx data for each eRX
+            const auto erx_chan_data = hgcal::econd::produceERxData(enabledChannels,
+                                                                    erxData,
+                                                                    false,
+                                                                    info.passThrough);  // eRx data for each eRX
             for (size_t ch = 0; ch < erx_chan_data.size(); ++ch) {
               eRxDataVec.push_back(erx_chan_data[ch]);
             }
@@ -519,10 +499,9 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
   uint32_t cbIdxCounter = 0;
   uint32_t econdCounter = 0;
 
-  std::vector<uint8_t> econd_status(
-      12,
-      hgcal::backend::ECONDPacketStatus::InactiveECOND);  // for CB (Actcive
-                                                          // ECOND status)
+  std::vector<uint8_t> econd_status(12,
+                                    hgcal::backend::ECONDPacketStatus::InactiveECOND);  // for CB (Actcive
+                                                                                        // ECOND status)
 
   struct SLinkPacketInfo {
     uint32_t fedId;
@@ -536,26 +515,21 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
     uint32_t fed = fedPair.first;
 
     for (const auto& cbPair : fedPair.second) {
-      econd_status.assign(
-          12, static_cast<uint8_t>(
-                  hgcal::backend::ECONDPacketStatus::InactiveECOND));
+      econd_status.assign(12, static_cast<uint8_t>(hgcal::backend::ECONDPacketStatus::InactiveECOND));
       uint32_t cb = cbPair.first;
-      for (size_t enableEcon = 0; enableEcon < cbPair.second.size();
-           enableEcon++) {
-        econd_status[enableEcon] =
-            static_cast<uint8_t>(hgcal::backend::ECONDPacketStatus::Normal);
+      for (size_t enableEcon = 0; enableEcon < cbPair.second.size(); enableEcon++) {
+        econd_status[enableEcon] = static_cast<uint8_t>(hgcal::backend::ECONDPacketStatus::Normal);
       }
 
-      auto cbHeader = hgcal::backend::buildCaptureBlockHeader(
-          cbBX[cbIdxCounter],
-          cbOrbit[cbIdxCounter],  // evt,
-          cbOrbit[cbIdxCounter], econd_status);
+      auto cbHeader = hgcal::backend::buildCaptureBlockHeader(cbBX[cbIdxCounter],
+                                                              cbOrbit[cbIdxCounter],  // evt,
+                                                              cbOrbit[cbIdxCounter],
+                                                              econd_status);
       uint32_t CAPTUREBLOCK_RESERVED_POS = 25;
       uint32_t CAPTUREBLOCK_RESERVED_MASK = 0x7f;
       uint32_t value = 0x7f;
       cbHeader[0] &= ~(CAPTUREBLOCK_RESERVED_MASK << CAPTUREBLOCK_RESERVED_POS);
-      cbHeader[0] |=
-          ((value & CAPTUREBLOCK_RESERVED_MASK) << CAPTUREBLOCK_RESERVED_POS);
+      cbHeader[0] |= ((value & CAPTUREBLOCK_RESERVED_MASK) << CAPTUREBLOCK_RESERVED_POS);
       econdPacket.push_back(cbHeader[0]);
       econdPacket.push_back(cbHeader[1]);
       cbIdxCounter += cbPair.second.size();
@@ -565,21 +539,28 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
 
         const auto& info = econdPair.second;
 
-        auto econdHeader = hgcal::econd::eventPacketHeader(
-            header,
-            payloadCalculationVec[econdCounter],  // info.payloadLength,
-            info.passThrough, true, ht, ebo, true, false, ehHam, info.ECOND_BX,
-            info.ECOND_L1A, info.ECOND_Orbit, false, rr);
+        auto econdHeader = hgcal::econd::eventPacketHeader(header,
+                                                           payloadCalculationVec[econdCounter],  // info.payloadLength,
+                                                           info.passThrough,
+                                                           true,
+                                                           ht,
+                                                           ebo,
+                                                           true,
+                                                           false,
+                                                           ehHam,
+                                                           info.ECOND_BX,
+                                                           info.ECOND_L1A,
+                                                           info.ECOND_Orbit,
+                                                           false,
+                                                           rr);
 
-        econdHeader[1] |= (econCrc & hgcal::ECOND_FRAME::EHCRC_MASK)
-                          << hgcal::ECOND_FRAME::EHCRC_POS;
+        econdHeader[1] |= (econCrc & hgcal::ECOND_FRAME::EHCRC_MASK) << hgcal::ECOND_FRAME::EHCRC_POS;
         econdPacket.push_back(econdHeader[0]);  // filling EcondHeaders
         econdPacket.push_back(econdHeader[1]);
 
         for (size_t j = 0; j < info.nErx; ++j) {
           if ((info.enableErx >> j & 1) == 0) {
-            LogDebug("[Packer]") << "Skipping eRx=" << j << " for ECON-D "
-                                 << econd << " @ FED=" << fedPair.first;
+            LogDebug("[Packer]") << "Skipping eRx=" << j << " for ECON-D " << econd << " @ FED=" << fedPair.first;
             continue;
           }
 
@@ -589,32 +570,37 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
           const auto& enabledChannels = enableMaps.at(eRxIndex);
 
           bool eRxPresent =
-              std::any_of(enabledChannels.begin(), enabledChannels.end(),
-                          [](bool enabled) { return enabled; });
+              std::any_of(enabledChannels.begin(), enabledChannels.end(), [](bool enabled) { return enabled; });
 
           if (!eRxPresent) {
             bitE = false;
-            const auto eRxheader = hgcal::econd::eRxSubPacketHeader(
-                stat, Ham, bitE, cm0[eRxIndex], cm1[eRxIndex],
-                enabledChannels);                 // eRx Header for each eRX
-            econdPacket.push_back(eRxheader[0]);  // filling ERxHeaders
+            const auto eRxheader = hgcal::econd::eRxSubPacketHeader(stat,
+                                                                    Ham,
+                                                                    bitE,
+                                                                    cm0[eRxIndex],
+                                                                    cm1[eRxIndex],
+                                                                    enabledChannels);  // eRx Header for each eRX
+            econdPacket.push_back(eRxheader[0]);                                       // filling ERxHeaders
             CRC_calc.push_back(eRxheader[0]);
           } else {
-            const auto eRxheader = hgcal::econd::eRxSubPacketHeader(
-                stat, Ham, bitE, cm0[eRxIndex], cm1[eRxIndex],
-                enabledChannels);                 // eRx Header for each eRX
-            econdPacket.push_back(eRxheader[0]);  // filling ERxHeaders
+            const auto eRxheader = hgcal::econd::eRxSubPacketHeader(stat,
+                                                                    Ham,
+                                                                    bitE,
+                                                                    cm0[eRxIndex],
+                                                                    cm1[eRxIndex],
+                                                                    enabledChannels);  // eRx Header for each eRX
+            econdPacket.push_back(eRxheader[0]);                                       // filling ERxHeaders
             econdPacket.push_back(eRxheader[1]);
 
             CRC_calc.push_back(eRxheader[0]);
             CRC_calc.push_back(eRxheader[1]);
 
-            const auto erx_chan_data = hgcal::econd::produceERxData(
-                enabledChannels, erxData, charMode,
-                info.passThrough);  // eRx data for each eRX
+            const auto erx_chan_data = hgcal::econd::produceERxData(enabledChannels,
+                                                                    erxData,
+                                                                    charMode,
+                                                                    info.passThrough);  // eRx data for each eRX
             for (size_t ch = 0; ch < erx_chan_data.size(); ++ch) {
-              econdPacket.push_back(
-                  erx_chan_data[ch]);  // filling eRx payload(channel data)
+              econdPacket.push_back(erx_chan_data[ch]);  // filling eRx payload(channel data)
               CRC_calc.push_back(erx_chan_data[ch]);
             }
           }
@@ -624,18 +610,18 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
         // ==========oooooooooOOOOOOOOOOOOOOOOOOOOOOOOOO
 
         crcvec.assign(CRC_calc.begin(), CRC_calc.end());
-        std::transform(
-            crcvec.begin(), crcvec.end(), crcvec.begin(), [](uint32_t w) {
-              return ((w << 24) & 0xFF000000) | ((w << 8) & 0x00FF0000) |
-                     ((w >> 8) & 0x0000FF00) |
-                     ((w >> 24) & 0x000000FF);  // swapping endianness
-            });
+        std::transform(crcvec.begin(), crcvec.end(), crcvec.begin(), [](uint32_t w) {
+          return ((w << 24) & 0xFF000000) | ((w << 8) & 0x00FF0000) | ((w >> 8) & 0x0000FF00) |
+                 ((w >> 24) & 0x000000FF);  // swapping endianness
+        });
 
         auto array = &(crcvec[0]);
         auto bytes = reinterpret_cast<const unsigned char*>(array);
-        auto crc32 = boost::crc<32, hgcal::ECOND_FRAME::CRC_POL,
+        auto crc32 = boost::crc<32,
+                                hgcal::ECOND_FRAME::CRC_POL,
                                 hgcal::ECOND_FRAME::CRC_INITREM,
-                                hgcal::ECOND_FRAME::CRC_FINALXOR, false,
+                                hgcal::ECOND_FRAME::CRC_FINALXOR,
+                                false,
                                 // false>(bytes, 0 * 4);
                                 false>(bytes, CRC_calc.size() * 4);
 
@@ -654,9 +640,8 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
     /// OOOOOOOOOOOOOOOOoooooooooooooooo////////////////
 
     for (size_t i = 0; i + 1 < econdPacket.size(); i += 2) {
-      std::swap(
-          econdPacket[i],
-          econdPacket[i + 1]);  // To get the correct sequence of the data words
+      std::swap(econdPacket[i],
+                econdPacket[i + 1]);  // To get the correct sequence of the data words
     }
 
     size_t payloadBytes = econdPacket.size() * sizeof(uint32_t);
@@ -673,9 +658,8 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
     }
 
     size_t payloadBytes_afterPadding = econdPacket.size() * sizeof(uint32_t);
-    size_t totalSize = sizeof(SLinkRocketHeader_v3) +
-                       econdPacket.size() * sizeof(uint32_t) +
-                       sizeof(SLinkRocketTrailer_v3);
+    size_t totalSize =
+        sizeof(SLinkRocketHeader_v3) + econdPacket.size() * sizeof(uint32_t) + sizeof(SLinkRocketTrailer_v3);
     uint8_t emu_status = 0;
     uint16_t l1a_types = 132;
     uint8_t l1a_phys = 0;
@@ -691,30 +675,24 @@ void HGCalFEDRawDataPacker::produce(edm::Event& iEvent,
 
     std::vector<unsigned char> slinkPacket(totalSize, 0);
 
-    auto sh0 =
-        new (static_cast<void*>(slinkPacket.data())) SLinkRocketHeader_v3(
-            fed, l1a_types, l1a_phys, emu_status, global_event_id);
-    std::memcpy(slinkPacket.data() + hdrsize, econdPacket.data(),
-                payloadBytes_afterPadding);
+    auto sh0 = new (static_cast<void*>(slinkPacket.data()))
+        SLinkRocketHeader_v3(fed, l1a_types, l1a_phys, emu_status, global_event_id);
+    std::memcpy(slinkPacket.data() + hdrsize, econdPacket.data(), payloadBytes_afterPadding);
 
-    auto st0 = new (static_cast<void*>(slinkPacket.data() + hdrsize +
-                                       payloadBytes_afterPadding))
-        SLinkRocketTrailer_v3(status, crc, fedObt, fedBX,
-                              totalSize >> SLR_WORD_NUM_BYTES_SHIFT, daqcrc);
+    auto st0 = new (static_cast<void*>(slinkPacket.data() + hdrsize + payloadBytes_afterPadding))
+        SLinkRocketTrailer_v3(status, crc, fedObt, fedBX, totalSize >> SLR_WORD_NUM_BYTES_SHIFT, daqcrc);
 
     totalBufferSize += slinkPacket.size();
 
     if (totalBufferSize > std::numeric_limits<uint32_t>::max()) {
-      throw cms::Exception("RawDataBuffer Packer")
-          << "Total SLink packet size exceeds uint32_t capacity";
+      throw cms::Exception("RawDataBuffer Packer") << "Total SLink packet size exceeds uint32_t capacity";
     }
 
     allSLinkPackets.push_back({fed, std::move(slinkPacket)});
 
   }  // FED loop ending
 
-  auto rawDataBuffer =
-      std::make_unique<RawDataBuffer>(static_cast<uint32_t>(totalBufferSize));
+  auto rawDataBuffer = std::make_unique<RawDataBuffer>(static_cast<uint32_t>(totalBufferSize));
 
   for (const auto& packetInfo : allSLinkPackets) {
     uint32_t fed = packetInfo.fedId;
@@ -743,20 +721,16 @@ void HGCalFEDRawDataPacker::endStream() {
 
 // ------------ method fills 'descriptions' with the allowed parameters for the
 // module  ------------
-void HGCalFEDRawDataPacker::fillDescriptions(
-    edm::ConfigurationDescriptions& descriptions) {
+void HGCalFEDRawDataPacker::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   // The following says we do not know what parameters are allowed so do no
   // validation
   //  Please change this to state exactly what you do use, even if it is no
   //  parameters
   edm::ParameterSetDescription desc;
-  desc.addUntracked<edm::InputTag>(
-      "hgcalDigis", edm::InputTag("hgCalDigitizerProducer", "HGCROCDigis"));
+  desc.addUntracked<edm::InputTag>("hgcalDigis", edm::InputTag("hgCalDigitizerProducer", "HGCROCDigis"));
 
-  desc.addUntracked<edm::InputTag>(
-      "econdInfo", edm::InputTag("hgCalDigitizerProducer", "HGCECONInfo"));
-  desc.add("calibSource", edm::ESInputTag{})
-      ->setComment("Label for calibration parameters");
+  desc.addUntracked<edm::InputTag>("econdInfo", edm::InputTag("hgCalDigitizerProducer", "HGCECONInfo"));
+  desc.add("calibSource", edm::ESInputTag{})->setComment("Label for calibration parameters");
 
   descriptions.add("rawDataBufferProducer", desc);
 }

@@ -9,12 +9,12 @@
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
-namespace hgcal {
+  namespace hgcal {
 
-using namespace ::hgcal;
-using HGCalECONDZSParameterDevice = PortableCollection<HGCalECONDZSParamSoA>;
+    using namespace ::hgcal;
+    using HGCalECONDZSParameterDevice = PortableCollection<HGCalECONDZSParamSoA>;
 
-}  // namespace hgcal
+  }  // namespace hgcal
 
 }  // namespace ALPAKA_ACCELERATOR_NAMESPACE
 

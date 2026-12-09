@@ -6,14 +6,14 @@
 
 namespace hgcal {
 
-GENERATE_SOA_LAYOUT(HGCalECONDZSParamSoALayout,
+  GENERATE_SOA_LAYOUT(HGCalECONDZSParamSoALayout,
 
-                    SOA_COLUMN(float, adcThreshold),
-                    SOA_COLUMN(float, adcm1Threshold)
+                      SOA_COLUMN(float, adcThreshold),
+                      SOA_COLUMN(float, adcm1Threshold)
 
-)
+  )
 
-using HGCalECONDZSParamSoA = HGCalECONDZSParamSoALayout<>;
+  using HGCalECONDZSParamSoA = HGCalECONDZSParamSoALayout<>;
 
 }  // namespace hgcal
 
