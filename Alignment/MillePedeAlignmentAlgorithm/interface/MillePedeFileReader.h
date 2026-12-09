@@ -83,12 +83,9 @@ public:  //====================================================================
   void read();
   bool storeAlignments();
 
-  // SIZE_HG_STRUCTS is the Phase-1 ladder+panel count (kept for consumers that
-  // still size histograms with it). The HG containers themselves are now
-  // std::vector<double>, sized from the geometry in read(); use
-  // getNumberOfHGAlignables() (or .size()) to get the actual length, which is
-  // SIZE_HG_STRUCTS for Phase-1 and a few thousand for Phase-2.
-  enum { SIZE_LG_STRUCTS = 6, SIZE_HG_STRUCTS = 820 };
+  // The HG containers are std::vector<double>, sized from the geometry in read():
+  // getNumberOfHGAlignables() gives their length (820 for Phase-1, a few thousand for Phase-2).
+  enum { SIZE_LG_STRUCTS = 6 };
 
   const std::array<double, SIZE_LG_STRUCTS>& getXobs() const { return Xobs_; }
   const std::array<double, SIZE_LG_STRUCTS>& getXobsErr() const { return XobsErr_; }
@@ -127,6 +124,9 @@ public:  //====================================================================
   /// (label, number of alignables): "Layer1".."Layer4", "Disk-N".."Disk-1",
   /// "Disk1".."DiskN" with N = 3 (Phase-1) or 12 (Phase-2). Filled by read().
   const std::vector<std::pair<std::string, int>>& getHGPartitionLayout() const { return hgLayout_; }
+
+  /// names of the HG partitions (keys of getResultsHG(), e.g. "TPEPanelDiskM12"), in the layout order
+  const std::vector<std::string>& getHGPartitionNames() const { return hgPartitionNames_; }
 
   /// true if the AlignableTracker is a Phase-2 (Inner Tracker) geometry
   bool isPhase2() const { return isPhase2_; }
@@ -305,6 +305,7 @@ private:
 
   int nHG_{0};
   std::vector<std::pair<std::string, int>> hgLayout_;
+  std::vector<std::string> hgPartitionNames_;
 
   // per HG partition: (offset of the x<0 half, offset of the x>0 half)
   std::unordered_map<PclHLS, std::pair<int, int>> indexHelper;

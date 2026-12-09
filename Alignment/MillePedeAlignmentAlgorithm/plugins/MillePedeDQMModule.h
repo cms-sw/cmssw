@@ -65,8 +65,7 @@ public:  //====================================================================
 
   static void fillDescriptions(edm::ConfigurationDescriptions& descriptions);
 
-  // SIZE_HG_STRUCTS is gone: the number of HG alignables is now taken from the
-  // MillePedeFileReader at run time (Phase-1: 820, Phase-2: a few thousand).
+  // the number of HG alignables is taken from the MillePedeFileReader at run time
   enum { SIZE_LG_STRUCTS = 6, SIZE_INDEX = 8 };
 
   //========================= PRIVATE METHODS ==================================

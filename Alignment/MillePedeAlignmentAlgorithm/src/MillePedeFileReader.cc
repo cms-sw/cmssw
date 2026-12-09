@@ -190,17 +190,16 @@ void MillePedeFileReader::readMillePedeResultFile() {
       int detIndex = static_cast<int>(det);
       auto alignableIndex = alignableLabel % 10 - 1;
 
-      // Structures that are not part of the PCL partitions (e.g. Phase-2
-      // Outer Tracker alignables that leaked into the result file) are
-      // skipped before we touch the threshold maps, otherwise
-      // getStringFromHLS would throw.
+      // Every alignable in the result file must belong to a PCL partition, otherwise its movement would
+      // escape the threshold checks: stop, as getStringFromHLS always did.
       if (det == PclHLS::NotInPCL) {
-        if (alignable) {
-          edm::LogInfo("MillePedeFileReader") << "Skipping alignable label " << alignableLabel << " ("
-                                              << alignableObjectId.idToString(alignable->alignableObjectId()) << ", ID "
-                                              << alignable->id() << ") which is not part of any PCL partition";
-        }
-        continue;
+        cms::Exception ex("LogicError");
+        ex << "@SUB=MillePedeFileReader::readMillePedeResultFile\n"
+           << "Alignable label " << alignableLabel << " is not part of any PCL partition";
+        if (alignable)
+          ex << " (" << alignableObjectId.idToString(alignable->alignableObjectId()) << ", ID " << alignable->id()
+             << ")";
+        throw ex;
       }
 
       std::string detLabel = getStringFromHLS(det);
@@ -254,11 +253,11 @@ void MillePedeFileReader::readMillePedeResultFile() {
         } else {
           const int hgIndex = getIndexForHG(id, det);
           if (hgIndex < 1 || hgIndex > nHG_) {
-            edm::LogError("MillePedeFileReader")
+            throw cms::Exception("LogicError")
+                << "@SUB=MillePedeFileReader::readMillePedeResultFile\n"
                 << "HG index " << hgIndex << " out of range [1," << nHG_ << "] for " << detLabel << " with ID " << id
                 << Form(" %s (subdet %d)", alignableObjectId.idToString(type), DetId(id).subdetId()) << " (" << paramNum
-                << "). Skipping.";
-            continue;
+                << ")";
           }
           switch (coord) {
             case AlignPCLThresholdsHG::X:
@@ -697,12 +696,17 @@ void MillePedeFileReader::initializeIndexHelper() {
   indexHelper.clear();
   hgIndexById_.clear();
   hgLayout_.clear();
+  hgPartitionNames_.clear();
   nHG_ = 0;
 
   if (isPhase2_) {
     initializeIndexHelperPhase2();
   } else {
     initializeIndexHelperPhase1();
+  }
+
+  for (const auto hls : orderedHGPartitions()) {
+    hgPartitionNames_.push_back(getStringFromHLS(hls));
   }
 
   // (re)size the HG result containers now that we know how many alignables there are
