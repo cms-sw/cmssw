@@ -848,32 +848,8 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
     neutralEmEnergy = ibooker.book1D("neutralEmEnergy", "neutralEmEnergy",  n_PtBins, PtRange.data());
     chargedHadronEnergy = ibooker.book1D("chargedHadronEnergy", "chargedHadronEnergy",  n_PtBins, PtRange.data());
     neutralHadronEnergy = ibooker.book1D("neutralHadronEnergy", "neutralHadronEnergy",  n_PtBins, PtRange.data());
-    chargedHadronEnergyFraction =
-        ibooker.book1D("chargedHadronEnergyFraction", "chargedHadronEnergyFraction", n_FracBins,FracRange.data());
-    neutralHadronEnergyFraction =
-        ibooker.book1D("neutralHadronEnergyFraction", "neutralHadronEnergyFraction", 50, 0, 1);
-    chargedEmEnergyFraction = ibooker.book1D("chargedEmEnergyFraction", "chargedEmEnergyFraction", 50, 0, 1);
-    neutralEmEnergyFraction = ibooker.book1D("neutralEmEnergyFraction", "neutralEmEnergyFraction", 50, 0, 1);
-    photonEnergy = ibooker.book1D("photonEnergy", "photonEnergy", 50, 0, 500);
-    photonEnergyFraction = ibooker.book1D("photonEnergyFraction", "photonEnergyFraction", 50, 0, 1);
-    electronEnergy = ibooker.book1D("electronEnergy", "electronEnergy", 50, 0, 500);
-    electronEnergyFraction = ibooker.book1D("electronEnergyFraction", "electronEnergyFraction", 50, 0, 1);
-    muonEnergy = ibooker.book1D("muonEnergy", "muonEnergy", 50, 0, 500);
-    muonEnergyFraction = ibooker.book1D("muonEnergyFraction", "muonEnergyFraction", 50, 0, 1);
-    HFHadronEnergy = ibooker.book1D("HFHadronEnergy", "HFHadronEnergy", 50, 0, 500);
-    HFHadronEnergyFraction = ibooker.book1D("HFHadronEnergyFraction", "HFHadronEnergyFraction", 50, 0, 1);
-    HFEMEnergy = ibooker.book1D("HFEmEnergy", "HFEmEnergy", 50, 0, 500);
-    HFEMEnergyFraction = ibooker.book1D("HFEmEnergyFraction", "HFEmEnergyFraction", 50, 0, 1);
-    chargedHadronMultiplicity = ibooker.book1D("chargedHadronMultiplicity", "chargedHadronMultiplicity", 50, 0, 50);
-    neutralHadronMultiplicity = ibooker.book1D("neutralHadronMultiplicity", "neutralHadronMultiplicity", 50, 0, 50);
-    photonMultiplicity = ibooker.book1D("photonMultiplicity", "photonMultiplicity", 15, 0, 15);
-    electronMultiplicity = ibooker.book1D("electronMultiplicity", "electronMultiplicity", 15, 0, 15);
-    HFHadronMultiplicity = ibooker.book1D("HFHadronMultiplicity", "HFHadronMultiplicity", 50, 0, 50);
-    HFEMMultiplicity = ibooker.book1D("HFEMMultiplicity", "HFEMMultiplicity", 50, 0, 50);
-    neutralMultiplicity = ibooker.book1D("neutralMultiplicity", "neutralMultiplicity", 50, 0, 50);
-    HOEnergy = ibooker.book1D("HOEnergy", "HOEnergy", 50, 0, 500);
-    HOEnergyFraction = ibooker.book1D("HOEnergyFraction", "HOEnergyFraction", 50, 0, 1);
-        ibooker.book1D("neutralHadronEnergyFraction", "neutralHadronEnergyFraction", n_FracBins,FracRange.data());
+    chargedHadronEnergyFraction = ibooker.book1D("chargedHadronEnergyFraction", "chargedHadronEnergyFraction", n_FracBins,FracRange.data());
+    neutralHadronEnergyFraction = ibooker.book1D("neutralHadronEnergyFraction", "neutralHadronEnergyFraction", n_FracBins,FracRange.data());
     chargedEmEnergyFraction = ibooker.book1D("chargedEmEnergyFraction", "chargedEmEnergyFraction", n_FracBins,FracRange.data());
     neutralEmEnergyFraction = ibooker.book1D("neutralEmEnergyFraction", "neutralEmEnergyFraction", n_FracBins,FracRange.data());
     photonEnergy = ibooker.book1D("photonEnergy", "photonEnergy",  n_PtBins, PtRange.data());
@@ -892,8 +868,6 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
     electronMultiplicity = ibooker.book1D("electronMultiplicity", "electronMultiplicity", n_EMultBins,EMultRange.data());
     HFHadronMultiplicity = ibooker.book1D("HFHadronMultiplicity", "HFHadronMultiplicity", n_MultBins,MultRange.data());
     HFEMMultiplicity = ibooker.book1D("HFEMMultiplicity", "HFEMMultiplicity", n_MultBins,MultRange.data());
-    // chargedMuEnergy = ibooker.book1D("chargedMuEnergy", "chargedMuEnergy",  n_PtBins, PtRange.data());
-    // chargedMuEnergyFraction = ibooker.book1D("chargedMuEnergyFraction", "chargedMuEnergyFraction", n_FracBins,FracRange.data());
     neutralMultiplicity = ibooker.book1D("neutralMultiplicity", "neutralMultiplicity", n_MultBins,MultRange.data());
     HOEnergy = ibooker.book1D("HOEnergy", "HOEnergy",  n_PtBins, PtRange.data());
     HOEnergyFraction = ibooker.book1D("HOEnergyFraction", "HOEnergyFraction", n_FracBins,FracRange.data());
