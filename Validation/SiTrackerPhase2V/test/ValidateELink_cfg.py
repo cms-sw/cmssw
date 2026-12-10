@@ -50,7 +50,7 @@ process.load('Configuration.StandardSequences.DQMSaverAtRunEnd_cff')
 process.MessageLogger.cerr.FwkReport.reportEvery = 200
 
 from Configuration.AlCa.GlobalTag import GlobalTag
-process.GlobalTag = GlobalTag(process.GlobalTag, 'auto:phase2_realistic', '')
+process.GlobalTag = GlobalTag(process.GlobalTag, 'auto:phase2_realistic_T37', '')
 
 process.maxEvents = cms.untracked.PSet(input=cms.untracked.int32(options.maxEvents))
 process.source = cms.Source('PoolSource', fileNames=cms.untracked.vstring(files))
@@ -67,7 +67,7 @@ process.PixelToBitStreamProducer = cms.EDProducer('PixelToBitStreamProducer',
     siPixelDigi=cms.InputTag('simSiPixelDigis', 'Pixel'),
 )
 if options.dropTot:
-    process.PixelToBitStreamProducer.dropTot = cms.untracked.bool(True)
+    process.PixelToBitStreamProducer.dropTot = cms.bool(True)
 process.BitStreamToAuroraProducer = cms.EDProducer('BitStreamToAuroraProducer',
     Phase2ITChipBitStream=cms.InputTag('PixelToBitStreamProducer'),
     eventsPerStream=cms.uint32(options.eventsPerStream),
@@ -81,7 +81,7 @@ process.itElinkDQM = cms.EDProducer('Phase2ITValidateELink',
     scaleTEPX=cms.untracked.double(1.17),
     trigger_rate=cms.untracked.double(750.0e3),
     elink_bandwidth=cms.untracked.double(1.28e9),
-    folder=cms.untracked.string('InnerTrackerV/ELink'),
+    TopFolderName=cms.string('InnerTrackerV/ELink'),
 )
 
 process.dqmout = cms.OutputModule('DQMRootOutputModule',

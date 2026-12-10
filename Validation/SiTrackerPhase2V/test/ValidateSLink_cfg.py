@@ -65,7 +65,7 @@ process.itSlinkDQM = cms.EDProducer('Phase2ITValidateSLink',
     src=cms.InputTag('BitStreamToRawProducer'),
     trigger_rate=cms.untracked.double(750.0e3),
     slink_bandwidth=cms.untracked.double(25.0e9),
-    folder=cms.untracked.string('InnerTrackerV/SLink'),
+    TopFolderName=cms.string('InnerTrackerV/SLink'),
 )
 
 process.dqmout = cms.OutputModule('DQMRootOutputModule',

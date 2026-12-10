@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cstdint>
+#include <iterator>
 #include <map>
 #include <set>
 #include <string>
@@ -17,7 +18,10 @@
 #include "CondFormats/SiPhase2TrackerObjects/interface/TrackerDetToDTCELinkCablingMap.h"
 #include "DataFormats/Common/interface/DetSetVectorNew.h"
 #include "DataFormats/Common/interface/Handle.h"
+#include "DataFormats/DetId/interface/DetId.h"
 #include "DataFormats/Phase2TrackerDigi/interface/Phase2ITAuroraBitStream.h"
+#include "DataFormats/TrackerCommon/interface/TrackerTopology.h"
+#include "DQM/SiTrackerPhase2/interface/TrackerPhase2DQMUtil.h"
 #include "DQMServices/Core/interface/DQMEDAnalyzer.h"
 #include "DQMServices/Core/interface/DQMStore.h"
 #include "DQMServices/Core/interface/MonitorElement.h"
@@ -32,6 +36,48 @@
 #include "FWCore/Utilities/interface/ESGetToken.h"
 #include "FWCore/Utilities/interface/InputTag.h"
 #include "FWCore/Utilities/interface/TransitionAction.h"
+#include "Geometry/Records/interface/TrackerDigiGeometryRecord.h"
+#include "Geometry/Records/interface/TrackerTopologyRcd.h"
+#include "Geometry/TrackerGeometryBuilder/interface/TrackerGeometry.h"
+
+namespace {
+  using Section = TrackerDetToDTCELinkCablingMap::Section;
+
+  // Barrel layers and endcap rings, in the order of the section axes
+  const std::vector<std::string> kSectionLabels = {"TBPX_L1",
+                                                   "TBPX_L2",
+                                                   "TBPX_L3",
+                                                   "TBPX_L4",
+                                                   "TFPX_R1",
+                                                   "TFPX_R2",
+                                                   "TFPX_R3",
+                                                   "TFPX_R4",
+                                                   "TEPX_R1",
+                                                   "TEPX_R2",
+                                                   "TEPX_R3",
+                                                   "TEPX_R4",
+                                                   "TEPX_R5"};
+
+  // Index in kSectionLabels, -1 if the module is in none of them
+  int sectionIndexOf(const TrackerDetToDTCELinkCablingMap::ModuleInfo& info) {
+    std::string label;
+    switch (static_cast<Section>(info.section)) {
+      case Section::TBPX:
+        label = "TBPX_L" + std::to_string(info.layer);
+        break;
+      case Section::TFPX:
+        label = "TFPX_R" + std::to_string(info.ring);
+        break;
+      case Section::TEPX:
+        label = "TEPX_R" + std::to_string(info.ring);
+        break;
+      default:
+        return -1;
+    }
+    const auto it = std::find(kSectionLabels.begin(), kSectionLabels.end(), label);
+    return it != kSectionLabels.end() ? std::distance(kSectionLabels.begin(), it) : -1;
+  }
+}  // namespace
 
 class Phase2ITValidateELink : public DQMEDAnalyzer {
 public:
@@ -43,327 +89,278 @@ public:
   static void fillDescriptions(edm::ConfigurationDescriptions& descriptions);
 
 private:
-  void bookSectionHistos(DQMStore::IBooker& ibooker);
-  void bookSubTypeHistos(DQMStore::IBooker& ibooker);
-  static int sectionIndexOf(int section, int layer, int ring);
+  // Booked per region of the detector
+  struct ELinkMEs {
+    MonitorElement* occupancy = nullptr;
+    MonitorElement* occupancyMap = nullptr;  // Only for a whole barrel layer or endcap ring
+  };
 
+  // Where the ELinks of one module are filled
+  struct ModuleSlot {
+    double scale = 1.;
+    int index = 0;            // X in the module map
+    int quadrant = 0;         // index in quadrants_
+    int indexInQuadrant = 0;  // X in the module map of the quadrant
+    int subType = 0;          // index in subTypes_
+    int section = -1;         // index in kSectionLabels
+    int firstELink = 0;       // X of the first ELink in the map of the section
+    int nELinks = 0;
+    std::vector<const ELinkMEs*> regionMEs;  // from the whole tracker down to the layer or ring
+  };
+
+  void bookLayerHistos(DQMStore::IBooker& ibooker, uint32_t det_id, ModuleSlot& slot);
+
+  const edm::ParameterSet config_;
   const edm::EDGetTokenT<edmNew::DetSetVector<Phase2ITAuroraBitStream>> auroraToken_;
   const edm::ESGetToken<TrackerDetToDTCELinkCablingMap, TrackerDetToDTCELinkCablingMapRcd> cablingMapToken_;
+  const edm::ESGetToken<TrackerGeometry, TrackerDigiGeometryRecord> geomToken_;
+  const edm::ESGetToken<TrackerTopology, TrackerTopologyRcd> topoToken_;
 
   const double scaleTBPX_;
   const double scaleTFPX_;
   const double scaleTEPX_;
   const double trigger_rate_;
   const double elink_bandwidth_;
-  const std::string folder_;
+  const std::string topFolder_;
 
   const TrackerDetToDTCELinkCablingMap* cablingMap_ = nullptr;
+  const TrackerGeometry* tkGeom_ = nullptr;
+  const TrackerTopology* tTopo_ = nullptr;
 
-  MonitorElement* me_elinkOccupancy_ = nullptr;
+  std::map<uint32_t, ModuleSlot> moduleSlots_;  // by detId
+  std::vector<int> quadrants_;                  // DTC 11..19 -> 1, 21..29 -> 2, 31..39 -> 3, 41..49 -> 4
+  std::vector<int> subTypes_;
+  std::vector<int> nModulesPerQuadrant_;
+  std::vector<std::vector<int>> nELinksPerSection_;  // [section][quadrant]
 
-  // Cross-region overviews + 2D maps
-  std::vector<std::string> sectionLabels_;
-  MonitorElement* me_elinkOccupancyBySection_ = nullptr;
-  MonitorElement* me_elinkOccupancyBySubType_ = nullptr;
-  MonitorElement* me_elinkOccupancyVsSection_ = nullptr;
-  MonitorElement* me_elinkOccupancyVsSubType_ = nullptr;
+  std::map<int, ELinkMEs> layerMEs_;    // by phase2tkutil::getNumericHistoId
+  std::map<int, ELinkMEs> sectionMEs_;  // by section
+
   // One entry per NE stream group (one Aurora frame), NOT PER EVENT
   MonitorElement* me_nStreamGroups_ = nullptr;
 
-  static constexpr int nSections_ = 13;  // 4 TBPX + 4 TFPX + 5 TEPX
-  std::vector<MonitorElement*> mes_elinkOccupancyPerSection_;
-
-  std::map<std::pair<int, int>, unsigned int> sectionToIndex_;  // {sectionCode, layer/ring} -> idx
-
-  std::vector<int> subTypeVals_;
-  std::vector<MonitorElement*> mes_elinkOccupancyPerSubType_;
-  std::map<int, unsigned int> subTypeToIndex_;
-
-  std::map<uint32_t, int> moduleToIndex_;  // detId -> module index (0..3999)
-  int nModules_ = 0;
-  static constexpr int maxELinksPerModule_ = 6;
+  // Module index vs ELink index, the index running over all modules or within the quadrant
   MonitorElement* me_elinkOccupancyMap_ = nullptr;
-
-  // Per-section quadrant maps: Y = quadrant, X = elinks of each module in the quadrant
-  struct QuadSlot {
-    int sec = -1;   // section index
-    int row = -1;   // quadrant row
-    int xbase = 0;  // first X slot of one module's elinks
-    int width = 0;  // nElinks for one module
-  };
-  std::map<uint32_t, QuadSlot> moduleSlot_;  // detId -> x-axis slot, further split into N elinks
-  std::vector<int> quadrantVals_;            // sorted by DTC decade: 11..19, 21..29, 31..39, 41..49
-  std::vector<int> sectionMapNX_;            // per section, X bins = max over quadrants of summed module ELinks
-  std::vector<MonitorElement*> mes_elinkOccupancyMapPerSection_;
-
-  // eLinkOccupancyMap split by quadrant, module index running within the quadrant
-  std::map<uint32_t, std::pair<int, int>> moduleQuad_;  // detId -> (quadrant row, index in quadrant)
-  std::vector<int> nModulesPerQuad_;
   std::vector<MonitorElement*> mes_elinkOccupancyMapQuad_;
+
+  // Cross-region overviews
+  MonitorElement* me_elinkOccupancyBySection_ = nullptr;
+  MonitorElement* me_elinkOccupancyVsSection_ = nullptr;
+  MonitorElement* me_elinkOccupancyBySubType_ = nullptr;
+  MonitorElement* me_elinkOccupancyVsSubType_ = nullptr;
+  std::vector<MonitorElement*> mes_elinkOccupancyPerSubType_;
 };
 
 Phase2ITValidateELink::Phase2ITValidateELink(const edm::ParameterSet& iConfig)
-    : auroraToken_(consumes<edmNew::DetSetVector<Phase2ITAuroraBitStream>>(
+    : config_(iConfig),
+      auroraToken_(consumes<edmNew::DetSetVector<Phase2ITAuroraBitStream>>(
           iConfig.getParameter<edm::InputTag>("auroraBitStream"))),
       cablingMapToken_(esConsumes<TrackerDetToDTCELinkCablingMap,
                                   TrackerDetToDTCELinkCablingMapRcd,
                                   edm::TransitionAction::BeginRun>()),
+      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
+      topoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()),
       scaleTBPX_(iConfig.getUntrackedParameter<double>("scaleTBPX", 1)),
       scaleTFPX_(iConfig.getUntrackedParameter<double>("scaleTFPX", 1)),
       scaleTEPX_(iConfig.getUntrackedParameter<double>("scaleTEPX", 1)),
       trigger_rate_(iConfig.getUntrackedParameter<double>("trigger_rate", 750.0e3)),
       elink_bandwidth_(iConfig.getUntrackedParameter<double>("elink_bandwidth", 1.28e9)),
-      folder_(iConfig.getUntrackedParameter<std::string>("folder", "InnerTrackerV/ELink")) {
+      topFolder_(iConfig.getParameter<std::string>("TopFolderName")) {
   edm::LogInfo("Phase2ITValidateELink") << ">>> Construct Phase2ITValidateELink";
-}
-
-int Phase2ITValidateELink::sectionIndexOf(int section, int layer, int ring) {
-  using Section = TrackerDetToDTCELinkCablingMap::Section;
-  if (section == static_cast<int>(Section::TBPX) && layer >= 1 && layer <= 4)
-    return layer - 1;
-  if (section == static_cast<int>(Section::TFPX) && ring >= 1 && ring <= 4)
-    return 4 + (ring - 1);
-  if (section == static_cast<int>(Section::TEPX) && ring >= 1 && ring <= 5)
-    return 8 + (ring - 1);
-  return -1;
 }
 
 void Phase2ITValidateELink::dqmBeginRun(const edm::Run&, const edm::EventSetup& iSetup) {
   cablingMap_ = &iSetup.getData(cablingMapToken_);
+  tkGeom_ = &iSetup.getData(geomToken_);
+  tTopo_ = &iSetup.getData(topoToken_);
 
-  std::set<int> subtypes;
-  std::set<uint32_t> modules;
-  std::set<int> quadrants;
-  std::map<int, std::map<int, std::vector<uint32_t>>> secQuadModules;
+  auto quadrantOf = [this](uint32_t detId) -> int {
+    return cablingMap_->detIdToDTCELinkId(detId).first->second.dtc_id() / 10;
+  };
+
+  std::set<uint32_t> detIds;
+  std::set<int> quadrants, subTypes;
   for (uint32_t detId : cablingMap_->getKnownDetIds()) {
     if (!cablingMap_->hasModuleInfo(detId))
       continue;
+    detIds.insert(detId);
+    quadrants.insert(quadrantOf(detId));
+    subTypes.insert(cablingMap_->getModuleInfo(detId).subtype);
+  }
+  quadrants_.assign(quadrants.begin(), quadrants.end());
+  subTypes_.assign(subTypes.begin(), subTypes.end());
+
+  moduleSlots_.clear();
+  nModulesPerQuadrant_.assign(quadrants_.size(), 0);
+  nELinksPerSection_.assign(kSectionLabels.size(), std::vector<int>(quadrants_.size(), 0));
+  for (uint32_t detId : detIds) {
     const auto& info = cablingMap_->getModuleInfo(detId);
-    subtypes.insert(static_cast<int>(info.subtype));
-    modules.insert(detId);
+    const auto section = static_cast<Section>(info.section);
 
-    const auto elinks = cablingMap_->detIdToDTCELinkId(detId);
-    if (elinks.first == elinks.second)
-      continue;
-    const int dtcId = static_cast<int>(elinks.first->second.dtc_id());
-    // DTC 11..19 -> 1, 21..29 -> 2, 31..39 -> 3, 41..49 -> 4
-    quadrants.insert(dtcId / 10);
-    const int secIdx =
-        sectionIndexOf(static_cast<int>(info.section), static_cast<int>(info.layer), static_cast<int>(info.ring));
-    if (secIdx < 0)
-      continue;
-    secQuadModules[secIdx][dtcId / 10].push_back(detId);
-  }
-  subTypeVals_.assign(subtypes.begin(), subtypes.end());
-
-  quadrantVals_.assign(quadrants.begin(), quadrants.end());
-  int m = 0;
-  moduleQuad_.clear();
-  nModulesPerQuad_.assign(quadrantVals_.size(), 0);
-  for (uint32_t detId : modules) {
-    moduleToIndex_[detId] = m++;
-    const auto elinks = cablingMap_->detIdToDTCELinkId(detId);
-    if (elinks.first == elinks.second)
-      continue;
-    const auto q =
-        std::find(quadrantVals_.begin(), quadrantVals_.end(), static_cast<int>(elinks.first->second.dtc_id()) / 10);
-    if (q == quadrantVals_.end())
-      continue;
-    const int row = static_cast<int>(q - quadrantVals_.begin());
-    moduleQuad_[detId] = {row, nModulesPerQuad_[row]++};
-  }
-  nModules_ = m;
-  moduleSlot_.clear();
-  sectionMapNX_.assign(nSections_, 0);
-  for (auto& [secIdx, byQuad] : secQuadModules) {
-    for (auto& [decade, ids] : byQuad) {
-      std::sort(ids.begin(), ids.end());
-      const int row =
-          static_cast<int>(std::find(quadrantVals_.begin(), quadrantVals_.end(), decade) - quadrantVals_.begin());
-      int xbase = 0;
-      for (uint32_t id : ids) {
-        const int width = std::max<int>(1, cablingMap_->getModuleInfo(id).nElinks);
-        moduleSlot_[id] = QuadSlot{secIdx, row, xbase, width};
-        xbase += width;
-      }
-      sectionMapNX_[secIdx] = std::max(sectionMapNX_[secIdx], xbase);
+    ModuleSlot slot;
+    slot.scale = (section == Section::TBPX)   ? scaleTBPX_
+                 : (section == Section::TFPX) ? scaleTFPX_
+                 : (section == Section::TEPX) ? scaleTEPX_
+                                              : 1.0;
+    slot.index = moduleSlots_.size();
+    slot.quadrant = std::distance(quadrants.begin(), quadrants.find(quadrantOf(detId)));
+    slot.indexInQuadrant = nModulesPerQuadrant_[slot.quadrant]++;
+    slot.subType = std::distance(subTypes.begin(), subTypes.find(info.subtype));
+    slot.section = sectionIndexOf(info);
+    if (slot.section >= 0) {
+      int& nELinks = nELinksPerSection_[slot.section][slot.quadrant];
+      slot.firstELink = nELinks;
+      slot.nELinks = std::max<int>(1, info.nElinks);
+      nELinks += slot.nELinks;
     }
+    moduleSlots_.emplace(detId, slot);
   }
 }
 
 void Phase2ITValidateELink::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const&, edm::EventSetup const&) {
-  ibooker.setCurrentFolder(folder_);
+  ibooker.cd();
+  ibooker.setCurrentFolder(topFolder_);
 
-  me_nStreamGroups_ = ibooker.book1D("nStreamGroups", "Processed NE stream groups;;Stream groups", 1, 0., 1.);
+  me_nStreamGroups_ = phase2tkutil::book1DFromPSet(config_.getParameter<edm::ParameterSet>("nStreamGroups"), ibooker);
 
-  me_elinkOccupancy_ = ibooker.book1D(
-      "eLinkOccupancy", "Full Spectrum ELink Occupancy;Occupancy;ELink entries per stream group", 80, 0., 1.6);
+  // Module maps, 1 bin per module
+  edm::ParameterSet mapParams = config_.getParameter<edm::ParameterSet>("eLinkOccupancyMap");
+  mapParams.addParameter<int32_t>("NxBins", moduleSlots_.size());
+  mapParams.addParameter<double>("xmax", moduleSlots_.size() - 0.5);
+  me_elinkOccupancyMap_ = phase2tkutil::bookProfile2DFromPSet(mapParams, ibooker);
+  if (me_elinkOccupancyMap_)
+    me_elinkOccupancyMap_->getTH1()->SetStats(false);
 
-  bookSectionHistos(ibooker);
-  bookSubTypeHistos(ibooker);
-
-  const int nSub = static_cast<int>(subTypeVals_.size());
-
-  me_elinkOccupancyMap_ = ibooker.bookProfile2D("eLinkOccupancyMap",
-                                                "Mean ELink Occupancy;Module Index;ELink Index;<Occupancy>",
-                                                nModules_,
-                                                -0.5,
-                                                nModules_ - 0.5,
-                                                maxELinksPerModule_,
-                                                -0.5,
-                                                maxELinksPerModule_ - 0.5,
-                                                0.,
-                                                0.);
-  me_elinkOccupancyMap_->getTH1()->SetStats(false);
-
-  mes_elinkOccupancyMapQuad_.assign(quadrantVals_.size(), nullptr);
-  for (size_t r = 0; r < quadrantVals_.size(); ++r) {
-    const std::string q = "Q" + std::to_string(quadrantVals_[r]);
-    const int nx = std::max(1, nModulesPerQuad_[r]);
-    MonitorElement* me = ibooker.bookProfile2D(
-        ("eLinkOccupancyMap_" + q).c_str(),
-        ("Mean ELink Occupancy, " + q + ";Module Index in " + q + ";ELink Index;<Occupancy>").c_str(),
-        nx,
-        -0.5,
-        nx - 0.5,
-        maxELinksPerModule_,
-        -0.5,
-        maxELinksPerModule_ - 0.5,
-        0.,
-        0.);
-    me->getTH1()->SetStats(false);
-    mes_elinkOccupancyMapQuad_[r] = me;
+  mes_elinkOccupancyMapQuad_.assign(quadrants_.size(), nullptr);
+  for (size_t i = 0; i < quadrants_.size(); ++i) {
+    const std::string q = "Q" + std::to_string(quadrants_[i]);
+    mapParams.addParameter<std::string>("name", "eLinkOccupancyMap_" + q);
+    mapParams.addParameter<std::string>(
+        "title", "Mean ELink Occupancy, " + q + ";Module Index in " + q + ";ELink Index;<Occupancy>");
+    mapParams.addParameter<int32_t>("NxBins", nModulesPerQuadrant_[i]);
+    mapParams.addParameter<double>("xmax", nModulesPerQuadrant_[i] - 0.5);
+    mes_elinkOccupancyMapQuad_[i] = phase2tkutil::bookProfile2DFromPSet(mapParams, ibooker);
+    if (mes_elinkOccupancyMapQuad_[i])
+      mes_elinkOccupancyMapQuad_[i]->getTH1()->SetStats(false);
   }
 
-  // 1 bin per section, <occupancy> with across-event RMS error bars
-  me_elinkOccupancyBySection_ = ibooker.bookProfile("eLinkOccupancyBySection",
-                                                    "Mean ELink Occupancy Averaged Over Sections;Section;<Occupancy>",
-                                                    nSections_,
-                                                    -0.5,
-                                                    nSections_ - 0.5,
-                                                    0.,
-                                                    0.);
-  me_elinkOccupancyBySection_->getTH1()->SetMinimum(0);
-  me_elinkOccupancyBySection_->getTH1()->SetMaximum(1.6);
+  // Overviews, 1 bin per section or subtype
+  edm::ParameterSet bySubTypeParams = config_.getParameter<edm::ParameterSet>("eLinkOccupancyBySubType");
+  edm::ParameterSet vsSubTypeParams = config_.getParameter<edm::ParameterSet>("eLinkOccupancyVsSubType");
+  for (edm::ParameterSet* params : {&bySubTypeParams, &vsSubTypeParams}) {
+    params->addParameter<int32_t>("NxBins", subTypes_.size());
+    params->addParameter<double>("xmax", subTypes_.size() - 0.5);
+  }
+  me_elinkOccupancyBySection_ =
+      phase2tkutil::bookProfile1DFromPSet(config_.getParameter<edm::ParameterSet>("eLinkOccupancyBySection"), ibooker);
+  me_elinkOccupancyVsSection_ =
+      phase2tkutil::book2DFromPSet(config_.getParameter<edm::ParameterSet>("eLinkOccupancyVsSection"), ibooker);
+  me_elinkOccupancyBySubType_ = phase2tkutil::bookProfile1DFromPSet(bySubTypeParams, ibooker);
+  me_elinkOccupancyVsSubType_ = phase2tkutil::book2DFromPSet(vsSubTypeParams, ibooker);
 
-  // 1 bin per subtype, <occupancy> with across-event RMS error bars
-  me_elinkOccupancyBySubType_ = ibooker.bookProfile("eLinkOccupancyBySubType",
-                                                    "Mean ELink Occupancy Averaged Over SubTypes;SubType;<Occupancy>",
-                                                    nSub,
-                                                    -0.5,
-                                                    nSub - 0.5,
-                                                    0.,
-                                                    0.);
-  me_elinkOccupancyBySubType_->getTH1()->SetMinimum(0);
-  me_elinkOccupancyBySubType_->getTH1()->SetMaximum(1.6);
-
-  me_elinkOccupancyVsSection_ = ibooker.book2D("eLinkOccupancyVsSection",
-                                               "Full Spectrum ELink Occupancy;Section;Occupancy",
-                                               nSections_,
-                                               -0.5,
-                                               nSections_ - 0.5,
-                                               80,
-                                               0.,
-                                               1.6);
-  me_elinkOccupancyVsSection_->getTH1()->SetStats(false);
-  me_elinkOccupancyVsSection_->getTH1()->SetOption("COLZ");
-
-  me_elinkOccupancyVsSubType_ = ibooker.book2D(
-      "eLinkOccupancyVsSubType", "Full Spectrum ELink Occupancy;SubType;Occupancy", nSub, -0.5, nSub - 0.5, 80, 0., 1.6);
-  me_elinkOccupancyVsSubType_->getTH1()->SetStats(false);
-  me_elinkOccupancyVsSubType_->getTH1()->SetOption("COLZ");
+  // <occupancy> with across-event RMS error bars
+  const double occMax = config_.getParameter<edm::ParameterSet>("eLinkOccupancy").getParameter<double>("xmax");
+  for (MonitorElement* me : {me_elinkOccupancyBySection_, me_elinkOccupancyBySubType_}) {
+    if (me) {
+      me->getTH1()->SetMinimum(0);
+      me->getTH1()->SetMaximum(occMax);
+    }
+  }
+  for (MonitorElement* me : {me_elinkOccupancyVsSection_, me_elinkOccupancyVsSubType_}) {
+    if (me) {
+      me->getTH1()->SetStats(false);
+      me->getTH1()->SetOption("COLZ");
+    }
+  }
 
   // Label section axes (TBPX_L1.., TFPX_R1.., TEPX_R1..) and subtype axes (subtype IDs)
-  for (int i = 0; i < nSections_; ++i) {
-    me_elinkOccupancyBySection_->setBinLabel(i + 1, sectionLabels_[i], 1);
-    me_elinkOccupancyVsSection_->setBinLabel(i + 1, sectionLabels_[i], 1);
+  for (size_t i = 0; i < kSectionLabels.size(); ++i) {
+    for (MonitorElement* me : {me_elinkOccupancyBySection_, me_elinkOccupancyVsSection_}) {
+      if (me)
+        me->setBinLabel(i + 1, kSectionLabels[i], 1);
+    }
+  }
+  for (size_t i = 0; i < subTypes_.size(); ++i) {
+    for (MonitorElement* me : {me_elinkOccupancyBySubType_, me_elinkOccupancyVsSubType_}) {
+      if (me)
+        me->setBinLabel(i + 1, std::to_string(subTypes_[i]), 1);
+    }
   }
 
-  for (int i = 0; i < nSub; ++i) {
-    me_elinkOccupancyBySubType_->setBinLabel(i + 1, std::to_string(subTypeVals_[i]), 1);
-    me_elinkOccupancyVsSubType_->setBinLabel(i + 1, std::to_string(subTypeVals_[i]), 1);
+  edm::LogInfo("Phase2ITValidateELink") << "subtypes found: " << subTypes_.size();
+  edm::ParameterSet subTypeParams = config_.getParameter<edm::ParameterSet>("eLinkOccupancyPerSubType");
+  mes_elinkOccupancyPerSubType_.assign(subTypes_.size(), nullptr);
+  for (size_t i = 0; i < subTypes_.size(); ++i) {
+    const std::string subType = std::to_string(subTypes_[i]);
+    subTypeParams.addParameter<std::string>("name", "eLinkOccupancyPerSubType_" + subType);
+    mes_elinkOccupancyPerSubType_[i] = phase2tkutil::book1DFromPSet(subTypeParams, ibooker, subType);
   }
 
-  const int nQuad = std::max<int>(1, static_cast<int>(quadrantVals_.size()));
-  mes_elinkOccupancyMapPerSection_.assign(nSections_, nullptr);
-  for (int i = 0; i < nSections_; ++i) {
-    if (sectionMapNX_[i] <= 0)
+  // Now book layer wise histos
+  layerMEs_.clear();
+  sectionMEs_.clear();
+  for (auto& [detId, slot] : moduleSlots_)
+    bookLayerHistos(ibooker, detId, slot);
+}
+
+void Phase2ITValidateELink::bookLayerHistos(DQMStore::IBooker& ibooker, uint32_t det_id, ModuleSlot& slot) {
+  const float phi = tkGeom_->idToDet(det_id)->surface().toGlobal(Local2DPoint(0, 0)).phi();
+  const bool isBarrel = DetId(det_id).subdetId() == PixelSubdetector::PixelBarrel;
+
+  for (int depth = phase2tkutil::WHOLE_TK; depth <= phase2tkutil::LAYER; depth++) {
+    // Skip booking for barrel det_ids in endcap-only depths
+    if (isBarrel && (depth == phase2tkutil::ENDCAP_RING || depth == phase2tkutil::ENDCAP_WHEEL))
       continue;
-    MonitorElement* me = ibooker.bookProfile2D(
-        ("eLinkOccupancyMapPerSection_" + sectionLabels_[i]).c_str(),
-        ("Mean ELink Occupancy, " + sectionLabels_[i] + ";eLink Index;Quadrant;<Occupancy>").c_str(),
-        sectionMapNX_[i],
-        -0.5,
-        sectionMapNX_[i] - 0.5,
-        nQuad,
-        -0.5,
-        nQuad - 0.5,
-        0.,
-        0.);
-    me->getTH1()->SetStats(false);
-    me->getTH1()->SetOption("COLZ");
-    me->getTH1()->SetMinimum(0);
-    me->getTH1()->SetMaximum(1.6);
-    for (int r = 0; r < static_cast<int>(quadrantVals_.size()); ++r)
-      me->setBinLabel(r + 1, "Q" + std::to_string(quadrantVals_[r]), 2);
 
-    mes_elinkOccupancyMapPerSection_[i] = me;
-  }
-}
-
-void Phase2ITValidateELink::bookSectionHistos(DQMStore::IBooker& ibooker) {
-  using Section = TrackerDetToDTCELinkCablingMap::Section;
-  mes_elinkOccupancyPerSection_.assign(nSections_, nullptr);
-  sectionLabels_.assign(nSections_, "");
-  int idx = 0;
-  for (int L = 1; L <= 4; ++L) {
-    mes_elinkOccupancyPerSection_[idx] = ibooker.book1D(
-        ("eLinkOccupancyPerSection_TBPX_L" + std::to_string(L)).c_str(),
-        ("Full Spectrum ELink Occupancy, TBPX_L" + std::to_string(L) + ";Occupancy;Per-event ELink entries").c_str(),
-        80,
-        0.,
-        1.6);
-    sectionLabels_[idx] = "TBPX_L" + std::to_string(L);
-    sectionToIndex_[{static_cast<int>(Section::TBPX), L}] = idx++;
+    auto [it, isNew] = layerMEs_.try_emplace(phase2tkutil::getNumericHistoId(det_id, tTopo_, phi, depth));
+    if (isNew) {
+      ibooker.setCurrentFolder(topFolder_ + "/" + phase2tkutil::getHistoId(det_id, tTopo_, phi, depth, false));
+      it->second.occupancy = phase2tkutil::book1DFromPSet(config_.getParameter<edm::ParameterSet>("eLinkOccupancy"),
+                                                          ibooker,
+                                                          phase2tkutil::getHistoId(det_id, tTopo_, phi, depth, true));
+    }
+    slot.regionMEs.push_back(&it->second);
   }
 
-  for (int R = 1; R <= 4; ++R) {
-    mes_elinkOccupancyPerSection_[idx] = ibooker.book1D(
-        ("eLinkOccupancyPerSection_TFPX_R" + std::to_string(R)).c_str(),
-        ("Full Spectrum ELink Occupancy, TFPX_R" + std::to_string(R) + ";Occupancy;Per-event ELink entries").c_str(),
-        80,
-        0.,
-        1.6);
-    sectionLabels_[idx] = "TFPX_R" + std::to_string(R);
-    sectionToIndex_[{static_cast<int>(Section::TFPX), R}] = idx++;
-  }
+  if (slot.section < 0)
+    return;
 
-  for (int R = 1; R <= 5; ++R) {
-    mes_elinkOccupancyPerSection_[idx] = ibooker.book1D(
-        ("eLinkOccupancyPerSection_TEPX_R" + std::to_string(R)).c_str(),
-        ("Full Spectrum ELink Occupancy, TEPX_R" + std::to_string(R) + ";Occupancy;Per-event ELink entries").c_str(),
-        80,
-        0.,
-        1.6);
-    sectionLabels_[idx] = "TEPX_R" + std::to_string(R);
-    sectionToIndex_[{static_cast<int>(Section::TEPX), R}] = idx++;
-  }
-}
+  // Whole barrel layer or endcap ring, all shells together: in the SUBSTRUCTURE folder
+  auto [it, isNew] = sectionMEs_.try_emplace(slot.section);
+  if (isNew) {
+    const auto& info = cablingMap_->getModuleInfo(det_id);
+    const std::string layer = isBarrel ? "Layer" : "Ring";
+    const std::string number = std::to_string(isBarrel ? info.layer : info.ring);
+    const std::string prettyName =
+        phase2tkutil::getHistoId(det_id, tTopo_, phi, phase2tkutil::SUBSTRUCTURE, true) + layer + number;
+    ibooker.setCurrentFolder(topFolder_ + "/" +
+                             phase2tkutil::getHistoId(det_id, tTopo_, phi, phase2tkutil::SUBSTRUCTURE, false));
 
-void Phase2ITValidateELink::bookSubTypeHistos(DQMStore::IBooker& ibooker) {
-  edm::LogInfo("Phase2ITValidateELink") << "subtypes found: " << subTypeVals_.size();
-  mes_elinkOccupancyPerSubType_.assign(subTypeVals_.size(), nullptr);
-  for (size_t i = 0; i < subTypeVals_.size(); ++i) {
-    mes_elinkOccupancyPerSubType_[i] =
-        ibooker.book1D(("eLinkOccupancyPerSubType_" + std::to_string(subTypeVals_[i])).c_str(),
-                       ("Full Spectrum ELink Occupancy, SubType " + std::to_string(subTypeVals_[i]) +
-                        ";Occupancy;Per-event ELink entries")
-                           .c_str(),
-                       80,
-                       0.,
-                       1.6);
-    subTypeToIndex_[subTypeVals_[i]] = i;
+    edm::ParameterSet occupancyParams = config_.getParameter<edm::ParameterSet>("eLinkOccupancy");
+    occupancyParams.addParameter<std::string>("name", "eLinkOccupancy_" + layer + "_" + number);
+    it->second.occupancy = phase2tkutil::book1DFromPSet(occupancyParams, ibooker, prettyName);
+
+    // Y = quadrant, X = elinks of each module in the quadrant
+    const std::vector<int>& nELinks = nELinksPerSection_[slot.section];
+    const int nX = *std::max_element(nELinks.begin(), nELinks.end());
+    edm::ParameterSet mapParams = config_.getParameter<edm::ParameterSet>("eLinkOccupancyMapPerSection");
+    mapParams.addParameter<std::string>("name", "eLinkOccupancyMap_" + layer + "_" + number);
+    mapParams.addParameter<int32_t>("NxBins", nX);
+    mapParams.addParameter<double>("xmax", nX - 0.5);
+    mapParams.addParameter<int32_t>("NyBins", quadrants_.size());
+    mapParams.addParameter<double>("ymax", quadrants_.size() - 0.5);
+    MonitorElement* map = phase2tkutil::bookProfile2DFromPSet(mapParams, ibooker, prettyName);
+    if (map) {
+      map->getTH1()->SetStats(false);
+      map->getTH1()->SetOption("COLZ");
+      map->getTH1()->SetMinimum(0);
+      map->getTH1()->SetMaximum(occupancyParams.getParameter<double>("xmax"));
+      for (size_t i = 0; i < quadrants_.size(); ++i)
+        map->setBinLabel(i + 1, "Q" + std::to_string(quadrants_[i]), 2);
+    }
+    it->second.occupancyMap = map;
   }
+  slot.regionMEs.push_back(&it->second);
 }
 
 void Phase2ITValidateELink::analyze(const edm::Event& iEvent, const edm::EventSetup&) {
@@ -372,27 +369,14 @@ void Phase2ITValidateELink::analyze(const edm::Event& iEvent, const edm::EventSe
   if (!handle.isValid() || handle->empty())
     return;
 
-  me_nStreamGroups_->Fill(0.5);
-
-  using Section = TrackerDetToDTCELinkCablingMap::Section;
+  if (me_nStreamGroups_)
+    me_nStreamGroups_->Fill(0.5);
 
   for (const auto& detset : *handle) {
-    const auto& info = cablingMap_->getModuleInfo(detset.id());
-    const int section = static_cast<int>(info.section);
-    const double sectionScale = (section == static_cast<int>(Section::TBPX))   ? scaleTBPX_
-                                : (section == static_cast<int>(Section::TFPX)) ? scaleTFPX_
-                                : (section == static_cast<int>(Section::TEPX)) ? scaleTEPX_
-                                                                               : 1.0;
-    const int layer = static_cast<int>(info.layer);
-    const int ring = static_cast<int>(info.ring);
-    const int subtype = static_cast<int>(info.subtype);
-
-    // TBPX keys on layer; TFPX/TEPX key on ring
-    std::pair<int, int> key =
-        (section == static_cast<int>(Section::TBPX)) ? std::make_pair(section, layer) : std::make_pair(section, ring);
-    auto secIt = sectionToIndex_.find(key);
-    auto subIt = subTypeToIndex_.find(subtype);
-    auto modIt = moduleToIndex_.find(detset.id());
+    const auto slotIt = moduleSlots_.find(detset.id());
+    if (slotIt == moduleSlots_.end())
+      continue;
+    const ModuleSlot& slot = slotIt->second;
 
     for (const auto& aurora : detset) {  // aurora = one ELink
       const int elinkIdx = aurora.get_elinkId();
@@ -405,32 +389,33 @@ void Phase2ITValidateELink::analyze(const edm::Event& iEvent, const edm::EventSe
       }
 
       const double elinkBitsPerEvent = (ne > 0) ? elinkBits / ne : elinkBits;
-      const double occupancy = ((elinkBitsPerEvent * trigger_rate_) / (elink_bandwidth_)) * sectionScale;
-      me_elinkOccupancy_->Fill(occupancy);
+      const double occupancy = ((elinkBitsPerEvent * trigger_rate_) / (elink_bandwidth_)) * slot.scale;
 
-      if (modIt != moduleToIndex_.end())
-        me_elinkOccupancyMap_->Fill(modIt->second, elinkIdx, occupancy);
-      if (auto qIt = moduleQuad_.find(detset.id()); qIt != moduleQuad_.end())
-        mes_elinkOccupancyMapQuad_[qIt->second.first]->Fill(qIt->second.second, elinkIdx, occupancy);
-
-      auto slotIt = moduleSlot_.find(detset.id());
-      if (slotIt != moduleSlot_.end() && elinkIdx >= 0 && elinkIdx < slotIt->second.width &&
-          mes_elinkOccupancyMapPerSection_[slotIt->second.sec] != nullptr) {
-        const QuadSlot& slot = slotIt->second;
-        mes_elinkOccupancyMapPerSection_[slot.sec]->Fill(slot.xbase + elinkIdx, slot.row, occupancy);
+      for (const ELinkMEs* mes : slot.regionMEs) {
+        if (mes->occupancy)
+          mes->occupancy->Fill(occupancy);
+        if (mes->occupancyMap && elinkIdx >= 0 && elinkIdx < slot.nELinks)
+          mes->occupancyMap->Fill(slot.firstELink + elinkIdx, slot.quadrant, occupancy);
       }
 
-      if (secIt != sectionToIndex_.end()) {
-        mes_elinkOccupancyPerSection_[secIt->second]->Fill(occupancy);
-        me_elinkOccupancyBySection_->Fill(secIt->second, occupancy);
-        me_elinkOccupancyVsSection_->Fill(secIt->second, occupancy);
+      if (me_elinkOccupancyMap_)
+        me_elinkOccupancyMap_->Fill(slot.index, elinkIdx, occupancy);
+      if (auto* me = mes_elinkOccupancyMapQuad_[slot.quadrant])
+        me->Fill(slot.indexInQuadrant, elinkIdx, occupancy);
+
+      if (slot.section >= 0) {
+        if (me_elinkOccupancyBySection_)
+          me_elinkOccupancyBySection_->Fill(slot.section, occupancy);
+        if (me_elinkOccupancyVsSection_)
+          me_elinkOccupancyVsSection_->Fill(slot.section, occupancy);
       }
 
-      if (subIt != subTypeToIndex_.end()) {
-        mes_elinkOccupancyPerSubType_[subIt->second]->Fill(occupancy);
-        me_elinkOccupancyBySubType_->Fill(subIt->second, occupancy);
-        me_elinkOccupancyVsSubType_->Fill(subIt->second, occupancy);
-      }
+      if (me_elinkOccupancyBySubType_)
+        me_elinkOccupancyBySubType_->Fill(slot.subType, occupancy);
+      if (me_elinkOccupancyVsSubType_)
+        me_elinkOccupancyVsSubType_->Fill(slot.subType, occupancy);
+      if (auto* me = mes_elinkOccupancyPerSubType_[slot.subType])
+        me->Fill(occupancy);
     }
   }
 }
@@ -443,7 +428,105 @@ void Phase2ITValidateELink::fillDescriptions(edm::ConfigurationDescriptions& des
   desc.addUntracked<double>("scaleTEPX", 1);
   desc.addUntracked<double>("trigger_rate", 750.0e3);
   desc.addUntracked<double>("elink_bandwidth", 1.28e9);
-  desc.addUntracked<std::string>("folder", "InnerTrackerV/ELink");
+  desc.add<std::string>("TopFolderName", "InnerTrackerV/ELink");
+  phase2tkutil::add1DDesc(
+      desc, "nStreamGroups", "nStreamGroups", "Processed NE stream groups", "", "Stream groups", 1, 0., 1.);
+
+  // Per region histos
+  phase2tkutil::add1DDesc(desc,
+                          "eLinkOccupancy",
+                          "eLinkOccupancy",
+                          "Full Spectrum ELink Occupancy in {}",
+                          "Occupancy",
+                          "ELink entries per stream group",
+                          80,
+                          0.,
+                          1.6);
+  phase2tkutil::add1DDesc(desc,
+                          "eLinkOccupancyPerSubType",
+                          "eLinkOccupancyPerSubType",
+                          "Full Spectrum ELink Occupancy, SubType {}",
+                          "Occupancy",
+                          "Per-event ELink entries",
+                          80,
+                          0.,
+                          1.6);
+
+  // Axes counting modules, ELinks, quadrants or subtypes are replaced at booking stage
+  phase2tkutil::add2DDesc(desc,
+                          "eLinkOccupancyMap",
+                          "eLinkOccupancyMap",
+                          "Mean ELink Occupancy",
+                          "Module Index",
+                          "ELink Index;<Occupancy>",
+                          1,
+                          -0.5,
+                          0.5,
+                          6,
+                          -0.5,
+                          5.5);
+  phase2tkutil::add2DDesc(desc,
+                          "eLinkOccupancyMapPerSection",
+                          "eLinkOccupancyMap",
+                          "Mean ELink Occupancy in {}",
+                          "eLink Index",
+                          "Quadrant;<Occupancy>",
+                          1,
+                          -0.5,
+                          0.5,
+                          1,
+                          -0.5,
+                          0.5);
+  phase2tkutil::add2DDesc(desc,
+                          "eLinkOccupancyVsSection",
+                          "eLinkOccupancyVsSection",
+                          "Full Spectrum ELink Occupancy",
+                          "Section",
+                          "Occupancy",
+                          kSectionLabels.size(),
+                          -0.5,
+                          kSectionLabels.size() - 0.5,
+                          80,
+                          0.,
+                          1.6);
+  phase2tkutil::add2DDesc(desc,
+                          "eLinkOccupancyVsSubType",
+                          "eLinkOccupancyVsSubType",
+                          "Full Spectrum ELink Occupancy",
+                          "SubType",
+                          "Occupancy",
+                          1,
+                          -0.5,
+                          0.5,
+                          80,
+                          0.,
+                          1.6);
+
+  // 1DProfiles - 2D desc with NyBins = 0
+  phase2tkutil::add2DDesc(desc,
+                          "eLinkOccupancyBySection",
+                          "eLinkOccupancyBySection",
+                          "Mean ELink Occupancy Averaged Over Sections",
+                          "Section",
+                          "<Occupancy>",
+                          kSectionLabels.size(),
+                          -0.5,
+                          kSectionLabels.size() - 0.5,
+                          0,
+                          0.,
+                          0.);
+  phase2tkutil::add2DDesc(desc,
+                          "eLinkOccupancyBySubType",
+                          "eLinkOccupancyBySubType",
+                          "Mean ELink Occupancy Averaged Over SubTypes",
+                          "SubType",
+                          "<Occupancy>",
+                          1,
+                          -0.5,
+                          0.5,
+                          0,
+                          0.,
+                          0.);
   descriptions.add("Phase2ITValidateELink", desc);
 }
 

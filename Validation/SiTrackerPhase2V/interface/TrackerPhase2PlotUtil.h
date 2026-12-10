@@ -32,6 +32,7 @@ namespace TrackerPhase2PlotUtil {
     std::string gaussFitNamePrefix;
   };
 
+  // Renders the MEs directly in the folder, not those of its subfolders
   int saveFolderPlots(dqm::harvesting::DQMStore::IGetter& igetter, const std::string& folder, const PlotConfig& cfg);
 
   // Renders components as '<baseName>Stacked' and '<baseName>Overlaid'

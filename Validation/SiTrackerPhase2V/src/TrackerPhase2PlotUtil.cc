@@ -91,7 +91,7 @@ int TrackerPhase2PlotUtil::saveFolderPlots(dqm::harvesting::DQMStore::IGetter& i
   gStyle->SetOptStat(0);
 
   int nWritten = 0;
-  for (dqm::harvesting::MonitorElement* me : igetter.getAllContents(folder)) {
+  for (dqm::harvesting::MonitorElement* me : igetter.getContents(folder)) {
     if (me == nullptr)
       continue;
 

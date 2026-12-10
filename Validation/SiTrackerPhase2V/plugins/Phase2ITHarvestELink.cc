@@ -29,19 +29,28 @@
 #include "TProfile2D.h"
 
 namespace {
-  const std::vector<std::pair<std::string, std::string>> kSectionColors = {{"TBPX_L1", "#000080"},
-                                                                           {"TBPX_L2", "#0000FF"},
-                                                                           {"TBPX_L3", "#6666FF"},
-                                                                           {"TBPX_L4", "#87CEEB"},
-                                                                           {"TFPX_R1", "#800000"},
-                                                                           {"TFPX_R2", "#FF0000"},
-                                                                           {"TFPX_R3", "#FF8000"},
-                                                                           {"TFPX_R4", "#FFCC00"},
-                                                                           {"TEPX_R1", "#003300"},
-                                                                           {"TEPX_R2", "#00AA00"},
-                                                                           {"TEPX_R3", "#33EE33"},
-                                                                           {"TEPX_R4", "#B0B0B0"},
-                                                                           {"TEPX_R5", "#DDDDDD"}};
+  // Barrel layers and endcap rings
+  struct Section {
+    std::string label;
+    std::string occupancyMap;  // below the top folder
+    std::string color;
+  };
+  const std::vector<Section> kSections = {{"TBPX_L1", "Barrel/eLinkOccupancyMap_Layer_1", "#000080"},
+                                          {"TBPX_L2", "Barrel/eLinkOccupancyMap_Layer_2", "#0000FF"},
+                                          {"TBPX_L3", "Barrel/eLinkOccupancyMap_Layer_3", "#6666FF"},
+                                          {"TBPX_L4", "Barrel/eLinkOccupancyMap_Layer_4", "#87CEEB"},
+                                          {"TFPX_R1", "Endcaps/ForwardPix/eLinkOccupancyMap_Ring_1", "#800000"},
+                                          {"TFPX_R2", "Endcaps/ForwardPix/eLinkOccupancyMap_Ring_2", "#FF0000"},
+                                          {"TFPX_R3", "Endcaps/ForwardPix/eLinkOccupancyMap_Ring_3", "#FF8000"},
+                                          {"TFPX_R4", "Endcaps/ForwardPix/eLinkOccupancyMap_Ring_4", "#FFCC00"},
+                                          {"TEPX_R1", "Endcaps/EndcapPix/eLinkOccupancyMap_Ring_1", "#003300"},
+                                          {"TEPX_R2", "Endcaps/EndcapPix/eLinkOccupancyMap_Ring_2", "#00AA00"},
+                                          {"TEPX_R3", "Endcaps/EndcapPix/eLinkOccupancyMap_Ring_3", "#33EE33"},
+                                          {"TEPX_R4", "Endcaps/EndcapPix/eLinkOccupancyMap_Ring_4", "#B0B0B0"},
+                                          {"TEPX_R5", "Endcaps/EndcapPix/eLinkOccupancyMap_Ring_5", "#DDDDDD"}};
+
+  // Folders drawn with savePlots
+  const std::vector<std::string> kPlotFolders = {"", "/Barrel", "/Endcaps/ForwardPix", "/Endcaps/EndcapPix"};
 }  // namespace
 
 class ElinkOccupancyHarvester : public DQMEDHarvester {
@@ -53,7 +62,7 @@ public:
   static void fillDescriptions(edm::ConfigurationDescriptions& descriptions);
 
 private:
-  TProfile2D* sectionMap(DQMStore::IGetter& igetter, const std::string& section) const;
+  TProfile2D* sectionMap(DQMStore::IGetter& igetter, const Section& section) const;
   static std::unique_ptr<TH1F> bookSectionHist(
       const std::string& name, const std::string& title, int nBins, double xMin, double xMax, const std::string& color);
 
@@ -86,8 +95,8 @@ ElinkOccupancyHarvester::ElinkOccupancyHarvester(const edm::ParameterSet& iConfi
 
 ElinkOccupancyHarvester::~ElinkOccupancyHarvester() {}
 
-TProfile2D* ElinkOccupancyHarvester::sectionMap(DQMStore::IGetter& igetter, const std::string& section) const {
-  MonitorElement* me = igetter.get(topFolder_ + "/eLinkOccupancyMapPerSection_" + section);
+TProfile2D* ElinkOccupancyHarvester::sectionMap(DQMStore::IGetter& igetter, const Section& section) const {
+  MonitorElement* me = igetter.get(topFolder_ + "/" + section.occupancyMap);
   return (me == nullptr) ? nullptr : me->getTProfile2D();
 }
 
@@ -114,19 +123,11 @@ void ElinkOccupancyHarvester::dqmEndJob(DQMStore::IBooker& ibooker, DQMStore::IG
         << "nStreamGroups missing or empty in " << topFolder_ << "; skipping all normalization.";
   }
 
-  // Normalize the raw 1D occupancy to per stream group
-  MonitorElement* elinkOcc = igetter.get(topFolder_ + "/eLinkOccupancy");
-  if (elinkOcc != nullptr && nGroups > 0) {
-    elinkOcc->getTH1F()->Scale(1.0 / nGroups);
-    elinkOcc->getTH1F()->SetOption("HIST");
-    elinkOcc->setAxisTitle("ELink entries / stream group", 2);
-  }
-
-  // Normalization for per-section / per-subtype
+  // Normalize the raw 1D occupancy of every region and subtype to per stream group
   for (auto* me : igetter.getAllContents(topFolder_)) {
     if (me == nullptr)
       continue;
-    if (me->getName().rfind("eLinkOccupancyPer", 0) == 0 && nGroups > 0) {
+    if (me->kind() == MonitorElement::Kind::TH1F && me->getName().rfind("eLinkOccupancy", 0) == 0 && nGroups > 0) {
       me->getTH1F()->Scale(1.0 / nGroups);
       me->getTH1F()->SetOption("HIST");
       me->setAxisTitle("ELink entries / stream group", 2);
@@ -168,7 +169,12 @@ void ElinkOccupancyHarvester::dqmEndJob(DQMStore::IBooker& ibooker, DQMStore::IG
     plotCfg.formats = plotFormats_;
     plotCfg.occMapNamePrefix = "eLinkOccupancyMap";
     plotCfg.zMax = zMax_;
-    int nFiles = TrackerPhase2PlotUtil::saveFolderPlots(igetter, topFolder_, plotCfg);
+    int nFiles = 0;
+    for (const std::string& folder : kPlotFolders) {
+      plotCfg.plotDir = plotDir_ + folder;
+      nFiles += TrackerPhase2PlotUtil::saveFolderPlots(igetter, topFolder_ + folder, plotCfg);
+    }
+    plotCfg.plotDir = plotDir_;
 
     // The module x ELink map, one quadrant per row
     std::vector<std::pair<std::string, const TH2*>> quadPanels;
@@ -190,23 +196,23 @@ void ElinkOccupancyHarvester::dqmEndJob(DQMStore::IBooker& ibooker, DQMStore::IG
     // Event-averaged occupancy split by detector section, one entry per ELink
     std::vector<std::unique_ptr<TH1F>> sectionHists;
     std::vector<std::pair<std::string, const TH1*>> components;
-    for (const auto& [section, color] : kSectionColors) {
+    for (const Section& section : kSections) {
       TProfile2D* secProf = sectionMap(igetter, section);
       if (secProf == nullptr)
         continue;
-      auto h = bookSectionHist("avg_" + section,
+      auto h = bookSectionHist("avg_" + section.label,
                                avgPSet.getParameter<std::string>("title"),
                                avgPSet.getParameter<int>("NxBins"),
                                avgPSet.getParameter<double>("xmin"),
                                avgPSet.getParameter<double>("xmax"),
-                               color);
+                               section.color);
       for (int ix = 1; ix <= secProf->GetNbinsX(); ix++) {
         for (int iy = 1; iy <= secProf->GetNbinsY(); iy++) {
           if (secProf->GetBinEntries(secProf->GetBin(ix, iy)) > 0)
             h->Fill(secProf->GetBinContent(ix, iy));
         }
       }
-      components.emplace_back(section, h.get());
+      components.emplace_back(section.label, h.get());
       sectionHists.push_back(std::move(h));
     }
     nFiles += TrackerPhase2PlotUtil::saveStackedPlots(components, "eLinkOccupancyAvgPerSection", plotCfg);
@@ -219,20 +225,20 @@ void ElinkOccupancyHarvester::dqmEndJob(DQMStore::IBooker& ibooker, DQMStore::IG
 
       std::vector<std::unique_ptr<TH1F>> deltaHists;
       std::vector<std::pair<std::string, const TH1*>> deltaComponents;
-      for (const auto& [section, color] : kSectionColors) {
+      for (const Section& section : kSections) {
         TProfile2D* cur = sectionMap(igetter, section);
         std::unique_ptr<TH1> refHist =
-            TrackerPhase2PlotUtil::readHistFromDQMFile(*refFile, topFolder_, "eLinkOccupancyMapPerSection_" + section);
+            TrackerPhase2PlotUtil::readHistFromDQMFile(*refFile, topFolder_, section.occupancyMap);
         TProfile2D* ref = dynamic_cast<TProfile2D*>(refHist.get());
         if (cur == nullptr || ref == nullptr)
           continue;
-        auto h = bookSectionHist("delta_" + section,
+        auto h = bookSectionHist("delta_" + section.label,
                                  "Relative ELink Occupancy Difference;(this #minus reference) / reference;ELink "
                                  "entries",
                                  deltaBins_,
                                  deltaMin_,
                                  deltaMax_,
-                                 color);
+                                 section.color);
         for (int ix = 1; ix <= cur->GetNbinsX(); ix++) {
           for (int iy = 1; iy <= cur->GetNbinsY(); iy++) {
             const int bin = cur->GetBin(ix, iy);
@@ -241,7 +247,7 @@ void ElinkOccupancyHarvester::dqmEndJob(DQMStore::IBooker& ibooker, DQMStore::IG
             h->Fill((cur->GetBinContent(bin) - ref->GetBinContent(bin)) / ref->GetBinContent(bin));
           }
         }
-        deltaComponents.emplace_back(section, h.get());
+        deltaComponents.emplace_back(section.label, h.get());
         deltaHists.push_back(std::move(h));
       }
       if (deltaComponents.empty())
