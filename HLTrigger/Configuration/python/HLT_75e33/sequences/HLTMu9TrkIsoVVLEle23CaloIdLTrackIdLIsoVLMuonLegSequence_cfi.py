@@ -8,7 +8,7 @@ from ..modules.hltPhase2PixelFitterByHelixProjections_cfi import *
 from ..modules.hltPhase2PixelTrackFilterByKinematics_cfi import *
 
 from ..modules.hltL3fL1Mu723and720fFiltered9_cfi import *
-from ..sequences.HLTPhase2L3MuonGeneralTracksSequence_cfi import *
+from ..sequences.HLTPhase2L3MuonIsoTracksSequence_cfi import *
 from ..modules.hltPhase2L3MuonsTrkIsoRegionalNewdR0p3dRVeto0p005dz0p25dr0p20ChisqInfPtMin0p0Cut0p4_cfi import *
 from ..modules.hltSingleMu9RelTrkIsoFiltered0p4_cfi import *
 
@@ -20,7 +20,7 @@ HLTMu9TrkIsoVVLEle23CaloIdLTrackIdLIsoVLMuonLegSequence = cms.Sequence(
     + hltPhase2PixelTrackFilterByKinematics
     + HLTMuonsSequence
     + hltL3fL1Mu723and720fFiltered9
-    + HLTPhase2L3MuonGeneralTracksSequence
+    + HLTPhase2L3MuonIsoTracksSequence
     + hltPhase2L3MuonsTrkIsoRegionalNewdR0p3dRVeto0p005dz0p25dr0p20ChisqInfPtMin0p0Cut0p4
     + hltSingleMu9RelTrkIsoFiltered0p4
 )
