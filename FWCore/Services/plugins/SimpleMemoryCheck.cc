@@ -168,7 +168,7 @@ namespace edm {
           monitorPssAndPrivate = t->monitorPssAndPrivate_;
           if (monitorPssAndPrivate and t->currentSmaps_.has_value()) {
             privateSize = t->currentSmaps_->privateKB_;
-            pss = t->currentSmaps_->sectionPss_[static_cast<unsigned int>(SmapsSection::kSharedObject)];
+            pss = t->currentSmaps_->pssKB();
             anonHugePages = t->currentSmaps_->anonHugePagesKB_;
           }
           if (t->showJemallocInfo_) {
@@ -541,51 +541,26 @@ namespace edm {
         // extract smaps information, if available
         currentSmaps_ = readProcSmaps();
         if (currentSmaps_.has_value()) {
-          double soPss =
-              static_cast<double>(currentSmaps_->sectionPss_[static_cast<unsigned>(SmapsSection::kSharedObject)]) /
-              1024.0;
-          double pcmPss =
-              static_cast<double>(currentSmaps_->sectionPss_[static_cast<unsigned>(SmapsSection::kPcm)]) / 1024.0;
-          double otherFilePss =
-              static_cast<double>(currentSmaps_->sectionPss_[static_cast<unsigned>(SmapsSection::kOtherFile)]) / 1024.0;
-          double mmapPss =
-              static_cast<double>(currentSmaps_->sectionPss_[static_cast<unsigned>(SmapsSection::kMmap)]) / 1024.0;
-          double soRss =
-              static_cast<double>(currentSmaps_->sectionRss_[static_cast<unsigned>(SmapsSection::kSharedObject)]) /
-              1024.0;
-          double pcmRss =
-              static_cast<double>(currentSmaps_->sectionRss_[static_cast<unsigned>(SmapsSection::kPcm)]) / 1024.0;
-          double otherFileRss =
-              static_cast<double>(currentSmaps_->sectionRss_[static_cast<unsigned>(SmapsSection::kOtherFile)]) / 1024.0;
-          double mmapRss =
-              static_cast<double>(currentSmaps_->sectionRss_[static_cast<unsigned>(SmapsSection::kMmap)]) / 1024.0;
-          double soVSize =
-              static_cast<double>(currentSmaps_->sectionVSize_[static_cast<unsigned>(SmapsSection::kSharedObject)]) /
-              1024.0;
-          double pcmVSize =
-              static_cast<double>(currentSmaps_->sectionVSize_[static_cast<unsigned>(SmapsSection::kPcm)]) / 1024.0;
-          double otherFileVSize =
-              static_cast<double>(currentSmaps_->sectionVSize_[static_cast<unsigned>(SmapsSection::kOtherFile)]) /
-              1024.0;
-          double mmapVSize =
-              static_cast<double>(currentSmaps_->sectionVSize_[static_cast<unsigned>(SmapsSection::kMmap)]) / 1024.0;
+          double soRss = static_cast<double>(currentSmaps_->rssKB(SmapsSection::kSharedObject)) / 1024.0;
+          double pcmRss = static_cast<double>(currentSmaps_->rssKB(SmapsSection::kPcm)) / 1024.0;
+          double otherFileRss = static_cast<double>(currentSmaps_->rssKB(SmapsSection::kOtherFile)) / 1024.0;
+          double mmapRss = static_cast<double>(currentSmaps_->rssKB(SmapsSection::kMmap)) / 1024.0;
+          double soVSize = static_cast<double>(currentSmaps_->vsizeKB(SmapsSection::kSharedObject)) / 1024.0;
+          double pcmVSize = static_cast<double>(currentSmaps_->vsizeKB(SmapsSection::kPcm)) / 1024.0;
+          double otherFileVSize = static_cast<double>(currentSmaps_->vsizeKB(SmapsSection::kOtherFile)) / 1024.0;
+          double mmapVSize = static_cast<double>(currentSmaps_->vsizeKB(SmapsSection::kMmap)) / 1024.0;
           double privateSize = static_cast<double>(currentSmaps_->privateKB_) / 1024.0;
           double anonHugePages = static_cast<double>(currentSmaps_->anonHugePagesKB_) / 1024.0;
-          double totalPss = soPss + pcmPss + otherFilePss;
-          double totalRss = soRss + pcmRss + otherFileRss;
-          double totalVSize = soVSize + pcmVSize + otherFileVSize;
+          double totalPss = static_cast<double>(currentSmaps_->pssKB()) / 1024.0;
+          double fileRss = soRss + pcmRss + otherFileRss;
+          double fileVSize = soVSize + pcmVSize + otherFileVSize;
           log << ", PSS " << totalPss << " MBytes, Private " << privateSize << " MBytes\n AnonHugePages "
               << anonHugePages << " Mbytes\n"
-              << " mmapped memory pages " << mmapVSize << " Mbytes (VSize), " << mmapRss << " MBytes (RSS) " << mmapPss
-              << " MBytes (PSS)\n"
-              << " mmapped file pages " << totalVSize << " Mbytes (VSize), " << totalRss << " MBytes (RSS) " << totalPss
-              << " MBytes (PSS)\n"
-              << "  of which .so's " << soVSize << " Mbytes (VSize), " << soRss << " MBytes (RSS) " << soPss
-              << " MBytes (PSS)\n"
-              << "  of which PCM's " << pcmVSize << " Mbytes (VSize), " << pcmRss << " MBytes (RSS) " << pcmPss
-              << " MBytes (PSS)\n"
-              << "  of which other " << otherFileVSize << " Mbytes (VSize), " << otherFileRss << " MBytes (RSS) "
-              << otherFilePss << " MBytes (PSS)";
+              << " mmapped memory pages " << mmapVSize << " Mbytes (VSize), " << mmapRss << " MBytes (RSS)\n"
+              << " mmapped file pages " << fileVSize << " Mbytes (VSize), " << fileRss << " MBytes (RSS)\n"
+              << "  of which .so's " << soVSize << " Mbytes (VSize), " << soRss << " MBytes (RSS)\n"
+              << "  of which PCM's " << pcmVSize << " Mbytes (VSize), " << pcmRss << " MBytes (RSS)\n"
+              << "  of which other " << otherFileVSize << " Mbytes (VSize), " << otherFileRss << " MBytes (RSS)";
         }
         if (showJemallocInfo_) {
           auto info = fetchJemalloc();
@@ -1002,17 +977,8 @@ namespace edm {
       }
       if (includeSmapsAndJe) {
         if (currentSmaps_.has_value()) {
-          double soPss =
-              static_cast<double>(currentSmaps_->sectionPss_[static_cast<unsigned int>(SmapsSection::kSharedObject)]) /
-              1024.0;
-          double pcmPss =
-              static_cast<double>(currentSmaps_->sectionPss_[static_cast<unsigned int>(SmapsSection::kPcm)]) / 1024.0;
-          double otherFilePss =
-              static_cast<double>(currentSmaps_->sectionPss_[static_cast<unsigned int>(SmapsSection::kOtherFile)]) /
-              1024.0;
-          double mmapPss =
-              static_cast<double>(currentSmaps_->sectionPss_[static_cast<unsigned int>(SmapsSection::kMmap)]) / 1024.0;
-          double totalPss = (soPss + pcmPss + otherFilePss);
+          double mmapPss = static_cast<double>(currentSmaps_->pssKB(SmapsSection::kMmap)) / 1024.0;
+          double totalPss = static_cast<double>(currentSmaps_->pssKB()) / 1024.0;
           double privateMem = static_cast<double>(currentSmaps_->privateKB_) / 1024.0;
           double anonHugePages = static_cast<double>(currentSmaps_->anonHugePagesKB_) / 1024.0;
           log << " PSS " << totalPss << " PRIVATE " << privateMem << " ANONHUGEPAGES " << anonHugePages << " MMAP "

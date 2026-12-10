@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <numeric>
 #include <optional>
 #include <string>
 #include <vector>
@@ -29,6 +30,22 @@ namespace edm::service {
     // Totals over all shared object mappings (the vsize and RSS are in sectionVSize_ and sectionRss_)
     std::array<std::uint64_t, sectionsSize_> sectionPss_{};
     std::array<std::uint64_t, sectionsSize_> sectionExecutableSize_{};
+
+    std::uint64_t pssKB() const { return std::accumulate(sectionPss_.begin(), sectionPss_.end(), std::uint64_t{}); }
+    std::uint64_t pssKB(SmapsSection section) const { return sectionPss_[static_cast<unsigned int>(section)]; }
+    std::uint64_t executableSizeKB() const {
+      return std::accumulate(sectionExecutableSize_.begin(), sectionExecutableSize_.end(), std::uint64_t{});
+    }
+    std::uint64_t executableSizeKB(SmapsSection section) const {
+      return sectionExecutableSize_[static_cast<unsigned int>(section)];
+    }
+    std::uint64_t rssKB() const { return std::accumulate(sectionRss_.begin(), sectionRss_.end(), std::uint64_t{}); }
+    std::uint64_t rssKB(SmapsSection section) const { return sectionRss_[static_cast<unsigned int>(section)]; }
+    std::uint64_t vsizeKB() const {
+      return std::accumulate(sectionVSize_.begin(), sectionVSize_.end(), std::uint64_t{});
+    }
+    std::uint64_t vsizeKB(SmapsSection section) const { return sectionVSize_[static_cast<unsigned int>(section)]; }
+
     // Filled only if the per-memory-mapped-file path information was requested
     std::vector<SmapsPathInfo> paths;
   };

@@ -42,8 +42,8 @@ namespace {
     // matches lines like these
     // 7eff0bea3000-7eff0becc000 r-xp 00002000 08:02 17615                      /usr/lib64/ld-linux-x86-64.so.2
     // 7fa111600000-7fa111c00000 rw-p 00000000 00:00 0
-    return std::all_of(line.begin(), line.begin() + dash, [](unsigned char c) { return std::isxdigit(c); }) and
-           std::all_of(line.begin() + dash + 1, line.begin() + space, [](unsigned char c) { return std::isxdigit(c); });
+    return std::all_of(line.begin(), line.begin() + dash, [](auto c) { return std::isxdigit(c); }) and
+           std::all_of(line.begin() + dash + 1, line.begin() + space, [](auto c) { return std::isxdigit(c); });
   }
 
   // Returns the next whitespace-delimited token of line, and removes it (and the leading whitespace) from line
@@ -136,11 +136,11 @@ namespace edm::service {
       auto const index = static_cast<unsigned int>(mapping.section);
       result.sectionVSize_[index] += mapping.vsizeKB_;
       result.sectionRss_[index] += mapping.rssKB_;
-      if (mapping.section == SmapsSection::kSharedObject) {
-        result.sectionPss_[index] += mapping.pssKB_;
-        if (mapping.executable) {
-          result.sectionExecutableSize_[index] += mapping.vsizeKB_;
-        }
+      result.sectionPss_[index] += mapping.pssKB_;
+      if (mapping.executable and
+          (mapping.section == SmapsSection::kSharedObject or mapping.section == SmapsSection::kPcm or
+           mapping.section == SmapsSection::kOtherFile)) {
+        result.sectionExecutableSize_[index] += mapping.vsizeKB_;
       }
       if (collectPaths_ and (mapping.section == SmapsSection::kSharedObject or mapping.section == SmapsSection::kPcm or
                              mapping.section == SmapsSection::kOtherFile)) {
