@@ -38,7 +38,7 @@ def AddPFTracks(proc):
                     trkSelection = cms.string("bestTrack.pt()>2 && abs(bestTrack.eta())<2.4 "),
                    )
     )
-    
+
     pfTracksTable = "pfTracksTable"
     setattr(proc, pfTracksTable, cms.EDProducer("SimpleTrackFlatTableProducer",
                         src = cms.InputTag("pfTracks"),
@@ -65,21 +65,21 @@ def AddPFTracks(proc):
                            ),
                  )
     )
-    
+
     pfTracksTask = "pfTracksTask"
     setattr(proc,pfTracksTask, cms.Task(
         getattr(proc,pfTracks)
        )
     )
-  
+
     pfTracksTableTask = "pfTracksTableTask"
     setattr(proc,pfTracksTableTask, cms.Task(
         getattr(proc,pfTracksTable)
-      ) 
+      )
     )
     proc.nanoTableTaskCommon.add(getattr(proc,pfTracksTask))
     proc.nanoTableTaskCommon.add(getattr(proc,pfTracksTableTask))
-  
+
     return proc
 
 def AddPFTracksExt(proc):
@@ -111,7 +111,7 @@ def AddPFTracksExt(proc):
     return proc
 
 def AddVariablesForMuon(proc):
-    
+
     muonWithVariables = "muonWithVariables"
     setattr(proc, muonWithVariables, cms.EDProducer("MuonSpecialVariables",
                     muonSrc=cms.InputTag("slimmedMuons"),
@@ -120,20 +120,20 @@ def AddVariablesForMuon(proc):
                     )
     )
     getattr(proc,"muonTask").add(getattr(proc,muonWithVariables))
-    
+
     proc.slimmedMuonsUpdated.src = cms.InputTag("muonWithVariables")
-    #proc.muonMVATTH.src = cms.InputTag("muonWithVariables") 
-    #proc.muonMVALowPt.src = cms.InputTag("muonWithVariables") 
-    #proc.muonTable.src = cms.InputTag("muonWithVariables") 
-    #proc.muonMCTable.src = cms.InputTag("muonWithVariables") 
-    #proc.muonsMCMatchForTable.src = cms.InputTag("muonWithVariables") 
-  
- 
-    #SandAlone Variables
+    #proc.muonMVATTH.src = cms.InputTag("muonWithVariables")
+    #proc.muonMVALowPt.src = cms.InputTag("muonWithVariables")
+    #proc.muonTable.src = cms.InputTag("muonWithVariables")
+    #proc.muonMCTable.src = cms.InputTag("muonWithVariables")
+    #proc.muonsMCMatchForTable.src = cms.InputTag("muonWithVariables")
+
+
+    #StandAlone Variables
     proc.muonTable.variables.standalonePt = Var("? standAloneMuon().isNonnull() ? standAloneMuon().pt() : -1", float, doc = "pt of the standalone muon", precision=14)
     proc.muonTable.variables.standaloneEta = Var("? standAloneMuon().isNonnull() ? standAloneMuon().eta() : -99", float, doc = "eta of the standalone muon", precision=14)
     proc.muonTable.variables.standalonePhi = Var("? standAloneMuon().isNonnull() ? standAloneMuon().phi() : -99", float, doc = "phi of the standalone muon", precision=14)
-    proc.muonTable.variables.standaloneCharge = Var("? standAloneMuon().isNonnull() ? standAloneMuon().charge() : -99", float, doc = "charge of the standalone muon", precision=14)
+    proc.muonTable.variables.standaloneCharge = Var("? standAloneMuon().isNonnull() ? standAloneMuon().charge() : -99", int, doc = "charge of the standalone muon")
     proc.muonTable.variables.standaloneEtaErr = Var("? standAloneMuon().isNonnull() ? standAloneMuon().etaError() : -99", float, doc = "eta uncertainty of the standalone muon", precision=10)
     proc.muonTable.variables.standalonePhiErr = Var("? standAloneMuon().isNonnull() ? standAloneMuon().phiError() : -99", float, doc = "phi uncertainty of the standalone muon", precision=10)
     proc.muonTable.variables.standaloneQoverpErr = Var("? standAloneMuon().isNonnull() ? standAloneMuon().qoverpError() : -99", float, doc = "q/p uncertainty of the standalone muon", precision=10)
@@ -141,7 +141,7 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.standaloneInnerEta = Var("? standAloneMuon().isNonnull() && standAloneMuon().extra().isAvailable() ? standAloneMuon().innerPosition().eta() : -99", float, doc = "eta of the innermost hit position of the standalone muon", precision=14)
     proc.muonTable.variables.standaloneInnerR = Var("? standAloneMuon().isNonnull() && standAloneMuon().extra().isAvailable() ? standAloneMuon().innerPosition().rho() : -99", float, doc = "transverse radius (cm) of the innermost hit position of the standalone muon", precision=14)
     proc.muonTable.variables.standaloneInnerZ = Var("? standAloneMuon().isNonnull() && standAloneMuon().extra().isAvailable() ? standAloneMuon().innerPosition().z() : -99", float, doc = "z (cm) of the innermost hit position of the standalone muon", precision=14)
-    
+
     # Inner Track Algo variables
     proc.muonTable.variables.innerTrackAlgo = Var('? innerTrack().isNonnull() ? innerTrack().algo() : -99', 'int', precision=-1, doc='Track algo enum, check DataFormats/TrackReco/interface/TrackBase.h for details.')
     proc.muonTable.variables.innerTrackOriginalAlgo = Var('? innerTrack().isNonnull() ? innerTrack().originalAlgo() : -99', 'int', precision=-1, doc='Track original algo enum')
@@ -151,7 +151,7 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.pfAbsIso03_pho = Var("pfIsolationR03().sumPhotonEt",float,doc="PF absolute isolation dR=0.3, photon component")
     proc.muonTable.variables.pfAbsIso03_sumPU = Var("pfIsolationR03().sumPUPt",float,doc="PF absolute isolation dR=0.3, pu component (no deltaBeta corrections)")
     proc.muonTable.variables.absTrkIso03 = Var("userFloat('absTrkiso03')",float,doc="Realtive Tracker Iso with cone size 0.3")
-    
+
     # Spark Tool Iso 04 variables
     proc.muonTable.variables.pfAbsIso04_chg = Var("pfIsolationR04().sumChargedHadronPt",float,doc="PF absolute isolation dR=0.4, charged component")
     proc.muonTable.variables.pfAbsIso04_neu = Var("pfIsolationR04().sumNeutralHadronEt",float,doc="PF absolute isolation dR=0.4, neutral component")
@@ -164,7 +164,7 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.miniPFAbsIso_all = Var("userFloat('miniIsoAll')",float,doc="mini PF absolute isolation, total (with scaled rho*EA PU corrections)")
     proc.muonTable.variables.miniPFAbsIso_neu = Var("miniPFIsolation().neutralHadronIso()",float,doc="mini PF absolute isolation, neutral component")
     proc.muonTable.variables.miniPFAbsIso_pho = Var("miniPFIsolation().photonIso()", float, doc="mini PF absolute isolation, photon component")
-    
+
     # Absolute Isolations for variables already present in Standard NanoAOD as Relative Isolation
     proc.muonTable.variables.tkAbsIso = Var("isolationR03().sumPt",float,doc="Tracker-based absolute isolation dR=0.3 for highPt, trkIso",precision=6)
     proc.muonTable.variables.pfAbsIso03_chg = Var("pfIsolationR03().sumChargedHadronPt",float,doc="PF absolute isolation dR=0.3, charged component")
@@ -178,36 +178,36 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.stationMask = Var("stationMask()","uint8",doc="Number of masked station")
     proc.muonTable.variables.nShowers = Var("numberOfShowers()",int,doc="Number of Showers")
     ##
-   
 
-    # Hits related variables 
+
+    # Hits related variables
     proc.muonTable.variables.pixelLayers = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().hitPattern().pixelLayersWithMeasurement() : -99", float,doc="Number of Pixel Layers") # No of tracker layers are already saved in the standard NanoAODs
     proc.muonTable.variables.pixelHits = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().hitPattern().numberOfValidPixelHits() : -99", float, doc="Numbr of valid pixel hits")
     proc.muonTable.variables.muonStations = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().hitPattern().muonStationsWithValidHits() : -99", float, doc="No of valid hits in muon stations")
     proc.muonTable.variables.DTHits = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().hitPattern().numberOfValidMuonDTHits() : -99", float, doc="No of valid hits in DT")
     proc.muonTable.variables.CSCHits = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().hitPattern().numberOfValidMuonCSCHits() : -99", float, doc="No of valid hits in CSC")
     proc.muonTable.variables.RPCHits = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().hitPattern().numberOfValidMuonRPCHits() : -99", float, doc="No of valid hits in RPC")
-    
-    
-    
+
+
+
     # Chi2 related to different tracks
     proc.muonTable.variables.trkChi2 = Var("? globalTrack().isNonnull() ? globalTrack().normalizedChi2() : ? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().normalizedChi2() : -99",float,doc="Normalized Chi Square from either globalTrack or innerTrack ")
     proc.muonTable.variables.trkChi2_outerTrack = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().normalizedChi2() : -99",float,doc="Normalized Chi Square from outerTrack ")
     proc.muonTable.variables.trkChi2_innerTrack = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().normalizedChi2() : -99",float,doc="Normalized Chi Square from outerTrack ")
-   
+
 
     #Inner Track related variables
     proc.muonTable.variables.innerTrack_ptErr = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().ptError()/innerTrack().pt() : -99", float, doc="InnerTrack Pt Error")
     proc.muonTable.variables.innerTrack_pt = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().pt(): -99", float, doc="InnerTrack Pt")
     proc.muonTable.variables.innerTrack_eta = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().eta(): -99", float, doc="InnerrTrack Eta")
     proc.muonTable.variables.innerTrack_phi = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().phi(): -99", float, doc="InnerTrack Phi")
-    proc.muonTable.variables.innerTrack_charge = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().charge(): -99", float, doc="InnerTrack charge")
+    proc.muonTable.variables.innerTrack_charge = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().charge(): -99", int, doc="InnerTrack charge")
     proc.muonTable.variables.innerTrack_MuonHits = Var("? innerTrack().isNonnull() ? innerTrack().hitPattern().numberOfValidMuonHits() : -99", float, doc = "Number of valid Muon Hits from InnerTrack")
     proc.muonTable.variables.innerTrack_validFraction = Var("? innerTrack().isNonnull() && innerTrack().isAvailable() ? innerTrack().validFraction() : -99", float, doc="Inner Track Valid Fraction")
     ## Pixellayers and PixelHits are already defined in the section related to the hits
     ## TrackerLayers are already defined in standard NanoAOD
     ## Chi2 is already defined in the Chi2 related section
-    
+
     #Dxy Dz variables as of Spark tool
     proc.muonTable.variables.innerTrackDxy = Var("? userInt('isGoodVertex') ? userFloat('innerTrackDxy') : -99.9",float,doc = "dxy from Primary Vertex calculated with Inner Track")
     proc.muonTable.variables.innerTrackDz = Var("? userInt('isGoodVertex') ? userFloat('innerTrackDz') : -99.9",float,doc= "dz from Primary Vertex calculated with Inner Track")
@@ -218,7 +218,7 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.outerTrack_pt = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().pt(): -99", float, doc="OuterTrack Pt")
     proc.muonTable.variables.outerTrack_eta = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().eta(): -99", float, doc="OuterTrack Eta")
     proc.muonTable.variables.outerTrack_phi = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().phi(): -99", float, doc="OuterTrack Phi")
-    proc.muonTable.variables.outerTrack_charge = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().charge(): -99", float, doc="OuterTrack charge")
+    proc.muonTable.variables.outerTrack_charge = Var("? outerTrack().isNonnull() && outerTrack().isAvailable() ? outerTrack().charge(): -99", int, doc="OuterTrack charge")
     proc.muonTable.variables.outerTrack_MuonHits = Var("? outerTrack().isNonnull() ? outerTrack().hitPattern().numberOfValidMuonHits() : -99", float, doc = "Number of valid Muon Hits from OuterTrack")
     ## Muonstations, DTHits and CSCHits are already defined in the Hits related section
     ## Chi2 is already defined in the Chi2 related section
@@ -229,7 +229,7 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.globalTrack_pt = Var("? globalTrack().isNonnull() ? globalTrack().pt(): -99", float, doc="GlobalTrack Pt")
     proc.muonTable.variables.globalTrack_eta = Var("? globalTrack().isNonnull() ? globalTrack().eta(): -99", float, doc="GlobalTrack Eta")
     proc.muonTable.variables.globalTrack_phi = Var("? globalTrack().isNonnull() ? globalTrack().phi(): -99", float, doc="GlobalTrack Phi")
-    proc.muonTable.variables.globalTrack_charge = Var("? globalTrack().isNonnull() ? globalTrack().charge(): -99", float, doc="GlobalTrack charge")
+    proc.muonTable.variables.globalTrack_charge = Var("? globalTrack().isNonnull() ? globalTrack().charge(): -99", int, doc="GlobalTrack charge")
 
     #muonBestTrack related varaibles
     ## tightCharge from muonBestTrack is already saved in deafult nanoAOD
@@ -237,14 +237,13 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.best_pterr = Var("? muonBestTrack().isNonnull() && muonBestTrack().isAvailable() ? muonBestTrack().ptError() : -99", float, doc = "pTerr from MuonBestTrack")
     proc.muonTable.variables.best_eta = Var("? muonBestTrack().isNonnull() && muonBestTrack().isAvailable() ? muonBestTrack().eta(): -99", float, doc="MuonBestrack Eta")
     proc.muonTable.variables.best_phi = Var("? muonBestTrack().isNonnull() && muonBestTrack().isAvailable() ? muonBestTrack().phi(): -99", float, doc="MuonBestTrack Phi")
-    proc.muonTable.variables.best_charge = Var("? muonBestTrack().isNonnull() && muonBestTrack().isAvailable() ? muonBestTrack().charge(): -99", float, doc="MuonBestTrack charge")
+    proc.muonTable.variables.best_charge = Var("? muonBestTrack().isNonnull() && muonBestTrack().isAvailable() ? muonBestTrack().charge(): -99", int, doc="MuonBestTrack charge")
 
     # TuneP related variables
     proc.muonTable.variables.tuneP_pt = Var("? tunePMuonBestTrack().isNonnull() && tunePMuonBestTrack().isAvailable() ? tunePMuonBestTrack().pt() : -99", float, doc = "pT from tunePMuonBestTrack")
     # tuneP_ptErr is now moved to standard NanoAODs
     proc.muonTable.variables.tuneP_eta = Var("? tunePMuonBestTrack().isNonnull() && tunePMuonBestTrack().isAvailable() ? tunePMuonBestTrack().eta(): -99", float, doc="tunePMuonBestTrack Eta")
     proc.muonTable.variables.tuneP_phi = Var("? tunePMuonBestTrack().isNonnull() && tunePMuonBestTrack().isAvailable() ? tunePMuonBestTrack().phi(): -99", float, doc="tunePMuonBestTrack Phi")
-    #proc.muonTable.variables.tuneP_charge = Var("? tunePMuonBestTrack().isNonnull() && tunePMuonBestTrack().isAvailable() ? tunePMuonBestTrack().charge(): -99", float, doc="tunePMuonBestTrack() charge")
     #tuneP_charge is moved to standard NanoAODs
     proc.muonTable.variables.tuneP_muonHits = Var("? tunePMuonBestTrack().isNonnull() && tunePMuonBestTrack().isAvailable() ? tunePMuonBestTrack().hitPattern().numberOfValidMuonHits() : -99", int, doc="No of valid muon hists from tunePMuonBestTrack")
 
@@ -253,7 +252,7 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.tpfms_pterr = Var("? tpfmsTrack().isNonnull() && tpfmsTrack().isAvailable() ? tpfmsTrack().ptError() : -99", float, doc = "pTerr from tpfmsTrack")
     proc.muonTable.variables.tpfms_eta = Var("? tpfmsTrack().isNonnull() && tpfmsTrack().isAvailable() ? tpfmsTrack().eta(): -99", float, doc="tpfmsTrack Eta")
     proc.muonTable.variables.tpfms_phi = Var("? tpfmsTrack().isNonnull() && tpfmsTrack().isAvailable() ? tpfmsTrack().phi(): -99", float, doc="tpfmsTrack Phi")
-    proc.muonTable.variables.tpfms_charge = Var("? tpfmsTrack().isNonnull() && tpfmsTrack().isAvailable() ? tpfmsTrack().charge(): -99", float, doc="tpfmsTrack charge")
+    proc.muonTable.variables.tpfms_charge = Var("? tpfmsTrack().isNonnull() && tpfmsTrack().isAvailable() ? tpfmsTrack().charge(): -99", int, doc="tpfmsTrack charge")
     proc.muonTable.variables.tpfms_muonHits = Var("? tpfmsTrack().isNonnull() && tpfmsTrack().isAvailable() ? tpfmsTrack().hitPattern().numberOfValidMuonHits() : -99", int, doc="No of valid muon hists from tpfmsTrack")
 
 
@@ -262,16 +261,16 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.picky_pterr = Var("? pickyTrack().isNonnull() && pickyTrack().isAvailable() ? pickyTrack().ptError() : -99", float, doc = "pTerr from pickyTrack")
     proc.muonTable.variables.picky_eta = Var("? pickyTrack().isNonnull() && pickyTrack().isAvailable() ? pickyTrack().eta(): -99", float, doc="pickyTrack Eta")
     proc.muonTable.variables.picky_phi = Var("? pickyTrack().isNonnull() && pickyTrack().isAvailable() ? pickyTrack().phi(): -99", float, doc="pickyTrack Phi")
-    proc.muonTable.variables.picky_charge = Var("? pickyTrack().isNonnull() && pickyTrack().isAvailable() ? pickyTrack().charge(): -99", float, doc="pickyTrack charge")
+    proc.muonTable.variables.picky_charge = Var("? pickyTrack().isNonnull() && pickyTrack().isAvailable() ? pickyTrack().charge(): -99", int, doc="pickyTrack charge")
     proc.muonTable.variables.picky_muonHits = Var("? pickyTrack().isNonnull() && pickyTrack().isAvailable() ? pickyTrack().hitPattern().numberOfValidMuonHits() : -99", int, doc="No of valid muon hists from pickyTrack")
-    
+
     #dyt Track
     proc.muonTable.variables.dyt_pt = Var("? dytTrack().isNonnull() && dytTrack().isAvailable() ? dytTrack().pt() : -99", float, doc = "pT from dytTrack")
     proc.muonTable.variables.dyt_pterr = Var("? dytTrack().isNonnull() && dytTrack().isAvailable() ? dytTrack().ptError() : -99", float, doc = "pTerr from dytTrack")
     proc.muonTable.variables.dyt_eta = Var("? dytTrack().isNonnull() && dytTrack().isAvailable() ? dytTrack().eta(): -99", float, doc="dytTrack Eta")
     proc.muonTable.variables.dyt_phi = Var("? dytTrack().isNonnull() && dytTrack().isAvailable() ? dytTrack().phi(): -99", float, doc="dytTrack Phi")
-    proc.muonTable.variables.dyt_charge = Var("? dytTrack().isNonnull() && dytTrack().isAvailable() ? dytTrack().charge(): -99", float, doc="dytTrack charge")
-    proc.muonTable.variables.dyt_muonHits = Var("? dytTrack().isNonnull() && dytTrack().isAvailable() ? dytTrack().hitPattern().numberOfValidMuonHits() : -99", int, doc="No of valid muon hists from dytTrack")  
+    proc.muonTable.variables.dyt_charge = Var("? dytTrack().isNonnull() && dytTrack().isAvailable() ? dytTrack().charge(): -99", int, doc="dytTrack charge")
+    proc.muonTable.variables.dyt_muonHits = Var("? dytTrack().isNonnull() && dytTrack().isAvailable() ? dytTrack().hitPattern().numberOfValidMuonHits() : -99", int, doc="No of valid muon hists from dytTrack")
 
     #CombinedQuality Variables
     proc.muonTable.variables.positionChi2 = Var("combinedQuality().chi2LocalPosition", float, doc="chi2 Local Position")
@@ -280,7 +279,7 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.glbKink = Var("combinedQuality().glbKink", float, doc="Glb Kink")
     proc.muonTable.variables.glbTrackProbability = Var("combinedQuality().glbTrackProbability", float, doc="Glb Track Probability")
     proc.muonTable.variables.trkRelChi2 = Var("combinedQuality().trkRelChi2",float,doc="Track Rel Chi2")
-    
+
     #timAtIpInOutErr
     proc.muonTable.variables.timAtIpInOutErr = Var("time().timeAtIpInOutErr",float,doc="timAtIpInOutErr")
 
@@ -317,13 +316,13 @@ def AddVariablesForMuon(proc):
     proc.muonTable.variables.simPt = Var("? simPt() ? simPt(): -99",float,doc="simPt")
     proc.muonTable.variables.simEta = Var("? simEta() ? simEta(): -99",float,doc="simEta")
     proc.muonTable.variables.simPhi = Var("? simPhi() ? simPhi(): -99",float,doc='simPhi')
-   
+
     #ID Variables
-    proc.muonTable.variables.isRPC = Var("isRPCMuon",bool,doc="muon is RPC muon") 
-    
+    proc.muonTable.variables.isRPC = Var("isRPCMuon",bool,doc="muon is RPC muon")
+
     return proc
 
-def AddTriggerObjectBits(process): 
+def AddTriggerObjectBits(process):
     process.triggerObjectTable.selections.Muon_POG = cms.PSet(
             id = cms.int32(1313),
             sel = cms.string("type(83) && pt > 5 && (coll('hltIterL3MuonCandidates') || (pt > 45 && coll('hltHighPtTkMuonCands')) || (pt > 95 && coll('hltOldL3MuonCandidates')))"),
@@ -386,7 +385,7 @@ def AddTriggerObjectBits(process):
                 mksel("filter('hltL3fL1sMuHP9L3Filtered0')","hltL3fL1sMuHP9L3Filtered0"), #12 - HLT_Mu0_Barrel_L1HP9_v
                 mksel("filter('hltL3fL1sMu7HP8IP6L3Filtered0')","hltL3fL1sMu7HP8IP6L3Filtered0"), #13 - HLT_Mu7_Barrel_L1HP8_IP6_v
                 mksel("filter('hltL3fL1sMu8HP9IP6L3Filtered0')","hltL3fL1sMu8HP9IP6L3Filtered0"), #14 - HLT_Mu8_Barrel_L1HP9_IP6_v
-                mksel("filter('hltL3fL1sMuHP6L3Filtered0')","hltL3fL1sMuHP6L3Filtered0"), #15 - HLT_Mu0_Barrel_L1HP6_v 
+                mksel("filter('hltL3fL1sMuHP6L3Filtered0')","hltL3fL1sMuHP6L3Filtered0"), #15 - HLT_Mu0_Barrel_L1HP6_v
                 mksel("filter('hltL3fL1sMuHP7L3Filtered0')","hltL3fL1sMuHP7L3Filtered0"), #16 - HLT_Mu0_Barrel_L1HP7_v
                 mksel("filter('hltL3fL1sMu0HP6IP6L3Filtered0')","hltL3fL1sMu0HP6IP6L3Filtered0"), #17 - HLT_Mu0_Barrel_L1HP6_IP6_v
                 mksel("filter('hltL3fL1sMu6HP7IP6L3Filtered0')","hltL3fL1sMu6HP7IP6L3Filtered0"), #18 - HLT_Mu6_Barrel_L1HP7_IP6_v
@@ -399,11 +398,11 @@ def AddTriggerObjectBits(process):
     return process
 
 def IncreaseGenPrecesion(process):
-    
+
     process.genParticleTable.variables.pt = Var("pt",  float, precision=16)
     process.genParticleTable.variables.eta = Var("eta",  float,precision=16)
     process.genParticleTable.variables.phi = Var("phi", float,precision=16)
-    
+
     return process
 
 def ModifyMuonSelection(process):
@@ -414,7 +413,7 @@ def ModifyMuonSelection(process):
 
 
 def PrepMuonCustomNanoAOD(process):
-    
+
     process = Custom_Muon_Task(process)
     process = AddPFTracks(process)
     process = AddPFTracksExt(process)
