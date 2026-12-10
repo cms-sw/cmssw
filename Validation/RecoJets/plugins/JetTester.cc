@@ -3,7 +3,7 @@
 // Modified by Chiyoung Jeong, Feb. 2, 2010
 // Modified by J. Piedra, Sept. 11, 2013
 // Modified by E. Vernazza, Aug. 1, 2025
-
+// Modified by A. Mankel, Dec. 15, 2026
 #include "JetTester.h"
 #include <vector>
 #include <format>
@@ -229,16 +229,42 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
 
   // Discard all reco and corrected jets below this min threshold
   minJetPt = 20.;
-
+  int n_PtBin = 137;
+  int n_Bins = 50;
+  int n_MultBins = 50;
+  int n_EMultBins = 50;
+  int n_FracBins = 50;
   int n_EtaBins = 60;
-  std::vector<double> EtaRange = {-6.0, 6.0};
   int n_PhiBins = 70;
-  std::vector<double> PhiRange = {-3.5, 3.5};
-  int n_PtBins = 50;
-  std::vector<double> PtRange = {0, 1000};
   int n_RespBins = 70;
-  std::vector<double> RespRange = {0, 3.5};
-
+  std::vector<float> FracRange;
+  std::vector<float> MultRange;
+  std::vector<float> EMultRange;
+  std::vector<float> Range;
+  std::vector<float> EtaRange;
+  std::vector<float> PhiRange;
+  std::vector<float> RespRange;
+  for (int i = 0; i <= n_Bins; ++i) {
+    FracRange.push_back((1. * i) / n_Bins);
+    MultRange.push_back((50. * i) / n_Bins);
+    EMultRange.push_back((15. * i) / n_Bins);
+    Range.push_back((0.5 * i) / n_Bins);
+  }
+  for (int i = 0; i <= n_EtaBins; ++i) {
+    EtaRange.push_back(-5. + (10.0 * i) / n_EtaBins);
+  }
+  for (int i = 0; i <= n_PhiBins; ++i) {
+    PhiRange.push_back(-3.5 + (7.0 * i) / n_PhiBins);
+    RespRange.push_back((3.5 * i) / n_PhiBins);
+  }
+  std::vector<float> PtRange = {0}; //building variable binning for 0-7TeV
+  for (int i = 1; i < n_PtBin; ++i) {
+    if (i <= 100)  PtRange.push_back(i * 10);
+    else if(i>100 &&i<=120) PtRange.push_back(1000+(i-100)*50);
+    else if(i>120 &&i<=132) PtRange.push_back(2000+(i-120)*250);
+    else if(i>132 &&i<137) PtRange.push_back(5000+(i-132)*500);
+  }
+  const int n_PtBins = static_cast<int>(PtRange.size()) - 1;
   // Event variables
   mNvtx = ibooker.book1D("Nvtx", "number of vertices", 60, 0, 60);
 
@@ -246,36 +272,29 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
   mJetEta = ibooker.book1D("JetEta",
                            "Reco Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;#eta;# jets",
                            n_EtaBins,
-                           EtaRange[0],
-                           EtaRange[1]);
+                           EtaRange.data());
   mJetPhi = ibooker.book1D("JetPhi",
                            "Reco Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;#phi;# jets",
                            n_PhiBins,
-                           PhiRange[0],
-                           PhiRange[1]);
+                           PhiRange.data());
   mJetPt = ibooker.book1D("JetPt",
                           "Reco Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;p_{T} [GeV];# jets",
                           n_PtBins,
-                          PtRange[0],
-                          PtRange[1]);
+                          PtRange.data());
   mJetEtaPt = ibooker.book2D("JetEtaPt",
                              "Reco Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;#eta;p_{T}",
                              n_EtaBins,
-                             EtaRange[0],
-                             EtaRange[1],
+                             EtaRange.data(),
                              n_PtBins,
-                             PtRange[0],
-                             PtRange[1]);
+                             PtRange.data());
   mJetPhiPt = ibooker.book2D("JetPhiPt",
                              "Reco Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;#phi;p_{T}",
                              n_PhiBins,
-                             PhiRange[0],
-                             PhiRange[1],
+                             PhiRange.data(),
                              n_PtBins,
-                             PtRange[0],
-                             PtRange[1]);
-  mJetEnergy = ibooker.book1D("JetEnergy", "Reco Jets;Energy [GeV];# jets", n_PtBins, PtRange[0], PtRange[1]);
-  mJetMass = ibooker.book1D("JetMass", "Reco Jets;Mass [GeV];# jets", 100, 0, 200);
+                             PtRange.data());
+  mJetEnergy = ibooker.book1D("JetEnergy", "Reco Jets;Energy [GeV];# jets", n_PtBins, PtRange.data());
+  mJetMass = ibooker.book1D("JetMass", "Reco Jets;Mass [GeV];# jets", n_PtBins, PtRange.data());
   mJetConstituents = ibooker.book1D("JetConstituents", "Reco Jets;# constituents;# jets", 100, 0, 100);
   mJetArea = ibooker.book1D("JetArea", "Reco Jets;Area;# jets", 100, 0, 4);
 
@@ -283,174 +302,143 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
   mGenEta = ibooker.book1D("GenEta",
                            "Gen Jets p_{T}>" + std::to_string(int(mMatchGenPtThreshold)) + " GeV;#eta;# jets",
                            n_EtaBins,
-                           EtaRange[0],
-                           EtaRange[1]);
+                           EtaRange.data());
   mGenPhi = ibooker.book1D("GenPhi",
                            "Gen Jets p_{T}>" + std::to_string(int(mMatchGenPtThreshold)) + " GeV;#phi;# jets",
                            n_PhiBins,
-                           PhiRange[0],
-                           PhiRange[1]);
+                           PhiRange.data());
   mGenPt = ibooker.book1D("GenPt",
                           "Gen Jets p_{T}>" + std::to_string(int(mMatchGenPtThreshold)) + " GeV;p_{T};# jets",
                           n_PtBins,
-                          PtRange[0],
-                          PtRange[1]);
+                          PtRange.data());
   mGenEtaPt = ibooker.book2D("GenEtaPt",
                              "Gen Jets p_{T}>" + std::to_string(int(mMatchGenPtThreshold)) + " GeV;#eta;p_{T}",
                              n_EtaBins,
-                             EtaRange[0],
-                             EtaRange[1],
+                             EtaRange.data(),
                              n_PtBins,
-                             PtRange[0],
-                             PtRange[1]);
+                             PtRange.data());
   mGenPhiPt = ibooker.book2D("GenPhiPt",
                              "Gen Jets p_{T}>" + std::to_string(int(mMatchGenPtThreshold)) + " GeV;#phi;p_{T}",
                              n_PhiBins,
-                             PhiRange[0],
-                             PhiRange[1],
+                             PhiRange.data(),
                              n_PtBins,
-                             PtRange[0],
-                             PtRange[1]);
-
+                             PtRange.data());
   // Matched jet parameters
-  mMatchedJetEta = ibooker.book1D("MatchedJetEta", "Matched Jets;#eta;# jets", n_EtaBins, EtaRange[0], EtaRange[1]);
-  mMatchedJetPhi = ibooker.book1D("MatchedJetPhi", "Matched Jets;#phi;# jets", n_PhiBins, PhiRange[0], PhiRange[1]);
-  mMatchedJetPt = ibooker.book1D("MatchedJetPt", "Matched Jets;p_{T};# jets", n_PtBins, PtRange[0], PtRange[1]);
-  mMatchedJetchHad = ibooker.book1D("MatchedJetchHad", "Matched Jets;charged HAD energy fraction;# jets", 50, 0, 1);
-  mMatchedJetneHad = ibooker.book1D("MatchedJetneHad", "Matched Jets;neutral HAD energy fraction;# jets", 50, 0, 1);
-  mMatchedJetchEm = ibooker.book1D("MatchedJetchEm", "Matched Jets;charged EM energy fraction;# jets", 50, 0, 1);
-  mMatchedJetneEm = ibooker.book1D("MatchedJetneEm", "Matched Jets;neutral EM energy fraction;# jets", 50, 0, 1);
+  mMatchedJetEta = ibooker.book1D("MatchedJetEta", "Matched Jets;#eta;# jets", n_EtaBins, EtaRange.data());
+  mMatchedJetPhi = ibooker.book1D("MatchedJetPhi", "Matched Jets;#phi;# jets", n_PhiBins, PhiRange.data());
+  mMatchedJetPt = ibooker.book1D("MatchedJetPt", "Matched Jets;p_{T};# jets", n_PtBins, PtRange.data());
+  mMatchedJetchHad = ibooker.book1D("MatchedJetchHad", "Matched Jets;charged HAD energy fraction;# jets", n_FracBins,FracRange.data());
+  mMatchedJetneHad = ibooker.book1D("MatchedJetneHad", "Matched Jets;neutral HAD energy fraction;# jets", n_FracBins,FracRange.data());
+  mMatchedJetchEm = ibooker.book1D("MatchedJetchEm", "Matched Jets;charged EM energy fraction;# jets", n_FracBins,FracRange.data());
+  mMatchedJetneEm = ibooker.book1D("MatchedJetneEm", "Matched Jets;neutral EM energy fraction;# jets", n_FracBins,FracRange.data());
   mMatchedJetnCost = ibooker.book1D("MatchedJetnCost", "Matched Jets;# constituents;# jets", 100, 0, 100);
   mMatchedJetEtaPt = ibooker.book2D("MatchedJetEtaPt",
                                     "Matched Jets;#eta;p_{T}",
                                     n_EtaBins,
-                                    EtaRange[0],
-                                    EtaRange[1],
+                                    EtaRange.data(),
                                     n_PtBins,
-                                    PtRange[0],
-                                    PtRange[1]);
+                                    PtRange.data());
   mMatchedJetPhiPt = ibooker.book2D("MatchedJetPhiPt",
                                     "Matched Jets;#[hi];p_{T}",
                                     n_PhiBins,
-                                    PhiRange[0],
-                                    PhiRange[1],
+                                    PhiRange.data(),
                                     n_PtBins,
-                                    PtRange[0],
-                                    PtRange[1]);
+                                    PtRange.data());
 
   // DeltaR distance jet
   h2d_DeltaR_vs_Eta = ibooker.book2D(
-      "h2d_DeltaR_Eta", "#Delta R Jets;#eta^{reco};#Delta R", n_EtaBins, EtaRange[0], EtaRange[1], 50, 0.0, 0.5);
+      "h2d_DeltaR_Eta", "#Delta R Jets;#eta^{reco};#Delta R", n_EtaBins, EtaRange.data(), n_Bins,Range.data());
   h2d_DeltaR_vs_Phi = ibooker.book2D(
-      "h2d_DeltaR_Phi", "#Delta R Jets;#phi^{reco};#Delta R", n_PhiBins, PhiRange[0], PhiRange[1], 50, 0.0, 0.5);
+      "h2d_DeltaR_Phi", "#Delta R Jets;#phi^{reco};#Delta R", n_PhiBins, PhiRange.data(),  n_Bins,Range.data());
   h2d_DeltaR_vs_Pt = ibooker.book2D(
-      "h2d_DeltaR_Pt", "#Delta R Jets;p_{T}^{reco};#Delta R", n_PtBins, PtRange[0], PtRange[1], 50, 0.0, 0.5);
+      "h2d_DeltaR_Pt", "#Delta R Jets;p_{T}^{reco};#Delta R",  n_PtBins, PtRange.data(), n_Bins,Range.data());
 
   // Duplicated jet
   mDuplicatesJetEta = ibooker.book1D(
-      "DuplicatesJetEta", "Gen jets matched to multiple reco jet;#eta;# gen jets", n_EtaBins, EtaRange[0], EtaRange[1]);
+      "DuplicatesJetEta", "Gen jets matched to multiple reco jet;#eta;# gen jets", n_EtaBins, EtaRange.data());
   mDuplicatesJetPhi = ibooker.book1D(
-      "DuplicatesJetPhi", "Gen jets matched to multiple reco jet;#phi;# gen jets", n_PhiBins, PhiRange[0], PhiRange[1]);
+      "DuplicatesJetPhi", "Gen jets matched to multiple reco jet;#phi;# gen jets", n_PhiBins, PhiRange.data());
   mDuplicatesJetPt = ibooker.book1D("DuplicatesJetPt",
                                     "Gen jets matched to multiple reco jets;p_{T} [GeV];# gen jets",
                                     n_PtBins,
-                                    PtRange[0],
-                                    PtRange[1]);
+                                    PtRange.data());
   mDuplicatesJetEtaPt = ibooker.book2D("DuplicatesJetEtaPt",
                                        "Gen jets matched to multiple reco jets;#eta;p_{T} [GeV]",
                                        n_EtaBins,
-                                       EtaRange[0],
-                                       EtaRange[1],
+                                       EtaRange.data(),
                                        n_PtBins,
-                                       PtRange[0],
-                                       PtRange[1]);
+                                       PtRange.data());
   mDuplicatesJetPhiPt = ibooker.book2D("DuplicatesJetPhiPt",
                                        "Gen jets matched to multiple reco jets;#phi;p_{T} [GeV]",
                                        n_PhiBins,
-                                       PhiRange[0],
-                                       PhiRange[1],
+                                       PhiRange.data(),
                                        n_PtBins,
-                                       PtRange[0],
-                                       PtRange[1]);
+                                       PtRange.data());
 
   // Matched gen jet parameters
-  mMatchedGenEta = ibooker.book1D("MatchedGenEta", "Matched Gen Jets;#eta;# jets", n_EtaBins, EtaRange[0], EtaRange[1]);
-  mMatchedGenPhi = ibooker.book1D("MatchedGenPhi", "Matched Gen Jets;#phi;# jets", n_PhiBins, PhiRange[0], PhiRange[1]);
-  mMatchedGenPt = ibooker.book1D("MatchedGenPt", "Matched Gen Jets;p_{T};# jets", n_PtBins, PtRange[0], PtRange[1]);
+  mMatchedGenEta = ibooker.book1D("MatchedGenEta", "Matched Gen Jets;#eta;# jets", n_EtaBins, EtaRange.data());
+  mMatchedGenPhi = ibooker.book1D("MatchedGenPhi", "Matched Gen Jets;#phi;# jets", n_PhiBins, PhiRange.data());
+  mMatchedGenPt = ibooker.book1D("MatchedGenPt", "Matched Gen Jets;p_{T};# jets",  n_PtBins,  PtRange.data());
   mMatchedGenEtaPt = ibooker.book2D("MatchedGenEtaPt",
                                     "Matched Gen Jets;#eta;p_{T}",
                                     n_EtaBins,
-                                    EtaRange[0],
-                                    EtaRange[1],
+                                    EtaRange.data(),
                                     n_PtBins,
-                                    PtRange[0],
-                                    PtRange[1]);
+                                    PtRange.data());
   mMatchedGenPhiPt = ibooker.book2D("MatchedGenPhiPt",
                                     "Matched Gen Jets;#[hi];p_{T}",
                                     n_PhiBins,
-                                    PhiRange[0],
-                                    PhiRange[1],
+                                    PhiRange.data(),
                                     n_PtBins,
-                                    PtRange[0],
-                                    PtRange[1]);
+                                    PtRange.data());
 
   // DeltaR distance gen jet
   h2d_DeltaR_vs_GenEta = ibooker.book2D(
-      "h2d_DeltaR_GenEta", "#Delta R Gen Jets;#eta^{gen};#Delta R", n_EtaBins, EtaRange[0], EtaRange[1], 50, 0.0, 0.5);
+      "h2d_DeltaR_GenEta", "#Delta R Gen Jets;#eta^{gen};#Delta R", n_EtaBins, EtaRange.data(), n_Bins,Range.data());
   h2d_DeltaR_vs_GenPhi = ibooker.book2D(
-      "h2d_DeltaR_GenPhi", "#Delta R Gen Jets;#phi^{gen};#Delta R", n_PhiBins, PhiRange[0], PhiRange[1], 50, 0.0, 0.5);
+      "h2d_DeltaR_GenPhi", "#Delta R Gen Jets;#phi^{gen};#Delta R", n_PhiBins, PhiRange.data(),  n_Bins,Range.data());
   h2d_DeltaR_vs_GenPt = ibooker.book2D(
-      "h2d_DeltaR_GenPt", "#Delta R Gen Jets;p_{T}^{gen};#Delta R", n_PtBins, PtRange[0], PtRange[1], 50, 0.0, 0.5);
+      "h2d_DeltaR_GenPt", "#Delta R Gen Jets;p_{T}^{gen};#Delta R",  n_PtBins,  PtRange.data(), n_Bins,Range.data());
 
   // Duplicated gen jet
   mDuplicatesGenEta = ibooker.book1D(
-      "DuplicatesGenEta", "Reco jets matched to multiple gen jets;#eta;# jets", n_EtaBins, EtaRange[0], EtaRange[1]);
+      "DuplicatesGenEta", "Reco jets matched to multiple gen jets;#eta;# jets", n_EtaBins, EtaRange.data());
   mDuplicatesGenPhi = ibooker.book1D(
-      "DuplicatesGenPhi", "Reco jets matched to multiple gen jets;#phi;# jets", n_PhiBins, PhiRange[0], PhiRange[1]);
+      "DuplicatesGenPhi", "Reco jets matched to multiple gen jets;#phi;# jets", n_PhiBins, PhiRange.data());
   mDuplicatesGenPt = ibooker.book1D(
-      "DuplicatesGenPt", "Reco jets matched to multiple gen jets;p_{T} [GeV];# jets", n_PtBins, PtRange[0], PtRange[1]);
+      "DuplicatesGenPt", "Reco jets matched to multiple gen jets;p_{T} [GeV];# jets", n_PtBins, PtRange.data());
   mDuplicatesGenEtaPt = ibooker.book2D("DuplicatesGenEtaPt",
                                        "Reco jets matched to multiple gen jets;#eta;p_{T} [GeV]",
                                        n_EtaBins,
-                                       EtaRange[0],
-                                       EtaRange[1],
+                                       EtaRange.data(),
                                        n_PtBins,
-                                       PtRange[0],
-                                       PtRange[1]);
+                                       PtRange.data());
   mDuplicatesGenPhiPt = ibooker.book2D("DuplicatesGenPhiPt",
                                        "Reco jets matched to multiple gen jets;#phi;p_{T} [GeV]",
                                        n_PhiBins,
-                                       PhiRange[0],
-                                       PhiRange[1],
+                                       PhiRange.data(),
                                        n_PtBins,
-                                       PtRange[0],
-                                       PtRange[1]);
+                                       PtRange.data());
 
   // Response
   h2d_JetPtRecoOverGen_vs_GenEta = ibooker.book2D("h2d_PtRecoOverGen_GenEta",
                                                   "Response Reco Jets;#eta^{gen};p_{T}^{reco}/p_{T}^{gen}",
                                                   n_EtaBins,
-                                                  EtaRange[0],
-                                                  EtaRange[1],
+                                                  EtaRange.data(),
                                                   n_RespBins,
-                                                  RespRange[0],
-                                                  RespRange[1]);
+                                                  RespRange.data());
   h2d_JetPtRecoOverGen_vs_GenPhi = ibooker.book2D("h2d_PtRecoOverGen_GenPhi",
                                                   "Response Reco Jets;#phi^{gen};p_{T}^{reco}/p_{T}^{gen}",
                                                   n_PhiBins,
-                                                  PhiRange[0],
-                                                  PhiRange[1],
+                                                  PhiRange.data(),
                                                   n_RespBins,
-                                                  RespRange[0],
-                                                  RespRange[1]);
+                                                  RespRange.data());
   h2d_JetPtRecoOverGen_vs_GenPt = ibooker.book2D("h2d_PtRecoOverGen_GenPt",
                                                  "Response Reco Jets;p_{T}^{gen};p_{T}^{reco}/p_{T}^{gen}",
                                                  n_PtBins,
-                                                 PtRange[0],
-                                                 PtRange[1],
+                                                 PtRange.data(),
                                                  n_RespBins,
-                                                 RespRange[0],
-                                                 RespRange[1]);
+                                                 RespRange.data());
 
   for (size_t j = 0; j < etaInfo.size(); ++j) {
     const auto& [etaRegion, etaLabel, etaMin, etaMax] = etaInfo[j];
@@ -465,185 +453,148 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
         std::format("GenPt_{}", etaRegion),
         std::format("Gen Jets p_{{T}}>{} GeV - {};p_{{T}} [GeV];# jets", int(mMatchGenPtThreshold), etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1]);
+        PtRange.data());
 
     mJetPt_EtaBins[j] = ibooker.book1D(
         std::format("JetPt_{}", etaRegion),
         std::format("Reco Jets p_{{T}}>{} GeV - {};p_{{T}} [GeV];# jets", int(mRecoJetPtThreshold), etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1]);
+        PtRange.data());
 
     mMatchedJetPt_EtaBins[j] = ibooker.book1D(std::format("MatchedJetPt_{}", etaRegion),
                                               std::format("Matched Jets - {};p_{{T}} [GeV];# jets", etaLabel),
                                               n_PtBins,
-                                              PtRange[0],
-                                              PtRange[1]);
+                                              PtRange.data());
     mMatchedGenPt_EtaBins[j] = ibooker.book1D(std::format("MatchedGenPt_{}", etaRegion),
                                               std::format("Matched Gen Jets - {};p_{{T}} [GeV];# jets", etaLabel),
                                               n_PtBins,
-                                              PtRange[0],
-                                              PtRange[1]);
+                                              PtRange.data());
 
     mDuplicatesGenPt_EtaBins[j] =
         ibooker.book1D(std::format("DuplicatesGenPt_{}", etaRegion),
                        std::format("Reco jets matched to multiple gen jets [{}];p_{{T}} [GeV];# Duplicates", etaLabel),
                        n_PtBins,
-                       PtRange[0],
-                       PtRange[1]);
+                       PtRange.data());
     mDuplicatesJetPt_EtaBins[j] =
         ibooker.book1D(std::format("DuplicatesJetPt_{}", etaRegion),
                        std::format("Gen jets matched to multiple reco jets [{}];p_{{T}} [GeV];# Duplicates", etaLabel),
                        n_PtBins,
-                       PtRange[0],
-                       PtRange[1]);
+                       PtRange.data());
 
     h_JetPtRecoOverGen[j] =
         ibooker.book1D(std::format("h_PtRecoOverGen_{}", etaRegion),
                        std::format("Response Reco Jets - {};p_{{T}}^{{reco}}/p_{{T}}^{{gen}};# jets", etaLabel),
                        n_RespBins,
-                       RespRange[0],
-                       RespRange[1]);
+                       RespRange.data());
 
     h2d_JetPtRecoOverGen_vs_GenPhi_EtaBins[j] =
         ibooker.book2D(std::format("h2d_PtRecoOverGen_GenPhi_{}", etaRegion),
                        std::format("Response Reco Jets - {};#phi^{{gen}};p_{{T}}^{{reco}}/p_{{T}}^{{gen}}", etaLabel),
                        n_PhiBins,
-                       PhiRange[0],
-                       PhiRange[1],
+                       PhiRange.data(),
                        n_RespBins,
-                       RespRange[0],
-                       RespRange[1]);
+                       RespRange.data());
     h2d_JetPtRecoOverGen_vs_GenPt_EtaBins[j] = ibooker.book2D(
         std::format("h2d_PtRecoOverGen_GenPt_{}", etaRegion),
         std::format("Response Reco Jets - {};p_{{T}}^{{gen}};p_{{T}}^{{reco}}/p_{{T}}^{{gen}}", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
+        PtRange.data(),
         n_RespBins,
-        RespRange[0],
-        RespRange[1]);
+        RespRange.data());
 
     h2d_chHadMult_vs_pt[j] = ibooker.book2D(
         std::format("h2d_chHadMult_pt_{}", etaRegion),
         std::format("Profiled charged HAD multiplicity - {};p_{{T}}^{{reco}};charged HAD multiplicity", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
-        50,
-        0,
-        50);
+        PtRange.data(),
+        n_MultBins,
+        MultRange.data());
     h2d_neHadMult_vs_pt[j] = ibooker.book2D(
         std::format("h2d_neHadMult_pt_{}", etaRegion),
         std::format("Profiled neutral HAD multiplicity - {};p_{{T}}^{{reco}};neutral HAD multiplicity", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
-        50,
-        0,
-        50);
+        PtRange.data(),
+        n_MultBins,
+        MultRange.data());
     h2d_chMult_vs_pt[j] = ibooker.book2D(
         std::format("h2d_chMult_pt_{}", etaRegion),
         std::format("Profiled charged multiplicity - {};p_{{T}}^{{reco}};charged multiplicity", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
-        50,
-        0,
-        50);
+        PtRange.data(),
+        n_MultBins,
+        MultRange.data());
     h2d_neMult_vs_pt[j] = ibooker.book2D(
         std::format("h2d_neMult_pt_{}", etaRegion),
         std::format("Profiled neutral multiplicity - {};p_{{T}}^{{reco}};neutral EM multiplicity", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
-        50,
-        0,
-        50);
+        PtRange.data(),
+        n_MultBins,
+        MultRange.data());
     h2d_phoMult_vs_pt[j] =
         ibooker.book2D(std::format("h2d_phoMult_pt_{}", etaRegion),
                        std::format("Profiled photon multiplicity - {};p_{{T}}^{{reco}};photon multiplicity", etaLabel),
                        n_PtBins,
-                       PtRange[0],
-                       PtRange[1],
-                       15,
-                       0,
-                       15);
+                       PtRange.data(),
+                       n_EMultBins,
+                       EMultRange.data());
 
     h2d_chHad_vs_pt[j] = ibooker.book2D(
         std::format("h2d_chHad_pt_{}", etaRegion),
         std::format("Profiled charged HAD energy fraction - {};p_{{T}}^{{reco}};charged HAD energy fraction", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
-        40,
-        0,
-        1);
+        PtRange.data(),
+        n_FracBins,
+        FracRange.data());
     h2d_neHad_vs_pt[j] = ibooker.book2D(
         std::format("h2d_neHad_pt_{}", etaRegion),
         std::format("Profiled neutral HAD energy fraction - {};p_{{T}}^{{reco}};neutral HAD energy fraction", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
-        40,
-        0,
-        1);
+        PtRange.data(),
+        n_FracBins,
+        FracRange.data());
     h2d_chEm_vs_pt[j] = ibooker.book2D(
         std::format("h2d_chEm_pt_{}", etaRegion),
         std::format("Profiled charged EM energy fraction - {};p_{{T}}^{{reco}};charged EM energy fraction", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
-        40,
-        0,
-        1);
+        PtRange.data(),
+        n_FracBins,
+        FracRange.data());
     h2d_neEm_vs_pt[j] = ibooker.book2D(
         std::format("h2d_neEm_pt_{}", etaRegion),
         std::format("Profiled neutral EM energy fraction - {};p_{{T}}^{{reco}};neutral EM energy fraction", etaLabel),
         n_PtBins,
-        PtRange[0],
-        PtRange[1],
-        40,
-        0,
-        1);
+        PtRange.data(),
+        n_FracBins,
+        FracRange.data());
 
     h2d_JetPtRecoOverGen_vs_chHad[j] = ibooker.book2D(
         std::format("h2d_PtRecoOverGen_chHad_{}", etaRegion),
         std::format("Response Reco Jets - {};charged HAD energy Fraction;p_{{T}}^{{reco}}/p_{{T}}^{{gen}}", etaLabel),
-        30,
-        0,
-        1,
+        n_FracBins,
+        FracRange.data(),
         n_RespBins,
-        RespRange[0],
-        RespRange[1]);
+        RespRange.data());
     h2d_JetPtRecoOverGen_vs_neHad[j] = ibooker.book2D(
         std::format("h2d_PtRecoOverGen_neHad_{}", etaRegion),
         std::format("Response Reco Jets - {};neutral HAD energy Fraction;p_{{T}}^{{reco}}/p_{{T}}^{{gen}}", etaLabel),
-        30,
-        0,
-        1,
+        n_FracBins,
+        FracRange.data(),
         n_RespBins,
-        RespRange[0],
-        RespRange[1]);
+        RespRange.data());
     h2d_JetPtRecoOverGen_vs_chEm[j] = ibooker.book2D(
         std::format("h2d_PtRecoOverGen_chEm_{}", etaRegion),
         std::format("Response Reco Jets - {};charged EM energy Fraction;p_{{T}}^{{reco}}/p_{{T}}^{{gen}}", etaLabel),
-        30,
-        0,
-        1,
+        n_FracBins,
+        FracRange.data(),
         n_RespBins,
-        RespRange[0],
-        RespRange[1]);
+        RespRange.data());
     h2d_JetPtRecoOverGen_vs_neEm[j] = ibooker.book2D(
         std::format("h2d_PtRecoOverGen_neEm_{}", etaRegion),
         std::format("Response Reco Jets - {};neutral EM energy Fraction;p_{{T}}^{{reco}}/p_{{T}}^{{gen}}", etaLabel),
-        30,
-        0,
-        1,
+        n_FracBins,
+        FracRange.data(),
         n_RespBins,
-        RespRange[0],
-        RespRange[1]);
+        RespRange.data());
     h2d_JetPtRecoOverGen_vs_nCost[j] =
         ibooker.book2D(std::format("h2d_PtRecoOverGen_nCost_{}", etaRegion),
                        std::format("Response Reco Jets - {};# constituents;p_{{T}}^{{reco}}/p_{{T}}^{{gen}}", etaLabel),
@@ -664,7 +615,7 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
                       ptMin,
                       ptMax);
       hVector_JetPtRecoOverGen_ptBins[j][i] =
-          ibooker.book1D(h_name_RoG, h_title_RoG, n_RespBins, RespRange[0], RespRange[1]);
+          ibooker.book1D(h_name_RoG, h_title_RoG, n_RespBins, RespRange.data());
     }
   }
 
@@ -676,11 +627,9 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
         std::format(
             "Response Reco Jets - {}<p_{{T}}^{{gen}}<{};#eta^{{gen}};p_{{T}}^{{reco}}/p_{{T}}^{{gen}}", ptMin, ptMax),
         n_EtaBins,
-        EtaRange[0],
-        EtaRange[1],
+        EtaRange.data(),
         n_RespBins,
-        RespRange[0],
-        RespRange[1]);
+        RespRange.data());
   }
 
   // Jet flavors contained in MiniAOD
@@ -695,35 +644,27 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
     mCorrJetEta = ibooker.book1D("CorrJetEta",
                                  "Corr Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;#eta;# jets",
                                  n_EtaBins,
-                                 EtaRange[0],
-                                 EtaRange[1]);
+                                 EtaRange.data());
     mCorrJetPhi = ibooker.book1D("CorrJetPhi",
                                  "Corr Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;#phi;# jets",
                                  n_PhiBins,
-                                 PhiRange[0],
-                                 PhiRange[1]);
+                                 PhiRange.data());
     mCorrJetPt = ibooker.book1D("CorrJetPt",
                                 "Corr Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;p_{T};# jets",
                                 n_PtBins,
-                                PtRange[0],
-                                PtRange[1]);
+                                PtRange.data());
     mCorrJetEtaPt = ibooker.book2D("CorrJetEtaPt",
                                    "Corr Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;#eta;p_{T}",
                                    n_EtaBins,
-                                   EtaRange[0],
-                                   EtaRange[1],
+                                   EtaRange.data(),
                                    n_PtBins,
-                                   PtRange[0],
-                                   PtRange[1]);
+                                   PtRange.data());
     mCorrJetPhiPt = ibooker.book2D("CorrJetPhiPt",
                                    "Corr Jets p_{T}>" + std::to_string(int(mRecoJetPtThreshold)) + " GeV;#phi;p_{T}",
                                    n_PhiBins,
-                                   PhiRange[0],
-                                   PhiRange[1],
+                                   PhiRange.data(),
                                    n_PtBins,
-                                   PtRange[0],
-                                   PtRange[1]);
-
+                                   PtRange.data());
     mDeltaEta = ibooker.book1D("DeltaEta", ";#eta^{gen}-#eta^{corr};# matched jets", 100, -0.5, 0.5);
     mDeltaPhi = ibooker.book1D("DeltaPhi", ";#phi^{gen}-#phi^{corr};# matched jets", 100, -0.5, 0.5);
     mDeltaPt = ibooker.book1D("DeltaPt", ";(p_{T}^{gen}-p_{T}^{corr})/p_{T}^{gen};# matched jets", 100, -1.0, 1.0);
@@ -731,54 +672,42 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
     h2d_JetPtCorrOverGen_vs_GenEta = ibooker.book2D("h2d_PtCorrOverGen_GenEta",
                                                     "Response Corr Jets;#eta^{{gen}};p_{{T}}^{{corr}}/p_{{T}}^{{gen}}",
                                                     n_EtaBins,
-                                                    EtaRange[0],
-                                                    EtaRange[1],
+                                                    EtaRange.data(),
                                                     n_RespBins,
-                                                    RespRange[0],
-                                                    RespRange[1]);
+                                                    RespRange.data());
     h2d_JetPtCorrOverGen_vs_GenPhi = ibooker.book2D("h2d_PtCorrOverGen_GenPhi",
                                                     "Response Corr Jets;#phi^{{gen}};p_{{T}}^{{corr}}/p_{{T}}^{{gen}}",
                                                     n_PhiBins,
-                                                    PhiRange[0],
-                                                    PhiRange[1],
+                                                    PhiRange.data(),
                                                     n_RespBins,
-                                                    RespRange[0],
-                                                    RespRange[1]);
+                                                    RespRange.data());
     h2d_JetPtCorrOverGen_vs_GenPt =
         ibooker.book2D("h2d_PtCorrOverGen_GenPt",
                        "Response Corr Jets;p_{{T}}^{{gen}};p_{{T}}^{{corr}}/p_{{T}}^{{gen}}",
                        n_PtBins,
-                       PtRange[0],
-                       PtRange[1],
+                       PtRange.data(),
                        n_RespBins,
-                       RespRange[0],
-                       RespRange[1]);
+                       RespRange.data());
 
     h2d_JetPtCorrOverReco_vs_Eta = ibooker.book2D("h2d_PtCorrOverReco_Eta",
                                                   "Response Corr Jets;#eta^{{reco}};p_{{T}}^{{corr}}/p_{{T}}^{{reco}}",
                                                   n_EtaBins,
-                                                  EtaRange[0],
-                                                  EtaRange[1],
+                                                  EtaRange.data(),
                                                   n_RespBins,
-                                                  RespRange[0],
-                                                  RespRange[1]);
+                                                  RespRange.data());
     h2d_JetPtCorrOverReco_vs_Phi = ibooker.book2D("h2d_PtCorrOverReco_Phi",
                                                   "Response Corr Jets;#phi^{{reco}};p_{{T}}^{{corr}}/p_{{T}}^{{reco}}",
                                                   n_PhiBins,
-                                                  PhiRange[0],
-                                                  PhiRange[1],
+                                                  PhiRange.data(),
                                                   n_RespBins,
-                                                  RespRange[0],
-                                                  RespRange[1]);
+                                                  RespRange.data());
     h2d_JetPtCorrOverReco_vs_Pt =
         ibooker.book2D("h2d_PtCorrOverReco_Pt",
                        "Response Corr Jets;p_{{T}}^{{reco}};p_{{T}}^{{corr}}/p_{{T}}^{{reco}}",
                        n_PtBins,
-                       PtRange[0],
-                       PtRange[1],
+                       PtRange.data(),
                        n_RespBins,
-                       RespRange[0],
-                       RespRange[1]);
+                       RespRange.data());
 
     for (size_t j = 0; j < etaInfo.size(); ++j) {
       const auto& [etaRegion, etaLabel, etaMin, etaMax] = etaInfo[j];
@@ -787,61 +716,49 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
           std::format("CorrJetPt_{}", etaRegion),
           std::format("Corr Jets p_{{T}}>{} GeV - {};p_{{T}} [GeV];# jets", int(mRecoJetPtThreshold), etaLabel),
           n_PtBins,
-          PtRange[0],
-          PtRange[1]);
+          PtRange.data());
       mMatchedCorrPt_EtaBins[j] = ibooker.book1D(std::format("MatchedCorrPt_{}", etaRegion),
                                                  std::format("Matched Corr Jets - {};p_{{T}} [GeV];# jets", etaLabel),
                                                  n_PtBins,
-                                                 PtRange[0],
-                                                 PtRange[1]);
+                                                 PtRange.data());
       h_JetPtCorrOverGen[j] =
           ibooker.book1D(std::format("h_JetPtCorrOverGen_{}", etaRegion),
                          std::format("Response Corr Jets - {};p_{{T}}^{{corr}}/p_{{T}}^{{gen}};# jets", etaLabel),
                          n_RespBins,
-                         RespRange[0],
-                         RespRange[1]);
+                         RespRange.data());
       h_JetPtCorrOverReco[j] =
           ibooker.book1D(std::format("h_JetPtCorrOverReco_{}", etaRegion),
                          std::format("Response Corr Jets - {};p_{{T}}^{{corr}}/p_{{T}}^{{reco}};# jets", etaLabel),
                          n_RespBins,
-                         RespRange[0],
-                         RespRange[1]);
+                         RespRange.data());
       h2d_JetPtCorrOverGen_vs_GenPhi_EtaBins[j] =
           ibooker.book2D(std::format("h2d_PtCorrOverGen_GenPhi_{}", etaRegion),
                          std::format("Response Corr Jets - {};#phi^{{gen}};p_{{T}}^{{corr}}/p_{{T}}^{{gen}}", etaLabel),
                          n_PhiBins,
-                         PhiRange[0],
-                         PhiRange[1],
+                         PhiRange.data(),
                          n_RespBins,
-                         RespRange[0],
-                         RespRange[1]);
+                         RespRange.data());
       h2d_JetPtCorrOverGen_vs_GenPt_EtaBins[j] = ibooker.book2D(
           std::format("h2d_PtCorrOverGen_GenPt_{}", etaRegion),
           std::format("Response Corr Jets - {};p_{{T}}^{{gen}};p_{{T}}^{{corr}}/p_{{T}}^{{gen}}", etaLabel),
           n_PtBins,
-          PtRange[0],
-          PtRange[1],
+          PtRange.data(),
           n_RespBins,
-          RespRange[0],
-          RespRange[1]);
+          RespRange.data());
       h2d_JetPtCorrOverReco_vs_Phi_EtaBins[j] = ibooker.book2D(
           std::format("h2d_PtCorrOverReco_Phi_{}", etaRegion),
           std::format("Response Corr Jets - {};#phi^{{reco}};p_{{T}}^{{corr}}/p_{{T}}^{{reco}}", etaLabel),
           n_PhiBins,
-          PhiRange[0],
-          PhiRange[1],
+          PhiRange.data(),
           n_RespBins,
-          RespRange[0],
-          RespRange[1]);
+          RespRange.data());
       h2d_JetPtCorrOverReco_vs_Pt_EtaBins[j] = ibooker.book2D(
           std::format("h2d_PtCorrOverReco_Pt_{}", etaRegion),
           std::format("Response Corr Jets - {};p_{{T}}^{{reco}};p_{{T}}^{{corr}}/p_{{T}}^{{reco}}", etaLabel),
           n_PtBins,
-          PtRange[0],
-          PtRange[1],
+          PtRange.data(),
           n_RespBins,
-          RespRange[0],
-          RespRange[1]);
+          RespRange.data());
 
       for (int i = 0; i < ptSize; ++i) {
         double ptMin = ptBins_[i];
@@ -853,7 +770,7 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
                         ptMin,
                         ptMax);
         hVector_JetPtCorrOverGen_ptBins[j][i] =
-            ibooker.book1D(h_name_CoG, h_title_CoG, n_RespBins, RespRange[0], RespRange[1]);
+            ibooker.book1D(h_name_CoG, h_title_CoG, n_RespBins, RespRange.data());
 
         auto h_name_CoR = std::format("h_PtCorrOverReco_{}_Pt{}_{}", etaRegion, ptMin, ptMax);
         auto h_title_CoR =
@@ -862,7 +779,7 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
                         ptMin,
                         ptMax);
         hVector_JetPtCorrOverReco_ptBins[j][i] =
-            ibooker.book1D(h_name_CoR, h_title_CoR, n_RespBins, RespRange[0], RespRange[1]);
+            ibooker.book1D(h_name_CoR, h_title_CoR, n_RespBins, RespRange.data());
       }
     }
 
@@ -874,37 +791,33 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
           std::format(
               "Response Corr Jets - {}<p_{{T}}^{{gen}}<{};#eta^{{gen}};p_{{T}}^{{corr}}/p_{{T}}^{{gen}}", ptMin, ptMax),
           n_EtaBins,
-          EtaRange[0],
-          EtaRange[1],
+          EtaRange.data(),
           n_RespBins,
-          RespRange[0],
-          RespRange[1]);
+          RespRange.data());
       h2d_JetPtCorrOverReco_vs_Eta_ptBins[i] = ibooker.book2D(
           std::format("h2d_PtCorrOverReco_Eta_Pt{}_{}", ptMin, ptMax),
           std::format("Response Corr Jets - {}<p_{{T}}^{{reco}}<{};#eta^{{reco}};p_{{T}}^{{corr}}/p_{{T}}^{{reco}}",
                       ptMin,
                       ptMax),
           n_EtaBins,
-          EtaRange[0],
-          EtaRange[1],
+          EtaRange.data(),
           n_RespBins,
-          RespRange[0],
-          RespRange[1]);
+          RespRange.data());
     }
   }
 
   // Generation
-  mJetEtaFirst = ibooker.book1D("FirstJetEta", "First Jets;#eta;# first jets", n_EtaBins, EtaRange[0], EtaRange[1]);
-  mJetPhiFirst = ibooker.book1D("FirstJetPhi", "First Jets;#phi;# first jets", n_PhiBins, PhiRange[0], PhiRange[1]);
-  mJetPtFirst = ibooker.book1D("FirstJetPt", "First Jets;p_{T};# first jets", n_PtBins, PtRange[0], PtRange[1]);
+  mJetEtaFirst = ibooker.book1D("FirstJetEta", "First Jets;#eta;# first jets", n_EtaBins, EtaRange.data());
+  mJetPhiFirst = ibooker.book1D("FirstJetPhi", "First Jets;#phi;# first jets", n_PhiBins, PhiRange.data());
+  mJetPtFirst = ibooker.book1D("FirstJetPt", "First Jets;p_{T};# first jets", n_PtBins, PtRange.data());
   mGenEtaFirst =
-      ibooker.book1D("FirstGenJetEta", "First Gen Jets;#eta;# first jets", n_EtaBins, EtaRange[0], EtaRange[1]);
+      ibooker.book1D("FirstGenJetEta", "First Gen Jets;#eta;# first jets", n_EtaBins, EtaRange.data());
   mGenPhiFirst =
-      ibooker.book1D("FirstGenJetPhi", "First Gen Jets;#phi;# first jets", n_PhiBins, PhiRange[0], PhiRange[1]);
-  mGenPtFirst = ibooker.book1D("FirstGenJetPt", "First Gen Jets;p_{T};# first jets", n_PtBins, PtRange[0], PtRange[1]);
+      ibooker.book1D("FirstGenJetPhi", "First Gen Jets;#phi;# first jets", n_PhiBins, PhiRange.data());
+  mGenPtFirst = ibooker.book1D("FirstGenJetPt", "First Gen Jets;p_{T};# first jets", n_PtBins, PtRange.data());
 
   // Some jet algebra
-  mMjj = ibooker.book1D("Mjj", "Mjj", 100, 0, 2000);
+  mMjj = ibooker.book1D("Mjj", "Mjj", n_PtBins, PtRange.data());
   mNJets = ibooker.book1D(
       "NJets", std::format("Number of jets p_{{T}}>{} GeV;# jets;# events", mRecoJetPtThreshold), 15, 0, 15);
   mNJetsPt1 = ibooker.bookProfile(
@@ -914,29 +827,29 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
 
   //------------------------------------------------------------------------
   if (isCaloJet) {
-    maxEInEmTowers = ibooker.book1D("maxEInEmTowers", "maxEInEmTowers", 50, 0, 500);
-    maxEInHadTowers = ibooker.book1D("maxEInHadTowers", "maxEInHadTowers", 50, 0, 500);
-    energyFractionHadronic = ibooker.book1D("energyFractionHadronic", "energyFractionHadronic", 50, 0, 1);
-    emEnergyFraction = ibooker.book1D("emEnergyFraction", "emEnergyFraction", 50, 0, 1);
-    hadEnergyInHB = ibooker.book1D("hadEnergyInHB", "hadEnergyInHB", 50, 0, 500);
-    hadEnergyInHO = ibooker.book1D("hadEnergyInHO", "hadEnergyInHO", 50, 0, 500);
-    hadEnergyInHE = ibooker.book1D("hadEnergyInHE", "hadEnergyInHE", 50, 0, 500);
-    hadEnergyInHF = ibooker.book1D("hadEnergyInHF", "hadEnergyInHF", 50, 0, 500);
-    emEnergyInEB = ibooker.book1D("emEnergyInEB", "emEnergyInEB", 50, 0, 500);
-    emEnergyInEE = ibooker.book1D("emEnergyInEE", "emEnergyInEE", 50, 0, 500);
-    emEnergyInHF = ibooker.book1D("emEnergyInHF", "emEnergyInHF", 50, 0, 500);
-    towersArea = ibooker.book1D("towersArea", "towersArea", 50, 0, 1);
+    maxEInEmTowers = ibooker.book1D("maxEInEmTowers", "maxEInEmTowers",  n_PtBins, PtRange.data());
+    maxEInHadTowers = ibooker.book1D("maxEInHadTowers", "maxEInHadTowers",  n_PtBins, PtRange.data());
+    energyFractionHadronic = ibooker.book1D("energyFractionHadronic", "energyFractionHadronic", n_FracBins,FracRange.data());
+    emEnergyFraction = ibooker.book1D("emEnergyFraction", "emEnergyFraction", n_FracBins,FracRange.data());
+    hadEnergyInHB = ibooker.book1D("hadEnergyInHB", "hadEnergyInHB",  n_PtBins, PtRange.data());
+    hadEnergyInHO = ibooker.book1D("hadEnergyInHO", "hadEnergyInHO",  n_PtBins, PtRange.data());
+    hadEnergyInHE = ibooker.book1D("hadEnergyInHE", "hadEnergyInHE",  n_PtBins, PtRange.data());
+    hadEnergyInHF = ibooker.book1D("hadEnergyInHF", "hadEnergyInHF",  n_PtBins, PtRange.data());
+    emEnergyInEB = ibooker.book1D("emEnergyInEB", "emEnergyInEB",  n_PtBins, PtRange.data());
+    emEnergyInEE = ibooker.book1D("emEnergyInEE", "emEnergyInEE",  n_PtBins, PtRange.data());
+    emEnergyInHF = ibooker.book1D("emEnergyInHF", "emEnergyInHF",  n_PtBins, PtRange.data());
+    towersArea = ibooker.book1D("towersArea", "towersArea", n_FracBins,FracRange.data());
   }
 
   if (isPFJet || isMiniAODJet) {
-    muonMultiplicity = ibooker.book1D("muonMultiplicity", "muonMultiplicity", 10, 0, 10);
+    muonMultiplicity = ibooker.book1D("muonMultiplicity", "muonMultiplicity", n_EMultBins,EMultRange.data());
     chargedMultiplicity = ibooker.book1D("chargedMultiplicity", "chargedMultiplicity", 100, 0, 100);
-    chargedEmEnergy = ibooker.book1D("chargedEmEnergy", "chargedEmEnergy", 100, 0, 500);
-    neutralEmEnergy = ibooker.book1D("neutralEmEnergy", "neutralEmEnergy", 100, 0, 500);
-    chargedHadronEnergy = ibooker.book1D("chargedHadronEnergy", "chargedHadronEnergy", 100, 0, 500);
-    neutralHadronEnergy = ibooker.book1D("neutralHadronEnergy", "neutralHadronEnergy", 100, 0, 500);
+    chargedEmEnergy = ibooker.book1D("chargedEmEnergy", "chargedEmEnergy",  n_PtBins, PtRange.data());
+    neutralEmEnergy = ibooker.book1D("neutralEmEnergy", "neutralEmEnergy",  n_PtBins, PtRange.data());
+    chargedHadronEnergy = ibooker.book1D("chargedHadronEnergy", "chargedHadronEnergy",  n_PtBins, PtRange.data());
+    neutralHadronEnergy = ibooker.book1D("neutralHadronEnergy", "neutralHadronEnergy",  n_PtBins, PtRange.data());
     chargedHadronEnergyFraction =
-        ibooker.book1D("chargedHadronEnergyFraction", "chargedHadronEnergyFraction", 50, 0, 1);
+        ibooker.book1D("chargedHadronEnergyFraction", "chargedHadronEnergyFraction", n_FracBins,FracRange.data());
     neutralHadronEnergyFraction =
         ibooker.book1D("neutralHadronEnergyFraction", "neutralHadronEnergyFraction", 50, 0, 1);
     chargedEmEnergyFraction = ibooker.book1D("chargedEmEnergyFraction", "chargedEmEnergyFraction", 50, 0, 1);
@@ -960,28 +873,50 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
     neutralMultiplicity = ibooker.book1D("neutralMultiplicity", "neutralMultiplicity", 50, 0, 50);
     HOEnergy = ibooker.book1D("HOEnergy", "HOEnergy", 50, 0, 500);
     HOEnergyFraction = ibooker.book1D("HOEnergyFraction", "HOEnergyFraction", 50, 0, 1);
-
+        ibooker.book1D("neutralHadronEnergyFraction", "neutralHadronEnergyFraction", n_FracBins,FracRange.data());
+    chargedEmEnergyFraction = ibooker.book1D("chargedEmEnergyFraction", "chargedEmEnergyFraction", n_FracBins,FracRange.data());
+    neutralEmEnergyFraction = ibooker.book1D("neutralEmEnergyFraction", "neutralEmEnergyFraction", n_FracBins,FracRange.data());
+    photonEnergy = ibooker.book1D("photonEnergy", "photonEnergy",  n_PtBins, PtRange.data());
+    photonEnergyFraction = ibooker.book1D("photonEnergyFraction", "photonEnergyFraction", n_FracBins,FracRange.data());
+    electronEnergy = ibooker.book1D("electronEnergy", "electronEnergy",  n_PtBins, PtRange.data());
+    electronEnergyFraction = ibooker.book1D("electronEnergyFraction", "electronEnergyFraction", n_FracBins,FracRange.data());
+    muonEnergy = ibooker.book1D("muonEnergy", "muonEnergy",  n_PtBins, PtRange.data());
+    muonEnergyFraction = ibooker.book1D("muonEnergyFraction", "muonEnergyFraction", n_FracBins,FracRange.data());
+    HFHadronEnergy = ibooker.book1D("HFHadronEnergy", "HFHadronEnergy",  n_PtBins, PtRange.data());
+    HFHadronEnergyFraction = ibooker.book1D("HFHadronEnergyFraction", "HFHadronEnergyFraction", n_FracBins,FracRange.data());
+    HFEMEnergy = ibooker.book1D("HFEmEnergy", "HFEmEnergy",  n_PtBins, PtRange.data());
+    HFEMEnergyFraction = ibooker.book1D("HFEmEnergyFraction", "HFEmEnergyFraction", n_FracBins,FracRange.data());
+    chargedHadronMultiplicity = ibooker.book1D("chargedHadronMultiplicity", "chargedHadronMultiplicity", n_MultBins,MultRange.data());
+    neutralHadronMultiplicity = ibooker.book1D("neutralHadronMultiplicity", "neutralHadronMultiplicity", n_MultBins,MultRange.data());
+    photonMultiplicity = ibooker.book1D("photonMultiplicity", "photonMultiplicity", n_EMultBins,EMultRange.data());
+    electronMultiplicity = ibooker.book1D("electronMultiplicity", "electronMultiplicity", n_EMultBins,EMultRange.data());
+    HFHadronMultiplicity = ibooker.book1D("HFHadronMultiplicity", "HFHadronMultiplicity", n_MultBins,MultRange.data());
+    HFEMMultiplicity = ibooker.book1D("HFEMMultiplicity", "HFEMMultiplicity", n_MultBins,MultRange.data());
+    // chargedMuEnergy = ibooker.book1D("chargedMuEnergy", "chargedMuEnergy",  n_PtBins, PtRange.data());
+    // chargedMuEnergyFraction = ibooker.book1D("chargedMuEnergyFraction", "chargedMuEnergyFraction", n_FracBins,FracRange.data());
+    neutralMultiplicity = ibooker.book1D("neutralMultiplicity", "neutralMultiplicity", n_MultBins,MultRange.data());
+    HOEnergy = ibooker.book1D("HOEnergy", "HOEnergy",  n_PtBins, PtRange.data());
+    HOEnergyFraction = ibooker.book1D("HOEnergyFraction", "HOEnergyFraction", n_FracBins,FracRange.data());
     for (size_t j = 0; j < etaInfo.size(); ++j) {
       const auto& [etaRegion, etaLabel, etaMin, etaMax] = etaInfo[j];
-      photonMultiplicity_EtaBins[j] = ibooker.book1D(
-          std::format("photonMultiplicity_{}", etaRegion), std::format("photonMultiplicity_{}", etaRegion), 15, 0, 15);
+      photonMultiplicity_EtaBins[j] = ibooker.book1D(std::format("photonMultiplicity_{}", etaRegion),
+                                                     std::format("photonMultiplicity_{}", etaRegion),
+                                                     n_EMultBins,
+                                                     EMultRange.data());
       electronMultiplicity_EtaBins[j] = ibooker.book1D(std::format("electronMultiplicity_{}", etaRegion),
                                                        std::format("electronMultiplicity_{}", etaRegion),
-                                                       15,
-                                                       0,
-                                                       15);
+                                                       n_EMultBins,
+                                                       EMultRange.data());
       neutralHadronMultiplicity_EtaBins[j] = ibooker.book1D(std::format("neutralHadronMultiplicity_{}", etaRegion),
                                                             std::format("neutralHadronMultiplicity_{}", etaRegion),
-                                                            50,
-                                                            0,
-                                                            50);
+                                                            n_MultBins,
+                                                            MultRange.data());
       neutralMultiplicity_EtaBins[j] = ibooker.book1D(
-          std::format("neutralMultiplicity_{}", etaRegion), std::format("neutralMultiplicity_{}", etaRegion), 50, 0, 50);
+          std::format("neutralMultiplicity_{}", etaRegion), std::format("neutralMultiplicity_{}", etaRegion), n_MultBins,MultRange.data());
       chargedHadronMultiplicity_EtaBins[j] = ibooker.book1D(std::format("chargedHadronMultiplicity_{}", etaRegion),
                                                             std::format("chargedHadronMultiplicity_{}", etaRegion),
-                                                            50,
-                                                            0,
-                                                            50);
+                                                            n_MultBins,
+                                                            MultRange.data());
       chargedMultiplicity_EtaBins[j] = ibooker.book1D(std::format("chargedMultiplicity_{}", etaRegion),
                                                       std::format("chargedMultiplicity_{}", etaRegion),
                                                       100,
@@ -1480,7 +1415,7 @@ void JetTester::analyze(const edm::Event& mEvent, const edm::EventSetup& mSetup)
       // PT CUT
       if (genJets[gjet].pt() < mMatchGenPtThreshold)
         continue;
-      if (std::abs(genJets[gjet].eta()) > 6.)
+      if (std::abs(genJets[gjet].eta()) > 5.)
         continue;
 
       mGenEta->Fill(genJets[gjet].eta());
@@ -1645,7 +1580,7 @@ void JetTester::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   desc.add<edm::InputTag>("srcGen", edm::InputTag("ak4GenJetsNoNu"));
   desc.add<edm::InputTag>("JetCorrections", edm::InputTag("newAk4PFL1FastL2L3Corrector"));
   desc.add<edm::InputTag>("primVertex", edm::InputTag("offlinePrimaryVertices"));
-  desc.add<double>("recoJetPtThreshold", 40.0);
+  desc.add<double>("recoJetPtThreshold", 20.0);
   desc.add<double>("matchGenPtThreshold", 20.0);
   desc.add<double>("RThreshold", 0.3);
   descriptions.addWithDefaultLabel(desc);
