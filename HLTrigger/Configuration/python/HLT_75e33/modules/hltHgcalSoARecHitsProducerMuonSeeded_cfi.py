@@ -16,5 +16,4 @@ hltHgcalSoARecHitsProducerMuonSeeded = cms.EDProducer("HGCalSoARecHitsProducer@a
     recHits = cms.InputTag("hltHGCalRecHitMuonSeeded","HGCEERecHits"),
     thicknessCorrection = cms.vfloat(HGCAL_reco_constants.thicknessCorrection.value()),
     noiseMip = HGCAL_reco_constants.noiseMip,
-    sciThicknessCorrection = HGCAL_reco_constants.sciThicknessCorrection,
 )
