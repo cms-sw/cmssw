@@ -29,7 +29,7 @@ def createOffsetVPSet():
             plots += [ plotPSet(
                 name,
                 name+";#eta;<Offset Energy_{T}> [GeV]",
-                "{0}muPlots/mu{1}".format(default.offsetDir, mu),
+                "muPlots/mu{0}".format(mu),
                 #variable xbinning
                 0, 0, 0, default.eBinsOffset, default.eLowOffset, default.eHighOffset,
                 default.etaBinsOffset
@@ -40,33 +40,33 @@ def createOffsetVPSet():
             plots += [ plotPSet(
                 name,
                 name+";#eta;<Offset Energy_{T}> [GeV]",
-                "{0}npvPlots/npv{1}".format(default.offsetDir, npv),
+                "npvPlots/npv{0}".format(npv),
                 #variable xbinning
                 0, 0, 0, default.eBinsOffset, default.eLowOffset, default.eHighOffset,
                 default.etaBinsOffset
             )]
     return plots
 
-def createTH1DVPSet():
+def createTH1DVPSet(muHigh=default.muHighOffset, npvHigh=default.npvHighOffset):
     plots = []
     #hname, title, xmax
-    toplot = ( ("mu", "#mu", 0, default.muHighOffset), ("npv", "N_{PV}", 0, default.npvHighOffset),
+    toplot = ( ("mu", "#mu", 0, muHigh), ("npv", "N_{PV}", 0, npvHigh),
             ("pv_z", "z_{PV}", -default.pvzHighOffset, default.pvzHighOffset))
 
     for hname, title, xmin, xmax in toplot :
         plots += [ plotPSet(
                 hname,
                 hname + ";" + title,
-                default.offsetDir,
+                "",
                 xmax-xmin, xmin, xmax
             )]
     return plots
 
 offsetAnalyzerDQM = DQMEDAnalyzer("OffsetAnalyzerDQM",
-                                      
-    pvTag = cms.InputTag('offlineSlimmedPrimaryVertices'),
-    muTag = cms.InputTag('slimmedAddPileupInfo'),
-    pfTag = cms.InputTag('packedPFCandidates'),
+    dqmDir = cms.string("ParticleFlow/Offset/"),
+    pvTag = cms.InputTag('offlinePrimaryVertices'),
+    muTag = cms.InputTag('addPileupInfo'),
+    pfTag = cms.InputTag('particleFlow'),
 
     pdgKeys = cms.vuint32( default.candidateDict.keys() ),
     pdgStrs = cms.vstring( default.candidateDict.values() ),
@@ -78,19 +78,26 @@ offsetAnalyzerDQM = DQMEDAnalyzer("OffsetAnalyzerDQM",
     pftypes = cms.vstring( default.candidateType ),
     etabins = cms.vdouble( default.etaBinsOffset ),
     muHigh = cms.untracked.int32( default.muHighOffset ),
-    npvHigh = cms.untracked.int32( default.npvHighOffset )                                        
+    npvHigh = cms.untracked.int32( default.npvHighOffset )
+)
 
+offsetAnalyzerMiniAODDQM = offsetAnalyzerDQM.clone(
+    dqmDir = "ParticleFlow/MiniAOD/Offset/",
+    pvTag = 'offlineSlimmedPrimaryVertices',
+    muTag = 'slimmedAddPileupInfo',
+    pfTag = 'packedPFCandidates',
 )
 
 offsetDQMPostProcessor = DQMEDHarvester("OffsetDQMPostProcessor",
-
     offsetPlotBaseName = cms.string( default.offsetPlotBaseName ),
-    offsetDir = cms.string( default.offsetDir ),
+    offsetDir = cms.string( "ParticleFlow/Offset/" ),
     offsetVariableTypes = cms.vstring( default.offsetVariableType ),
     offsetR = cms.untracked.double( default.offsetR ),
     pftypes = cms.vstring( default.candidateType ),                                        
     muHigh = cms.untracked.int32( default.muHighOffset ),
-    npvHigh = cms.untracked.int32( default.npvHighOffset )                                        
-                                        
+    npvHigh = cms.untracked.int32( default.npvHighOffset )
 )
 
+offsetDQMPostProcessorMiniAOD = offsetDQMPostProcessor.clone(
+    offsetDir = "ParticleFlow/MiniAOD/Offset/"
+)

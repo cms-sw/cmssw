@@ -1,6 +1,7 @@
 import FWCore.ParameterSet.Config as cms
-import Validation.RecoParticleFlow.defaults_cfi as default
-from Validation.RecoParticleFlow.defaults_cfi import ptbins, etabins, response_distribution_name, genjet_distribution_name, recojet_distribution_name, jetResponseDir, genjetDir, offsetDir
+from DQMServices.Core.DQMEDAnalyzer import DQMEDAnalyzer
+from DQMServices.Core.DQMEDHarvester import DQMEDHarvester
+from Validation.RecoParticleFlow.defaults_cfi import ptbins, etabins, response_distribution_name, genjet_distribution_name, recojet_distribution_name, jetResponseDir, genjetDir
 
 #----- ----- ----- ----- ----- ----- ----- -----
 #
@@ -74,51 +75,49 @@ def createRecoJetPlots(ptbins, etabins):
 # Config for analyzer and postprocessor
 #
 
-name = "genjet_pt"
-title = "genjet pt"
-pfJetAnalyzerDQM = cms.EDProducer("PFJetAnalyzerDQM",
-
-    #match these reco-jets to the gen-jets and compute jet response
-    recoJetCollection = cms.InputTag('slimmedJets'),
-    genJetCollection = cms.InputTag('slimmedGenJets'),
-    jetDeltaR = cms.double(0.2),
-
-    # turn gen jets on or off
-    genJetsOn = cms.bool(True),
-    recoJetsOn = cms.bool(True),
-    responsePlots = cms.VPSet(createResponsePlots(ptbins, etabins)),
-    genJetPlots = cms.VPSet(createGenJetPlots(ptbins, etabins)),
-    recoJetPlots = cms.VPSet(createRecoJetPlots(ptbins, etabins)),
-)
-
-pfPuppiJetAnalyzerDQM = pfJetAnalyzerDQM.clone(
-    recoJetCollection = 'slimmedJetsPuppi',
-    genJetsOn = False
-)
-
-vjetResponseDir = [jetResponseDir + "slimmedJets/JEC/",
-                   jetResponseDir + "slimmedJets/noJEC/",
-                   jetResponseDir + "slimmedJetsPuppi/JEC/",
-                   jetResponseDir + "slimmedJetsPuppi/noJEC/"]
-
-pfJetDQMPostProcessor = cms.EDProducer("PFJetDQMPostProcessor",
-
-    jetResponseDir = cms.vstring( vjetResponseDir ),
-    genjetDir = cms.string( genjetDir ),
-    offsetDir = cms.string( offsetDir ),
-    ptBins = cms.vdouble( ptbins ),
-    etaBins = cms.vdouble( etabins ),
-    recoPtCut = cms.double(10. )
-)
-
-
-# PFCandidates
-PFCandAnalyzerDQM = cms.EDProducer("PFCandidateAnalyzerDQM",
-    PFCandType = cms.InputTag("packedPFCandidates"),
-    etabins = cms.vdouble( default.etaBinsOffset ),
-    pdgKeys = cms.vuint32( default.pdgIDDict.keys() ),
-    pdgStrs = cms.vstring( default.pdgIDDict.values() )
-)
-
-
 #----- ----- ----- ----- ----- ----- ----- -----
+#
+# Jet analyzers and post-processors
+#
+# RECO jets are uncorrected, miniAOD jets carry JEC; miniAOD gen-jet spectra go under ParticleFlow/MiniAOD/.
+
+genjetDirMiniAOD = 'ParticleFlow/MiniAOD/GenJets/'
+
+def createJetAnalyzer(recoJets, genJets, genjetDir, hasJEC, genJetsOn=True):
+    return DQMEDAnalyzer("PFJetAnalyzer",
+        #match these reco-jets to the gen-jets and compute jet response
+        recoJetCollection = cms.InputTag(recoJets),
+        genJetCollection = cms.InputTag(genJets),
+        genjetDir = cms.string(genjetDir),
+        hasJEC = cms.bool(hasJEC),
+        jetDeltaR = cms.double(0.2),
+        # turn gen jets on or off
+        genJetsOn = cms.bool(genJetsOn),
+        recoJetsOn = cms.bool(True),
+        responsePlots = cms.VPSet(createResponsePlots(ptbins, etabins)),
+        genJetPlots = cms.VPSet(createGenJetPlots(ptbins, etabins)),
+        recoJetPlots = cms.VPSet(createRecoJetPlots(ptbins, etabins)),
+    )
+
+def createJetPostProcessor(recoJets, hasJEC, offsetDir, genjetDir):
+    dirs = [jetResponseDir + jets + "/" + corr + "/"
+            for jets in recoJets
+            for corr in (["JEC", "noJEC"] if hasJEC else ["noJEC"])]
+    return DQMEDHarvester("PFJetPostProcessor",
+        jetResponseDir = cms.vstring( dirs ),
+        genjetDir = cms.string(genjetDir),
+        offsetDir = cms.string(offsetDir),
+        ptBins = cms.vdouble( ptbins ),
+        etaBins = cms.vdouble( etabins ),
+        recoPtCut = cms.double(10.)
+    )
+
+# RECO/AOD
+pfJetAnalyzer = createJetAnalyzer('ak4PFJets', 'ak4GenJets', genjetDir, hasJEC = False)
+pfPuppiJetAnalyzer = createJetAnalyzer('ak4PFJetsPuppi', 'ak4GenJets', genjetDir, hasJEC = False, genJetsOn = False)
+pfJetPostProcessor = createJetPostProcessor(['ak4PFJets', 'ak4PFJetsPuppi'], hasJEC = False, offsetDir = 'ParticleFlow/Offset/', genjetDir = genjetDir)
+
+# miniAOD
+pfJetAnalyzerMiniAOD = createJetAnalyzer('slimmedJets', 'slimmedGenJets', genjetDirMiniAOD, hasJEC = True)
+pfPuppiJetAnalyzerMiniAOD = createJetAnalyzer('slimmedJetsPuppi', 'slimmedGenJets', genjetDirMiniAOD, hasJEC = True, genJetsOn = False)
+pfJetPostProcessorMiniAOD = createJetPostProcessor(['slimmedJets', 'slimmedJetsPuppi'], hasJEC = True, offsetDir = 'ParticleFlow/MiniAOD/Offset/', genjetDir = genjetDirMiniAOD)
