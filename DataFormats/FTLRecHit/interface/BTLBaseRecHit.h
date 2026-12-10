@@ -48,10 +48,10 @@ namespace btlrechit {
           ampPlus_(ampPlus),
           idleTimePlus_(idleTimePlus),
           flagsPlus_(flagsPlus),
-          time1Minus_(time1Plus),
-          time2Minus_(time2Plus),
+          time1Minus_(time1Minus),
+          time2Minus_(time2Minus),
           ampMinus_(ampPlus),
-          idleTimeMinus_(idleTimePlus),
+          idleTimeMinus_(idleTimeMinus),
           flagsMinus_(flagsMinus) {}
 
     DetId const& detId() const { return detId_; }
