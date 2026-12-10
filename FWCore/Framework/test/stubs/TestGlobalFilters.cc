@@ -459,13 +459,14 @@ namespace edmtest {
         {
           auto tag = p.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<unsigned int, edm::ProcessBlock>(tag);
+            getTokenBegin_ = consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
+            getTokenBeginEnd_ = consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
           }
         }
         {
           auto tag = p.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<unsigned int, edm::ProcessBlock>(tag);
+            getTokenEnd_ = consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
           }
         }
       }
@@ -501,10 +502,10 @@ namespace edmtest {
         }
         {
           const unsigned int valueToGet = 31;
-          if (not getTokenBegin_.isUninitialized()) {
-            if (processBlock.get(getTokenBegin_) != valueToGet) {
+          if (not getTokenBeginEnd_.isUninitialized()) {
+            if (processBlock.get(getTokenBeginEnd_) != valueToGet) {
               throw cms::Exception("BadValue")
-                  << "expected " << valueToGet << " but got " << processBlock.get(getTokenBegin_);
+                  << "expected " << valueToGet << " but got " << processBlock.get(getTokenBeginEnd_);
             }
           }
         }
@@ -530,6 +531,7 @@ namespace edmtest {
       const unsigned int trans_;
       mutable std::atomic<unsigned int> m_count{0};
       edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenBegin_;
+      edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenBeginEnd_;
       edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenEnd_;
     };
 
@@ -542,7 +544,7 @@ namespace edmtest {
 
         auto tag = p.getParameter<edm::InputTag>("consumesBeginProcessBlock");
         if (not tag.label().empty()) {
-          getToken_ = consumes<unsigned int, edm::ProcessBlock>(tag);
+          getToken_ = consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
         }
       }
 
@@ -594,7 +596,7 @@ namespace edmtest {
 
         auto tag = p.getParameter<edm::InputTag>("consumesEndProcessBlock");
         if (not tag.label().empty()) {
-          getToken_ = consumes<unsigned int, edm::ProcessBlock>(tag);
+          getToken_ = consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
         }
       }
 
@@ -808,25 +810,28 @@ namespace edmtest {
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenBegin_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenEnd_ = consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenBeginM_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenBeginM_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenEndM_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenEndM_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
           }
         }
         registerProcessBlockCacheFiller<int>(

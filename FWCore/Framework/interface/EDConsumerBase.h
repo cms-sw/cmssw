@@ -170,8 +170,7 @@ namespace edm {
     ConsumesCollector consumesCollector();
 
     template <typename ProductType, typename TR = gettoken::DefaultTransition>
-      requires(not std::is_same_v<TR, BranchType> and
-               (BranchTypeForTransition_v<TR> == InEvent || BranchTypeForTransition_v<TR> == InProcess))
+      requires(not std::is_same_v<TR, BranchType> and (BranchTypeForTransition_v<TR> == InEvent))
     EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
       TypeToGet tid = TypeToGet::make<ProductType>();
       return EDGetTokenT<ProductType, TR>{recordConsumes(BranchTypeForTransition_v<TR>, tid, checkIfEmpty(tag))};
@@ -190,8 +189,7 @@ namespace edm {
     }
 
     template <typename TR = gettoken::DefaultTransition>
-      requires(not std::is_same_v<TR, BranchType> and
-               (BranchTypeForTransition_v<TR> == InEvent || BranchTypeForTransition_v<TR> == InProcess))
+      requires(not std::is_same_v<TR, BranchType> and (BranchTypeForTransition_v<TR> == InEvent))
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) {
       return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, id, checkIfEmpty(tag))};
     }

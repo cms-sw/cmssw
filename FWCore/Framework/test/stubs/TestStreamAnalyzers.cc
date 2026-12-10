@@ -52,6 +52,7 @@ namespace edmtest {
       };
       struct TestGlobalCacheAn {
         CMS_THREAD_SAFE mutable edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenBegin_;
+        CMS_THREAD_SAFE mutable edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenBeginEnd_;
         CMS_THREAD_SAFE mutable edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenEnd_;
         unsigned int trans_{0};
         mutable std::atomic<unsigned int> m_count{0};
@@ -431,13 +432,17 @@ namespace edmtest {
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            testGlobalCache->getTokenBegin_ = consumes<unsigned int, edm::ProcessBlock>(tag);
+            testGlobalCache->getTokenBegin_ =
+                consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
+            testGlobalCache->getTokenBeginEnd_ =
+                consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            testGlobalCache->getTokenEnd_ = consumes<unsigned int, edm::ProcessBlock>(tag);
+            testGlobalCache->getTokenEnd_ =
+                consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
           }
         }
       }
@@ -480,10 +485,10 @@ namespace edmtest {
         }
         {
           const unsigned int valueToGet = 51;
-          if (not testGlobalCache->getTokenBegin_.isUninitialized()) {
-            if (processBlock.get(testGlobalCache->getTokenBegin_) != valueToGet) {
+          if (not testGlobalCache->getTokenBeginEnd_.isUninitialized()) {
+            if (processBlock.get(testGlobalCache->getTokenBeginEnd_) != valueToGet) {
               throw cms::Exception("BadValue")
-                  << "expected " << valueToGet << " but got " << processBlock.get(testGlobalCache->getTokenBegin_);
+                  << "expected " << valueToGet << " but got " << processBlock.get(testGlobalCache->getTokenBeginEnd_);
             }
           }
         }
@@ -535,13 +540,15 @@ namespace edmtest {
           sleepTime_ = pset.getParameter<unsigned int>("sleepTime");
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenBegin_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenEnd_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
           }
         }
         registerProcessBlockCacheFiller<TestInputProcessBlockCache1>(
@@ -620,28 +627,32 @@ namespace edmtest {
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenBegin_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
             testGlobalCache->getTokenBegin_ = getTokenBegin_;
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenEnd_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
             testGlobalCache->getTokenEnd_ = getTokenEnd_;
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenBeginM_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenBeginM_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
             testGlobalCache->getTokenBeginM_ = getTokenBeginM_;
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenEndM_ = consumes<IntProduct, edm::InputProcessBlock>(tag);
+            getTokenEndM_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
             testGlobalCache->getTokenEndM_ = getTokenEndM_;
           }
         }

@@ -26,15 +26,13 @@
 #include "FWCore/Framework/interface/EventForOutput.h"
 #include "FWCore/Framework/interface/EventPrincipal.h"
 #include "FWCore/Framework/src/insertSelectedProcesses.h"
-#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/ProcessBlockForOutput.h"
 #include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
-#include "FWCore/Framework/interface/ProcessBlock.h"  //needed for consumes<ProcessBlock>
-#include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
 #include "FWCore/Framework/interface/RunPrincipal.h"
 #include "FWCore/Framework/src/OutputModuleDescription.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 #include "FWCore/Framework/interface/TriggerNamesService.h"
 #include "FWCore/Framework/interface/PreallocationConfiguration.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
@@ -193,9 +191,17 @@ namespace edm {
         }
         case InProcess: {
           // The selected products can be written for input or present process blocks.
-          token =
-              consumes<edm::ProcessBlock>(TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
-                                          InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
+          // We do not need to distinguish between the two cases here, because the consumes call will be made with the correct transition type
+          // and keptProducts_ will be used to determine which products to write for each process block.
+          if (desc.processName() == process_name_) {
+            token = consumes<edm::ProcessBlock, TransitionAction::EndProcessBlock>(
+                TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
+                InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
+          } else {
+            token = consumes<edm::InputProcessBlock, TransitionAction::BeginProcessBlock>(
+                TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
+                InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
+          }
           break;
         }
         default:
