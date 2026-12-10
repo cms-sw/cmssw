@@ -36,9 +36,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
   namespace hgcal {
     class HGCalECONDZSParameterESProducer : public ESProducer {
     public:
-      HGCalECONDZSParameterESProducer(const edm::ParameterSet &iConfig)
-          : ESProducer(iConfig),
-            kNoise_(iConfig.getParameter<double>("kNoise")) {
+      HGCalECONDZSParameterESProducer(const edm::ParameterSet& iConfig)
+          : ESProducer(iConfig), kNoise_(iConfig.getParameter<double>("kNoise")) {
         auto cc = setWhatProduced(this);
         calibToken_ = cc.consumes(iConfig.getParameter<edm::ESInputTag>("calibSource"));
       }
@@ -47,8 +46,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         edm::ParameterSetDescription desc;
         desc.add<edm::ESInputTag>("calibSource", edm::ESInputTag(""));
         desc.add<double>("kNoise", 3.0)
-            ->setComment("Number of noise standard deviations for the "
-                         "zero-suppression threshold");
+            ->setComment(
+                "Number of noise standard deviations for the "
+                "zero-suppression threshold");
         descriptions.addWithDefaultLabel(desc);
       }
 
@@ -59,13 +59,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         ::hgcal::HGCalECONDZSParameterHost ZSParam(cms::alpakatools::host(), ncalibParam);
         auto ZSParam_view = ZSParam.view();
         for (int32_t i = 0; i < ncalibParam; ++i) {
-          ZSParam_view.adcThreshold()[i] = calibParam_view[i].ADC_ped() +
-                                           kNoise_ * calibParam_view[i].Noise();
+          ZSParam_view.adcThreshold()[i] = calibParam_view[i].ADC_ped() + kNoise_ * calibParam_view[i].Noise();
           ZSParam_view.adcm1Threshold()[i] =
               calibParam_view[i].ADC_ped() +
-              kNoise_ *
-                  calibParam_view[i]
-                      .Noise(); // ADC and ADCm1 thtrdholds are same for now!!
+              kNoise_ * calibParam_view[i].Noise();  // ADC and ADCm1 thtrdholds are same for now!!
         }
         return ZSParam;
       }
