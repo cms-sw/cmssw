@@ -188,6 +188,13 @@ namespace edm {
     template <typename PROD>
     bool getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const;
 
+    //Prevents implicit type conversion via the non-typed EDGetToken overload
+    template <typename U, typename V>
+    bool getByToken(EDGetTokenT<U> token, Handle<V>& result) const {
+      static_assert(std::is_same_v<U, V>, "EDGetTokenT<U> and Handle<V> template types must be the same");
+      return false;
+    }
+
     template <typename PROD>
     Handle<PROD> getHandle(EDGetTokenT<PROD> token) const;
 
@@ -211,6 +218,12 @@ namespace edm {
 
     template <typename ELEMENT>
     bool getByToken(EDGetTokenT<View<ELEMENT>> token, Handle<View<ELEMENT>>& result) const;
+
+    template <typename U, typename V>
+    bool getByToken(EDGetTokenT<View<U>> token, Handle<View<V>>& result) const {
+      static_assert(std::is_same_v<U, V>, "EDGetTokenT<View<U>> and Handle<View<V>> template types must be the same");
+      return false;
+    }
 
     template <typename ELEMENT>
     Handle<View<ELEMENT>> getHandle(EDGetTokenT<View<ELEMENT>> token) const;
