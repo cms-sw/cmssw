@@ -28,10 +28,11 @@
 #include <fcntl.h>
 #include <unistd.h>
 
-#include "ProcInfoFetcher.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/get_underlying_safe.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
+
+#include "ProcInfoFetcher.h"
 
 //
 // constants, enums and typedefs
