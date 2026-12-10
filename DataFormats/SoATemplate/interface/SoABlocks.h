@@ -10,12 +10,13 @@
 #include <ostream>
 #include <string_view>
 #include <tuple>
+#include <type_traits>
 
 #include "DataFormats/SoATemplate/interface/SoACommon.h"
 #include "DataFormats/SoATemplate/interface/SoALayout.h"
 
 #define _DECLARE_SOA_BLOCKS_STREAM_INFO_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)                   \
-  _soa_impl_os << _SOA_CAT(NAME, _);                                                          \
+  _soa_impl_os << EDM_CONCATENATE(NAME, _);                                                   \
   _soa_impl_offset += LayoutFor<LAYOUT_NAME>::computeDataSize(                                \
       cms::soa::detail::extractSegment<LayoutFor<LAYOUT_NAME>, blocksNumber>(sizes_, index)); \
   index += cms::soa::detail::nBlocks<LayoutFor<LAYOUT_NAME>>();
@@ -25,9 +26,9 @@
 /*
  * Declare accessors for the View of each block
  */
-#define _DECLARE_ACCESSORS_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)            \
-  SOA_HOST_DEVICE SOA_INLINE ViewFor<LayoutFor<LAYOUT_NAME>> NAME() {                 \
-    return LayoutFor<LAYOUT_NAME>::const_cast_View(base_type::_SOA_CAT(NAME, View_)); \
+#define _DECLARE_ACCESSORS_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)                   \
+  SOA_HOST_DEVICE SOA_INLINE ViewFor<LayoutFor<LAYOUT_NAME>> NAME() {                        \
+    return LayoutFor<LAYOUT_NAME>::const_cast_View(base_type::EDM_CONCATENATE(NAME, View_)); \
   }
 
 #define _DECLARE_ACCESSORS_VIEW_BLOCKS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_ACCESSORS_VIEW_BLOCKS_IMPL)
@@ -48,19 +49,23 @@
 /**
  * Pointers to blocks for referencing by name
  */
-#define _DECLARE_BLOCKS_POINTERS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)          \
-  SOA_HOST_DEVICE SOA_INLINE auto const* _SOA_CAT(addressOf_, NAME)() const { \
-    return parent_._SOA_CAT(NAME, _).metadata().data();                       \
-  }                                                                           \
-  SOA_HOST_DEVICE SOA_INLINE auto* _SOA_CAT(addressOf_, NAME)() { return parent_._SOA_CAT(NAME, _).metadata().data(); }
+#define _DECLARE_BLOCKS_POINTERS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)                 \
+  SOA_HOST_DEVICE SOA_INLINE auto const* EDM_CONCATENATE(addressOf_, NAME)() const { \
+    return parent_.EDM_CONCATENATE(NAME, _).metadata().data();                       \
+  }                                                                                  \
+  SOA_HOST_DEVICE SOA_INLINE auto* EDM_CONCATENATE(addressOf_, NAME)() {             \
+    return parent_.EDM_CONCATENATE(NAME, _).metadata().data();                       \
+  }
 
 #define _DECLARE_BLOCKS_POINTERS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_BLOCKS_POINTERS_IMPL)
 
 /*
  * Declare accessors for the ConstView of each block
  */
-#define _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  SOA_HOST_DEVICE SOA_INLINE const ConstViewFor<LayoutFor<LAYOUT_NAME>> NAME() const { return _SOA_CAT(NAME, View_); }
+#define _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)       \
+  SOA_HOST_DEVICE SOA_INLINE const ConstViewFor<LayoutFor<LAYOUT_NAME>> NAME() const { \
+    return EDM_CONCATENATE(NAME, View_);                                               \
+  }
 
 #define _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS_IMPL)
 
@@ -68,7 +73,7 @@
  * Build the ConstView of each block from the corresponding Layout
  */
 #define _DECLARE_MEMBER_CONST_VIEW_CONSTRUCTION_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  (_SOA_CAT(NAME, View_)(blocks._SOA_CAT(NAME, _)))
+  (EDM_CONCATENATE(NAME, View_)(blocks.EDM_CONCATENATE(NAME, _)))
 
 #define _DECLARE_MEMBER_CONST_VIEW_CONSTRUCTION_BLOCKS(SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_MEMBER_CONST_VIEW_CONSTRUCTION_BLOCKS_IMPL)
@@ -85,7 +90,7 @@
 /*
  * Build the ConstView of each block
  */
-#define _INITIALIZE_MEMBER_CONST_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) (_SOA_CAT(NAME, View_){NAME})
+#define _INITIALIZE_MEMBER_CONST_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) (EDM_CONCATENATE(NAME, View_){NAME})
 
 #define _INITIALIZE_MEMBER_CONST_VIEW_BLOCKS(SPEC) _EXEC_IF_BLOCK(SPEC, _INITIALIZE_MEMBER_CONST_VIEW_BLOCKS_IMPL)
 
@@ -94,12 +99,12 @@
  */
 #define _DECLARE_CONST_VIEW_SIZES_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)      \
   if constexpr (requires { LayoutFor<LAYOUT_NAME>::blocksNumber; }) {      \
-    const auto sizes = _SOA_CAT(NAME, View_).metadata().size();            \
+    const auto sizes = EDM_CONCATENATE(NAME, View_).metadata().size();     \
     for (size_type i = 0; i < LayoutFor<LAYOUT_NAME>::blocksNumber; ++i) { \
       sizes_[idx++] = sizes[i];                                            \
     }                                                                      \
   } else {                                                                 \
-    sizes_[idx++] = _SOA_CAT(NAME, View_).metadata().size();               \
+    sizes_[idx++] = EDM_CONCATENATE(NAME, View_).metadata().size();        \
   }
 
 #define _DECLARE_CONST_VIEW_SIZES(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_CONST_VIEW_SIZES_IMPL)
@@ -108,7 +113,7 @@
  * Declare the data members for the ConstView of the SoA by blocks
  */
 #define _DECLARE_MEMBERS_CONST_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  ConstViewFor<LayoutFor<LAYOUT_NAME>> _SOA_CAT(NAME, View_);
+  ConstViewFor<LayoutFor<LAYOUT_NAME>> EDM_CONCATENATE(NAME, View_);
 
 #define _DECLARE_MEMBERS_CONST_VIEW_BLOCKS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_MEMBERS_CONST_VIEW_BLOCKS_IMPL)
 
@@ -125,7 +130,7 @@
  * Declare accessors for the Layout of each block
  */
 #define _DECLARE_LAYOUTS_ACCESSORS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  LayoutFor<LAYOUT_NAME> NAME() { return _SOA_CAT(NAME, _); }
+  LayoutFor<LAYOUT_NAME> NAME() { return EDM_CONCATENATE(NAME, _); }
 
 #define _DECLARE_LAYOUTS_ACCESSORS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_LAYOUTS_ACCESSORS_IMPL)
 
@@ -172,14 +177,14 @@
 /*
  * Names of the blocks, in the same order as the descriptors of each block
  */
-#define _DECLARE_BLOCK_NAME_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) (_SOA_STRINGIZE(NAME))
+#define _DECLARE_BLOCK_NAME_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) (EDM_STRINGIZE(NAME))
 #define _DECLARE_BLOCK_NAME(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_BLOCK_NAME_IMPL)
 
 /*
  * Computation of the block location in the memory layout (at SoA by blocks construction time)
  */
 #define _DECLARE_MEMBER_CONSTRUCTION_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)                             \
-  _SOA_CAT(NAME, _) = LayoutFor<LAYOUT_NAME>(                                                               \
+  EDM_CONCATENATE(NAME, _) = LayoutFor<LAYOUT_NAME>(                                                        \
       mem + offset, cms::soa::detail::extractSegment<LayoutFor<LAYOUT_NAME>, blocksNumber>(sizes_, index)); \
   offset += LayoutFor<LAYOUT_NAME>::computeDataSize(                                                        \
       cms::soa::detail::extractSegment<LayoutFor<LAYOUT_NAME>, blocksNumber>(sizes_, index));               \
@@ -190,7 +195,7 @@
 /*
  * Call default constructor for each block
  */
-#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) (_SOA_CAT(NAME, _)())
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) (EDM_CONCATENATE(NAME, _)())
 
 #define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS(SPEC) \
   _EXEC_IF_BLOCK(SPEC, _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS_IMPL)
@@ -207,7 +212,7 @@
  * Call the copy constructor for each block
  */
 #define _DECLARE_BLOCK_MEMBER_COPY_CONSTRUCTION_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  (_SOA_CAT(NAME, _)(_soa_impl_other._SOA_CAT(NAME, _)))
+  (EDM_CONCATENATE(NAME, _)(_soa_impl_other.EDM_CONCATENATE(NAME, _)))
 
 #define _DECLARE_BLOCK_MEMBER_COPY_CONSTRUCTION(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_BLOCK_MEMBER_COPY_CONSTRUCTION_IMPL)
 
@@ -215,21 +220,21 @@
  * Call the assignment operator for each block
  */
 #define _DECLARE_BLOCKS_MEMBER_ASSIGNMENT_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  _SOA_CAT(NAME, _) = _soa_impl_other._SOA_CAT(NAME, _);
+  EDM_CONCATENATE(NAME, _) = _soa_impl_other.EDM_CONCATENATE(NAME, _);
 
 #define _DECLARE_BLOCKS_MEMBER_ASSIGNMENT(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_BLOCKS_MEMBER_ASSIGNMENT_IMPL)
 
 /*
  * Call the deepCopy method for each block
  */
-#define _DEEP_COPY_VIEW_COLUMNS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) _SOA_CAT(NAME, _).deepCopy(view.NAME());
+#define _DEEP_COPY_VIEW_COLUMNS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) EDM_CONCATENATE(NAME, _).deepCopy(view.NAME());
 #define _DEEP_COPY_VIEW_COLUMNS(SPEC) _EXEC_IF_BLOCK(SPEC, _DEEP_COPY_VIEW_COLUMNS_IMPL)
 
 /*
  * Call ROOTReadstreamer for each block.
  */
 #define _STREAMER_READ_SOA_BLOCK_DATA_MEMBER_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  _SOA_CAT(NAME, _).ROOTReadStreamer(onfile._SOA_CAT(NAME, _));
+  EDM_CONCATENATE(NAME, _).ROOTReadStreamer(onfile.EDM_CONCATENATE(NAME, _));
 
 #define _STREAMER_READ_SOA_BLOCK_DATA_MEMBER(SPEC) _EXEC_IF_BLOCK(SPEC, _STREAMER_READ_SOA_BLOCK_DATA_MEMBER_IMPL)
 
@@ -237,14 +242,14 @@
  * Call ROOTStreamerCleaner for each block.
  */
 #define _ROOT_FREE_SOA_BLOCK_COLUMN_OR_SCALAR_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  _SOA_CAT(NAME, _).ROOTStreamerCleaner();
+  EDM_CONCATENATE(NAME, _).ROOTStreamerCleaner();
 
 #define _ROOT_FREE_SOA_BLOCK_COLUMN_OR_SCALAR(SPEC) _EXEC_IF_BLOCK(SPEC, _ROOT_FREE_SOA_BLOCK_COLUMN_OR_SCALAR_IMPL)
 
 /*
  * Declare the data members for the SoA by blocks
  */
-#define _DECLARE_MEMBERS_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) LayoutFor<LAYOUT_NAME> _SOA_CAT(NAME, _);
+#define _DECLARE_MEMBERS_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) LayoutFor<LAYOUT_NAME> EDM_CONCATENATE(NAME, _);
 #define _DECLARE_MEMBERS_BLOCKS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_MEMBERS_BLOCKS_IMPL)
 
 /*
@@ -335,7 +340,7 @@
     template <std::size_t VIEW_ALIGNMENT, bool VIEW_ALIGNMENT_ENFORCEMENT,                                             \
               bool RESTRICT_QUALIFY, cms::soa::RangeChecking::Mode RANGE_CHECKING>                                     \
     struct ConstViewTemplateFreeParams {                                                                               \
-      using _SOA_CAT(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                        \
+      using EDM_CONCATENATE(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                 \
                                                                                                                        \
       template <typename LayoutT>                                                                                      \
       using ConstViewFor = typename LayoutT::template ConstViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING>;             \
@@ -360,7 +365,7 @@
       /* Helper/friend class allowing SoA by blocks ConstView introspection. */                                        \
       struct Metadata {                                                                                                \
         friend ConstViewTemplateFreeParams;                                                                            \
-        using TypeOf_Layout = _SOA_CAT(CLASS, _parametrized);                                                          \
+        using TypeOf_Layout = EDM_CONCATENATE(CLASS, _parametrized);                                                   \
         SOA_HOST_DEVICE SOA_INLINE std::array<size_type, blocksNumber> size() const { return parent_.sizes_; }         \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
@@ -423,7 +428,7 @@
       struct ViewTemplateFreeParams                                                                                    \
       : public ConstViewTemplateFreeParams<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT,                                 \
                                            RESTRICT_QUALIFY, RANGE_CHECKING> {                                         \
-      using _SOA_CAT(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                        \
+      using EDM_CONCATENATE(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                 \
       template <typename LayoutT>                                                                                      \
       using ViewFor = typename LayoutT::template ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING>;                       \
       using base_type =                                                                                                \
@@ -445,7 +450,7 @@
       /* Helper/friend class allowing SoA by blocks View introspection. */                                             \
       struct Metadata {                                                                                                \
         friend ViewTemplateFreeParams;                                                                                 \
-        using TypeOf_Layout = _SOA_CAT(CLASS, _parametrized);                                                          \
+        using TypeOf_Layout = EDM_CONCATENATE(CLASS, _parametrized);                                                   \
         SOA_HOST_DEVICE SOA_INLINE std::array<size_type, blocksNumber> size() const { return parent_.sizes_; }         \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
@@ -554,9 +559,9 @@
      * Host-only data can be handled by this method.                                                                   \
      */                                                                                                                \
     SOA_HOST_ONLY void deepCopy(ConstView const& view) {                                                               \
-      if (sizes_.size() != view.metadata().size().size()) {                                                            \
-        cms::soa::detail::throwRuntimeError(#CLASS "::deepCopy: mismatching number of blocks");                        \
-      }                                                                                                                \
+      static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(sizes_)>> ==                                        \
+                    std::tuple_size_v<std::remove_cvref_t<decltype(view.metadata().size())>>,                          \
+                    #CLASS "::deepCopy: mismatching number of blocks");                                                \
       for(std::size_t index = 0; index < sizes_.size(); ++index) {                                                     \
         if (sizes_[index] < view.metadata().size()[index]) {                                                           \
           cms::soa::detail::throwRuntimeError((std::string(#CLASS "::deepCopy: mismatching size for block with name ") \

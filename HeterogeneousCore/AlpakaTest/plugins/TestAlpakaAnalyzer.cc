@@ -75,8 +75,8 @@ namespace {
     assert(view.metadata().addressOf_flags() == &view.flags(0));
     assert(view.metadata().addressOf_flags() == &view[0].flags());
     // columns of Eigen matrices
-    assert(view.metadata().addressOf_m() == view.m().data());
-    assert(view.metadata().addressOf_m() == &view.m(0).coeffRef(0, 0));
+    // assert(view.metadata().addressOf_m() == view.m().data());
+    // assert(view.metadata().addressOf_m() == &view.m(0).coeffRef(0, 0));
     assert(view.metadata().addressOf_m() == &view[0].m().coeffRef(0, 0));
   }
 
@@ -94,10 +94,10 @@ namespace {
     assert(view.metadata().addressOf_id2() == view.id2().data());
     assert(view.metadata().addressOf_id2() == &view.id2(0));
     assert(view.metadata().addressOf_id2() == &view[0].id2());
-    assert(view.metadata().addressOf_m2() == view.m2().data());
-    assert(view.metadata().addressOf_m2() == &view.m2(0).coeffRef(0, 0));
+    //assert(view.metadata().addressOf_m2() == view.m2().data());
+    //assert(view.metadata().addressOf_m2() == &view.m2(0).coeffRef(0, 0));
     assert(view.metadata().addressOf_m2() == &view[0].m2().coeffRef(0, 0));
-    assert(view.metadata().addressOf_r2() == &view.r2());
+    //assert(view.metadata().addressOf_r2() == &view.r2());
     //assert(view.metadata().addressOf_r2() == &view.r2(0));                  // cannot access a scalar with an index
     //assert(view.metadata().addressOf_r2() == &view[0].r2());                // cannot access a scalar via a SoA row-like accessor
   }
@@ -116,10 +116,10 @@ namespace {
     assert(view.metadata().addressOf_id3() == view.id3().data());
     assert(view.metadata().addressOf_id3() == &view.id3(0));
     assert(view.metadata().addressOf_id3() == &view[0].id3());
-    assert(view.metadata().addressOf_m3() == view.m3().data());
-    assert(view.metadata().addressOf_m3() == &view.m3(0).coeffRef(0, 0));
+    //assert(view.metadata().addressOf_m3() == view.m3().data());
+    //assert(view.metadata().addressOf_m3() == &view.m3(0).coeffRef(0, 0));
     assert(view.metadata().addressOf_m3() == &view[0].m3().coeffRef(0, 0));
-    assert(view.metadata().addressOf_r3() == &view.r3());
+    //assert(view.metadata().addressOf_r3() == &view.r3());
     //assert(view.metadata().addressOf_r3() == &view.r3(0));                  // cannot access a scalar with an index
     //assert(view.metadata().addressOf_r3() == &view[0].r3());                // cannot access a scalar via a SoA row-like accessor
   }

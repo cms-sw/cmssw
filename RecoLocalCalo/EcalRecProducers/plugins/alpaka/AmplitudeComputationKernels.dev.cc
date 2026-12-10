@@ -85,7 +85,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ecal::multifit {
       auto const offsetForHashes = conditionsDev.offsetEE();
 
       auto const* pulse_covariance =
-          reinterpret_cast<const EcalPulseCovariance*>(conditionsDev.pulseCovariance().data());
+          reinterpret_cast<const EcalPulseCovariance*>(conditionsDev.metadata().addressOf_pulseCovariance());
 
       // shared memory
       DataType* shrmem = alpaka::getDynSharedMem<DataType>(acc);
