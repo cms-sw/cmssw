@@ -8,6 +8,22 @@ namespace hgcal {
     namespace ToTStatus {
       constexpr uint8_t ZeroSuppressed = 0x0, noZeroSuppressed_TOASuppressed = 0x1, invalid = 0x2, AutomaticFull = 0x3;
     }  // namespace ToTStatus
+    namespace HeaderDefaults {
+      constexpr uint16_t HeaderMarker = 340;
+      constexpr uint8_t HT = 0;
+      constexpr uint8_t EBO = 0;
+      constexpr uint8_t Hamming = 0;
+      constexpr uint8_t RR = 0;
+      constexpr uint8_t ERxStatus = 0x7;
+      constexpr uint8_t ERxHamming = 0;
+      constexpr uint8_t CRC = 0;
+      constexpr uint32_t Padding = 0;
+      constexpr bool BitE = true;
+      constexpr bool BitM = true;
+      constexpr bool BitT = false;
+      constexpr bool BitS = false;
+      constexpr bool CharacterizationMode = false;
+    }  // namespace HeaderDefaults
   }  // namespace econd
 
   namespace backend {
@@ -16,6 +32,17 @@ namespace hgcal {
                         EBTimeout = 0x4, BCIDOrbitIDMismatch = 0x5, MainBufferOverflow = 0x6, InactiveECOND = 0x7,
                         OfflinePayloadCRCError = 0x8;
     }  // namespace ECONDPacketStatus
+    namespace SLinkHeaderDefaults {
+      constexpr uint8_t EmulationFlag = 0;
+      constexpr uint16_t L1ATypes = 0;
+      constexpr uint8_t L1APhysics = 0;
+      constexpr uint64_t GlobalEventId = 0;
+      constexpr uint16_t TrailerStatus = 0;
+      constexpr uint16_t CRC = 0;
+      constexpr uint16_t DAQCRC = 0;
+      constexpr uint16_t FEDBX = 0;
+      constexpr uint32_t FEDOrbit = 0;
+    }  // namespace SLinkHeaderDefaults
   }  // namespace backend
 
   namespace ECOND_FRAME {
