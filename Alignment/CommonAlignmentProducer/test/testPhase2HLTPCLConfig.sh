@@ -54,6 +54,12 @@ check(p.hltESPPixelCPEGeneric.isPhase2.value(), 'pixel CPE isPhase2')
 # Phase-2 HG alignables, the same for both Mille producers
 for m in ('SiPixelAliMilleAlignmentProducerHLTHG', 'SiPixelAliMilleAlignmentProducerHLTHGDimuon'):
     check(list(getattr(p, m).ParameterBuilder.Selector.alignParams) == ['TrackerP2PXBLadder,111111', 'TrackerP2PXECPanel,111111'], m + ' alignParams')
+# HG track selection over the full Inner Tracker acceptance
+for m in ('SiPixelAliLooseSelectorHLTHG', 'SiPixelAliTrackSelectorHLTHG',
+          'SiPixelAliLooseSelectorHLTHGDimuon', 'SiPixelAliTrackSelectorHLTHGDimuon'):
+    check(getattr(p, m).etaMin.value() == -4.0 and getattr(p, m).etaMax.value() == 4.0, m + ' |eta| < 4')
+check(p.SiPixelAliLooseSelectorHLTHG.pMin.value() == 0.0, 'HG min-bias loose selection p cut')
+check(p.SiPixelAliTrackSelectorHLTHG.pMin.value() == 0.0 and p.SiPixelAliTrackSelectorHLTHG.ptMin.value() == 2.0, 'HG min-bias selection p/pT cuts')
 print('Phase-2 ALCA checks passed')
 EOF
 
@@ -106,6 +112,11 @@ check(p.ALCARECOTkAlZMuMuFilterForSiPixelAliHLT.type_() == 'HLTHighLevel', 'di-m
 check(hasattr(p, 'ALCARECOStreamPromptCalibProdSiPixelAliHLT'), 'LG ALCARECO output module')
 check(p.options.numberOfConcurrentLuminosityBlocks.value() == 1, 'LG: one concurrent lumi for the Mille producer')
 check(p.SiPixelAliTrackerTrackHitFilterHLT.removeDuplicateHits.value(), 'LG removeDuplicateHits')
+# LG track selection over the full Inner Tracker acceptance
+for m in ('SiPixelAliLooseSelectorHLT', 'SiPixelAliTrackSelectorHLT'):
+    check(getattr(p, m).etaMin.value() == -4.0 and getattr(p, m).etaMax.value() == 4.0, m + ' |eta| < 4')
+check(p.SiPixelAliLooseSelectorHLT.pMin.value() == 0.0, 'LG min-bias loose selection p cut')
+check(p.SiPixelAliTrackSelectorHLT.pMin.value() == 0.0 and p.SiPixelAliTrackSelectorHLT.ptMin.value() == 2.0, 'LG min-bias selection p/pT cuts')
 _src = p.SiPixelAliLooseSelectorHLT.src.getModuleLabel()
 check(_src in p.pathALCARECOTkAlHLTTracks.moduleNames(), 'LG input tracks (' + _src + ') produced on the scheduled TkAlHLTTracks path')
 print('Phase-2 LG ALCA checks passed')
@@ -144,7 +155,9 @@ for f in ('ALCARECOTkAlMinBiasFilterForSiPixelAliHLTHG', 'ALCARECOTkAlZMuMuFilte
     check(getattr(p, f).type_() == 'HLTHighLevel', f + ' type')
 check(p.hltESPTTRHBWithTrackAngle.StripCPE.value() != 'Fake', 'Run-3 TTRH builder')
 check(p.ALCARECOTkAlHLTPixelZMuMuVertexTracks.src.value() == 'hltPixelTracks', 'Run-3 ZMuMu vertex tracks input')
-check(p.SiPixelAliTrackerTrackHitFilterHLTHG.usePixelQualityFlag.value(), 'Run-3 usePixelQualityFlag')
+check(not p.SiPixelAliTrackerTrackHitFilterHLTHG.usePixelQualityFlag.value(), 'Run-3 usePixelQualityFlag')
+check(p.SiPixelAliLooseSelectorHLTHG.etaMax.value() == 2.6 and p.SiPixelAliLooseSelectorHLTHG.pMin.value() == 4.0, 'Run-3 HG min-bias loose selection')
+check(p.SiPixelAliTrackSelectorHLTHG.pMin.value() == 8.0 and p.SiPixelAliTrackSelectorHLTHG.ptMin.value() == 1.0, 'Run-3 HG min-bias selection')
 check(not p.SiPixelAliTrackerTrackHitFilterHLTHG.removeDuplicateHits.value(), 'Run-3 removeDuplicateHits')
 check(p.hltESPStripCPEfromTrackAngle.type_() == 'StripCPEESProducer', 'Run-3 strip CPE')
 check(list(p.SiPixelAliMilleAlignmentProducerHLTHG.ParameterBuilder.Selector.alignParams) == ['TrackerP1PXBLadder,111111', 'TrackerP1PXECPanel,111111'], 'Run-3 alignParams')

@@ -35,6 +35,21 @@ SiPixelAliTrackSelectorHLT = SiPixelAliTrackSelector.clone(
 	src = 'SiPixelAliTrackFitterHLT',
 )
 
+# Phase-2: open the minimum-bias selection to the full Inner Tracker acceptance.
+# The Run-3 cuts (|eta| < 2.6 and p > 4 GeV before the refit, p > 8 GeV after it) select
+# mostly tracks at 2 < |eta| < 2.6, where p > 8 GeV is reached already at low pT, and
+# leave the TFPX/TEPX disks at |eta| > 2.6 without tracks. Select in pT instead of p.
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(SiPixelAliLooseSelectorHLT,
+                       etaMin = -4.0,
+                       etaMax = 4.0,
+                       pMin = 0.0)
+phase2_common.toModify(SiPixelAliTrackSelectorHLT,
+                       etaMin = -4.0,
+                       etaMax = 4.0,
+                       pMin = 0.0,
+                       ptMin = 2.0)
+
 # Ingredient: SiPixelAliTrackRefitter0
 # refitting
 from RecoTracker.IterativeTracking.InitialStep_cff import *
