@@ -22,7 +22,7 @@ process.options = cms.untracked.PSet( wantSummary = cms.untracked.bool(True) )
 process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(-1) )
 
 # Define the EDAnalyzer with the correct product label
-process.ClusterAnalyzer = cms.EDAnalyzer('ClusterAnalyzer',
+process.ClusterAnalyzer = cms.EDAnalyzer('Phase2OTClusterAnalyzer',
     ProductLabel = cms.InputTag("hltSiPhase2Clusters")
 )
 

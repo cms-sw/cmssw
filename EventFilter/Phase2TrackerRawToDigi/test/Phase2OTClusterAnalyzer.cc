@@ -34,10 +34,10 @@
 
 using namespace std;
 
-class ClusterAnalyzer : public edm::one::EDAnalyzer<edm::one::WatchRuns> {
+class Phase2OTClusterAnalyzer : public edm::one::EDAnalyzer<edm::one::WatchRuns> {
 public:
-  ClusterAnalyzer(const edm::ParameterSet& pset);
-  ~ClusterAnalyzer() override;
+  Phase2OTClusterAnalyzer(const edm::ParameterSet& pset);
+  ~Phase2OTClusterAnalyzer() override;
   void beginRun(edm::Run const&, edm::EventSetup const&) override;
   void endRun(edm::Run const& iEvent, edm::EventSetup const&) override {};
   void analyze(const edm::Event&, const edm::EventSetup&) override;
@@ -79,7 +79,7 @@ private:
   unsigned long evt_n_;
 };
 
-ClusterAnalyzer::ClusterAnalyzer(const edm::ParameterSet& pset)
+Phase2OTClusterAnalyzer::Phase2OTClusterAnalyzer(const edm::ParameterSet& pset)
     : geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
       topoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()),
       cablingMapToken_(esConsumes<TrackerDetToDTCELinkCablingMap,
@@ -93,12 +93,12 @@ ClusterAnalyzer::ClusterAnalyzer(const edm::ParameterSet& pset)
   //   }
 }
 
-ClusterAnalyzer::~ClusterAnalyzer() {
+Phase2OTClusterAnalyzer::~Phase2OTClusterAnalyzer() {
   // Close the log file
   //   logfile_.close();
 }
 
-void ClusterAnalyzer::beginJob() {
+void Phase2OTClusterAnalyzer::beginJob() {
   outTree_ = fs_->make<TTree>("ClusterTree", "ClusterTree");
 
   outTree_->Branch("evt_n", &evt_n_, "evt_n/I");
@@ -120,18 +120,18 @@ void ClusterAnalyzer::beginJob() {
   outTree_->Branch("clusterGlobalZ", &clusterGlobalZ_);
 }
 
-void ClusterAnalyzer::endJob() {
+void Phase2OTClusterAnalyzer::endJob() {
   //     outTree_->GetDirectory()->cd();
   outTree_->Write();
 }
 
-void ClusterAnalyzer::beginRun(edm::Run const& run, edm::EventSetup const& es) {
+void Phase2OTClusterAnalyzer::beginRun(edm::Run const& run, edm::EventSetup const& es) {
   tGeom_ = &es.getData(geomToken_);
   tTopo_ = &es.getData(topoToken_);
   cablingMap_ = &es.getData(cablingMapToken_);
 }
 
-void ClusterAnalyzer::analyze(const edm::Event& event, const edm::EventSetup& es) {
+void Phase2OTClusterAnalyzer::analyze(const edm::Event& event, const edm::EventSetup& es) {
   edm::Handle<Phase2TrackerCluster1DCollectionNew> clusters_handle;
   event.getByToken(token_, clusters_handle);
 
@@ -220,4 +220,4 @@ void ClusterAnalyzer::analyze(const edm::Event& event, const edm::EventSetup& es
 
 #include "FWCore/PluginManager/interface/ModuleDef.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
-DEFINE_FWK_MODULE(ClusterAnalyzer);
+DEFINE_FWK_MODULE(Phase2OTClusterAnalyzer);
