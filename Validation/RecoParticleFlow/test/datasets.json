@@ -1,18 +1,18 @@
 [
   {
-    "path": "/RelValQCD_FlatPt_15_3000HS_14/CMSSW_20_0_0-150X_mcRun4_realistic_v1_STD_D121_RecycledGS_noPU_16Aug26-v1/GEN-SIM-DIGI-RAW",
+    "path": "/RelValQCD_FlatPt_15_3000HS_14/CMSSW_20_1_0_pre5-200X_mcRun4_realistic_v1_Run4_D121_pp_noPU_STD_Reference_20261031_202411_RV37-v1/GEN-SIM-DIGI-RAW",
     "name": "QCD_noPU"
   },
   {
-    "path": "/RelValQCD_FlatPt_15_3000HS_14/CMSSW_20_0_0-PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU_16Aug26-v6/GEN-SIM-DIGI-RAW",
+    "path": "/RelValQCD_FlatPt_15_3000HS_14/CMSSW_20_1_0_pre4-PU_200X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU_20261012_192421_RV32-v1/GEN-SIM-DIGI-RAW",
     "name": "QCD_PU"
   },
   {
-    "path": "/RelValZEE_14/CMSSW_20_0_0-PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU_16Aug26-v6/GEN-SIM-DIGI-RAW",
+    "path": "/RelValZEE_14/CMSSW_20_1_0_pre5-200X_mcRun4_realistic_v1_STD_D121_ReHLT_PU_20261031_202411_RV37-v1/GEN-SIM-DIGI-RAW",
     "name": "ZEE_PU"
   },
   {
-    "path": "/RelValZMM_14/CMSSW_20_0_0-PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU_16Aug26-v6/GEN-SIM-DIGI-RAW",
+    "path": "/RelValZEE_14/CMSSW_20_0_0-PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU_16Aug26-v6/GEN-SIM-DIGI-RAW",
     "name": "ZMM_PU"
   },
   {
@@ -22,5 +22,9 @@
   {
     "path": "/RelValNuGun/CMSSW_20_0_0-PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU_16Aug26-v6/GEN-SIM-DIGI-RAW",
     "name": "NuGun_PU"
-  }
+  },
+  {
+    "path": "/RelValTTbar_14TeV/CMSSW_20_1_0_pre5-200X_mcRun4_realistic_v1_STD_D121_ReHLT_PU_20261031_202411_RV37-v1/GEN-SIM-DIGI-RAW",
+    "name": "TTbar_PU"
+  },
 ]

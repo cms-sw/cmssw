@@ -53,7 +53,7 @@ NTHREADS=8
 
 #Argument parsing
 if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
-    echo "Must pass exactly 4 arguments: run_relval.sh [QCD|QCDPU|ZEEPU|ZMMPU|TenTauPU|NuGunPU|TTbar] [reco|dqm|dqm2] [njob] [pf|mlpf (optional, default: pf)]"
+    echo "Must pass exactly 4 arguments: run_relval.sh [QCD|QCDPU|ZEEPU|ZMMPU|TenTauPU|NuGunPU|TTbarPU] [reco|dqm|dqm2] [njob] [pf|mlpf (optional, default: pf)]"
     exit 0
 fi
 
@@ -99,14 +99,14 @@ elif [ "$1" == "TenTauPU" ]; then
 elif [ "$1" == "NuGunPU" ]; then
     INPUT_FILELIST=${CMSSW_BASE}/src/Validation/RecoParticleFlow/test/tmp/das_cache/NuGun_PU.txt
     NAME=NuGunPU
-elif [ "$1" == "TTbar" ]; then
-    INPUT_FILELIST=${CMSSW_BASE}/src/Validation/RecoParticleFlow/test/tmp/das_cache/TTbar_noPU.txt
-    NAME=TTbar
+elif [ "$1" == "TTbarPU" ]; then
+    INPUT_FILELIST=${CMSSW_BASE}/src/Validation/RecoParticleFlow/test/tmp/das_cache/TTbar_PU.txt
+    NAME=TTbarPU
 elif [ "$1" == "conf" ]; then  # special switch for creating conf file,
     INPUT_FILELIST=${CMSSW_BASE}/src/Validation/RecoParticleFlow/test/tmp/das_cache/NuGun_PU.txt # dummy
     NAME=conf
 else
-    echo "Argument 1 must be [QCD|QCDPU|ZEEPU|ZMMPU|TenTauPU|NuGunPU|TTbar|conf] but was $1"
+    echo "Argument 1 must be [QCD|QCDPU|ZEEPU|ZMMPU|TenTauPU|NuGunPU|TTbarPU|conf] but was $1"
     exit 1
 fi
 
@@ -157,11 +157,6 @@ if [ $STEP == "RECO" ]; then
 	#Run the actual CMS reco with particle flow.
 	echo "Running step RECO"
 	cmsDriver.py step3 --conditions $CONDITIONS -s RAW2DIGI,L1Reco,RECO,RECOSIM,PAT --datatier MINIAODSIM --nThreads $NTHREADS -n -1 --era $ERA --eventcontent MINIAODSIM --geometry $GEOM --filein $FILENAME --fileout file:step3_inMINIAODSIM.root  --python_filename=step3${PF_Label}.py $CUSTOM  2>&1 | tee step3.log
-
-	#NanoAOD
-	#On lxplus, this step takes about 1 minute / 1000 events
-	#Can be skipped if doing DQM directly from RECO
-	#cmsDriver.py step4 --conditions $CONDITIONS -s NANO --datatier NANOAODSIM --nThreads $NTHREADS -n $N --era $ERA --eventcontent NANOAODSIM --filein file:step3_inMINIAODSIM.root --fileout file:step4.root > step4.log 2>&1
 
     fi
 
