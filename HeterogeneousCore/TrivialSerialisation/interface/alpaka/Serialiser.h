@@ -3,7 +3,11 @@
 
 #include <any>
 #include <memory>
+#include <type_traits>
 #include <typeinfo>
+#include <utility>
+
+#include <alpaka/alpaka.hpp>
 
 #include "DataFormats/AlpakaCommon/interface/alpaka/DeviceProductType.h"
 #include "DataFormats/AlpakaCommon/interface/alpaka/EDMetadata.h"
@@ -15,10 +19,6 @@
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/Reader.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/SerialiserBase.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/Writer.h"
-
-namespace ngt::detail {
-  [[noreturn]] void throwHostProductTypeIDError();
-}
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 
@@ -38,10 +38,27 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
   using HostTypeOf = std::remove_cvref_t<decltype(cms::alpakatools::CopyToHost<T>::copyAsync(
       std::declval<TQueue&>(), std::declval<T const&>()))>;
 
+  // Check that CopyToHost<T> exists and returns THost
+  template <typename T, typename THost, typename TQueue>
+  concept CopyToHostReturns = HasCopyToHost<T, TQueue> and std::is_same_v<HostTypeOf<T, TQueue>, THost>;
+
   // Concrete Serialiser for device products.
-  // T is the inner product type (e.g. PortableDeviceCollection<...>).
-  template <typename T>
+  // T is the inner product type (e.g. PortableDeviceCollection<...>), and
+  // THost is the corresponding host type (e.g. PortableHostCollection<...>).
+  template <typename T, typename THost>
   class Serialiser : public SerialiserBase {
+    // on the CPU backends T and THost are the same type, so there is no H to D
+    // transformation
+    static constexpr bool hasCopyToDevice_ =
+        not std::is_same_v<Device, alpaka::DevCpu> and HasCopyToDevice<THost, Queue>;
+
+    // check that THost is the host-equivalent of T, that is the type returned
+    // by CopyToHost<T> if it exists, or T itself on the CPU backends
+    static_assert(not HasCopyToHost<T, Queue> or CopyToHostReturns<T, THost, Queue>,
+                  "CopyToHost<T>::copyAsync() must return a host product of type THost!");
+    static_assert(not std::is_same_v<Device, alpaka::DevCpu> or std::is_same_v<T, THost>,
+                  "On the CPU backends, T and THost must be the same type!");
+
   public:
     using WrapperType = edm::Wrapper<detail::DeviceProductType<T>>;
 
@@ -60,23 +77,11 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
     // moved elsewhere when a better place for them is found.
     std::type_info const& productTypeID() const override { return typeid(detail::DeviceProductType<T>); }
 
-    std::type_info const& hostProductTypeID() const override {
-      if constexpr (HasCopyToHost<T, Queue>) {
-        return typeid(HostTypeOf<T, Queue>);
-      } else {
-        ::ngt::detail::throwHostProductTypeIDError();
-      }
-    }
+    std::type_info const& hostProductTypeID() const override { return typeid(THost); }
 
     bool hasCopyToHost() const override { return HasCopyToHost<T, Queue>; }
 
-    bool hasCopyToDevice() const override {
-      if constexpr (HasCopyToHost<T, Queue>) {
-        return HasCopyToDevice<HostTypeOf<T, Queue>, Queue>;
-      } else {
-        return false;
-      }
-    }
+    bool hasCopyToDevice() const override { return hasCopyToDevice_; }
 
     std::function<std::shared_ptr<Queue>(edm::WrapperBase const&)> getQueue() const override {
       if constexpr (not detail::useProductDirectly) {
@@ -91,13 +96,12 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
     std::function<std::any(Queue&, EDMetadata&, edm::WrapperBase const&)> preTransformDtoH() const override {
       if constexpr (HasCopyToHost<T, Queue>) {
         using CopyT = cms::alpakatools::CopyToHost<T>;
-        using HostProductType = HostTypeOf<T, Queue>;
 
         return [](Queue& queue, EDMetadata& metadata, edm::WrapperBase const& wb) -> std::any {
           auto const& deviceProduct = dynamic_cast<WrapperType const&>(wb).bareProduct();
           T const& productOnDevice = deviceProduct.template getSynchronized<EDMetadata>(metadata);
           auto productOnHost = CopyT::copyAsync(queue, productOnDevice);
-          return std::make_shared<HostProductType>(std::move(productOnHost));
+          return std::make_shared<THost>(std::move(productOnHost));
         };
       } else {
         return nullptr;
@@ -107,14 +111,13 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
     std::function<std::unique_ptr<edm::WrapperBase>(std::any const&)> transformDtoH() const override {
       if constexpr (HasCopyToHost<T, Queue>) {
         using CopyT = cms::alpakatools::CopyToHost<T>;
-        using HostProductType = HostTypeOf<T, Queue>;
 
         return [](std::any const& cache) -> std::unique_ptr<edm::WrapperBase> {
-          auto& productOnHost = *std::any_cast<std::shared_ptr<HostProductType>>(cache);
+          auto& productOnHost = *std::any_cast<std::shared_ptr<THost>>(cache);
           if constexpr (requires { CopyT::postCopy(productOnHost); }) {
             CopyT::postCopy(productOnHost);
           }
-          return std::make_unique<edm::Wrapper<HostProductType>>(edm::WrapperBase::Emplace{}, std::move(productOnHost));
+          return std::make_unique<edm::Wrapper<THost>>(edm::WrapperBase::Emplace{}, std::move(productOnHost));
         };
       } else {
         return nullptr;
@@ -122,50 +125,38 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
     }
 
     std::function<std::any(Queue&, edm::WrapperBase const&)> preTransformHtoD() const override {
-      if constexpr (HasCopyToHost<T, Queue>) {
-        // HasCopyToHost is required to get HostProductType, which is needed to
-        // evaluate HasCopyToDevice<HostProductType, Queue>.
-        using HostProductType = HostTypeOf<T, Queue>;
-        if constexpr (HasCopyToDevice<HostProductType, Queue>) {
-          using CopyT = cms::alpakatools::CopyToDevice<HostProductType>;
-          using DeviceProductType = std::remove_cvref_t<decltype(CopyT::copyAsync(
-              std::declval<Queue&>(), std::declval<HostProductType const&>()))>;
-          static_assert(std::is_same_v<DeviceProductType, T>,
-                        "CopyToDevice<HostTypeOf<T, Queue>>::copyAsync() must return a device product of type T!");
+      if constexpr (hasCopyToDevice_) {
+        using CopyT = cms::alpakatools::CopyToDevice<THost>;
+        using DeviceProductType =
+            std::remove_cvref_t<decltype(CopyT::copyAsync(std::declval<Queue&>(), std::declval<THost const&>()))>;
+        static_assert(std::is_same_v<DeviceProductType, T>,
+                      "CopyToDevice<THost>::copyAsync() must return a device product of type T!");
 
-          return [](Queue& queue, edm::WrapperBase const& wb) -> std::any {
-            auto const& hostProduct = dynamic_cast<edm::Wrapper<HostProductType> const&>(wb).bareProduct();
-            auto productOnDevice = CopyT::copyAsync(queue, hostProduct);
-            return std::make_shared<DeviceProductType>(std::move(productOnDevice));
-          };
-        }
+        return [](Queue& queue, edm::WrapperBase const& wb) -> std::any {
+          auto const& hostProduct = dynamic_cast<edm::Wrapper<THost> const&>(wb).bareProduct();
+          auto productOnDevice = CopyT::copyAsync(queue, hostProduct);
+          return std::make_shared<DeviceProductType>(std::move(productOnDevice));
+        };
+      } else {
+        return nullptr;
       }
-      return nullptr;
     }
 
     std::function<std::unique_ptr<edm::WrapperBase>(std::any const&, std::shared_ptr<EDMetadata>)> transformHtoD()
         const override {
-      if constexpr (HasCopyToHost<T, Queue>) {
-        using HostProductType = HostTypeOf<T, Queue>;
-        if constexpr (HasCopyToDevice<HostProductType, Queue>) {
-          using CopyT = cms::alpakatools::CopyToDevice<HostProductType>;
-          using DeviceProductType = std::remove_cvref_t<decltype(CopyT::copyAsync(
-              std::declval<Queue&>(), std::declval<HostProductType const&>()))>;
-          static_assert(std::is_same_v<DeviceProductType, T>,
-                        "CopyToDevice<HostTypeOf<T, Queue>>::copyAsync() must return a device product of type T!");
-
-          return [](std::any const& cache, std::shared_ptr<EDMetadata> metadata) -> std::unique_ptr<edm::WrapperBase> {
-            auto& productOnDevice = *std::any_cast<std::shared_ptr<DeviceProductType>>(cache);
-            if constexpr (detail::useProductDirectly) {
-              return std::make_unique<WrapperType>(edm::WrapperBase::Emplace{}, std::move(productOnDevice));
-            } else {
-              return std::make_unique<WrapperType>(
-                  edm::WrapperBase::Emplace{}, std::move(metadata), std::move(productOnDevice));
-            }
-          };
-        }
+      if constexpr (hasCopyToDevice_) {
+        return [](std::any const& cache, std::shared_ptr<EDMetadata> metadata) -> std::unique_ptr<edm::WrapperBase> {
+          auto& productOnDevice = *std::any_cast<std::shared_ptr<T>>(cache);
+          if constexpr (detail::useProductDirectly) {
+            return std::make_unique<WrapperType>(edm::WrapperBase::Emplace{}, std::move(productOnDevice));
+          } else {
+            return std::make_unique<WrapperType>(
+                edm::WrapperBase::Emplace{}, std::move(metadata), std::move(productOnDevice));
+          }
+        };
+      } else {
+        return nullptr;
       }
-      return nullptr;
     }
   };
 
