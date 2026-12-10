@@ -92,6 +92,10 @@ autoDQM = {'DQMMessageLogger': ['DQMMessageLoggerSeq',
                            'PostDQMOffline',
                            'DQMHarvestHLTGPUvsCPU'],
 
+           'gpuvsCPU': ['DQMOfflineGPUvsCPU',
+                        'PostDQMOffline',
+                        'DQMHarvestGPUvsCPU'],
+
            'hltScouting': ['DQMOfflineScouting',
                            'PostDQMOffline',
                            'DQMHarvestHLTScouting'],
@@ -128,9 +132,9 @@ autoDQM = {'DQMMessageLogger': ['DQMMessageLoggerSeq',
                             'PostDQMOffline',
                             'DQMHarvestOuterTracker'],
 
-           'pfDQM': ['DQMOfflinePF+DQMOfflinePFExtended',
+           'pfDQM': ['DQMOfflinePFMiniAOD+DQMOfflinePFExtended',
                      'PostDQMOffline',
-                     'DQMHarvestPF'],
+                     'DQMHarvestPFMiniAOD'],
 
            'physics': ['DQMOfflinePhysics', 'PostDQMOffline', 'DQMNone'],
 
