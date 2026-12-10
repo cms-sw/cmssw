@@ -6,6 +6,7 @@
 <use name="FWCore/ServiceRegistry"/>
 <use name="FWCore/Sources"/>
 <use name="FWCore/Utilities"/>
+<use name="FWIO/RNTupleTempInput"/>
 <use name="IOPool/Common"/>
 <use name="FWStorage/Catalog"/>
 <use name="FWStorage/StorageFactory"/>

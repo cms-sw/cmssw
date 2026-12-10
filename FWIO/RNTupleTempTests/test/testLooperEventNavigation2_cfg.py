@@ -29,7 +29,14 @@ process.testOneOutput = cms.OutputModule("TestOneOutput",
     expectedCacheIndexSize = cms.untracked.vuint32(2, 2, 2, 4, 4, 4, 6, 6, 6, 8, 8, 8, 10, 10, 10)
 )
 
-# TODO: Add an RNTuple-specific FileBlock notification test module.
+from FWIO.RNTupleTempOutput.modules import edmtest_rntuple_temp_FileBlockNotificationTestOutputModule
+process.fileBlockObserver = edmtest_rntuple_temp_FileBlockNotificationTestOutputModule(
+    outputCommands=["drop *"],
+    nullReaders=False,
+    expectedFileBlockKind="rntuple",
+    expectedProcesses=["PROD1", "MERGE"],
+    expectedFiles=5,
+)
 
 process.looper = cms.Looper("NavigateEventsLooper")
 
@@ -39,4 +46,4 @@ process.out = cms.OutputModule("RNTupleTempOutputModule",
 )
 
 process.path1 = cms.Path(process.readProcessBlocksOneAnalyzer)
-process.endpath1 = cms.EndPath(process.out * process.testOneOutput)
+process.endpath1 = cms.EndPath(process.out * process.testOneOutput * process.fileBlockObserver)
