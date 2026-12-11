@@ -53,1094 +53,663 @@ namespace cms::soa {
 
 // -------- MACROS FOR GENERATING SOA LAYOUT --------
 
-#define _COUNT_SOA_METHODS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS, DATA) \
-  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_METHOD), DATA++;, BOOST_PP_EMPTY())
+#define _DECLARE_SOA_STREAM_INFO_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                               \
+  cms::soa::detail::PrintColumn<EDM_CONCATENATE(typename Metadata::ParametersTypeOf_, NAME)>{}( \
+      _soa_impl_os, EDM_STRINGIZE(NAME), _soa_impl_offset, elements_, alignment);
 
-#define _COUNT_SOA_METHODS(R, DATA, TYPE_NAME) \
-  BOOST_PP_EXPAND(_COUNT_SOA_METHODS_IMPL BOOST_PP_TUPLE_PUSH_BACK(TYPE_NAME, DATA))
-
-#define _COUNT_SOA_CONST_METHODS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS, DATA) \
-  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_CONST_METHOD), DATA++;, BOOST_PP_EMPTY())
-
-#define _COUNT_SOA_CONST_METHODS(R, DATA, TYPE_NAME) \
-  BOOST_PP_EXPAND(_COUNT_SOA_CONST_METHODS_IMPL BOOST_PP_TUPLE_PUSH_BACK(TYPE_NAME, DATA))
-
-// clang-format off
-#define _DECLARE_SOA_STREAM_INFO_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                     \
-  cms::soa::detail::PrintColumn<BOOST_PP_CAT(typename Metadata::ParametersTypeOf_, NAME)>{} \
-  (_soa_impl_os, BOOST_PP_STRINGIZE(NAME), _soa_impl_offset, elements_, alignment);
-// clang-format on
-
-#define _DECLARE_SOA_STREAM_INFO(R, DATA, TYPE_NAME)                                        \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_SOA_STREAM_INFO_IMPL TYPE_NAME))
+#define _DECLARE_SOA_STREAM_INFO(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_SOA_STREAM_INFO_IMPL)
 
 /**
  * Metadata member computing column pitch
  */
-// clang-format off
-#define _DEFINE_METADATA_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                                \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-      /* Scalar */                                                                                                     \
-      constexpr static cms::soa::SoAColumnType BOOST_PP_CAT(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::scalar;    \
-      using BOOST_PP_CAT(ParametersTypeOf_, NAME) =                                                                    \
-        cms::soa::SoAParameters_ColumnType<cms::soa::SoAColumnType::scalar>::DataType<CPP_TYPE>;                       \
-      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
-      BOOST_PP_CAT(ParametersTypeOf_, NAME) BOOST_PP_CAT(parametersOf_, NAME)() const {                                \
-        return  BOOST_PP_CAT(ParametersTypeOf_, NAME)                                                                  \
-                (reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::type*>(parent_.BOOST_PP_CAT(NAME, _)));      \
-      },                                                                                                               \
-      /* Column */                                                                                                     \
-      constexpr static cms::soa::SoAColumnType BOOST_PP_CAT(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::column;    \
-      using BOOST_PP_CAT(ParametersTypeOf_, NAME) =                                                                    \
-        cms::soa::SoAParameters_ColumnType<cms::soa::SoAColumnType::column>::DataType<CPP_TYPE>;                       \
-      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
-      BOOST_PP_CAT(ParametersTypeOf_, NAME) BOOST_PP_CAT(parametersOf_, NAME)() const {                                \
-        return  BOOST_PP_CAT(ParametersTypeOf_, NAME)                                                                  \
-                (reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::type*>(parent_.BOOST_PP_CAT(NAME, _)));      \
-      },                                                                                                               \
-      /* Eigen column */                                                                                               \
-      constexpr static cms::soa::SoAColumnType BOOST_PP_CAT(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::eigen;     \
-      using BOOST_PP_CAT(ParametersTypeOf_, NAME) =                                                                    \
-          cms::soa::SoAParameters_ColumnType<cms::soa::SoAColumnType::eigen>::DataType<CPP_TYPE>;                      \
-      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
-      BOOST_PP_CAT(ParametersTypeOf_, NAME) BOOST_PP_CAT(parametersOf_, NAME)() const {                                \
-        return BOOST_PP_CAT(ParametersTypeOf_, NAME) (parent_.BOOST_PP_CAT(NAME, _),                                   \
-                                                      parent_.BOOST_PP_CAT(NAME, Stride_));                            \
-      }                                                                                                                \
-  )                                                                                                                    \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                           \
-  auto* BOOST_PP_CAT(addressOf_, NAME)() {                                                                             \
-    return parent_.metadata().BOOST_PP_CAT(parametersOf_, NAME)().addr_;                                               \
-  }                                                                                                                    \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                           \
-  const auto* BOOST_PP_CAT(addressOf_, NAME)() const {                                                                 \
-    return parent_.metadata().BOOST_PP_CAT(parametersOf_, NAME)().addr_;                                               \
-  }                                                                                                                    \
-  SOA_HOST_DEVICE SOA_INLINE byte_size_type BOOST_PP_CAT(NAME, Pitch()) const {                                        \
-    return cms::soa::detail::ComputePitch<BOOST_PP_CAT(ParametersTypeOf_, NAME)>{}(parent_.elements_,                  \
-                                                                                   ParentClass::alignment);            \
+#define _DEFINE_METADATA_MEMBERS_SCALAR(VALUE_TYPE, CPP_TYPE, NAME)                                                  \
+  constexpr static cms::soa::SoAColumnType EDM_CONCATENATE(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::scalar;   \
+  using EDM_CONCATENATE(ParametersTypeOf_, NAME) =                                                                   \
+      cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::scalar, CPP_TYPE>;                                        \
+  SOA_HOST_DEVICE SOA_INLINE EDM_CONCATENATE(ParametersTypeOf_, NAME) EDM_CONCATENATE(parametersOf_, NAME)() const { \
+    return EDM_CONCATENATE(ParametersTypeOf_, NAME)(                                                                 \
+        reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::type*>(parent_.EDM_CONCATENATE(NAME, _)));          \
   }
-// clang-format on
 
-#define _DEFINE_METADATA_MEMBERS(R, DATA, TYPE_NAME)                                        \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DEFINE_METADATA_MEMBERS_IMPL TYPE_NAME))
+#define _DEFINE_METADATA_MEMBERS_COLUMN(VALUE_TYPE, CPP_TYPE, NAME)                                                  \
+  constexpr static cms::soa::SoAColumnType EDM_CONCATENATE(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::column;   \
+  using EDM_CONCATENATE(ParametersTypeOf_, NAME) =                                                                   \
+      cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::column, CPP_TYPE>;                                        \
+  SOA_HOST_DEVICE SOA_INLINE EDM_CONCATENATE(ParametersTypeOf_, NAME) EDM_CONCATENATE(parametersOf_, NAME)() const { \
+    return EDM_CONCATENATE(ParametersTypeOf_, NAME)(                                                                 \
+        reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::type*>(parent_.EDM_CONCATENATE(NAME, _)));          \
+  }
+
+#define _DEFINE_METADATA_MEMBERS_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                                   \
+  constexpr static cms::soa::SoAColumnType EDM_CONCATENATE(ColumnTypeOf_, NAME) = cms::soa::SoAColumnType::eigen;    \
+  using EDM_CONCATENATE(ParametersTypeOf_, NAME) =                                                                   \
+      cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::eigen, CPP_TYPE>;                                         \
+  SOA_HOST_DEVICE SOA_INLINE EDM_CONCATENATE(ParametersTypeOf_, NAME) EDM_CONCATENATE(parametersOf_, NAME)() const { \
+    return EDM_CONCATENATE(ParametersTypeOf_, NAME)(parent_.EDM_CONCATENATE(NAME, _),                                \
+                                                    parent_.EDM_CONCATENATE(NAME, Stride_));                         \
+  }
+
+#define _DEFINE_METADATA_MEMBERS_ALL(VALUE_TYPE, CPP_TYPE, NAME)                                               \
+  SOA_HOST_DEVICE SOA_INLINE auto* EDM_CONCATENATE(addressOf_, NAME)() {                                       \
+    return parent_.metadata().EDM_CONCATENATE(parametersOf_, NAME)().addr_;                                    \
+  }                                                                                                            \
+  SOA_HOST_DEVICE SOA_INLINE const auto* EDM_CONCATENATE(addressOf_, NAME)() const {                           \
+    return parent_.metadata().EDM_CONCATENATE(parametersOf_, NAME)().addr_;                                    \
+  }                                                                                                            \
+  SOA_HOST_DEVICE SOA_INLINE byte_size_type EDM_CONCATENATE(NAME, Pitch()) const {                             \
+    return cms::soa::detail::ComputePitch<EDM_CONCATENATE(ParametersTypeOf_, NAME)>{}(parent_.elements_,       \
+                                                                                      ParentClass::alignment); \
+  }
+
+#define _DEFINE_METADATA_MEMBERS(SPEC)                                                                                \
+  _SOA_SWITCH(SPEC, _DEFINE_METADATA_MEMBERS_SCALAR, _DEFINE_METADATA_MEMBERS_COLUMN, _DEFINE_METADATA_MEMBERS_EIGEN) \
+  _SOA_SWITCH_ALL(SPEC, _DEFINE_METADATA_MEMBERS_ALL)
 
 /**
  * Declare the spans of the const descriptor data member 
  */
-// clang-format off
-#define _DECLARE_CONST_DESCRIPTOR_SPANS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                        \
-  (cms::soa::detail::ConstSpanType<typename Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME)>)
-// clang-format on
+#define _DECLARE_CONST_DESCRIPTOR_SPANS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::detail::ConstSpanType<typename Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME)>)
 
-#define _DECLARE_CONST_DESCRIPTOR_SPANS(R, DATA, TYPE_NAME)                                 \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_CONST_DESCRIPTOR_SPANS_IMPL TYPE_NAME))
+#define _DECLARE_CONST_DESCRIPTOR_SPANS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_DESCRIPTOR_SPANS_IMPL)
 
 /**
  * Declare const descriptor parameter types 
  */
-// clang-format off
-#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)            \
-  (_SWITCH_ON_TYPE(VALUE_TYPE,                                                                      \
-      cms::soa::SoAConstParameters_ColumnType<cms::soa::SoAColumnType::scalar>::DataType<CPP_TYPE>, \
-      cms::soa::SoAConstParameters_ColumnType<cms::soa::SoAColumnType::column>::DataType<CPP_TYPE>, \
-      cms::soa::SoAConstParameters_ColumnType<cms::soa::SoAColumnType::eigen>::DataType<CPP_TYPE>)  \
-  )
-// clang-format on
+#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::SoAConstParametersImpl<cms::soa::SoAColumnType::scalar, CPP_TYPE>)
+
+#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::SoAConstParametersImpl<cms::soa::SoAColumnType::column, CPP_TYPE>)
+
+#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_EIGEN(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::SoAConstParametersImpl<cms::soa::SoAColumnType::eigen, CPP_TYPE>)
+
+#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES(SPEC)         \
+  _SOA_SWITCH(SPEC,                                             \
+              _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_SCALAR, \
+              _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_COLUMN, \
+              _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_EIGEN)
 
 /**
  * Declare descriptor parameter types 
  */
-// clang-format off
-#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)             \
-  (_SWITCH_ON_TYPE(VALUE_TYPE,                                                                 \
-      cms::soa::SoAParameters_ColumnType<cms::soa::SoAColumnType::scalar>::DataType<CPP_TYPE>, \
-      cms::soa::SoAParameters_ColumnType<cms::soa::SoAColumnType::column>::DataType<CPP_TYPE>, \
-      cms::soa::SoAParameters_ColumnType<cms::soa::SoAColumnType::eigen>::DataType<CPP_TYPE>)  \
-  )
-// clang-format on
+#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::scalar, CPP_TYPE>)
 
-#define _DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES(R, DATA, TYPE_NAME)                       \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES_IMPL TYPE_NAME))
+#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::column, CPP_TYPE>)
 
-#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES(R, DATA, TYPE_NAME)                             \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_DESCRIPTOR_PARAMETER_TYPES_IMPL TYPE_NAME))
+#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES_EIGEN(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::eigen, CPP_TYPE>)
 
-// clang-format off
-#define _ASSIGN_PARAMETER_TO_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                 \
-  (view.metadata().BOOST_PP_CAT(parametersOf_, NAME)())
-// clang-format on
+#define _DECLARE_DESCRIPTOR_PARAMETER_TYPES(SPEC)         \
+  _SOA_SWITCH(SPEC,                                       \
+              _DECLARE_DESCRIPTOR_PARAMETER_TYPES_SCALAR, \
+              _DECLARE_DESCRIPTOR_PARAMETER_TYPES_COLUMN, \
+              _DECLARE_DESCRIPTOR_PARAMETER_TYPES_EIGEN)
 
-#define _ASSIGN_PARAMETER_TO_COLUMNS(R, DATA, TYPE_NAME)                                    \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_ASSIGN_PARAMETER_TO_COLUMNS_IMPL TYPE_NAME))
+#define _ASSIGN_PARAMETER_TO_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (view.metadata().EDM_CONCATENATE(parametersOf_, NAME)())
+
+#define _ASSIGN_PARAMETER_TO_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _ASSIGN_PARAMETER_TO_COLUMNS_IMPL)
+
 /**
  * Declare the spans of the descriptor data member 
  */
-// clang-format off
-#define _DECLARE_DESCRIPTOR_SPANS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                    \
-  (cms::soa::detail::SpanType<typename Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME)>)
-// clang-format on
+#define _DECLARE_DESCRIPTOR_SPANS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::detail::SpanType<typename Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME)>)
 
-#define _DECLARE_DESCRIPTOR_SPANS(R, DATA, TYPE_NAME)                                       \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_DESCRIPTOR_SPANS_IMPL TYPE_NAME))
+#define _DECLARE_DESCRIPTOR_SPANS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_DESCRIPTOR_SPANS_IMPL)
 
 /**
  * Build the spans of the (const) descriptor from a (const) view 
  */
-// clang-format off
-#define _ASSIGN_SPAN_TO_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                      \
-    (cms::soa::detail::getSpanToColumn(view.metadata().BOOST_PP_CAT(parametersOf_, NAME)(), \
-                                                                    view.metadata().size(), \
-                                                                    alignment))
-// clang-format on
+#define _ASSIGN_SPAN_TO_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::detail::getSpanToColumn(                            \
+      view.metadata().EDM_CONCATENATE(parametersOf_, NAME)(), view.metadata().size(), alignment))
 
-#define _ASSIGN_SPAN_TO_COLUMNS(R, DATA, TYPE_NAME)                                         \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_ASSIGN_SPAN_TO_COLUMNS_IMPL TYPE_NAME))
+#define _ASSIGN_SPAN_TO_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _ASSIGN_SPAN_TO_COLUMNS_IMPL)
 
-#define _DECLARE_COLUMN_TYPE_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)  \
-  BOOST_PP_IF(BOOST_PP_GREATER(VALUE_TYPE, _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                      \
-              (cms::soa::SoAColumnType::BOOST_PP_IF(                 \
-                  BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_SCALAR),    \
-                  scalar,                                            \
-                  BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_COLUMN), column, eigen))))
+#define _DECLARE_COLUMN_TYPE_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) (cms::soa::SoAColumnType::scalar)
 
-#define _DECLARE_COLUMN_TYPE(R, DATA, TYPE_NAME) BOOST_PP_EXPAND(_DECLARE_COLUMN_TYPE_IMPL TYPE_NAME)
+#define _DECLARE_COLUMN_TYPE_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) (cms::soa::SoAColumnType::column)
+
+#define _DECLARE_COLUMN_TYPE_EIGEN(VALUE_TYPE, CPP_TYPE, NAME) (cms::soa::SoAColumnType::eigen)
+
+#define _DECLARE_COLUMN_TYPE(SPEC) \
+  _SOA_SWITCH(SPEC, _DECLARE_COLUMN_TYPE_SCALAR, _DECLARE_COLUMN_TYPE_COLUMN, _DECLARE_COLUMN_TYPE_EIGEN)
 
 /*
  * Names of the columns, in the same order as the descriptors of each column
  */
-#define _DECLARE_COLUMN_NAME_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  BOOST_PP_IF(BOOST_PP_GREATER(VALUE_TYPE, _VALUE_LAST_COLUMN_TYPE), BOOST_PP_EMPTY(), (BOOST_PP_STRINGIZE(NAME)))
+#define _DECLARE_COLUMN_NAME_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (EDM_STRINGIZE(NAME))
+#define _DECLARE_COLUMN_NAME(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_COLUMN_NAME_IMPL)
 
-#define _DECLARE_COLUMN_NAME(R, DATA, TYPE_NAME) BOOST_PP_EXPAND(_DECLARE_COLUMN_NAME_IMPL TYPE_NAME)
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) (EDM_CONCATENATE(NAME, _)(nullptr))
 
-// clang-format off
-#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                    \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-      /* Scalar */                                                                                                     \
-      (BOOST_PP_CAT(NAME, _)(nullptr)),                                                                                \
-      /* Column */                                                                                                     \
-      (BOOST_PP_CAT(NAME, _)(nullptr)),                                                                                \
-      /* Eigen column */                                                                                               \
-      (BOOST_PP_CAT(NAME, ElementsWithPadding_)(0))                                                                    \
-      (BOOST_PP_CAT(NAME, _)(nullptr))                                                                                 \
-      (BOOST_PP_CAT(NAME, Stride_)(0))                                                                                 \
-)
-// clang-format on
-
-#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION(R, DATA, TYPE_NAME)                            \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_IMPL TYPE_NAME))
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) (EDM_CONCATENATE(NAME, _)(nullptr))
 
 // clang-format off
-#define _DECLARE_MEMBER_COPY_CONSTRUCTION_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                       \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-      /* Scalar */                                                                                                     \
-      (BOOST_PP_CAT(NAME, _){_soa_impl_other.BOOST_PP_CAT(NAME, _)}),                                                  \
-      /* Column */                                                                                                     \
-      (BOOST_PP_CAT(NAME, _){_soa_impl_other.BOOST_PP_CAT(NAME, _)}),                                                  \
-      /* Eigen column */                                                                                               \
-      (BOOST_PP_CAT(NAME, ElementsWithPadding_){_soa_impl_other.BOOST_PP_CAT(NAME, ElementsWithPadding_)})             \
-      (BOOST_PP_CAT(NAME, _){_soa_impl_other.BOOST_PP_CAT(NAME, _)})                                                   \
-      (BOOST_PP_CAT(NAME, Stride_){_soa_impl_other.BOOST_PP_CAT(NAME, Stride_)})                                       \
-      (BOOST_PP_CAT(NAME, Rows_){_soa_impl_other.BOOST_PP_CAT(NAME, Rows_)})                                           \
-      (BOOST_PP_CAT(NAME, Cols_){_soa_impl_other.BOOST_PP_CAT(NAME, Cols_)})                                           \
-  )
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_EIGEN(VALUE_TYPE, CPP_TYPE, NAME) \
+  (EDM_CONCATENATE(NAME, ElementsWithPadding_)(0))                             \
+  (EDM_CONCATENATE(NAME, _)(nullptr))                                          \
+  (EDM_CONCATENATE(NAME, Stride_)(0))
 // clang-format on
 
-#define _DECLARE_MEMBER_COPY_CONSTRUCTION(R, DATA, TYPE_NAME)                               \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_MEMBER_COPY_CONSTRUCTION_IMPL TYPE_NAME))
+#define _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION(SPEC)         \
+  _SOA_SWITCH(SPEC,                                        \
+              _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_SCALAR, \
+              _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_COLUMN, \
+              _DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_EIGEN)
+
+#define _DECLARE_MEMBER_COPY_CONSTRUCTION_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
+  (EDM_CONCATENATE(NAME, _){_soa_impl_other.EDM_CONCATENATE(NAME, _)})
+
+#define _DECLARE_MEMBER_COPY_CONSTRUCTION_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
+  (EDM_CONCATENATE(NAME, _){_soa_impl_other.EDM_CONCATENATE(NAME, _)})
 
 // clang-format off
-#define _DECLARE_MEMBER_ASSIGNMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                              \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-      /* Scalar */                                                                                                     \
-      BOOST_PP_CAT(NAME, _) = _soa_impl_other.BOOST_PP_CAT(NAME, _);,                                                  \
-      /* Column */                                                                                                     \
-      BOOST_PP_CAT(NAME, _) = _soa_impl_other.BOOST_PP_CAT(NAME, _);,                                                  \
-      /* Eigen column */                                                                                               \
-      BOOST_PP_CAT(NAME, ElementsWithPadding_) = _soa_impl_other.BOOST_PP_CAT(NAME, ElementsWithPadding_);             \
-      BOOST_PP_CAT(NAME, _) = _soa_impl_other.BOOST_PP_CAT(NAME, _);                                                   \
-      BOOST_PP_CAT(NAME, Stride_) = _soa_impl_other.BOOST_PP_CAT(NAME, Stride_);                                       \
-      BOOST_PP_CAT(NAME, Rows_) = _soa_impl_other.BOOST_PP_CAT(NAME, Rows_);                                           \
-      BOOST_PP_CAT(NAME, Cols_) = _soa_impl_other.BOOST_PP_CAT(NAME, Cols_);                                           \
-  )
+#define _DECLARE_MEMBER_COPY_CONSTRUCTION_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                  \
+  (EDM_CONCATENATE(NAME, ElementsWithPadding_){_soa_impl_other.EDM_CONCATENATE(NAME, ElementsWithPadding_)}) \
+  (EDM_CONCATENATE(NAME, _){_soa_impl_other.EDM_CONCATENATE(NAME, _)})                                       \
+  (EDM_CONCATENATE(NAME, Stride_){_soa_impl_other.EDM_CONCATENATE(NAME, Stride_)})                           \
+  (EDM_CONCATENATE(NAME, Rows_){_soa_impl_other.EDM_CONCATENATE(NAME, Rows_)})                               \
+  (EDM_CONCATENATE(NAME, Cols_){_soa_impl_other.EDM_CONCATENATE(NAME, Cols_)})
 // clang-format on
 
-#define _DECLARE_MEMBER_ASSIGNMENT(R, DATA, TYPE_NAME)                                      \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_MEMBER_ASSIGNMENT_IMPL TYPE_NAME))
+#define _DECLARE_MEMBER_COPY_CONSTRUCTION(SPEC)         \
+  _SOA_SWITCH(SPEC,                                     \
+              _DECLARE_MEMBER_COPY_CONSTRUCTION_SCALAR, \
+              _DECLARE_MEMBER_COPY_CONSTRUCTION_COLUMN, \
+              _DECLARE_MEMBER_COPY_CONSTRUCTION_EIGEN)
+
+#define _DECLARE_MEMBER_ASSIGNMENT_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
+  EDM_CONCATENATE(NAME, _) = _soa_impl_other.EDM_CONCATENATE(NAME, _);
+
+#define _DECLARE_MEMBER_ASSIGNMENT_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
+  EDM_CONCATENATE(NAME, _) = _soa_impl_other.EDM_CONCATENATE(NAME, _);
+
+// clang-format off
+#define _DECLARE_MEMBER_ASSIGNMENT_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                   \
+  EDM_CONCATENATE(NAME, ElementsWithPadding_) = _soa_impl_other.EDM_CONCATENATE(NAME, ElementsWithPadding_); \
+  EDM_CONCATENATE(NAME, _) = _soa_impl_other.EDM_CONCATENATE(NAME, _);                                       \
+  EDM_CONCATENATE(NAME, Stride_) = _soa_impl_other.EDM_CONCATENATE(NAME, Stride_);                           \
+  EDM_CONCATENATE(NAME, Rows_) = _soa_impl_other.EDM_CONCATENATE(NAME, Rows_);                               \
+  EDM_CONCATENATE(NAME, Cols_) = _soa_impl_other.EDM_CONCATENATE(NAME, Cols_);
+// clang-format on
+
+#define _DECLARE_MEMBER_ASSIGNMENT(SPEC) \
+  _SOA_SWITCH(                           \
+      SPEC, _DECLARE_MEMBER_ASSIGNMENT_SCALAR, _DECLARE_MEMBER_ASSIGNMENT_COLUMN, _DECLARE_MEMBER_ASSIGNMENT_EIGEN)
 
 /**
  * Declare the const_cast version of the columns
  * This is used to convert a ConstView into a View
  */
-#define _DECLARE_CONST_CAST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  (cms::soa::const_cast_SoAParametersImpl(view.metadata().BOOST_PP_CAT(parametersOf_, NAME)()))
+#define _DECLARE_CONST_CAST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::const_cast_SoAParametersImpl(view.metadata().EDM_CONCATENATE(parametersOf_, NAME)()))
 
-#define _DECLARE_CONST_CAST_COLUMNS(R, DATA, TYPE_NAME)                                     \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_CONST_CAST_COLUMNS_IMPL TYPE_NAME))
+#define _DECLARE_CONST_CAST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_CAST_COLUMNS_IMPL)
 
 /**
  * Declare the value_element data members
  */
-// clang-format off
-#define _DEFINE_VALUE_ELEMENT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, CPP_TYPE NAME;)
-// clang-format on
-
-#define _DEFINE_VALUE_ELEMENT_MEMBERS(R, DATA, TYPE_NAME)                                   \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DEFINE_VALUE_ELEMENT_MEMBERS_IMPL TYPE_NAME))
+#define _DEFINE_VALUE_ELEMENT_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) CPP_TYPE NAME;
+#define _DEFINE_VALUE_ELEMENT_MEMBERS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DEFINE_VALUE_ELEMENT_MEMBER_IMPL)
 
 /**
  * List of data members in the value_element constructor arguments
  */
-// clang-format off
-#define _VALUE_ELEMENT_CTOR_ARGS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, (CPP_TYPE NAME))
-// clang-format on
-
-#define _VALUE_ELEMENT_CTOR_ARGS(R, DATA, TYPE_NAME)                                        \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_VALUE_ELEMENT_CTOR_ARGS_IMPL TYPE_NAME))
-
+#define _VALUE_ELEMENT_CTOR_ARGS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (CPP_TYPE NAME)
+#define _VALUE_ELEMENT_CTOR_ARGS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _VALUE_ELEMENT_CTOR_ARGS_IMPL)
 /**
  * List-initalise the value_element data members
  */
-// clang-format off
-#define _VALUE_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, (NAME{NAME}))
-// clang-format on
 
-#define _VALUE_ELEMENT_INITIALIZERS(R, DATA, TYPE_NAME)                                     \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_VALUE_ELEMENT_INITIALIZERS_IMPL TYPE_NAME))
+#define _VALUE_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (NAME{NAME})
+#define _VALUE_ELEMENT_INITIALIZERS(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _VALUE_ELEMENT_INITIALIZERS_IMPL)
 
 /**
  * Freeing of the ROOT-allocated column or scalar buffer
  */
-#define _ROOT_FREE_SOA_COLUMN_OR_SCALAR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  delete[] BOOST_PP_CAT(NAME, _);                                              \
-  BOOST_PP_CAT(NAME, _) = nullptr;
+#define _ROOT_FREE_SOA_COLUMN_OR_SCALAR_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  delete[] EDM_CONCATENATE(NAME, _);                                     \
+  EDM_CONCATENATE(NAME, _) = nullptr;
 
-#define _ROOT_FREE_SOA_COLUMN_OR_SCALAR(R, DATA, TYPE_NAME)                                 \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_ROOT_FREE_SOA_COLUMN_OR_SCALAR_IMPL TYPE_NAME))
+#define _ROOT_FREE_SOA_COLUMN_OR_SCALAR(SPEC) _SOA_SWITCH_ALL(SPEC, _ROOT_FREE_SOA_COLUMN_OR_SCALAR_IMPL)
 
 /**
  * Computation of the column or scalar pointer location in the memory layout (at SoA construction time)
  */
-// clang-format off
-#define _ASSIGN_SOA_COLUMN_OR_SCALAR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                            \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-      /* Scalar */                                                                                                     \
-      BOOST_PP_CAT(NAME, _) = reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::value_type*>(_soa_impl_curMem); \
-      _soa_impl_curMem += cms::soa::alignSize(sizeof(CPP_TYPE), alignment);                                            \
-      ,                                                                                                                \
-      /* Column */                                                                                                     \
-      BOOST_PP_CAT(NAME, _) = reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::value_type*>(_soa_impl_curMem); \
-      _soa_impl_curMem += cms::soa::alignSize(elements_ * sizeof(CPP_TYPE), alignment);                                \
-      ,                                                                                                                \
-      /* Eigen column */                                                                                               \
-      BOOST_PP_CAT(NAME, Stride_) = cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment)               \
-        / sizeof(CPP_TYPE::Scalar);                                                                                    \
-      BOOST_PP_CAT(NAME, ElementsWithPadding_) = BOOST_PP_CAT(NAME, Stride_)                                           \
-        *  CPP_TYPE::RowsAtCompileTime * CPP_TYPE::ColsAtCompileTime;                                                  \
-      BOOST_PP_CAT(NAME, Rows_) = CPP_TYPE::RowsAtCompileTime;                                                         \
-      BOOST_PP_CAT(NAME, Cols_) = CPP_TYPE::ColsAtCompileTime;                                                         \
-      BOOST_PP_CAT(NAME, _) = reinterpret_cast<CPP_TYPE::Scalar*>(_soa_impl_curMem);                                   \
-      _soa_impl_curMem += cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment)                         \
-        * CPP_TYPE::RowsAtCompileTime * CPP_TYPE::ColsAtCompileTime;                                                   \
-  )                                                                                                                    \
-  if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                                \
-    cms::soa::detail::checkAlignment(BOOST_PP_CAT(NAME, _), alignment,                                                 \
-                                     "In layout constructor: misaligned column: " #NAME); \
-  // clang-format on
+#define _ASSIGN_SOA_ENTRY_SCALAR(VALUE_TYPE, CPP_TYPE, NAME)                                                          \
+  EDM_CONCATENATE(NAME, _) = reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::value_type*>(_soa_impl_curMem); \
+  _soa_impl_curMem += cms::soa::alignSize(sizeof(CPP_TYPE), alignment);
 
-#define _ASSIGN_SOA_COLUMN_OR_SCALAR(R, DATA, TYPE_NAME)                                    \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_ASSIGN_SOA_COLUMN_OR_SCALAR_IMPL TYPE_NAME))
+#define _ASSIGN_SOA_ENTRY_COLUMN(VALUE_TYPE, CPP_TYPE, NAME)                                                          \
+  EDM_CONCATENATE(NAME, _) = reinterpret_cast<cms::soa::detail::EnumTraits<CPP_TYPE>::value_type*>(_soa_impl_curMem); \
+  _soa_impl_curMem += cms::soa::alignSize(elements_ * sizeof(CPP_TYPE), alignment);
+
+#define _ASSIGN_SOA_ENTRY_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                            \
+  EDM_CONCATENATE(NAME, Stride_) =                                                                     \
+      cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment) / sizeof(CPP_TYPE::Scalar); \
+  EDM_CONCATENATE(NAME, ElementsWithPadding_) =                                                        \
+      EDM_CONCATENATE(NAME, Stride_) * CPP_TYPE::RowsAtCompileTime * CPP_TYPE::ColsAtCompileTime;      \
+  EDM_CONCATENATE(NAME, Rows_) = CPP_TYPE::RowsAtCompileTime;                                          \
+  EDM_CONCATENATE(NAME, Cols_) = CPP_TYPE::ColsAtCompileTime;                                          \
+  EDM_CONCATENATE(NAME, _) = reinterpret_cast<CPP_TYPE::Scalar*>(_soa_impl_curMem);                    \
+  _soa_impl_curMem += cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment) *           \
+                      CPP_TYPE::RowsAtCompileTime * CPP_TYPE::ColsAtCompileTime;
+
+#define _ASSIGN_SOA_ENTRY_ALL(VALUE_TYPE, CPP_TYPE, NAME)               \
+  if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced) \
+    cms::soa::detail::checkAlignment(                                   \
+        EDM_CONCATENATE(NAME, _), alignment, "In layout constructor: misaligned column: " EDM_STRINGIZE(NAME));
+
+#define _ASSIGN_SOA_COLUMN_OR_SCALAR(SPEC)                                                       \
+  _SOA_SWITCH(SPEC, _ASSIGN_SOA_ENTRY_SCALAR, _ASSIGN_SOA_ENTRY_COLUMN, _ASSIGN_SOA_ENTRY_EIGEN) \
+  _SOA_SWITCH_ALL(SPEC, _ASSIGN_SOA_ENTRY_ALL)
 
 /**
  * Computation of the column or scalar size for SoA size computation
  */
-// clang-format off
-#define _ACCUMULATE_SOA_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                                 \
-  _soa_impl_ret += cms::soa::detail::ComputePitch<BOOST_PP_CAT(typename Metadata::ParametersTypeOf_, NAME)>{}(elements, alignment);
-// clang-format on
+#define _ACCUMULATE_SOA_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                                  \
+  _soa_impl_ret += cms::soa::detail::ComputePitch<EDM_CONCATENATE(typename Metadata::ParametersTypeOf_, NAME)>{}( \
+      elements, alignment);
 
-#define _ACCUMULATE_SOA_ELEMENT(R, DATA, TYPE_NAME)                                         \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_ACCUMULATE_SOA_ELEMENT_IMPL TYPE_NAME))
-
-/**
- * Direct access to column pointer and indexed access
- */
-// clang-format off
-#define _DECLARE_SOA_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                                   \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-      /* Scalar */                                                                                                     \
-      SOA_HOST_DEVICE SOA_INLINE CPP_TYPE& NAME() { return *BOOST_PP_CAT(NAME, _); }                                   \
-      ,                                                                                                                \
-      /* Column */                                                                                                     \
-      SOA_HOST_DEVICE SOA_INLINE CPP_TYPE* NAME() { return BOOST_PP_CAT(NAME, _); }                                    \
-      SOA_HOST_DEVICE SOA_INLINE CPP_TYPE& NAME(size_type _soa_impl_index) {                                           \
-        return BOOST_PP_CAT(NAME, _)[_soa_impl_index];                                                                 \
-      }                                                                                                                \
-      ,                                                                                                                \
-      /* Eigen column */                                                                                               \
-      /* TODO: implement*/                                                                                             \
-      BOOST_PP_EMPTY()                                                                                                 \
-  )
-// clang-format on
-
-#define _DECLARE_SOA_ACCESSOR(R, DATA, TYPE_NAME)                                           \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_SOA_ACCESSOR_IMPL TYPE_NAME))
-
-/**
- * Direct access to column pointer (const) and indexed access.
- */
-// clang-format off
-#define _DECLARE_SOA_CONST_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                             \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-      /* Scalar */                                                                                                     \
-      SOA_HOST_DEVICE SOA_INLINE CPP_TYPE NAME() const { return *(BOOST_PP_CAT(NAME, _)); }                            \
-      ,                                                                                                                \
-      /* Column */                                                                                                     \
-      SOA_HOST_DEVICE SOA_INLINE CPP_TYPE const* NAME() const { return BOOST_PP_CAT(NAME, _); }                        \
-      SOA_HOST_DEVICE SOA_INLINE CPP_TYPE NAME(size_type _soa_impl_index) const {                                      \
-        return *(BOOST_PP_CAT(NAME, _) + _soa_impl_index);                                                             \
-      }                                                                                                                \
-      ,                                                                                                                \
-      /* Eigen column */                                                                                               \
-      SOA_HOST_DEVICE SOA_INLINE CPP_TYPE::Scalar const* NAME() const { return BOOST_PP_CAT(NAME, _); }                \
-      SOA_HOST_DEVICE SOA_INLINE size_type BOOST_PP_CAT(NAME, Stride)() { return BOOST_PP_CAT(NAME, Stride_); }        \
-  )
-// clang-format on
-
-#define _DECLARE_SOA_CONST_ACCESSOR(R, DATA, TYPE_NAME)                                     \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_SOA_CONST_ACCESSOR_IMPL TYPE_NAME))
+#define _ACCUMULATE_SOA_ELEMENT(SPEC) _SOA_SWITCH_ALL(SPEC, _ACCUMULATE_SOA_ELEMENT_IMPL)
 
 /**
  * SoA member ROOT streamer read (column pointers).
  */
-// clang-format off
-#define _STREAMER_READ_SOA_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                          \
-    if (onfile.BOOST_PP_CAT(NAME, _) != nullptr) {                                                                     \
-      _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                      \
-        /* Scalar */                                                                                                   \
-        memcpy(BOOST_PP_CAT(NAME, _), onfile.BOOST_PP_CAT(NAME, _), sizeof(CPP_TYPE));                                 \
-        ,                                                                                                              \
-        /* Column */                                                                                                   \
-        memcpy(BOOST_PP_CAT(NAME, _), onfile.BOOST_PP_CAT(NAME, _), sizeof(CPP_TYPE) * onfile.elements_);              \
-        ,                                                                                                              \
-        /* Eigen column */                                                                                             \
-        const int rows = onfile.BOOST_PP_CAT(NAME, Rows_);                                                             \
-        const int cols = onfile.BOOST_PP_CAT(NAME, Cols_);                                                             \
-        if((rows * cols) > 0 && (rows != CPP_TYPE::RowsAtCompileTime || cols != CPP_TYPE::ColsAtCompileTime)){         \
-          cms::soa::detail::throwRuntimeError(("Incompatible eigen column dimensions. On file: "                       \
-                                               + std::to_string(rows) + "x" + std::to_string(cols) + ", expected: "    \
-                                               + std::to_string(CPP_TYPE::RowsAtCompileTime) + "x"                     \
-                                               + std::to_string(CPP_TYPE::ColsAtCompileTime)).c_str());                \
-        }                                                                                                              \
-        if(BOOST_PP_CAT(NAME, Stride_) == onfile.BOOST_PP_CAT(NAME, Stride_)) {                                        \
-          memcpy(BOOST_PP_CAT(NAME, _), onfile.BOOST_PP_CAT(NAME, _),                                                  \
-                 sizeof(CPP_TYPE::Scalar) * BOOST_PP_CAT(NAME, ElementsWithPadding_));                                 \
-        } else {                                                                                                       \
-          for (int i = 0; i < CPP_TYPE::RowsAtCompileTime * CPP_TYPE::ColsAtCompileTime; ++i) {                        \
-            memcpy(BOOST_PP_CAT(NAME, _) + i * BOOST_PP_CAT(NAME, Stride_),                                            \
-                   onfile.BOOST_PP_CAT(NAME, _) + i * onfile.BOOST_PP_CAT(NAME, Stride_),                              \
-                   sizeof(CPP_TYPE::Scalar) * onfile.elements_);                                                       \
-          }                                                                                                            \
-        }                                                                                                              \
-      )                                                                                                                \
-    } else {                                                                                                           \
-      _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                      \
-        /* Scalar */                                                                                                   \
-        memset(BOOST_PP_CAT(NAME, _), 0x00, sizeof(CPP_TYPE));                                                         \
-        ,                                                                                                              \
-        /* Column */                                                                                                   \
-        memset(BOOST_PP_CAT(NAME, _), 0x00, sizeof(CPP_TYPE) * onfile.elements_);                                      \
-        ,                                                                                                              \
-        /* Eigen column */                                                                                             \
-        memset(BOOST_PP_CAT(NAME, _), 0x00, sizeof(CPP_TYPE::Scalar) * BOOST_PP_CAT(NAME, ElementsWithPadding_));      \
-      )                                                                                                                \
-    }
-// clang-format on
+#define _STREAMER_READ_SOA_DATA_MEMBER_SCALAR(VALUE_TYPE, CPP_TYPE, NAME)                \
+  if (onfile.EDM_CONCATENATE(NAME, _) != nullptr) {                                      \
+    memcpy(EDM_CONCATENATE(NAME, _), onfile.EDM_CONCATENATE(NAME, _), sizeof(CPP_TYPE)); \
+  } else {                                                                               \
+    memset(EDM_CONCATENATE(NAME, _), 0x00, sizeof(CPP_TYPE));                            \
+  }
 
-#define _STREAMER_READ_SOA_DATA_MEMBER(R, DATA, TYPE_NAME)                                  \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_STREAMER_READ_SOA_DATA_MEMBER_IMPL TYPE_NAME))
+#define _STREAMER_READ_SOA_DATA_MEMBER_COLUMN(VALUE_TYPE, CPP_TYPE, NAME)                                   \
+  if (onfile.EDM_CONCATENATE(NAME, _) != nullptr) {                                                         \
+    memcpy(EDM_CONCATENATE(NAME, _), onfile.EDM_CONCATENATE(NAME, _), sizeof(CPP_TYPE) * onfile.elements_); \
+  } else {                                                                                                  \
+    memset(EDM_CONCATENATE(NAME, _), 0x00, sizeof(CPP_TYPE) * onfile.elements_);                            \
+  }
 
-// clang-format off
-#define _DECLARE_SOA_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-_SWITCH_ON_TYPE(VALUE_TYPE,                                                                                            \
-  /* Scalar */                                                                                                         \
-  cms::soa::detail::EnumTraits<CPP_TYPE>::value_type* BOOST_PP_CAT(NAME, _) EDM_REFLEX_SIZE(scalar_) = nullptr;        \
-  ,                                                                                                                    \
-  /* Column */                                                                                                         \
-  cms::soa::detail::EnumTraits<CPP_TYPE>::value_type* BOOST_PP_CAT(NAME, _) EDM_REFLEX_SIZE(elements_) = nullptr;      \
-  ,                                                                                                                    \
-  /* Eigen column */                                                                                                   \
-  size_type BOOST_PP_CAT(NAME, ElementsWithPadding_) = 0; /* For ROOT serialization */                                 \
-  CPP_TYPE::Scalar * BOOST_PP_CAT(NAME, _) EDM_REFLEX_SIZE(BOOST_PP_CAT(NAME, ElementsWithPadding_)) = nullptr;        \
-  byte_size_type BOOST_PP_CAT(NAME, Stride_) = 0;                                                                      \
-  int BOOST_PP_CAT(NAME, Rows_) = 0;                                                                                   \
-  int BOOST_PP_CAT(NAME, Cols_) = 0;                                                                                   \
-)
-// clang-format on
+#define _STREAMER_READ_SOA_DATA_MEMBER_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                              \
+  if (onfile.EDM_CONCATENATE(NAME, _) != nullptr) {                                                                   \
+    const int rows = onfile.EDM_CONCATENATE(NAME, Rows_);                                                             \
+    const int cols = onfile.EDM_CONCATENATE(NAME, Cols_);                                                             \
+    if ((rows * cols) > 0 && (rows != CPP_TYPE::RowsAtCompileTime || cols != CPP_TYPE::ColsAtCompileTime)) {          \
+      cms::soa::detail::throwRuntimeError(("Incompatible eigen column dimensions. On file: " + std::to_string(rows) + \
+                                           "x" + std::to_string(cols) +                                               \
+                                           ", expected: " + std::to_string(CPP_TYPE::RowsAtCompileTime) + "x" +       \
+                                           std::to_string(CPP_TYPE::ColsAtCompileTime))                               \
+                                              .c_str());                                                              \
+    }                                                                                                                 \
+    if (EDM_CONCATENATE(NAME, Stride_) == onfile.EDM_CONCATENATE(NAME, Stride_)) {                                    \
+      memcpy(EDM_CONCATENATE(NAME, _),                                                                                \
+             onfile.EDM_CONCATENATE(NAME, _),                                                                         \
+             sizeof(CPP_TYPE::Scalar) * EDM_CONCATENATE(NAME, ElementsWithPadding_));                                 \
+    } else {                                                                                                          \
+      for (int i = 0; i < CPP_TYPE::RowsAtCompileTime * CPP_TYPE::ColsAtCompileTime; ++i) {                           \
+        memcpy(EDM_CONCATENATE(NAME, _) + i * EDM_CONCATENATE(NAME, Stride_),                                         \
+               onfile.EDM_CONCATENATE(NAME, _) + i * onfile.EDM_CONCATENATE(NAME, Stride_),                           \
+               sizeof(CPP_TYPE::Scalar) * onfile.elements_);                                                          \
+      }                                                                                                               \
+    }                                                                                                                 \
+  } else {                                                                                                            \
+    memset(EDM_CONCATENATE(NAME, _), 0x00, sizeof(CPP_TYPE::Scalar) * EDM_CONCATENATE(NAME, ElementsWithPadding_));   \
+  }
 
-#define _DECLARE_SOA_DATA_MEMBER(R, DATA, TYPE_NAME)                                        \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_SOA_DATA_MEMBER_IMPL TYPE_NAME))
+#define _STREAMER_READ_SOA_DATA_MEMBER(SPEC)         \
+  _SOA_SWITCH(SPEC,                                  \
+              _STREAMER_READ_SOA_DATA_MEMBER_SCALAR, \
+              _STREAMER_READ_SOA_DATA_MEMBER_COLUMN, \
+              _STREAMER_READ_SOA_DATA_MEMBER_EIGEN)
 
-// clang-format off
-#define _COPY_VIEW_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)           \
-  _SWITCH_ON_TYPE(VALUE_TYPE, /* Scalar */                                  \
-                  memcpy(BOOST_PP_CAT(this->metadata().addressOf_, NAME)(), \
-                         BOOST_PP_CAT(view.metadata().addressOf_, NAME)(),  \
-                         sizeof(CPP_TYPE));                                 \
-                  , /* Column */                                            \
-                  memcpy(BOOST_PP_CAT(this->metadata().addressOf_, NAME)(), \
-                         BOOST_PP_CAT(view.metadata().addressOf_, NAME)(),  \
-                         view.metadata().size() * sizeof(CPP_TYPE));        \
-                  , /* Eigen column */                                      \
-                  memcpy(BOOST_PP_CAT(this->metadata().addressOf_, NAME)(), \
-                         BOOST_PP_CAT(view.metadata().addressOf_, NAME)(),  \
-                         BOOST_PP_CAT(NAME, ElementsWithPadding_) * sizeof(CPP_TYPE::Scalar));)
-// clang-format on
+#define _DECLARE_SOA_DATA_MEMBER_SCALAR(VALUE_TYPE, CPP_TYPE, NAME) \
+  cms::soa::detail::EnumTraits<CPP_TYPE>::value_type* EDM_CONCATENATE(NAME, _) EDM_REFLEX_SIZE(scalar_) = nullptr;
 
-#define _COPY_VIEW_COLUMNS(R, DATA, TYPE_NAME)                                              \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_COPY_VIEW_COLUMNS_IMPL TYPE_NAME))
+#define _DECLARE_SOA_DATA_MEMBER_COLUMN(VALUE_TYPE, CPP_TYPE, NAME) \
+  cms::soa::detail::EnumTraits<CPP_TYPE>::value_type* EDM_CONCATENATE(NAME, _) EDM_REFLEX_SIZE(elements_) = nullptr;
+
+#define _DECLARE_SOA_DATA_MEMBER_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                                   \
+  size_type EDM_CONCATENATE(NAME, ElementsWithPadding_) = 0; /* For ROOT serialization */                            \
+  CPP_TYPE::Scalar* EDM_CONCATENATE(NAME, _) EDM_REFLEX_SIZE(EDM_CONCATENATE(NAME, ElementsWithPadding_)) = nullptr; \
+  byte_size_type EDM_CONCATENATE(NAME, Stride_) = 0;                                                                 \
+  int EDM_CONCATENATE(NAME, Rows_) = 0;                                                                              \
+  int EDM_CONCATENATE(NAME, Cols_) = 0;
+
+#define _DECLARE_SOA_DATA_MEMBER(SPEC) \
+  _SOA_SWITCH(SPEC, _DECLARE_SOA_DATA_MEMBER_SCALAR, _DECLARE_SOA_DATA_MEMBER_COLUMN, _DECLARE_SOA_DATA_MEMBER_EIGEN)
+
+#define _COPY_VIEW_COLUMNS_SCALAR(VALUE_TYPE, CPP_TYPE, NAME)  \
+  memcpy(EDM_CONCATENATE(this->metadata().addressOf_, NAME)(), \
+         EDM_CONCATENATE(view.metadata().addressOf_, NAME)(),  \
+         sizeof(CPP_TYPE));
+
+#define _COPY_VIEW_COLUMNS_COLUMN(VALUE_TYPE, CPP_TYPE, NAME)  \
+  memcpy(EDM_CONCATENATE(this->metadata().addressOf_, NAME)(), \
+         EDM_CONCATENATE(view.metadata().addressOf_, NAME)(),  \
+         view.metadata().size() * sizeof(CPP_TYPE));
+
+#define _COPY_VIEW_COLUMNS_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)   \
+  memcpy(EDM_CONCATENATE(this->metadata().addressOf_, NAME)(), \
+         EDM_CONCATENATE(view.metadata().addressOf_, NAME)(),  \
+         EDM_CONCATENATE(NAME, ElementsWithPadding_) * sizeof(CPP_TYPE::Scalar));
+
+#define _COPY_VIEW_COLUMNS(SPEC) \
+  _SOA_SWITCH(SPEC, _COPY_VIEW_COLUMNS_SCALAR, _COPY_VIEW_COLUMNS_COLUMN, _COPY_VIEW_COLUMNS_EIGEN)
 
 // -------- MACROS FOR GENERATING SOA VIEWS --------
 
-/**
- * Member types aliasing for referencing by name
- */
-// clang-format off
-#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS, CAST)                                   \
-  using BOOST_PP_CAT(ParametersTypeOf_, NAME) =                                                                        \
-      typename TypeOf_Layout::Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME);                                         \
-  using BOOST_PP_CAT(TypeOf_, NAME) = CPP_TYPE;                                                                        \
-  constexpr static cms::soa::SoAColumnType BOOST_PP_CAT(ColumnTypeOf_, NAME) =                                         \
-      TypeOf_Layout::Metadata::BOOST_PP_CAT(ColumnTypeOf_, NAME);                                                      \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                           \
-  const auto BOOST_PP_CAT(parametersOf_, NAME)() const {                                                               \
-    return CAST(parent_.BOOST_PP_CAT(NAME, Parameters_));                                                              \
+#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)               \
+  using EDM_CONCATENATE(ParametersTypeOf_, NAME) =                                     \
+      typename TypeOf_Layout::Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME);      \
+  using EDM_CONCATENATE(TypeOf_, NAME) = CPP_TYPE;                                     \
+  constexpr static auto EDM_CONCATENATE(ColumnTypeOf_, NAME) =                         \
+      TypeOf_Layout::Metadata::EDM_CONCATENATE(ColumnTypeOf_, NAME);                   \
+  SOA_HOST_DEVICE SOA_INLINE const auto EDM_CONCATENATE(parametersOf_, NAME)() const { \
+    return parent_.EDM_CONCATENATE(NAME, Parameters_);                                 \
   };
-// clang-format on
 
-// DATA should be a function used to convert
-//   parent_.LOCAL_NAME ## Parameters_
-// to
-//   ParametersTypeOf_ ## LOCAL_NAME                (for a View)
-// or
-//   ParametersTypeOf_ ## LOCAL_NAME :: ConstType   (for a ConstView)
-// or empty, if no conversion is necessary.
-#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS(R, DATA, TYPE_NAME)                                 \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL BOOST_PP_TUPLE_PUSH_BACK(TYPE_NAME, DATA)))
+#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_TYPE_ALIAS_IMPL)
+
+#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST_IMPL(VALUE_TYPE, CPP_TYPE, NAME)            \
+  using EDM_CONCATENATE(ParametersTypeOf_, NAME) =                                             \
+      typename TypeOf_Layout::Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME);              \
+  using EDM_CONCATENATE(TypeOf_, NAME) = CPP_TYPE;                                             \
+  constexpr static auto EDM_CONCATENATE(ColumnTypeOf_, NAME) =                                 \
+      TypeOf_Layout::Metadata::EDM_CONCATENATE(ColumnTypeOf_, NAME);                           \
+  SOA_HOST_DEVICE SOA_INLINE const auto EDM_CONCATENATE(parametersOf_, NAME)() const {         \
+    return cms::soa::const_cast_SoAParametersImpl(parent_.EDM_CONCATENATE(NAME, Parameters_)); \
+  };
+
+#define _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST(SPEC) \
+  _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST_IMPL)
 
 /**
  * Member type const pointers for referencing by name
  */
-#define _DECLARE_VIEW_MEMBER_CONST_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  SOA_HOST_DEVICE SOA_INLINE auto const* BOOST_PP_CAT(addressOf_, NAME)() const {  \
-    return parent_.BOOST_PP_CAT(NAME, Parameters_).addr_;                          \
+#define _DECLARE_VIEW_MEMBER_CONST_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)         \
+  SOA_HOST_DEVICE SOA_INLINE auto const* EDM_CONCATENATE(addressOf_, NAME)() const { \
+    return parent_.EDM_CONCATENATE(NAME, Parameters_).addr_;                         \
   };
 
-#define _DECLARE_VIEW_MEMBER_CONST_POINTERS(R, DATA, TYPE_NAME)                             \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_MEMBER_CONST_POINTERS_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_MEMBER_CONST_POINTERS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_CONST_POINTERS_IMPL)
 
 /**
  * Assign the value of the records to the column parameters.
  */
-#define _STRUCT_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  (BOOST_PP_CAT(NAME, _){parent_.metadata().BOOST_PP_CAT(parametersOf_, NAME)()})
+#define _STRUCT_ELEMENT_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (EDM_CONCATENATE(NAME, _){parent_.metadata().EDM_CONCATENATE(parametersOf_, NAME)()})
 
-#define _STRUCT_ELEMENT_INITIALIZERS(R, DATA, TYPE_NAME)                                    \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_STRUCT_ELEMENT_INITIALIZERS_IMPL TYPE_NAME))
+#define _STRUCT_ELEMENT_INITIALIZERS(SPEC) _SOA_SWITCH_ALL(SPEC, _STRUCT_ELEMENT_INITIALIZERS_IMPL)
 
 /**
  * Generator of accessors for (const) view Metarecords subclass.
  */
-#define _CONST_ACCESSORS_STRUCT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                        \
-  cms::soa::ConstTuple<typename Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME)>::Type NAME() const { \
-    return std::make_tuple(BOOST_PP_CAT(NAME, _), parent_.elements_);                                 \
+#define _CONST_ACCESSORS_STRUCT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                       \
+  std::tuple<typename Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME)::ConstType, size_type> NAME() const { \
+    return std::make_tuple(EDM_CONCATENATE(NAME, _), parent_.elements_);                                       \
   }
 
-#define _CONST_ACCESSORS_STRUCT_MEMBERS(R, DATA, TYPE_NAME)                                 \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_CONST_ACCESSORS_STRUCT_MEMBERS_IMPL TYPE_NAME))
+#define _CONST_ACCESSORS_STRUCT_MEMBERS(SPEC) _SOA_SWITCH_ALL(SPEC, _CONST_ACCESSORS_STRUCT_MEMBERS_IMPL)
 
 /**
  * Generator of members for (const) view Metarecords subclass.
  */
-#define _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  typename Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME)::ConstType BOOST_PP_CAT(NAME, _);
+#define _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  typename Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME)::ConstType EDM_CONCATENATE(NAME, _);
 
-#define _DECLARE_STRUCT_CONST_DATA_MEMBER(R, srcDATA, TYPE_NAME)                            \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL TYPE_NAME))
+#define _DECLARE_STRUCT_CONST_DATA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_STRUCT_CONST_DATA_MEMBER_IMPL)
 
 /**
  * Generator of member initialization from constructor.
  * We use a lambda with auto return type to handle multiple possible return types.
  */
-// clang-format off
-#define _DECLARE_VIEW_MEMBER_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                       \
-  (BOOST_PP_CAT(NAME, Parameters_)([&]() -> auto {                                                                     \
-    auto params = layout.metadata().BOOST_PP_CAT(parametersOf_, NAME)();                                               \
-    if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                              \
-        cms::soa::detail::checkAlignment(params.data(), alignment,                                                     \
-                                         "In constructor by layout: misaligned column: " #NAME);                       \
-    return params;                                                                                                     \
+#define _DECLARE_VIEW_MEMBER_INITIALIZERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                \
+  (EDM_CONCATENATE(NAME, Parameters_)([&]() -> auto {                                                     \
+    auto params = layout.metadata().EDM_CONCATENATE(parametersOf_, NAME)();                               \
+    if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                 \
+      cms::soa::detail::checkAlignment(                                                                   \
+          params.data(), alignment, "In constructor by layout: misaligned column: " EDM_STRINGIZE(NAME)); \
+    return params;                                                                                        \
   }()))
-// clang-format on
 
-#define _DECLARE_VIEW_MEMBER_INITIALIZERS(R, DATA, TYPE_NAME)                               \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_MEMBER_INITIALIZERS_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_MEMBER_INITIALIZERS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_INITIALIZERS_IMPL)
 
 /**
  * Generator of parameters for (const) view Metarecords subclass.
  */
-#define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  (cms::soa::ConstTuple<typename Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME)>::Type NAME)
+#define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (std::tuple<typename Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME)::ConstType, size_type> NAME)
 
-#define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS(R, DATA, TYPE_NAME)                         \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL TYPE_NAME))
+#define _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS(SPEC) \
+  _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS_IMPL)
 
-// clang-format off
-#define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                              \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-      /* Scalar */                                                                                                     \
-        if (not readyToSet) {                                                                                          \
-          elements_ = std::get<1>(NAME);                                                                               \
-          readyToSet = true;                                                                                           \
-        }                                                                                                              \
-        BOOST_PP_CAT(NAME, Parameters_) = [&]() -> auto {                                                              \
-          if (elements_ != std::get<1>(NAME))                                                                          \
-            cms::soa::detail::throwRuntimeError(                                                                       \
-              "In constructor by column pointers: number of elements not equal for every column: "                     \
-              BOOST_PP_STRINGIZE(NAME));                                                                               \
-          if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                        \
-            cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                      \
-                                             "In constructor by column: misaligned column: " #NAME);                   \
-          return std::get<0>(NAME);                                                                                    \
-            }();                                                                                                       \
-        ,                                                                                                              \
-      /* Column */                                                                                                     \
-        if (not readyToSet) {                                                                                          \
-          elements_ = std::get<1>(NAME);                                                                               \
-          readyToSet = true;                                                                                           \
-        }                                                                                                              \
-        BOOST_PP_CAT(NAME, Parameters_) = [&]() -> auto {                                                              \
-          if (elements_ != std::get<1>(NAME))                                                                          \
-            cms::soa::detail::throwRuntimeError(                                                                       \
-              "In constructor by column pointers: number of elements not equal for every column: "                     \
-              BOOST_PP_STRINGIZE(NAME));                                                                               \
-          if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                        \
-            cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                      \
-                                             "In constructor by column: misaligned column: " #NAME);                   \
-          return std::get<0>(NAME);                                                                                    \
-            }();                                                                                                       \
-        ,                                                                                                              \
-      /* Eigen column */                                                                                               \
-        if (not readyToSet) {                                                                                          \
-          elements_ = std::get<1>(NAME);                                                                               \
-          readyToSet = true;                                                                                           \
-        }                                                                                                              \
-        BOOST_PP_CAT(NAME, Parameters_) = [&]() -> auto {                                                              \
-          if (cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment)                                     \
-                    / sizeof(CPP_TYPE::Scalar) != std::get<0>(NAME).stride_) {                                         \
-            cms::soa::detail::throwRuntimeError(                                                                       \
-              "In constructor by column pointers: stride not equal between eigen columns: "                            \
-              BOOST_PP_STRINGIZE(NAME));                                                                               \
-          }                                                                                                            \
-          if (elements_ != std::get<1>(NAME))                                                                          \
-          cms::soa::detail::throwRuntimeError(                                                                         \
-            "In constructor by column pointers: number of elements not equal for every column: "                       \
-            BOOST_PP_STRINGIZE(NAME));                                                                                 \
-          if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                        \
-            cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                      \
-                                             "In constructor by column: misaligned column: " #NAME);                   \
-          return std::get<0>(NAME);                                                                                    \
-          }();                                                                                                         \
-  )
-// clang-format on
+#define _EIGEN_STRIDE_CHECK(VALUE_TYPE, CPP_TYPE, NAME)                                                          \
+  if (cms::soa::alignSize(std::get<1>(NAME) * sizeof(CPP_TYPE::Scalar), alignment) / sizeof(CPP_TYPE::Scalar) != \
+      std::get<0>(NAME).stride_) {                                                                               \
+    cms::soa::detail::throwRuntimeError(                                                                         \
+        "In constructor by column pointers: stride not equal between eigen columns: " EDM_STRINGIZE(NAME));      \
+  }
 
-#define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE(R, DATA, TYPE_NAME)                      \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE_IMPL TYPE_NAME))
+#define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                \
+  if (not readyToSet) {                                                                                            \
+    elements_ = std::get<1>(NAME);                                                                                 \
+    readyToSet = true;                                                                                             \
+  }                                                                                                                \
+  if (elements_ != std::get<1>(NAME)) {                                                                            \
+    cms::soa::detail::throwRuntimeError(                                                                           \
+        "In constructor by column pointers: number of elements not equal for every column: " EDM_STRINGIZE(NAME)); \
+  }                                                                                                                \
+  if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced) {                                          \
+    cms::soa::detail::checkAlignment(                                                                              \
+        std::get<0>(NAME).data(), alignment, "In constructor by column: misaligned column: " EDM_STRINGIZE(NAME)); \
+  }                                                                                                                \
+  EDM_CONCATENATE(NAME, Parameters_) = std::get<0>(NAME);
+
+#define _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE(SPEC)       \
+  /* For EIGEN columns we additionally check the stride */     \
+  _SOA_SWITCH(SPEC, _SOA_NONE, _SOA_NONE, _EIGEN_STRIDE_CHECK) \
+  _SOA_SWITCH_ALL(SPEC, _INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE_IMPL)
 
 /**
  * Generator of view member list.
  */
-#define _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  (cms::soa::const_cast_SoAParametersImpl(other.BOOST_PP_CAT(NAME, Parameters_)))
+#define _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::const_cast_SoAParametersImpl(other.EDM_CONCATENATE(NAME, Parameters_)))
 
-#define _DECLARE_VIEW_OTHER_MEMBER_LIST(R, DATA, TYPE_NAME)                                 \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_OTHER_MEMBER_LIST(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_OTHER_MEMBER_LIST_IMPL)
 
 /**
  * Generator of parameters for (const) element subclass (expanded comma separated).
  */
-#define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, (const typename BOOST_PP_CAT(Metadata::ParametersTypeOf_, NAME)::ConstType NAME))
+#define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (const typename EDM_CONCATENATE(Metadata::ParametersTypeOf_, NAME)::ConstType NAME)
 
-#define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG(R, DATA, TYPE_NAME)                           \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG_IMPL TYPE_NAME))
+#define _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG(SPEC) \
+  _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG_IMPL)
 
 /**
  * Generator of member initialization for constructor of element subclass
  */
-#define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS, DATA) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, (BOOST_PP_CAT(NAME, _)(DATA, NAME)))
+#define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (EDM_CONCATENATE(NAME, _)(_soa_impl_index, NAME))
 
-/* declare AoS-like element value args for contructor; these should expand,for columns only */
-#define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT(R, DATA, TYPE_NAME)                            \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_CONST_ELEM_MEMBER_INIT_IMPL BOOST_PP_TUPLE_PUSH_BACK(TYPE_NAME, DATA)))
+#define _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT(SPEC) \
+  _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEM_MEMBER_INIT_IMPL)
 
 /**
  * Declaration of the members accessors of the const element subclass
  */
-// clang-format off
-#define _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                    \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE,                                                                                    \
-    SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-        const typename cms::soa::SoAConstValue_ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template       \
-                DataType<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::template                                     \
-                    Alignment<conditionalAlignment>::template ConstValue<restrictQualify>::RefToConst                  \
-        NAME() const {                                                                                                 \
-      return BOOST_PP_CAT(NAME, _)();                                                                                  \
-    })
-// clang-format on
+#define _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                          \
+  SOA_HOST_DEVICE SOA_INLINE const SoAConstValue<EDM_CONCATENATE(Metadata::ColumnTypeOf_, NAME), CPP_TYPE>::RefToConst \
+  NAME() const {                                                                                                       \
+    return EDM_CONCATENATE(NAME, _)();                                                                                 \
+  }
 
-#define _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR(R, DATA, TYPE_NAME)                            \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR_IMPL TYPE_NAME)
+#define _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR(SPEC) \
+  _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEMENT_ACCESSOR_IMPL)
 
 /**
  * Declaration of the private members of the const element subclass
  */
-// clang-format off
-#define _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE,                                                                                    \
-    const cms::soa::ConstValueTraitsFromC<typename cms::soa::SoAConstValue_ColumnType<                                 \
-        BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template                                                         \
-            DataType<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::template                                         \
-                Alignment<conditionalAlignment>::template ConstValue<restrictQualify>>                                 \
-        BOOST_PP_CAT(NAME, _);)
-// clang-format on
+#define _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                \
+  const cms::soa::ConstValueTraitsFromC<SoAConstValue<EDM_CONCATENATE(Metadata::ColumnTypeOf_, NAME), CPP_TYPE>> \
+      EDM_CONCATENATE(NAME, _);
 
-#define _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER(R, DATA, TYPE_NAME)                        \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER(SPEC) \
+  _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER_IMPL)
 
 /**
  * Parameters passed to const element subclass constructor in operator[]
  */
-#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, (BOOST_PP_CAT(NAME, Parameters_)))
+#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (EDM_CONCATENATE(NAME, Parameters_))
 
-#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL(R, DATA, TYPE_NAME)                         \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL(SPEC) \
+  _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL_IMPL)
 
 /**
  * Direct access to column pointer (const) and indexed access.
  */
-// clang-format off
-#define _DECLARE_VIEW_SOA_CONST_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                      \
-_SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-  /* Scalar */                                                                                                       \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                 template RestrictQualifier<restrictQualify>::NoParamReturnType                                      \
-  NAME() const {                                                                                                     \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                template RestrictQualifier<restrictQualify>(BOOST_PP_CAT(NAME, Parameters_))();                      \
-  }                                                                                                                  \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                 template RestrictQualifier<restrictQualify>::ParamReturnType                                        \
-  NAME(cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) const {                             \
-    if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {                                              \
-      if (_soa_impl_index.value_ >= elements_ or _soa_impl_index.value_ < 0)                                         \
-        SOA_THROW_OUT_OF_RANGE("Out of range index in mutable " #NAME "(size_type index)",                           \
-          _soa_impl_index, elements_)                                                                                \
-    }                                                                                                                \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                template RestrictQualifier<restrictQualify>(BOOST_PP_CAT(NAME, Parameters_))(_soa_impl_index.value_);\
-  }                                                                                                                  \
-  ,                                                                                                                  \
-  /* Column */                                                                                                       \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                 template RestrictQualifier<restrictQualify>::NoParamReturnType                                      \
-  NAME() const {                                                                                                     \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                template RestrictQualifier<restrictQualify>(BOOST_PP_CAT(NAME, Parameters_), elements_)();           \
-  }                                                                                                                  \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                 template RestrictQualifier<restrictQualify>::ParamReturnType                                        \
-  NAME(cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) const {                             \
-    if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {                                              \
-      if (_soa_impl_index.value_ >= elements_ or _soa_impl_index.value_ < 0)                                         \
-        SOA_THROW_OUT_OF_RANGE("Out of range index in mutable " #NAME "(size_type index)",                           \
-          _soa_impl_index, elements_)                                                                                \
-    }                                                                                                                \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                template RestrictQualifier<restrictQualify>(BOOST_PP_CAT(NAME, Parameters_),                         \
-                    elements_)(_soa_impl_index.value_);                                                              \
-  }                                                                                                                  \
-  ,                                                                                                                  \
-  /* Eigen column */                                                                                                 \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                 template RestrictQualifier<restrictQualify>::NoParamReturnType                                      \
-  NAME() const {                                                                                                     \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                template RestrictQualifier<restrictQualify>(BOOST_PP_CAT(NAME, Parameters_),                         \
-                        cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment) /                       \
-                            sizeof(CPP_TYPE::Scalar) * CPP_TYPE::RowsAtCompileTime *                                 \
-                                CPP_TYPE::ColsAtCompileTime)();                                                      \
-  }                                                                                                                  \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                 template RestrictQualifier<restrictQualify>::ParamReturnType                                        \
-  NAME(cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) const {                             \
-    if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {                                              \
-      if (_soa_impl_index.value_ >= elements_ or _soa_impl_index.value_ < 0)                                         \
-        SOA_THROW_OUT_OF_RANGE("Out of range index in mutable " #NAME "(size_type index)",                           \
-          _soa_impl_index, elements_)                                                                                \
-    }                                                                                                                \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::constAccess>::template Alignment<conditionalAlignment>::                        \
-                template RestrictQualifier<restrictQualify>(BOOST_PP_CAT(NAME, Parameters_),                         \
-                        cms::soa::alignSize(elements_ * sizeof(CPP_TYPE::Scalar), alignment) /                       \
-                            sizeof(CPP_TYPE::Scalar) * CPP_TYPE::RowsAtCompileTime *                                 \
-                                CPP_TYPE::ColsAtCompileTime)(_soa_impl_index.value_);                                \
-  }                                                                                                                  \
-)
-// clang-format on
+#define _DECLARE_VIEW_SOA_CONST_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                              \
+  using EDM_CONCATENATE(ConstColumn, NAME) = ConstColumn<CPP_TYPE, EDM_CONCATENATE(Metadata::ColumnTypeOf_, NAME)>;    \
+  SOA_HOST_DEVICE SOA_INLINE EDM_CONCATENATE(ConstColumn, NAME)::NoParamReturnType NAME() const {                      \
+    return EDM_CONCATENATE(ConstColumn, NAME)(EDM_CONCATENATE(NAME, Parameters_), elements_)();                        \
+  }                                                                                                                    \
+  SOA_HOST_DEVICE SOA_INLINE EDM_CONCATENATE(ConstColumn, NAME)::ParamReturnType NAME(                                 \
+      cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) const {                                \
+    if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {                                                \
+      if (_soa_impl_index.value_ >= elements_ or _soa_impl_index.value_ < 0)                                           \
+        SOA_THROW_OUT_OF_RANGE("Out of range index in mutable " #NAME "(size_type index)", _soa_impl_index, elements_) \
+    }                                                                                                                  \
+    return EDM_CONCATENATE(ConstColumn, NAME)(EDM_CONCATENATE(NAME, Parameters_), elements_)(_soa_impl_index.value_);  \
+  }
 
-#define _DECLARE_VIEW_SOA_CONST_ACCESSOR(R, DATA, TYPE_NAME)                                \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_SOA_CONST_ACCESSOR_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_SOA_CONST_ACCESSOR(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_SOA_CONST_ACCESSOR_IMPL)
 
 /**
  * Const SoA class member declaration (column pointers and parameters).
  */
-#define _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  typename BOOST_PP_CAT(Metadata::ParametersTypeOf_, NAME)::ConstType BOOST_PP_CAT(NAME, Parameters_);
+#define _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  typename EDM_CONCATENATE(Metadata::ParametersTypeOf_, NAME)::ConstType EDM_CONCATENATE(NAME, Parameters_);
 
-#define _DECLARE_CONST_VIEW_SOA_MEMBER(R, DATA, TYPE_NAME)                                  \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_CONST_VIEW_SOA_MEMBER_IMPL TYPE_NAME))
+#define _DECLARE_CONST_VIEW_SOA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONST_VIEW_SOA_MEMBER_IMPL)
 
 /**
  * Member type pointers for referencing by name
  */
-// clang-format off
-#define _DECLARE_VIEW_MEMBER_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                         \
-  SOA_HOST_DEVICE SOA_INLINE auto* BOOST_PP_CAT(addressOf_, NAME)() {                                                \
-    return BOOST_PP_CAT(parametersOf_, NAME)().addr_;                                                                \
+#define _DECLARE_VIEW_MEMBER_POINTERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)   \
+  SOA_HOST_DEVICE SOA_INLINE auto* EDM_CONCATENATE(addressOf_, NAME)() { \
+    return EDM_CONCATENATE(parametersOf_, NAME)().addr_;                 \
   };
-// clang-format on
 
-#define _DECLARE_VIEW_MEMBER_POINTERS(R, DATA, TYPE_NAME)                                   \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_MEMBER_POINTERS_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_MEMBER_POINTERS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_POINTERS_IMPL)
 
 /**
  * Generator of accessors for (const) view Metarecords subclass.
  */
-#define _ACCESSORS_STRUCT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                         \
-  cms::soa::Tuple<typename Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME)>::Type NAME() const { \
-    return std::make_tuple(BOOST_PP_CAT(NAME, _), parent_.elements_);                            \
+#define _ACCESSORS_STRUCT_MEMBERS_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                  \
+  std::tuple<typename Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME), size_type> NAME() const { \
+    return std::make_tuple(EDM_CONCATENATE(NAME, _), parent_.elements_);                            \
   }
 
-#define _ACCESSORS_STRUCT_MEMBERS(R, DATA, TYPE_NAME)                                       \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_ACCESSORS_STRUCT_MEMBERS_IMPL TYPE_NAME))
+#define _ACCESSORS_STRUCT_MEMBERS(SPEC) _SOA_SWITCH_ALL(SPEC, _ACCESSORS_STRUCT_MEMBERS_IMPL)
 
 /**
  * Generator of members for view Metarecords subclass.
  */
-#define _DECLARE_STRUCT_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  typename Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME) BOOST_PP_CAT(NAME, _);
+#define _DECLARE_STRUCT_DATA_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  typename Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME) EDM_CONCATENATE(NAME, _);
 
-#define _DECLARE_STRUCT_DATA_MEMBER(R, DATA, TYPE_NAME)                                     \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_STRUCT_DATA_MEMBER_IMPL TYPE_NAME))
+#define _DECLARE_STRUCT_DATA_MEMBER(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_STRUCT_DATA_MEMBER_IMPL)
 
 /**
  * Generator of view member list.
  */
-#define _DECLARE_VIEW_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) (NAME)
-
-#define _DECLARE_VIEW_MEMBER_LIST(R, DATA, TYPE_NAME)                                       \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_MEMBER_LIST_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_MEMBER_LIST_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (NAME)
+#define _DECLARE_VIEW_MEMBER_LIST(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_MEMBER_LIST_IMPL)
 
 /**
  * Generator of parameters for view Metarecords subclass.
  */
-#define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  (cms::soa::Tuple<typename Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME)>::Type NAME)
+#define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (std::tuple<typename Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME), size_type> NAME)
 
-#define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS(R, DATA, TYPE_NAME)                               \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_CONSTRUCTOR_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_CONSTRUCTOR_COLUMNS_IMPL)
 
-// clang-format off
-#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                  \
-_SWITCH_ON_TYPE(VALUE_TYPE,                                                                                          \
-    /* Scalar */                                                                                                     \
-      if (not readyToSet) {                                                                                          \
-        base_type::elements_ = std::get<1>(NAME);                                                                    \
-        readyToSet = true;                                                                                           \
-      }                                                                                                              \
-      base_type::BOOST_PP_CAT(NAME, Parameters_) = [&]() -> auto {                                                   \
-        if (base_type::elements_ != std::get<1>(NAME))                                                               \
-          cms::soa::detail::throwRuntimeError(                                                                       \
-            "In constructor by column pointers: number of elements not equal for every column: "                     \
-            BOOST_PP_STRINGIZE(NAME));                                                                               \
-        if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                        \
-          cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                      \
-                                           "In constructor by column: misaligned column: " #NAME);                   \
-        return std::get<0>(NAME);                                                                                    \
-          }();                                                                                                       \
-      ,                                                                                                              \
-    /* Column */                                                                                                     \
-      if (not readyToSet) {                                                                                          \
-        base_type::elements_ = std::get<1>(NAME);                                                                    \
-        readyToSet = true;                                                                                           \
-      }                                                                                                              \
-      base_type::BOOST_PP_CAT(NAME, Parameters_) = [&]() -> auto {                                                   \
-        if (base_type::elements_ != std::get<1>(NAME))                                                               \
-          cms::soa::detail::throwRuntimeError(                                                                       \
-            "In constructor by column pointers: number of elements not equal for every column: "                     \
-            BOOST_PP_STRINGIZE(NAME));                                                                               \
-        if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                        \
-          cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                      \
-                                           "In constructor by column: misaligned column: " #NAME);                   \
-        return std::get<0>(NAME);                                                                                    \
-          }();                                                                                                       \
-      ,                                                                                                              \
-    /* Eigen column */                                                                                               \
-      if (not readyToSet) {                                                                                          \
-        base_type::elements_ = std::get<1>(NAME);                                                                    \
-        readyToSet = true;                                                                                           \
-      }                                                                                                              \
-      base_type::BOOST_PP_CAT(NAME, Parameters_) = [&]() -> auto {                                                   \
-        if (cms::soa::alignSize(base_type::elements_ * sizeof(CPP_TYPE::Scalar), alignment)                          \
-                  / sizeof(CPP_TYPE::Scalar) != std::get<0>(NAME).stride_) {                                         \
-          cms::soa::detail::throwRuntimeError(                                                                       \
-            "In constructor by column pointers: stride not equal between eigen columns: "                            \
-            BOOST_PP_STRINGIZE(NAME));                                                                               \
-        }                                                                                                            \
-        if (base_type::elements_ != std::get<1>(NAME))                                                               \
-        cms::soa::detail::throwRuntimeError(                                                                         \
-          "In constructor by column pointers: number of elements not equal for every column: "                       \
-          BOOST_PP_STRINGIZE(NAME));                                                                                 \
-        if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced)                                        \
-          cms::soa::detail::checkAlignment(std::get<0>(NAME).data(), alignment,                                      \
-                                           "In constructor by column: misaligned column: " #NAME);                   \
-        return std::get<0>(NAME);                                                                                    \
-        }();                                                                                                         \
-  )
-// clang-format on
+#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                      \
+  if (not readyToSet) {                                                                                            \
+    base_type::elements_ = std::get<1>(NAME);                                                                      \
+    readyToSet = true;                                                                                             \
+  }                                                                                                                \
+  if (base_type::elements_ != std::get<1>(NAME)) {                                                                 \
+    cms::soa::detail::throwRuntimeError(                                                                           \
+        "In constructor by column pointers: number of elements not equal for every column: " EDM_STRINGIZE(NAME)); \
+  }                                                                                                                \
+  if constexpr (alignmentEnforcement == AlignmentEnforcement::enforced) {                                          \
+    cms::soa::detail::checkAlignment(                                                                              \
+        std::get<0>(NAME).data(), alignment, "In constructor by column: misaligned column: " EDM_STRINGIZE(NAME)); \
+  }                                                                                                                \
+  base_type::EDM_CONCATENATE(NAME, Parameters_) = std::get<0>(NAME);
 
-#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE(R, DATA, TYPE_NAME)                            \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL TYPE_NAME))
+#define _INITIALIZE_VIEW_PARAMETERS_AND_SIZE(SPEC)             \
+  /* For EIGEN columns we additionally check the stride */     \
+  _SOA_SWITCH(SPEC, _SOA_NONE, _SOA_NONE, _EIGEN_STRIDE_CHECK) \
+  _SOA_SWITCH_ALL(SPEC, _INITIALIZE_VIEW_PARAMETERS_AND_SIZE_IMPL)
 
-#define _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  (Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME)::ConstType NAME)
+#define _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME)::ConstType NAME)
 
-#define _DECLARE_CONSTRUCTOR_CONST_COLUMNS(R, DATA, TYPE_NAME)                              \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL TYPE_NAME))
+#define _DECLARE_CONSTRUCTOR_CONST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONSTRUCTOR_CONST_COLUMNS_IMPL)
 
-#define _DECLARE_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  (Metadata::BOOST_PP_CAT(ParametersTypeOf_, NAME) NAME)
+#define _DECLARE_CONSTRUCTOR_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (Metadata::EDM_CONCATENATE(ParametersTypeOf_, NAME) NAME)
 
-#define _DECLARE_CONSTRUCTOR_COLUMNS(R, DATA, TYPE_NAME)                                    \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_CONSTRUCTOR_COLUMNS_IMPL TYPE_NAME))
+#define _DECLARE_CONSTRUCTOR_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_CONSTRUCTOR_COLUMNS_IMPL)
 
-#define _INITIALIZE_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) (NAME)
+#define _INITIALIZE_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (NAME)
+#define _INITIALIZE_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _INITIALIZE_COLUMNS_IMPL)
 
-#define _INITIALIZE_COLUMNS(R, DATA, TYPE_NAME)                                             \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_INITIALIZE_COLUMNS_IMPL TYPE_NAME))
-
-#define _INITIALIZE_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) (BOOST_PP_CAT(NAME, Parameters_){NAME})
-
-#define _INITIALIZE_CONST_COLUMNS(R, DATA, TYPE_NAME)                                       \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_INITIALIZE_CONST_COLUMNS_IMPL TYPE_NAME))
+#define _INITIALIZE_CONST_COLUMNS_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (EDM_CONCATENATE(NAME, Parameters_){NAME})
+#define _INITIALIZE_CONST_COLUMNS(SPEC) _SOA_SWITCH_ALL(SPEC, _INITIALIZE_CONST_COLUMNS_IMPL)
 
 /**
  * Generator of parameters for (non-const) element subclass (expanded comma separated).
  */
-#define _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, (typename BOOST_PP_CAT(Metadata::ParametersTypeOf_, NAME) NAME))
+#define _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (typename EDM_CONCATENATE(Metadata::ParametersTypeOf_, NAME) NAME)
 
-#define _DECLARE_VIEW_ELEMENT_VALUE_ARG(R, DATA, TYPE_NAME)                                 \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_ELEMENT_VALUE_ARG(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_ARG_IMPL)
 
 /**
  * Generator of element members initializer.
  */
-#define _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS, DATA) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, (NAME(DATA, NAME)))
-
-#define _DECLARE_VIEW_ELEM_MEMBER_INIT(R, DATA, TYPE_NAME)                                  \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL BOOST_PP_TUPLE_PUSH_BACK(TYPE_NAME, DATA)))
+#define _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL(VALUE_TYPE, CPP_TYPE, NAME) (NAME(_soa_impl_index, NAME))
+#define _DECLARE_VIEW_ELEM_MEMBER_INIT(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEM_MEMBER_INIT_IMPL)
 
 /**
  * Generator of the member-by-member copy operator of the element subclass.
  */
-#define _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, NAME() = _soa_impl_other.NAME();)
-
-#define _DECLARE_VIEW_ELEMENT_VALUE_COPY(R, DATA, TYPE_NAME)                                \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL(VALUE_TYPE, CPP_TYPE, NAME) NAME() = _soa_impl_other.NAME();
+#define _DECLARE_VIEW_ELEMENT_VALUE_COPY(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_COPY_IMPL)
 
 /**
  * Assign the value of the view from the values in the value_element.
  */
-// clang-format off
-#define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE, NAME() = _soa_impl_value.NAME;)
-// clang-format on
-
-#define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT(R, DATA, TYPE_NAME)                              \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL TYPE_NAME))
+#define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL(VALUE_TYPE, CPP_TYPE, NAME) NAME() = _soa_impl_value.NAME;
+#define _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT_IMPL)
 
 /**
  * Declaration of the private members of the element subclass
  */
-// clang-format off
-#define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                    \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE,                                                                                  \
-  typename cms::soa::SoAValue_ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template                      \
-              DataType<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::template                                     \
-                  Alignment<conditionalAlignment>::template Value<restrictQualify>                                   \
-      NAME;)
-// clang-format on
+#define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  SoAValue<EDM_CONCATENATE(Metadata::ColumnTypeOf_, NAME), CPP_TYPE> NAME;
 
-#define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER(R, DATA, TYPE_NAME)                              \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_ELEMENT_VALUE_MEMBER(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_VALUE_MEMBER_IMPL)
 
 /**
  * Parameters passed to element subclass constructor in operator[]
@@ -1148,125 +717,35 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
  * The use of const_cast (inside cms::soa::non_const_ptr) is safe because the constructor of a View binds only to
  * non-const arguments.
  */
-#define _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS) \
-  _APPLY_FOR_NON_SCALAR(VALUE_TYPE,                                              \
-                        (cms::soa::const_cast_SoAParametersImpl(base_type::BOOST_PP_CAT(NAME, Parameters_))))
+#define _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL(VALUE_TYPE, CPP_TYPE, NAME) \
+  (cms::soa::const_cast_SoAParametersImpl(base_type::EDM_CONCATENATE(NAME, Parameters_)))
 
-#define _DECLARE_VIEW_ELEMENT_CONSTR_CALL(R, DATA, TYPE_NAME)                               \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_ELEMENT_CONSTR_CALL(SPEC) _SOA_SWITCH_NON_SCALAR(SPEC, _DECLARE_VIEW_ELEMENT_CONSTR_CALL_IMPL)
+
 /**
  * Direct access to column pointer and indexed access
  */
-// clang-format off
-#define _DECLARE_VIEW_SOA_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME, ARGS)                                            \
-  _SWITCH_ON_TYPE(VALUE_TYPE,                                                                                        \
-  /* Scalar */                                                                                                       \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                 template RestrictQualifier<restrictQualify>::NoParamReturnType                                      \
-  NAME() {                                                                                                           \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                template RestrictQualifier<restrictQualify>(cms::soa::const_cast_SoAParametersImpl(                  \
-                    base_type:: BOOST_PP_CAT(NAME, Parameters_)))();                                                 \
-  }                                                                                                                  \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                 template RestrictQualifier<restrictQualify>::ParamReturnType                                        \
-  NAME(cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) {                                   \
-    if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {                                              \
-      if (_soa_impl_index.value_ >= base_type::elements_ or _soa_impl_index.value_ < 0)                              \
-        SOA_THROW_OUT_OF_RANGE("Out of range index in mutable " #NAME "(size_type index)",                           \
-          _soa_impl_index, base_type::elements_)                                                                     \
-    }                                                                                                                \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                template RestrictQualifier<restrictQualify>(cms::soa::const_cast_SoAParametersImpl(                  \
-                    base_type:: BOOST_PP_CAT(NAME, Parameters_)))(_soa_impl_index.value_);                           \
-  }                                                                                                                  \
-  ,                                                                                                                  \
-  /* Column */                                                                                                       \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                 template RestrictQualifier<restrictQualify>::NoParamReturnType                                      \
-  NAME() {                                                                                                           \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                template RestrictQualifier<restrictQualify>(cms::soa::const_cast_SoAParametersImpl(                  \
-                    base_type:: BOOST_PP_CAT(NAME, Parameters_)), base_type::elements_)();                           \
-  }                                                                                                                  \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                 template RestrictQualifier<restrictQualify>::ParamReturnType                                        \
-  NAME(cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) {                                   \
-    if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {                                              \
-      if (_soa_impl_index.value_ >= base_type::elements_ or _soa_impl_index.value_ < 0)                              \
-        SOA_THROW_OUT_OF_RANGE("Out of range index in mutable " #NAME "(size_type index)",                           \
-          _soa_impl_index, base_type::elements_)                                                                     \
-    }                                                                                                                \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                template RestrictQualifier<restrictQualify>(cms::soa::const_cast_SoAParametersImpl(                  \
-                    base_type:: BOOST_PP_CAT(NAME, Parameters_)), base_type::elements_)(_soa_impl_index.value_);     \
-  }                                                                                                                  \
-  ,                                                                                                                  \
-  /* Eigen column */                                                                                                 \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                 template RestrictQualifier<restrictQualify>::NoParamReturnType                                      \
-  NAME() {                                                                                                           \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                template RestrictQualifier<restrictQualify>(cms::soa::const_cast_SoAParametersImpl(                  \
-                    base_type:: BOOST_PP_CAT(NAME, Parameters_)),                                                    \
-                        cms::soa::alignSize(base_type::elements_ * sizeof(CPP_TYPE::Scalar), alignment) /            \
-                            sizeof(CPP_TYPE::Scalar) * CPP_TYPE::RowsAtCompileTime *                                 \
-                                CPP_TYPE::ColsAtCompileTime)();                                                      \
-  }                                                                                                                  \
-  SOA_HOST_DEVICE SOA_INLINE                                                                                         \
-  typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                                  \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                 template RestrictQualifier<restrictQualify>::ParamReturnType                                        \
-  NAME(cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) {                                   \
-    if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {                                              \
-      if (_soa_impl_index.value_ >= base_type::elements_ or _soa_impl_index.value_ < 0)                              \
-        SOA_THROW_OUT_OF_RANGE("Out of range index in mutable " #NAME "(size_type index)",                           \
-          _soa_impl_index, base_type::elements_)                                                                     \
-    }                                                                                                                \
-    return typename cms::soa::SoAAccessors<typename BOOST_PP_CAT(Metadata::TypeOf_, NAME)>::                         \
-        template ColumnType<BOOST_PP_CAT(Metadata::ColumnTypeOf_, NAME)>::template AccessType<                       \
-            cms::soa::SoAAccessType::mutableAccess>::template Alignment<conditionalAlignment>::                      \
-                template RestrictQualifier<restrictQualify>(cms::soa::const_cast_SoAParametersImpl(                  \
-                    base_type:: BOOST_PP_CAT(NAME, Parameters_)),                                                    \
-                        cms::soa::alignSize(base_type::elements_ * sizeof(CPP_TYPE::Scalar), alignment) /            \
-                            sizeof(CPP_TYPE::Scalar) * CPP_TYPE::RowsAtCompileTime *                                 \
-                                CPP_TYPE::ColsAtCompileTime)(_soa_impl_index.value_);                                \
-  }                                                                                                                  \
-)
-// clang-format on
+#define _DECLARE_VIEW_SOA_ACCESSOR_IMPL(VALUE_TYPE, CPP_TYPE, NAME)                                            \
+  using EDM_CONCATENATE(MutableColumn, NAME) =                                                                 \
+      MutableColumn<CPP_TYPE, EDM_CONCATENATE(Metadata::ColumnTypeOf_, NAME)>;                                 \
+  SOA_HOST_DEVICE SOA_INLINE EDM_CONCATENATE(MutableColumn, NAME)::NoParamReturnType NAME() const {            \
+    return EDM_CONCATENATE(MutableColumn, NAME)(                                                               \
+        cms::soa::const_cast_SoAParametersImpl(base_type::EDM_CONCATENATE(NAME, Parameters_)),                 \
+        base_type::elements_)();                                                                               \
+  }                                                                                                            \
+  SOA_HOST_DEVICE SOA_INLINE EDM_CONCATENATE(MutableColumn, NAME)::ParamReturnType NAME(                       \
+      cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) const {                        \
+    if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {                                        \
+      if (_soa_impl_index.value_ >= base_type::elements_ or _soa_impl_index.value_ < 0)                        \
+        SOA_THROW_OUT_OF_RANGE(                                                                                \
+            "Out of range index in mutable " #NAME "(size_type index)", _soa_impl_index, base_type::elements_) \
+    }                                                                                                          \
+    return EDM_CONCATENATE(MutableColumn, NAME)(                                                               \
+        cms::soa::const_cast_SoAParametersImpl(base_type::EDM_CONCATENATE(NAME, Parameters_)),                 \
+        base_type::elements_)(_soa_impl_index.value_);                                                         \
+  }
 
-#define _DECLARE_VIEW_SOA_ACCESSOR(R, DATA, TYPE_NAME)                                      \
-  BOOST_PP_IF(BOOST_PP_GREATER(BOOST_PP_TUPLE_ELEM(0, TYPE_NAME), _VALUE_LAST_COLUMN_TYPE), \
-              BOOST_PP_EMPTY(),                                                             \
-              BOOST_PP_EXPAND(_DECLARE_VIEW_SOA_ACCESSOR_IMPL TYPE_NAME))
+#define _DECLARE_VIEW_SOA_ACCESSOR(SPEC) _SOA_SWITCH_ALL(SPEC, _DECLARE_VIEW_SOA_ACCESSOR_IMPL)
 
 /*
  * A macro defining a SoA layout (collection of scalars and columns of equal lengths)
@@ -1311,7 +790,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
          << std::endl;                                                                                                 \
       _soa_impl_os << "  sizeof(" #CLASS "): " << sizeof(CLASS) << std::endl;                                          \
       byte_size_type _soa_impl_offset = 0;                                                                             \
-      _ITERATE_ON_ALL(_DECLARE_SOA_STREAM_INFO, ~, __VA_ARGS__)                                                        \
+      _ITERATE_ON_ALL(_DECLARE_SOA_STREAM_INFO, __VA_ARGS__)                                                           \
       _soa_impl_os << "Final offset = " << _soa_impl_offset << " computeDataSize(...): " << computeDataSize(elements_) \
               << std::endl;                                                                                            \
       _soa_impl_os << std::endl;                                                                                       \
@@ -1320,7 +799,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
     /* Helper function used by caller to externally allocate the storage */                                            \
     static constexpr byte_size_type computeDataSize(size_type elements) {                                              \
       byte_size_type _soa_impl_ret = 0;                                                                                \
-      _ITERATE_ON_ALL(_ACCUMULATE_SOA_ELEMENT, ~, __VA_ARGS__)                                                         \
+      _ITERATE_ON_ALL(_ACCUMULATE_SOA_ELEMENT, __VA_ARGS__)                                                            \
       return _soa_impl_ret;                                                                                            \
     }                                                                                                                  \
                                                                                                                        \
@@ -1339,23 +818,13 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
         return CLASS(_soa_impl_addr, parent_.elements_);                                                               \
       }                                                                                                                \
                                                                                                                        \
-      _ITERATE_ON_ALL(_DEFINE_METADATA_MEMBERS, ~, __VA_ARGS__)                                                        \
+      _ITERATE_ON_ALL(_DEFINE_METADATA_MEMBERS, __VA_ARGS__)                                                           \
                                                                                                                        \
       struct value_element {                                                                                           \
-        SOA_HOST_DEVICE SOA_INLINE value_element                                                                       \
-          BOOST_PP_IF(                                                                                                 \
-            BOOST_PP_SEQ_SIZE(_ITERATE_ON_ALL(_VALUE_ELEMENT_CTOR_ARGS, ~, __VA_ARGS__) ),                             \
-            (_ITERATE_ON_ALL_COMMA(_VALUE_ELEMENT_CTOR_ARGS, ~, __VA_ARGS__)):,                                        \
-            ())                                                                                                        \
-          BOOST_PP_TUPLE_ENUM(BOOST_PP_IF(                                                                             \
-            BOOST_PP_SEQ_SIZE(_ITERATE_ON_ALL(_VALUE_ELEMENT_CTOR_ARGS, ~, __VA_ARGS__)),                              \
-            BOOST_PP_SEQ_TO_TUPLE(_ITERATE_ON_ALL(_VALUE_ELEMENT_INITIALIZERS, ~, __VA_ARGS__)),                       \
-            ()                                                                                                         \
-          )                                                                                                            \
-        )                                                                                                              \
-        {}                                                                                                             \
+        SOA_HOST_DEVICE SOA_INLINE value_element(_ITERATE_ON_ALL_COMMA(_VALUE_ELEMENT_CTOR_ARGS, __VA_ARGS__))         \
+          _APPEND_LIST_INIT(_ITERATE_ON_ALL(_VALUE_ELEMENT_INITIALIZERS, __VA_ARGS__)) {}                              \
                                                                                                                        \
-        _ITERATE_ON_ALL(_DEFINE_VALUE_ELEMENT_MEMBERS, ~, __VA_ARGS__)                                                 \
+        _ITERATE_ON_ALL(_DEFINE_VALUE_ELEMENT_MEMBERS, __VA_ARGS__)                                                    \
       };                                                                                                               \
                                                                                                                        \
       Metadata& operator=(const Metadata&) = delete;                                                                   \
@@ -1378,7 +847,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
               cms::soa::RangeChecking::Mode RANGE_CHECKING>                                                            \
     struct ConstViewTemplateFreeParams {                                                                               \
       /* these could be moved to an external type trait to free up the symbol names */                                 \
-      using BOOST_PP_CAT(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                    \
+      using EDM_CONCATENATE(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                 \
       using size_type = cms::soa::size_type;                                                                           \
       using byte_size_type = cms::soa::byte_size_type;                                                                 \
       using AlignmentEnforcement = cms::soa::AlignmentEnforcement;                                                     \
@@ -1400,6 +869,9 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
           alignmentEnforcement == AlignmentEnforcement::enforced ? alignment : 0;                                      \
       constexpr static bool restrictQualify = RESTRICT_QUALIFY;                                                        \
       constexpr static cms::soa::RangeChecking::Mode rangeChecking = RANGE_CHECKING;                                   \
+      template <typename T, cms::soa::SoAColumnType columnType>                                                        \
+      using ConstColumn = cms::soa::SoAColumnAccessorsImpl<T, columnType, cms::soa::SoAAccessType::constAccess,        \
+                                                           conditionalAlignment, restrictQualify>;                     \
                                                                                                                        \
       /**                                                                                                              \
        * Helper/friend class allowing SoA introspection.                                                               \
@@ -1408,11 +880,11 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
         friend ConstViewTemplateFreeParams;                                                                            \
         SOA_HOST_DEVICE SOA_INLINE size_type size() const { return parent_.elements_; }                                \
         /* Alias layout to name-derived identifyer to allow simpler definitions */                                     \
-        using TypeOf_Layout = BOOST_PP_CAT(CLASS, _parametrized);                                                      \
+        using TypeOf_Layout = EDM_CONCATENATE(CLASS, _parametrized);                                                   \
                                                                                                                        \
         /* Alias member types to name-derived identifyer to allow simpler definitions */                               \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_TYPE_ALIAS, BOOST_PP_EMPTY(), __VA_ARGS__)                                \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_CONST_POINTERS, ~, __VA_ARGS__)                                           \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_TYPE_ALIAS, __VA_ARGS__)                                                  \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_CONST_POINTERS, __VA_ARGS__)                                              \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
         Metadata& operator=(const Metadata&) = delete;                                                                 \
@@ -1431,11 +903,11 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
         friend ConstViewTemplateFreeParams;                                                                            \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         Metarecords(const ConstViewTemplateFreeParams& _soa_impl_parent) :                                             \
-                    parent_(_soa_impl_parent), _ITERATE_ON_ALL_COMMA(_STRUCT_ELEMENT_INITIALIZERS, ~, __VA_ARGS__) {}  \
-        _ITERATE_ON_ALL(_CONST_ACCESSORS_STRUCT_MEMBERS, ~, __VA_ARGS__)                                               \
+                    parent_(_soa_impl_parent), _ITERATE_ON_ALL_COMMA(_STRUCT_ELEMENT_INITIALIZERS, __VA_ARGS__) {}     \
+        _ITERATE_ON_ALL(_CONST_ACCESSORS_STRUCT_MEMBERS, __VA_ARGS__)                                                  \
         private:                                                                                                       \
           const ConstViewTemplateFreeParams& parent_;                                                                  \
-          _ITERATE_ON_ALL(_DECLARE_STRUCT_CONST_DATA_MEMBER, ~, __VA_ARGS__)                                           \
+          _ITERATE_ON_ALL(_DECLARE_STRUCT_CONST_DATA_MEMBER, __VA_ARGS__)                                              \
       };                                                                                                               \
       SOA_HOST_DEVICE SOA_INLINE const Metadata metadata() const { return Metadata(*this); }                           \
       SOA_HOST_DEVICE SOA_INLINE const Metarecords records() const { return Metarecords(*this); }                      \
@@ -1446,13 +918,13 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
       /* Constructor relying the layout */                                                                             \
       SOA_HOST_ONLY ConstViewTemplateFreeParams(const Metadata::TypeOf_Layout& layout)                                 \
       : elements_(layout.metadata().size()),                                                                           \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_MEMBER_INITIALIZERS, ~, __VA_ARGS__) {}                                    \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_MEMBER_INITIALIZERS, __VA_ARGS__) {}                                       \
                                                                                                                        \
       /* Constructor relying on individually provided column structs */                                                \
       SOA_HOST_ONLY ConstViewTemplateFreeParams(_ITERATE_ON_ALL_COMMA(                                                 \
-                _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS, ~, __VA_ARGS__)) {                                            \
+                _DECLARE_CONST_VIEW_CONSTRUCTOR_COLUMNS, __VA_ARGS__)) {                                               \
         bool readyToSet = false;                                                                                       \
-        _ITERATE_ON_ALL(_INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE, ~, __VA_ARGS__)                                    \
+        _ITERATE_ON_ALL(_INITIALIZE_CONST_VIEW_PARAMETERS_AND_SIZE, __VA_ARGS__)                                       \
       }                                                                                                                \
                                                                                                                        \
       /* Copiable */                                                                                                   \
@@ -1467,13 +939,13 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
       ConstViewTemplateFreeParams(ConstViewTemplateFreeParams<OTHER_VIEW_ALIGNMENT,                                    \
         OTHER_VIEW_ALIGNMENT_ENFORCEMENT, OTHER_RESTRICT_QUALIFY, OTHER_RANGE_CHECKING> const& other)                  \
         : ConstViewTemplateFreeParams{other.elements_,                                                                 \
-            _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, BOOST_PP_EMPTY(), __VA_ARGS__)                      \
+            _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, __VA_ARGS__)                                        \
           } {}                                                                                                         \
                                                                                                                        \
       SOA_HOST_DEVICE                                                                                                  \
       ConstViewTemplateFreeParams(size_type elems,                                                                     \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_CONSTRUCTOR_CONST_COLUMNS, ~, __VA_ARGS__)) :                                   \
-        elements_{elems}, _ITERATE_ON_ALL_COMMA(_INITIALIZE_CONST_COLUMNS, ~, __VA_ARGS__) { }                         \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_CONSTRUCTOR_CONST_COLUMNS, __VA_ARGS__)) :                                      \
+        elements_{elems}, _ITERATE_ON_ALL_COMMA(_INITIALIZE_CONST_COLUMNS, __VA_ARGS__) { }                            \
                                                                                                                        \
       /* Copy operator for other parameters */                                                                         \
       template <CMS_SOA_BYTE_SIZE_TYPE OTHER_VIEW_ALIGNMENT,                                                           \
@@ -1494,17 +966,19 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
       /* AoS-like accessor (const) */                                                                                  \
       struct const_element {                                                                                           \
         using const_view_type = ConstViewTemplateFreeParams;                                                           \
+        template <cms::soa::SoAColumnType COLUMN_TYPE, typename T>                                                     \
+        using SoAConstValue = cms::soa::SoAConstValue<COLUMN_TYPE, T, conditionalAlignment, restrictQualify>;          \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         const_element(size_type                                                                                        \
-           _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, ~, __VA_ARGS__), _soa_impl_index)      \
-           _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, ~, __VA_ARGS__)))                      \
-           _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEM_MEMBER_INIT, _soa_impl_index, __VA_ARGS__)) {}   \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_ACCESSOR, ~, __VA_ARGS__)                                          \
+           _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__), _soa_impl_index)         \
+           _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__)))                         \
+           _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                    \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_ACCESSOR, __VA_ARGS__)                                             \
                                                                                                                        \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_METHODS, ~, __VA_ARGS__))                                         \
+        _ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__)                                                           \
                                                                                                                        \
         private:                                                                                                       \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER, ~, __VA_ARGS__)                                      \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                         \
       };                                                                                                               \
                                                                                                                        \
       SOA_HOST_DEVICE SOA_INLINE                                                                                       \
@@ -1515,13 +989,13 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
               _soa_impl_index, elements_)                                                                              \
         }                                                                                                              \
         return const_element{_soa_impl_index.value_                                                                    \
-            _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL, ~, __VA_ARGS__))                    \
+            _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_CONSTR_CALL, __VA_ARGS__))                       \
         };                                                                                                             \
       }                                                                                                                \
                                                                                                                        \
       /* const accessors */                                                                                            \
-      _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_CONST_ACCESSOR, ~, __VA_ARGS__)                                                \
-      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_VIEW_METHODS, ~, __VA_ARGS__))                                      \
+      _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_CONST_ACCESSOR, __VA_ARGS__)                                                   \
+      _ITERATE_ON_ALL(GENERATE_CONST_VIEW_METHODS, __VA_ARGS__)                                                        \
                                                                                                                        \
       /* dump the SoA internal structure */                                                                            \
       template <typename T>                                                                                            \
@@ -1529,7 +1003,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
                                                                                                                        \
       private:                                                                                                         \
         size_type elements_ = 0;                                                                                       \
-        _ITERATE_ON_ALL(_DECLARE_CONST_VIEW_SOA_MEMBER, ~, __VA_ARGS__)                                                \
+        _ITERATE_ON_ALL(_DECLARE_CONST_VIEW_SOA_MEMBER, __VA_ARGS__)                                                   \
       };                                                                                                               \
                                                                                                                        \
     template <bool RESTRICT_QUALIFY, cms::soa::RangeChecking::Mode RANGE_CHECKING>                                     \
@@ -1548,7 +1022,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
       /* these could be moved to an external type trait to free up the symbol names */                                 \
       using base_type = ConstViewTemplateFreeParams<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT,                        \
                                                     RESTRICT_QUALIFY, RANGE_CHECKING>;                                 \
-      using BOOST_PP_CAT(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                    \
+      using EDM_CONCATENATE(CLASS, _parametrized) = CLASS<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT>;                 \
       using size_type = cms::soa::size_type;                                                                           \
       using byte_size_type = cms::soa::byte_size_type;                                                                 \
       using AlignmentEnforcement = cms::soa::AlignmentEnforcement;                                                     \
@@ -1564,6 +1038,9 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
           alignmentEnforcement == AlignmentEnforcement::enforced ? alignment : 0;                                      \
       constexpr static bool restrictQualify = RESTRICT_QUALIFY;                                                        \
       constexpr static cms::soa::RangeChecking::Mode rangeChecking = RANGE_CHECKING;                                   \
+      template <typename T, cms::soa::SoAColumnType columnType>                                                        \
+      using MutableColumn = cms::soa::SoAColumnAccessorsImpl<T, columnType, cms::soa::SoAAccessType::mutableAccess,    \
+                                                             conditionalAlignment, restrictQualify>;                   \
                                                                                                                        \
       /**                                                                                                              \
        * Helper/friend class allowing SoA introspection.                                                               \
@@ -1572,12 +1049,12 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
         friend ViewTemplateFreeParams;                                                                                 \
         SOA_HOST_DEVICE SOA_INLINE size_type size() const { return parent_.elements_; }                                \
         /* Alias layout to name-derived identifyer to allow simpler definitions */                                     \
-        using TypeOf_Layout = BOOST_PP_CAT(CLASS, _parametrized);                                                      \
+        using TypeOf_Layout = EDM_CONCATENATE(CLASS, _parametrized);                                                   \
                                                                                                                        \
         /* Alias member types to name-derived identifyer to allow simpler definitions */                               \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_TYPE_ALIAS, cms::soa::const_cast_SoAParametersImpl, __VA_ARGS__)          \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_POINTERS, ~, __VA_ARGS__)                                                 \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_CONST_POINTERS, ~, __VA_ARGS__)                                           \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_TYPE_ALIAS_CONST_CAST, __VA_ARGS__)                                       \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_POINTERS, __VA_ARGS__)                                                    \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_MEMBER_CONST_POINTERS, __VA_ARGS__)                                              \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
         Metadata& operator=(const Metadata&) = delete;                                                                 \
@@ -1596,11 +1073,11 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
         friend ViewTemplateFreeParams;                                                                                 \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         Metarecords(const ViewTemplateFreeParams& _soa_impl_parent) :                                                  \
-                    parent_(_soa_impl_parent), _ITERATE_ON_ALL_COMMA(_STRUCT_ELEMENT_INITIALIZERS, ~, __VA_ARGS__) {}  \
-        _ITERATE_ON_ALL(_ACCESSORS_STRUCT_MEMBERS, ~, __VA_ARGS__)                                                     \
+                    parent_(_soa_impl_parent), _ITERATE_ON_ALL_COMMA(_STRUCT_ELEMENT_INITIALIZERS, __VA_ARGS__) {}     \
+        _ITERATE_ON_ALL(_ACCESSORS_STRUCT_MEMBERS, __VA_ARGS__)                                                        \
         private:                                                                                                       \
           const ViewTemplateFreeParams& parent_;                                                                       \
-          _ITERATE_ON_ALL(_DECLARE_STRUCT_DATA_MEMBER, ~, __VA_ARGS__)                                                 \
+          _ITERATE_ON_ALL(_DECLARE_STRUCT_DATA_MEMBER, __VA_ARGS__)                                                    \
       };                                                                                                               \
                                                                                                                        \
       SOA_HOST_DEVICE SOA_INLINE const Metadata metadata() const { return Metadata(*this); }                           \
@@ -1617,14 +1094,14 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
                                                                                                                        \
       /* Constructor relying on individually provided column structs */                                                \
       SOA_HOST_ONLY ViewTemplateFreeParams(                                                                            \
-                    _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_CONSTRUCTOR_COLUMNS, ~, __VA_ARGS__)) {                        \
+                    _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_CONSTRUCTOR_COLUMNS, __VA_ARGS__)) {                           \
         bool readyToSet = false;                                                                                       \
-        _ITERATE_ON_ALL(_INITIALIZE_VIEW_PARAMETERS_AND_SIZE, ~, __VA_ARGS__)                                          \
+        _ITERATE_ON_ALL(_INITIALIZE_VIEW_PARAMETERS_AND_SIZE, __VA_ARGS__)                                             \
       }                                                                                                                \
                                                                                                                        \
       SOA_HOST_DEVICE ViewTemplateFreeParams(size_type elems,                                                          \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_CONSTRUCTOR_COLUMNS, ~, __VA_ARGS__)) :                                         \
-        base_type{elems, _ITERATE_ON_ALL_COMMA(_INITIALIZE_COLUMNS, ~, __VA_ARGS__)} { }                               \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_CONSTRUCTOR_COLUMNS, __VA_ARGS__)) :                                            \
+        base_type{elems, _ITERATE_ON_ALL_COMMA(_INITIALIZE_COLUMNS, __VA_ARGS__)} { }                                  \
       /* Copiable */                                                                                                   \
       ViewTemplateFreeParams(ViewTemplateFreeParams const&) = default;                                                 \
       ViewTemplateFreeParams& operator=(ViewTemplateFreeParams const&) = default;                                      \
@@ -1636,9 +1113,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
                 cms::soa::RangeChecking::Mode OTHER_RANGE_CHECKING>                                                    \
       ViewTemplateFreeParams(ViewTemplateFreeParams<OTHER_VIEW_ALIGNMENT, OTHER_VIEW_ALIGNMENT_ENFORCEMENT,            \
                                                     OTHER_RESTRICT_QUALIFY, OTHER_RANGE_CHECKING> const& other)        \
-      : base_type{other.elements_,                                                                                     \
-                  _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, BOOST_PP_EMPTY(), __VA_ARGS__)                \
-                } {}                                                                                                   \
+      : base_type{other.elements_, _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, __VA_ARGS__)} {}             \
       /* Copy operator for other parameters */                                                                         \
       template <CMS_SOA_BYTE_SIZE_TYPE OTHER_VIEW_ALIGNMENT,                                                           \
                 bool OTHER_VIEW_ALIGNMENT_ENFORCEMENT,                                                                 \
@@ -1665,20 +1140,22 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
       /* AoS-like accessor (mutable) */                                                                                \
       struct element {                                                                                                 \
         using const_view_type = typename ViewTemplateFreeParams::base_type;                                            \
-        using value_element = typename BOOST_PP_CAT(CLASS, _parametrized)::Metadata::value_element;                    \
+        using value_element = typename EDM_CONCATENATE(CLASS, _parametrized)::Metadata::value_element;                 \
+        template <cms::soa::SoAColumnType COLUMN_TYPE, typename T>                                                     \
+        using SoAValue = cms::soa::SoAValue<COLUMN_TYPE, T, conditionalAlignment, restrictQualify>;                    \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element(size_type                                                                                              \
-                _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, ~, __VA_ARGS__), _soa_impl_index)       \
-                _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, ~, __VA_ARGS__)))                       \
-                _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEM_MEMBER_INIT, _soa_impl_index, __VA_ARGS__)) {}    \
+                _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__), _soa_impl_index)          \
+                _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__)))                          \
+                _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                     \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element& operator=(const element& _soa_impl_other) {                                                           \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, ~, __VA_ARGS__)                                            \
+          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
           return *this;                                                                                                \
         }                                                                                                              \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element& operator=(const const_element& _soa_impl_other) {                                                     \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, ~, __VA_ARGS__)                                            \
+          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
           return *this;                                                                                                \
         }                                                                                                              \
         /* Assignment operator element and const_element coming from a view with different templates */                \
@@ -1686,20 +1163,20 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
           requires std::is_convertible_v<typename OTHER_ELEMENT::const_view_type, const_view_type>                     \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element& operator=(const OTHER_ELEMENT& _soa_impl_other) {                                                     \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, ~, __VA_ARGS__)                                            \
+          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
           return *this;                                                                                                \
         }                                                                                                              \
         /* Extra operator=() for mutable element to emulate the aggregate initialisation syntax */                     \
         SOA_HOST_DEVICE SOA_INLINE                                                                                     \
         element& operator=(const value_element& _soa_impl_value) {                                                     \
-          _ITERATE_ON_ALL(_TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT, ~, __VA_ARGS__)                                          \
+          _ITERATE_ON_ALL(_TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT, __VA_ARGS__)                                             \
           return *this;                                                                                                \
         }                                                                                                              \
                                                                                                                        \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_METHODS, ~, __VA_ARGS__))                                               \
-        ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_CONST_METHODS, ~, __VA_ARGS__))                                         \
+        _ITERATE_ON_ALL(GENERATE_METHODS, __VA_ARGS__)                                                                 \
+        _ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__)                                                           \
                                                                                                                        \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_MEMBER, ~, __VA_ARGS__)                                            \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                               \
       };                                                                                                               \
                                                                                                                        \
       SOA_HOST_DEVICE SOA_INLINE                                                                                       \
@@ -1710,13 +1187,13 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
               _soa_impl_index, base_type::elements_)                                                                   \
         }                                                                                                              \
         return element{                                                                                                \
-          _soa_impl_index.value_ _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_CONSTR_CALL, ~, __VA_ARGS__))     \
+          _soa_impl_index.value_ _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_CONSTR_CALL, __VA_ARGS__))        \
         };                                                                                                             \
       }                                                                                                                \
                                                                                                                        \
       /* non-const accessors */                                                                                        \
-      _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_ACCESSOR, ~, __VA_ARGS__)                                                      \
-      ENUM_IF_VALID(_ITERATE_ON_ALL(GENERATE_VIEW_METHODS, ~, __VA_ARGS__))                                            \
+      _ITERATE_ON_ALL(_DECLARE_VIEW_SOA_ACCESSOR, __VA_ARGS__)                                                         \
+      _ITERATE_ON_ALL(GENERATE_VIEW_METHODS, __VA_ARGS__)                                                              \
                                                                                                                        \
       /* dump the SoA internal structure */                                                                            \
       template <typename T>                                                                                            \
@@ -1733,17 +1210,17 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
       ConstDescriptor() = default;                                                                                     \
                                                                                                                        \
       explicit ConstDescriptor(ConstView const view)                                                                   \
-          : buff{ _ITERATE_ON_ALL_COMMA(_ASSIGN_SPAN_TO_COLUMNS, ~, __VA_ARGS__)},                                     \
-            parameterTypes{ _ITERATE_ON_ALL_COMMA(_ASSIGN_PARAMETER_TO_COLUMNS, ~, __VA_ARGS__)} {}                    \
+          : buff{ _ITERATE_ON_ALL_COMMA(_ASSIGN_SPAN_TO_COLUMNS, __VA_ARGS__)},                                        \
+            parameterTypes{ _ITERATE_ON_ALL_COMMA(_ASSIGN_PARAMETER_TO_COLUMNS, __VA_ARGS__)} {}                       \
                                                                                                                        \
-      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_SPANS, ~, __VA_ARGS__)> buff;                         \
-      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES, ~, __VA_ARGS__)> parameterTypes;     \
+      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_SPANS, __VA_ARGS__)> buff;                            \
+      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_PARAMETER_TYPES, __VA_ARGS__)> parameterTypes;        \
       static constexpr size_type num_cols = std::tuple_size<std::tuple<                                                \
-                                    _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_SPANS, ~, __VA_ARGS__)>>::value;   \
+                                    _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_DESCRIPTOR_SPANS, __VA_ARGS__)>>::value;      \
       static constexpr std::array<cms::soa::SoAColumnType, num_cols> columnTypes = {{                                  \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, ~, __VA_ARGS__)}};                                                 \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, __VA_ARGS__)}};                                                    \
       static constexpr std::array<std::string_view, num_cols> names = {{                                               \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, ~, __VA_ARGS__)}};                                                 \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, __VA_ARGS__)}};                                                    \
     };                                                                                                                 \
                                                                                                                        \
     /* Helper struct to loop over the columns without using name for mutable data */                                   \
@@ -1751,17 +1228,17 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
       Descriptor() = default;                                                                                          \
                                                                                                                        \
       explicit Descriptor(View view)                                                                                   \
-          : buff{ _ITERATE_ON_ALL_COMMA(_ASSIGN_SPAN_TO_COLUMNS, ~, __VA_ARGS__)},                                     \
-            parameterTypes{ _ITERATE_ON_ALL_COMMA(_ASSIGN_PARAMETER_TO_COLUMNS, ~, __VA_ARGS__)} {}                    \
+          : buff{ _ITERATE_ON_ALL_COMMA(_ASSIGN_SPAN_TO_COLUMNS, __VA_ARGS__)},                                        \
+            parameterTypes{ _ITERATE_ON_ALL_COMMA(_ASSIGN_PARAMETER_TO_COLUMNS, __VA_ARGS__)} {}                       \
                                                                                                                        \
-      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_SPANS, ~, __VA_ARGS__)> buff;                               \
-      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_PARAMETER_TYPES, ~, __VA_ARGS__)> parameterTypes;           \
+      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_SPANS, __VA_ARGS__)> buff;                                  \
+      std::tuple<_ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_PARAMETER_TYPES, __VA_ARGS__)> parameterTypes;              \
       static constexpr size_type num_cols = std::tuple_size<std::tuple<                                                \
-                                    _ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_SPANS, ~, __VA_ARGS__)>>::value;         \
+                                    _ITERATE_ON_ALL_COMMA(_DECLARE_DESCRIPTOR_SPANS, __VA_ARGS__)>>::value;            \
       static constexpr std::array<cms::soa::SoAColumnType, num_cols> columnTypes = {{                                  \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, ~, __VA_ARGS__)}};                                                 \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, __VA_ARGS__)}};                                                    \
       static constexpr std::array<std::string_view, num_cols> names = {{                                               \
-        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, ~, __VA_ARGS__)}};                                                 \
+        _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, __VA_ARGS__)}};                                                    \
     };                                                                                                                 \
                                                                                                                        \
     /* Trivial constuctor */                                                                                           \
@@ -1769,7 +1246,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
         : mem_(nullptr),                                                                                               \
           elements_(0),                                                                                                \
           byteSize_(0),                                                                                                \
-          _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_TRIVIAL_CONSTRUCTION, ~, __VA_ARGS__) {}                               \
+          _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_TRIVIAL_CONSTRUCTION, __VA_ARGS__) {}                                  \
                                                                                                                        \
     /* Constructor relying on user provided storage (implementation shared with ROOT streamer) */                      \
     SOA_HOST_ONLY CLASS(std::byte* mem, size_type elements) : mem_(mem), elements_(elements), byteSize_(0) {           \
@@ -1781,13 +1258,13 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
         : mem_(_soa_impl_other.mem_),                                                                                  \
           elements_(_soa_impl_other.elements_),                                                                        \
           byteSize_(_soa_impl_other.byteSize_),                                                                        \
-          _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_COPY_CONSTRUCTION, ~, __VA_ARGS__) {}                                  \
+          _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_COPY_CONSTRUCTION, __VA_ARGS__) {}                                     \
                                                                                                                        \
     SOA_HOST_ONLY CLASS& operator=(CLASS const& _soa_impl_other) {                                                     \
         mem_ = _soa_impl_other.mem_;                                                                                   \
         elements_ = _soa_impl_other.elements_;                                                                         \
         byteSize_ = _soa_impl_other.byteSize_;                                                                         \
-        _ITERATE_ON_ALL(_DECLARE_MEMBER_ASSIGNMENT, ~, __VA_ARGS__)                                                    \
+        _ITERATE_ON_ALL(_DECLARE_MEMBER_ASSIGNMENT, __VA_ARGS__)                                                       \
         return *this;                                                                                                  \
     }                                                                                                                  \
                                                                                                                        \
@@ -1796,7 +1273,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
     SOA_HOST_DEVICE SOA_INLINE static ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING> const_cast_View(                  \
       ConstViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING> const& view)  {                                              \
       return ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING>{                                                           \
-        view.metadata().size(), _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_CAST_COLUMNS, ~, __VA_ARGS__)};                   \
+        view.metadata().size(), _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_CAST_COLUMNS, __VA_ARGS__)};                      \
     }                                                                                                                  \
                                                                                                                        \
     /*                                                                                                                 \
@@ -1805,21 +1282,20 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
      */                                                                                                                \
     SOA_HOST_ONLY void deepCopy(ConstView const& view) {                                                               \
       if (elements_ < view.metadata().size())                                                                          \
-        cms::soa::detail::throwRuntimeError(                                                                           \
-            "In "#CLASS"::deepCopy method: number of elements mismatch ");                                             \
-      _ITERATE_ON_ALL(_COPY_VIEW_COLUMNS, ~, __VA_ARGS__)                                                              \
+        cms::soa::detail::throwRuntimeError("In "#CLASS"::deepCopy method: number of elements mismatch ");             \
+      _ITERATE_ON_ALL(_COPY_VIEW_COLUMNS, __VA_ARGS__)                                                                 \
     }                                                                                                                  \
                                                                                                                        \
     /* ROOT read streamer */                                                                                           \
     template <typename T>                                                                                              \
     void ROOTReadStreamer(T & onfile) {                                                                                \
-      _ITERATE_ON_ALL(_STREAMER_READ_SOA_DATA_MEMBER, ~, __VA_ARGS__)                                                  \
+      _ITERATE_ON_ALL(_STREAMER_READ_SOA_DATA_MEMBER, __VA_ARGS__)                                                     \
     }                                                                                                                  \
                                                                                                                        \
     /* ROOT allocation cleanup */                                                                                      \
     void ROOTStreamerCleaner() {                                                                                       \
       /* This function should only be called from the PortableCollection ROOT streamer */                              \
-      _ITERATE_ON_ALL(_ROOT_FREE_SOA_COLUMN_OR_SCALAR, ~, __VA_ARGS__)                                                 \
+      _ITERATE_ON_ALL(_ROOT_FREE_SOA_COLUMN_OR_SCALAR, __VA_ARGS__)                                                    \
     }                                                                                                                  \
                                                                                                                        \
     /* Dump the SoA internal structure */                                                                              \
@@ -1832,32 +1308,12 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
       if constexpr (alignmentEnforcement == cms::soa::AlignmentEnforcement::enforced)                                  \
         cms::soa::detail::checkAlignment(mem_, alignment, "In " #CLASS "::" #CLASS ": misaligned buffer");             \
       auto _soa_impl_curMem = mem_;                                                                                    \
-      _ITERATE_ON_ALL(_ASSIGN_SOA_COLUMN_OR_SCALAR, ~, __VA_ARGS__)                                                    \
+      _ITERATE_ON_ALL(_ASSIGN_SOA_COLUMN_OR_SCALAR, __VA_ARGS__)                                                       \
       /* Sanity check: we should have reached the computed size, only on host code */                                  \
       byteSize_ = computeDataSize(elements_);                                                                          \
       if (mem_ + byteSize_ != _soa_impl_curMem)                                                                        \
         cms::soa::detail::throwRuntimeError("In " #CLASS "::" #CLASS ": unexpected end pointer.");                     \
     }                                                                                                                  \
-                                                                                                                       \
-    /* Helper function to compute the total number of methods */                                                       \
-    static constexpr std::pair<size_type, size_type> computeMethodsNumber() {                                          \
-      size_type _soa_methods_count = 0;                                                                                \
-      size_type _soa_const_methods_count = 0;                                                                          \
-                                                                                                                       \
-      _ITERATE_ON_ALL(_COUNT_SOA_METHODS, _soa_methods_count, __VA_ARGS__)                                             \
-      _ITERATE_ON_ALL(_COUNT_SOA_CONST_METHODS, _soa_const_methods_count, __VA_ARGS__)                                 \
-                                                                                                                       \
-      return {_soa_methods_count, _soa_const_methods_count};                                                           \
-    }                                                                                                                  \
-                                                                                                                       \
-    /* compile-time error launched if more than one macro for methods is declared */                                   \
-    static_assert(computeMethodsNumber().first <= 1,                                                                   \
-                  "There can be at most one SOA_ELEMENT_METHODS macro."                                                \
-                  "Please declare all your methods inside the same macro.");                                           \
-                                                                                                                       \
-    static_assert(computeMethodsNumber().second <= 1,                                                                  \
-                  "There can be at most one SOA_CONST_ELEMENT_METHODS macro."                                          \
-                  "Please declare all your methods inside the same macro.");                                           \
                                                                                                                        \
     /* Data members */                                                                                                 \
     std::byte* mem_ EDM_REFLEX_TRANSIENT;                                                                              \
@@ -1866,7 +1322,7 @@ _SWITCH_ON_TYPE(VALUE_TYPE,                                                     
     byte_size_type byteSize_ EDM_REFLEX_TRANSIENT;                                                                     \
     /* TODO: The layout will contain SoAParametersImpl as members for the columns, which will allow the use of         \
     * more template helper functions. */                                                                               \
-    _ITERATE_ON_ALL(_DECLARE_SOA_DATA_MEMBER, ~, __VA_ARGS__)                                                          \
+    _ITERATE_ON_ALL(_DECLARE_SOA_DATA_MEMBER, __VA_ARGS__)                                                             \
     /* Making the code conditional is problematic in macros as the commas will interfere with parameter lisings     */ \
     /* So instead we make the code unconditional with paceholder names which are protected by a private protection. */ \
     /* This will be handled later as we handle the integration of the view as a subclass of the layout.             */ \

@@ -20,8 +20,6 @@
 #include <type_traits>
 #include <utility>
 
-#include <boost/preprocessor.hpp>
-
 #ifdef __CUDACC__
 #include <cuda_runtime.h>
 #endif
@@ -30,6 +28,8 @@
 #include <hip/hip_runtime_api.h>
 #endif
 
+#include "FWCore/Utilities/interface/concatenate.h"
+#include "FWCore/Utilities/interface/stringize.h"
 #include "FWCore/Utilities/interface/typedefs.h"
 
 // CUDA/ROCm attributes
@@ -97,11 +97,111 @@
 #define _VALUE_TYPE_VIEW_METHOD 6
 #define _VALUE_TYPE_CONST_VIEW_METHOD 7
 
-/* declare the value of last valid column */
-#define _VALUE_LAST_COLUMN_TYPE _VALUE_TYPE_EIGEN_COLUMN
+#define _SOA_IS_METHOD_3 ~, 1
+#define _SOA_IS_CONST_METHOD_4 ~, 1
+#define _SOA_IS_BLOCK_5 ~, 1
+#define _SOA_IS_VIEW_METHOD_6 ~, 1
+#define _SOA_IS_CONST_VIEW_METHOD_7 ~, 1
 
-/* declare a macro useful for passing a valid but not used value*/
-#define _VALUE_TYPE_UNUSED BOOST_PP_LIMIT_MAG
+#define _SOA_NONE(...)
+#define _SOA_PICK_0(SPEC, M, ...) M SPEC          // SCALAR
+#define _SOA_PICK_1(SPEC, _0, M, ...) M SPEC      // COLUMN
+#define _SOA_PICK_2(SPEC, _0, _1, M, ...) M SPEC  // EIGEN_COLUMN
+#define _SOA_PICK_3(...)
+#define _SOA_PICK_4(...)
+#define _SOA_PICK_5(...)
+#define _SOA_PICK_6(...)
+#define _SOA_PICK_7(...)
+
+#define SOA_SCALAR(TYPE, NAME) (_VALUE_TYPE_SCALAR, TYPE, NAME)
+#define SOA_COLUMN(TYPE, NAME) (_VALUE_TYPE_COLUMN, TYPE, NAME)
+#define SOA_EIGEN_COLUMN(TYPE, NAME) (_VALUE_TYPE_EIGEN_COLUMN, TYPE, NAME)
+#define SOA_ELEMENT_METHODS(...) (_VALUE_TYPE_METHOD, _, (__VA_ARGS__))
+#define SOA_CONST_ELEMENT_METHODS(...) (_VALUE_TYPE_CONST_METHOD, _, (__VA_ARGS__))
+#define SOA_BLOCK(NAME, LAYOUT_NAME) (_VALUE_TYPE_BLOCK, NAME, LAYOUT_NAME)
+#define SOA_VIEW_METHODS(...) (_VALUE_TYPE_VIEW_METHOD, _, (__VA_ARGS__))
+#define SOA_CONST_VIEW_METHODS(...) (_VALUE_TYPE_CONST_VIEW_METHOD, _, (__VA_ARGS__))
+
+#define _SOA_UNPAREN(...) __VA_ARGS__
+/* Expansion of function definitions inside one of the method macros */
+#define _SOA_METHOD_BODY(KIND, _, BODY) _SOA_UNPAREN BODY
+
+/* Macro generating customized methods for the element */
+#define GENERATE_METHODS(SPEC) _EXEC_IF_METHOD(SPEC, _SOA_METHOD_BODY)
+/* Macro generating customized methods for the const element*/
+#define GENERATE_CONST_METHODS(SPEC) _EXEC_IF_CONST_METHOD(SPEC, _SOA_METHOD_BODY)
+/* Macro generating customized methods for the View of an SoA */
+#define GENERATE_VIEW_METHODS(SPEC) _EXEC_IF_VIEW_METHOD(SPEC, _SOA_METHOD_BODY)
+/* Macro generating customized methods for the ConstView of an SoA */
+#define GENERATE_CONST_VIEW_METHODS(SPEC) _EXEC_IF_CONST_VIEW_METHOD(SPEC, _SOA_METHOD_BODY)
+
+#define _SOA_CHECK_N(x, n, ...) n
+#define _SOA_CHECK(...) _SOA_CHECK_N(__VA_ARGS__, 0, )
+#define _SOA_IF_1(...) __VA_ARGS__
+#define _SOA_IF_0(...)
+
+// Convert a sequence into a comma separated list
+#define _SEQ_TO_LIST(SEQ) _SEQ_TO_LIST_FIRST SEQ() /* trailing () terminates the chain */
+#define _SEQ_TO_LIST_FIRST(...) __VA_OPT__(__VA_ARGS__ _SEQ_TO_LIST_B)
+#define _SEQ_TO_LIST_A(...) __VA_OPT__(, __VA_ARGS__ _SEQ_TO_LIST_B)
+#define _SEQ_TO_LIST_B(...) __VA_OPT__(, __VA_ARGS__ _SEQ_TO_LIST_A)
+
+#define _SOA_PARENS ()
+#define _SOA_EXPAND(...) _SOA_EXPAND3(__VA_ARGS__)
+#define _SOA_EXPAND3(...) _SOA_EXPAND2(_SOA_EXPAND2(_SOA_EXPAND2(_SOA_EXPAND2(__VA_ARGS__))))
+#define _SOA_EXPAND2(...) _SOA_EXPAND1(_SOA_EXPAND1(_SOA_EXPAND1(_SOA_EXPAND1(__VA_ARGS__))))
+#define _SOA_EXPAND1(...) __VA_ARGS__
+
+// Iteration over maximum of 184 variadic arguments with 8 way unrolling.
+// BOOST_PP_SEQ_FOR_EACH allows only 64 and is heavier in macro expansions.
+#define _ITERATE_ON_ALL(MACRO, ...) __VA_OPT__(_SOA_EXPAND(_SOA_ITER_1(MACRO, __VA_ARGS__)))
+
+#define _SOA_ITER_1(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_2(M, __VA_ARGS__))
+#define _SOA_ITER_2(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_3(M, __VA_ARGS__))
+#define _SOA_ITER_3(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_4(M, __VA_ARGS__))
+#define _SOA_ITER_4(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_5(M, __VA_ARGS__))
+#define _SOA_ITER_5(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_6(M, __VA_ARGS__))
+#define _SOA_ITER_6(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_7(M, __VA_ARGS__))
+#define _SOA_ITER_7(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_8(M, __VA_ARGS__))
+#define _SOA_ITER_8(M, H, ...) M(H) __VA_OPT__(_SOA_ITER_NEXT _SOA_PARENS(M, __VA_ARGS__))
+#define _SOA_ITER_NEXT() _SOA_ITER_1
+
+/* Iterate on the macro MACRO and return the result as a comma separated list  */
+#define _ITERATE_ON_ALL_COMMA(MACRO, ...) _SEQ_TO_LIST(_ITERATE_ON_ALL(MACRO, __VA_ARGS__))
+
+#define _SOA_GET_0(a, ...) a
+#define _SOA_KIND(SPEC) _SOA_GET_0 SPEC
+
+#define _SOA_SWITCH(SPEC, ...) EDM_CONCATENATE(_SOA_PICK_, _SOA_KIND(SPEC))(SPEC, __VA_ARGS__)
+#define _SOA_SWITCH_ALL(SPEC, M) _SOA_SWITCH(SPEC, M, M, M)
+#define _SOA_SWITCH_NON_SCALAR(SPEC, M) _SOA_SWITCH(SPEC, _SOA_NONE, M, M)
+
+#define _SOA_IS_METHOD(SPEC) _SOA_CHECK(EDM_CONCATENATE(_SOA_IS_METHOD_, _SOA_KIND(SPEC)))
+#define _EXEC_IF_METHOD(SPEC, M) EDM_CONCATENATE(_SOA_IF_, _SOA_IS_METHOD(SPEC))(M SPEC)
+
+#define _SOA_IS_CONST_METHOD(SPEC) _SOA_CHECK(EDM_CONCATENATE(_SOA_IS_CONST_METHOD_, _SOA_KIND(SPEC)))
+#define _EXEC_IF_CONST_METHOD(SPEC, M) EDM_CONCATENATE(_SOA_IF_, _SOA_IS_CONST_METHOD(SPEC))(M SPEC)
+
+#define _SOA_IS_VIEW_METHOD(SPEC) _SOA_CHECK(EDM_CONCATENATE(_SOA_IS_VIEW_METHOD_, _SOA_KIND(SPEC)))
+#define _EXEC_IF_VIEW_METHOD(SPEC, M) EDM_CONCATENATE(_SOA_IF_, _SOA_IS_VIEW_METHOD(SPEC))(M SPEC)
+
+#define _SOA_IS_CONST_VIEW_METHOD(SPEC) _SOA_CHECK(EDM_CONCATENATE(_SOA_IS_CONST_VIEW_METHOD_, _SOA_KIND(SPEC)))
+#define _EXEC_IF_CONST_VIEW_METHOD(SPEC, M) EDM_CONCATENATE(_SOA_IF_, _SOA_IS_CONST_VIEW_METHOD(SPEC))(M SPEC)
+
+#define _SOA_IS_BLOCK(SPEC) _SOA_CHECK(EDM_CONCATENATE(_SOA_IS_BLOCK_, _SOA_KIND(SPEC)))
+#define _EXEC_IF_BLOCK(SPEC, M) EDM_CONCATENATE(_SOA_IF_, _SOA_IS_BLOCK(SPEC))(M SPEC)
+
+/* Produces text input token if input sequence is not empty */
+#define _APPEND_TOKEN(SEQ, PARAM_NAME) _APPEND_TOKEN_I(PARAM_NAME, SEQ)
+#define _APPEND_TOKEN_I(PARAM_NAME, ...) __VA_OPT__(PARAM_NAME)
+
+/* Appends comma if input sequence is not empty */
+#define _APPEND_COMMA(SEQ) _APPEND_COMMA_I(SEQ)
+#define _APPEND_COMMA_I(...) __VA_OPT__(, _SEQ_TO_LIST(__VA_ARGS__))
+
+/* Appends list initializer token ":" if input sequence is not empty */
+#define _APPEND_LIST_INIT(SEQ) _APPEND_LIST_INIT_I(SEQ)
+#define _APPEND_LIST_INIT_I(...) __VA_OPT__( : _SEQ_TO_LIST(__VA_ARGS__))
 
 /* The size type need to be "hardcoded" in the template parameters for classes serialized by ROOT */
 /* In practice, using a typedef as a template parameter to the Layout or its ViewTemplateFreeParams member
@@ -160,16 +260,6 @@ namespace cms::soa {
     using ConstValue = const T;
     using PointerToConst = const T*;
     using ReferenceToConst = const T&;
-  };
-
-  // Matryoshka template to avoid commas inside macros
-  template <CMS_SOA_BYTE_SIZE_TYPE ALIGNMENT>
-  struct LayoutParameters {
-    template <bool ALIGNMENT_ENFORCEMENT>
-    struct AlignmentEnforcement {
-      template <template <CMS_SOA_BYTE_SIZE_TYPE, bool> typename T>
-      using Layout = T<ALIGNMENT, ALIGNMENT_ENFORCEMENT>;
-    };
   };
 
   // Stride type for the Eigen::Map objects that give access to the elements of an Eigen column.
@@ -258,30 +348,6 @@ namespace cms::soa {
   template <SoAColumnType COLUMN_TYPE, typename T>
     requires std::same_as<std::remove_const_t<T>, T>
   using SoAConstParametersImpl = SoAParametersImpl<COLUMN_TYPE, const T>;
-
-  // Matryoshka template to avoid commas inside macros
-  template <SoAColumnType COLUMN_TYPE>
-  struct SoAConstParameters_ColumnType {
-    template <typename T>
-    using DataType = SoAConstParametersImpl<COLUMN_TYPE, T>;
-  };
-
-  // Matryoshka template to avoid commas inside macros
-  template <SoAColumnType COLUMN_TYPE>
-  struct SoAParameters_ColumnType {
-    template <typename T>
-    using DataType = SoAParametersImpl<COLUMN_TYPE, T>;
-  };
-
-  template <typename COLUMN>
-  struct Tuple {
-    using Type = std::tuple<COLUMN, size_type>;
-  };
-
-  template <typename COLUMN>
-  struct ConstTuple {
-    using Type = std::tuple<typename COLUMN::ConstType, size_type>;
-  };
 
   // Helper converting a const parameter set to a non-const parameter set, to be used only in the constructor of non-const "element"
   namespace {
@@ -428,19 +494,6 @@ namespace cms::soa {
     byte_size_type stride_;
   };
 
-  // Matryoshka template to avoid commas inside macros
-  template <SoAColumnType COLUMN_TYPE>
-  struct SoAValue_ColumnType {
-    template <typename T>
-    struct DataType {
-      template <byte_size_type ALIGNMENT>
-      struct Alignment {
-        template <bool RESTRICT_QUALIFY>
-        using Value = SoAValue<COLUMN_TYPE, T, ALIGNMENT, RESTRICT_QUALIFY>;
-      };
-    };
-  };
-
   // Helper template managing a const value at index idx within a column.
   template <SoAColumnType COLUMN_TYPE,
             typename T,
@@ -535,125 +588,12 @@ namespace cms::soa {
     byte_size_type stride_;
   };
 
-  // Matryoshka template to avoid commas inside macros
-  template <SoAColumnType COLUMN_TYPE>
-  struct SoAConstValue_ColumnType {
-    template <typename T>
-    struct DataType {
-      template <byte_size_type ALIGNMENT>
-      struct Alignment {
-        template <bool RESTRICT_QUALIFY>
-        using ConstValue = SoAConstValue<COLUMN_TYPE, T, ALIGNMENT, RESTRICT_QUALIFY>;
-      };
-    };
-  };
-
   // Helper function to compute aligned size
   // this is an integer division -> it rounds size to the next multiple of alignment
   constexpr inline byte_size_type alignSize(byte_size_type size, byte_size_type alignment) {
     assert(alignment > 0 && "Alignment for SoA must be > 0");
     return ((size + alignment - 1) / alignment) * alignment;
   }
-
-}  // namespace cms::soa
-
-#define SOA_SCALAR(TYPE, NAME) (_VALUE_TYPE_SCALAR, TYPE, NAME, ~)
-#define SOA_COLUMN(TYPE, NAME) (_VALUE_TYPE_COLUMN, TYPE, NAME, ~)
-#define SOA_EIGEN_COLUMN(TYPE, NAME) (_VALUE_TYPE_EIGEN_COLUMN, TYPE, NAME, ~)
-#define SOA_ELEMENT_METHODS(...) (_VALUE_TYPE_METHOD, _, _, (__VA_ARGS__))
-#define SOA_CONST_ELEMENT_METHODS(...) (_VALUE_TYPE_CONST_METHOD, _, _, (__VA_ARGS__))
-#define SOA_BLOCK(NAME, LAYOUT_NAME) (_VALUE_TYPE_BLOCK, NAME, LAYOUT_NAME)
-#define SOA_VIEW_METHODS(...) (_VALUE_TYPE_VIEW_METHOD, _, _, (__VA_ARGS__))
-#define SOA_CONST_VIEW_METHODS(...) (_VALUE_TYPE_CONST_VIEW_METHOD, _, _, (__VA_ARGS__))
-
-/* Macro generating customized methods for the element */
-#define GENERATE_METHODS(R, DATA, FIELD)                                         \
-  BOOST_PP_IF(BOOST_PP_EQUAL(BOOST_PP_TUPLE_ELEM(0, FIELD), _VALUE_TYPE_METHOD), \
-              BOOST_PP_TUPLE_ELEM(3, FIELD),                                     \
-              BOOST_PP_EMPTY())
-
-/* Macro generating customized methods for the const element*/
-#define GENERATE_CONST_METHODS(R, DATA, FIELD)                                         \
-  BOOST_PP_IF(BOOST_PP_EQUAL(BOOST_PP_TUPLE_ELEM(0, FIELD), _VALUE_TYPE_CONST_METHOD), \
-              BOOST_PP_TUPLE_ELEM(3, FIELD),                                           \
-              BOOST_PP_EMPTY())
-
-/* Macro generating customized methods for the View of an SoA */
-#define GENERATE_VIEW_METHODS(R, DATA, FIELD)                                         \
-  BOOST_PP_IF(BOOST_PP_EQUAL(BOOST_PP_TUPLE_ELEM(0, FIELD), _VALUE_TYPE_VIEW_METHOD), \
-              BOOST_PP_TUPLE_ELEM(3, FIELD),                                          \
-              BOOST_PP_EMPTY())
-
-/* Macro generating customized methods for the ConstView of an SoA */
-#define GENERATE_CONST_VIEW_METHODS(R, DATA, FIELD)                                         \
-  BOOST_PP_IF(BOOST_PP_EQUAL(BOOST_PP_TUPLE_ELEM(0, FIELD), _VALUE_TYPE_CONST_VIEW_METHOD), \
-              BOOST_PP_TUPLE_ELEM(3, FIELD),                                                \
-              BOOST_PP_EMPTY())
-
-/* Preprocessing loop for managing functions generation: only macros containing valid content are expanded */
-#define ENUM_FOR_PRED(R, STATE) BOOST_PP_LESS(BOOST_PP_TUPLE_ELEM(0, STATE), BOOST_PP_TUPLE_ELEM(1, STATE))
-
-#define ENUM_FOR_OP(R, STATE) \
-  (BOOST_PP_INC(BOOST_PP_TUPLE_ELEM(0, STATE)), BOOST_PP_TUPLE_ELEM(1, STATE), BOOST_PP_TUPLE_ELEM(2, STATE))
-
-#define ENUM_FOR_MACRO(R, STATE) \
-  BOOST_PP_TUPLE_ENUM(BOOST_PP_SEQ_ELEM(BOOST_PP_TUPLE_ELEM(0, STATE), BOOST_PP_TUPLE_ELEM(2, STATE)))
-
-#define ENUM_IF_VALID(...)                                                                      \
-  BOOST_PP_FOR((0, BOOST_PP_VARIADIC_SIZE(__VA_ARGS__), BOOST_PP_VARIADIC_TO_SEQ(__VA_ARGS__)), \
-               ENUM_FOR_PRED,                                                                   \
-               ENUM_FOR_OP,                                                                     \
-               ENUM_FOR_MACRO)
-
-/* Iterate on the macro MACRO and return the result as a comma separated list, converting
-   the boost sequence into tuples and then into list */
-#define _ITERATE_ON_ALL_COMMA(MACRO, DATA, ...) \
-  BOOST_PP_TUPLE_ENUM(BOOST_PP_SEQ_TO_TUPLE(_ITERATE_ON_ALL(MACRO, DATA, __VA_ARGS__)))
-
-/* Iterate MACRO on all elements of the boost sequence */
-#define _ITERATE_ON_ALL(MACRO, DATA, ...) BOOST_PP_SEQ_FOR_EACH(MACRO, DATA, BOOST_PP_VARIADIC_TO_SEQ(__VA_ARGS__))
-
-/* Switch on macros depending on scalar / column type */
-#define _SWITCH_ON_TYPE(VALUE_TYPE, IF_SCALAR, IF_COLUMN, IF_EIGEN_COLUMN) \
-  BOOST_PP_IF(                                                             \
-      BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_SCALAR),                      \
-      IF_SCALAR,                                                           \
-      BOOST_PP_IF(                                                         \
-          BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_COLUMN),                  \
-          IF_COLUMN,                                                       \
-          BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_EIGEN_COLUMN), IF_EIGEN_COLUMN, BOOST_PP_EMPTY())))
-
-// Extract the type, name and layout from a block specification
-#define _BLOCK_GET_TYPE(SPEC) BOOST_PP_TUPLE_ELEM(0, SPEC)
-#define _BLOCK_GET_NAME(SPEC) BOOST_PP_TUPLE_ELEM(1, SPEC)
-#define _BLOCK_GET_LAYOUT(SPEC) BOOST_PP_TUPLE_ELEM(2, SPEC)
-
-// Check if argument is a block specification
-#define _IS_BLOCK(SPEC) BOOST_PP_LESS_EQUAL(_BLOCK_GET_TYPE(SPEC), _VALUE_TYPE_BLOCK)
-
-// Execute MACRO if specification is a block specification, otherwise do nothing
-#define _EXEC_IF_BLOCK(SPEC, MACRO, ARGS) BOOST_PP_IF(_IS_BLOCK(SPEC), MACRO ARGS, BOOST_PP_EMPTY())
-
-#define _APPLY_ONLY_FOR_SCALAR(VALUE_TYPE, CODE) BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_SCALAR), CODE, )
-
-#define _APPLY_FOR_NON_SCALAR(VALUE_TYPE, CODE) BOOST_PP_IF(BOOST_PP_EQUAL(VALUE_TYPE, _VALUE_TYPE_SCALAR), , CODE)
-
-/* Produces text input token if input sequence is not empty */
-#define _APPEND_TOKEN_1(PARAM_NAME)
-#define _APPEND_TOKEN_0(PARAM_NAME) PARAM_NAME
-#define _APPEND_TOKEN(SEQ, PARAM_NAME) BOOST_PP_CAT(_APPEND_TOKEN_, BOOST_PP_IS_EMPTY(SEQ))(PARAM_NAME)
-
-/* Appends comma if input sequence is not empty */
-#define _APPEND_COMMA_1(SEQ)
-#define _APPEND_COMMA_0(SEQ) , BOOST_PP_SEQ_ENUM(SEQ)
-#define _APPEND_COMMA(SEQ) BOOST_PP_CAT(_APPEND_COMMA_, BOOST_PP_IS_EMPTY(SEQ))(SEQ)
-
-/* Appends list initializer token ":" if input sequence is not empty */
-#define _APPEND_LIST_INIT_1(SEQ)
-#define _APPEND_LIST_INIT_0(SEQ) : BOOST_PP_SEQ_ENUM(SEQ)
-#define _APPEND_LIST_INIT(SEQ) BOOST_PP_CAT(_APPEND_LIST_INIT_, BOOST_PP_IS_EMPTY(SEQ))(SEQ)
-
-namespace cms::soa {
 
   /* Column accessors: templates implementing the global accesors (soa::x() and soa::x(index) */
   enum class SoAAccessType : bool { mutableAccess, constAccess };
@@ -669,9 +609,9 @@ namespace cms::soa {
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::column, SoAAccessType::mutableAccess, alignment, restrictQualify> {
     SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAParametersImpl<SoAColumnType::column, T>& params,
-                                                      size_type size)
-        : params_(params), size_(size) {}
-    SOA_HOST_DEVICE SOA_INLINE std::span<T> operator()() { return std::span<T>(params_.addr_, size_); }
+                                                      size_type elements)
+        : params_(params), elements_(elements) {}
+    SOA_HOST_DEVICE SOA_INLINE std::span<T> operator()() { return std::span<T>(params_.addr_, elements_); }
 
     using NoParamReturnType = std::span<T>;
     using ParamReturnType = T&;
@@ -679,17 +619,17 @@ namespace cms::soa {
 
   private:
     SoAParametersImpl<SoAColumnType::column, T> params_;
-    size_type size_ = 0;
+    size_type elements_ = 0;
   };
 
   // Const column
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::column, SoAAccessType::constAccess, alignment, restrictQualify> {
     SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAConstParametersImpl<SoAColumnType::column, T>& params,
-                                                      size_type size)
-        : params_(params), size_(size) {}
+                                                      size_type elements)
+        : params_(params), elements_(elements) {}
     SOA_HOST_DEVICE SOA_INLINE std::span<const T> operator()() const {
-      return std::span<const T>(params_.addr_, size_);
+      return std::span<const T>(params_.addr_, elements_);
     }
     using NoParamReturnType = std::span<const T>;
     using ParamReturnType = const T&;
@@ -697,13 +637,14 @@ namespace cms::soa {
 
   private:
     SoAConstParametersImpl<SoAColumnType::column, T> params_;
-    const size_type size_ = 0;
+    const size_type elements_ = 0;
   };
 
   // Scalar
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::scalar, SoAAccessType::mutableAccess, alignment, restrictQualify> {
-    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAParametersImpl<SoAColumnType::scalar, T>& params)
+    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAParametersImpl<SoAColumnType::scalar, T>& params,
+                                                      size_type /* elements */ = 0)
         : params_(params) {}
     SOA_HOST_DEVICE SOA_INLINE T& operator()() { return *params_.addr_; }
     using NoParamReturnType = T&;
@@ -719,7 +660,8 @@ namespace cms::soa {
   // Const scalar
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::scalar, SoAAccessType::constAccess, alignment, restrictQualify> {
-    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAConstParametersImpl<SoAColumnType::scalar, T>& params)
+    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAConstParametersImpl<SoAColumnType::scalar, T>& params,
+                                                      size_type /* elements */ = 0)
         : params_(params) {}
     SOA_HOST_DEVICE SOA_INLINE T const& operator()() const { return *params_.addr_; }
     using NoParamReturnType = T const&;
@@ -736,10 +678,12 @@ namespace cms::soa {
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::eigen, SoAAccessType::mutableAccess, alignment, restrictQualify> {
     SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAParametersImpl<SoAColumnType::eigen, T>& params,
-                                                      size_type size)
-        : params_(params), size_(size) {}
+                                                      size_type elements)
+        : params_(params), elements_(elements) {}
     SOA_HOST_DEVICE SOA_INLINE std::span<typename T::Scalar> operator()() {
-      return std::span<typename T::Scalar>(params_.addr_, size_);
+      // TODO: span is the wrong container here, This needs to be a custom container which returns Eigen::Map objects
+      assert(false && "Span access not supported at the moment for EIGEN columns.");
+      return std::span<typename T::Scalar>(params_.addr_, elements_);
     }
     using NoParamReturnType = std::span<typename T::Scalar>;
     using ParamReturnType = typename SoAValue<SoAColumnType::eigen, T, alignment, restrictQualify>::MapType;
@@ -749,17 +693,19 @@ namespace cms::soa {
 
   private:
     SoAParametersImpl<SoAColumnType::eigen, T> params_;
-    size_type size_ = 0;
+    size_type elements_ = 0;
   };
 
   // Const Eigen-type
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::eigen, SoAAccessType::constAccess, alignment, restrictQualify> {
     SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAConstParametersImpl<SoAColumnType::eigen, T>& params,
-                                                      size_type size)
-        : params_(params), size_(size) {}
+                                                      size_type elements)
+        : params_(params), elements_(elements) {}
     SOA_HOST_DEVICE SOA_INLINE std::span<typename T::Scalar const> operator()() const {
-      return std::span<typename T::Scalar const>(params_.addr_, size_);
+      // TODO: span is the wrong container here, This needs to be a custom container which returns Eigen::Map objects
+      assert(false && "Span access not supported at the moment for EIGEN columns.");
+      return std::span<typename T::Scalar const>(params_.addr_, elements_);
     }
     using NoParamReturnType = std::span<typename T::Scalar const>;
     using ParamReturnType = typename SoAValue<SoAColumnType::eigen, T, alignment, restrictQualify>::CMapType;
@@ -769,26 +715,7 @@ namespace cms::soa {
 
   private:
     SoAConstParametersImpl<SoAColumnType::eigen, T> params_;
-    const size_type size_ = 0;
-  };
-
-  /* A helper template stager to avoid commas inside macros */
-  template <typename T>
-  struct SoAAccessors {
-    template <auto columnType>
-    struct ColumnType {
-      template <auto accessType>
-      struct AccessType {
-        template <auto alignment>
-        struct Alignment {
-          template <auto restrictQualify>
-          struct RestrictQualifier
-              : public SoAColumnAccessorsImpl<T, columnType, accessType, alignment, restrictQualify> {
-            using SoAColumnAccessorsImpl<T, columnType, accessType, alignment, restrictQualify>::SoAColumnAccessorsImpl;
-          };
-        };
-      };
-    };
+    const size_type elements_ = 0;
   };
 
   /* Enum parameters allowing templated control of layout/view behaviors */
@@ -847,7 +774,6 @@ namespace cms::soa::detail {
                                          const IndexWithSourceLocation<M>& index,
                                          cms::soa::size_type range);
 
-  // Helper function to check alignment of a pointer. Returns true if the pointer is not aligned to the specified alignment.
   [[noreturn]] void throwRuntimeError(const char* message);
 
   template <typename T>

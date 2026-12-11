@@ -82,16 +82,16 @@ and to build a generic `View` as described in [View](#view).
 ## Customized methods
 
 It is possible to generate methods inside the `element` and `const_element` nested structs using the 
-`SOA_ELEMENT_METHODS` and `SOA_CONST_ELEMENT_METHODS` macros. Each of these macros can be called only once, 
-and can define multiple methods. Note that `SOA_ELEMENT_METHODS` and `SOA_CONST_ELEMENT_METHODS` should be prefixed 
-with the macro SOA_HOST_DEVICE.  This ensures that the methods can also be executed in device kernels.
-[An example is shown below.](#examples)
+`SOA_ELEMENT_METHODS` and `SOA_CONST_ELEMENT_METHODS` macros. Note that `SOA_ELEMENT_METHODS` and 
+`SOA_CONST_ELEMENT_METHODS` should be prefixed with the macro SOA_HOST_DEVICE.  
+This ensures that the methods can also be executed in device kernels. [An example is shown below.](#examples)
 
 Additionally, it is possible to generate methods for the `View` and `ConstView` classes 
-using the macros `SOA_VIEW_METHODS` and `SOA_CONST_VIEW_METHODS`. 
-Like the macros for the element methods, this can also be called only once, and if more methods
-have to be generated, they must be listed inside the same macro call. Since these methods can be called from the device,
+using the macros `SOA_VIEW_METHODS` and `SOA_CONST_VIEW_METHODS`. Since these methods can be called from the device,
 they must be prefixed with the `SOA_HOST_DEVICE` macro and, when possible, with the `constexpr` keyword.
+
+Multiple functions can be defined within a single macro. 
+Alternatively, separate macros can be used to define individual functions.
 
 ## Blocks
 
