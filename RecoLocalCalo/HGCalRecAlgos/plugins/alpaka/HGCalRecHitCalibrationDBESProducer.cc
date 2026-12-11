@@ -51,6 +51,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
     namespace {
 
+      constexpr std::size_t kExpectedEnergyLossLayers = 47;
+
       template <typename Payload>
       const auto& findModulePayload(const std::string& moduleTypecode, const Payload& payload, const char* condition) {
         if (payload.modules.empty()) {
@@ -164,10 +166,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
         const auto energyLosses = energyData["dEdx"].get<std::vector<float>>();
 
-        if (energyLosses.size() != 47) {
+        if (energyLosses.size() != kExpectedEnergyLossLayers) {
           edm::LogError("HGCalCalibrationDBESProducer")
-              << "Expected 47 energy-loss layers, but found " << energyLosses.size() << " in "
-              << filenameEnergy_.fullPath() << ".";
+              << "Expected " << kExpectedEnergyLossLayers << " energy-loss layers, but found " << energyLosses.size()
+              << " in " << filenameEnergy_.fullPath() << ".";
         }
 
         for (const auto& [moduleTypecode, ids] : moduleIndexer.typecodeMap()) {
