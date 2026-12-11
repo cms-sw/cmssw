@@ -49,6 +49,8 @@ def runRecoForSep2024TBWithSQLite(process):
     from RecoLocalCalo.Configuration.hgcalTestBeamLocalReco_cff import runRecoForSep2024TB
 
     process = runRecoForSep2024TB(process)
+    # Reconstruction is step 2; the following harvesting step reads this file.
+    process.DQMoutput.fileName = cms.untracked.string("step2_inDQM.root")
     # This DAQ reconstruction consumes only the readout mapping.
     for name in (
         "hgCalMappingTriggerESProducer",

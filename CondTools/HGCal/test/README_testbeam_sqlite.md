@@ -1,6 +1,6 @@
 # HGCal test-beam reconstruction with SQLite calibration
 
-Workflow **77.3** contains two cmsRun steps:
+Workflow **77.3** contains three cmsRun steps:
 
 1. `HGCal_TestBeam_WriteSQLite` uses the existing `HGCalCalibrationDBWriter`
    to write the common test-beam `level0_calib_params_test.json` into five tags
@@ -9,8 +9,10 @@ Workflow **77.3** contains two cmsRun steps:
    replacing its calibration JSON ESProducer with `PoolDBESSource` and
    `HGCalCalibrationDBESProducer`. Mapping, input data, energy-loss factors,
    RecHit production and layer clustering come from the existing workflow.
+3. `HARVEST_HGCal_TestBeam` harvests the reconstruction's `step2_inDQM.root`,
+   using the same harvesting step as workflow 77.
 
-Both jobs run in the same workflow directory. No central test tags or upload
+All three jobs run in the same workflow directory. No central test tags or upload
 are needed. The five tag names start with `HGCalTestBeam_v1_` and are test-only.
 The original JSON workflow 77 and the calibration-source comparison test can
 continue to be used independently.
