@@ -17,6 +17,7 @@
 #include "TCollection.h"
 #include "TFile.h"
 #include "Rtypes.h"
+#include "ROOT/RError.hxx"
 #include "ROOT/RVersion.hxx"
 
 #include <limits>
@@ -104,22 +105,26 @@ namespace edm {
 
   void RootOutputRNTuple::finishInitialization(Config const& config) {
     ROOT::RNTupleWriteOptions options;
-    switch (config.compressionAlgo) {
-      case Config::CompressionAlgos::kLZMA:
-        options.SetCompression(ROOT::RCompressionSetting::EAlgorithm::kLZMA, config.compressionLevel);
-        break;
-      case Config::CompressionAlgos::kZSTD:
-        options.SetCompression(ROOT::RCompressionSetting::EAlgorithm::kZSTD, config.compressionLevel);
-        break;
-      case Config::CompressionAlgos::kZLIB:
-        options.SetCompression(ROOT::RCompressionSetting::EAlgorithm::kZLIB, config.compressionLevel);
-        break;
-      case Config::CompressionAlgos::kLZ4:
-        options.SetCompression(ROOT::RCompressionSetting::EAlgorithm::kLZ4, config.compressionLevel);
-        break;
-      default:
-        throw edm::Exception(edm::errors::Configuration)
-            << "Unknown compression algorithm enum value: " << static_cast<int>(config.compressionAlgo) << "\n";
+    if (config.inputCompressionSettings) {
+      options.SetCompression(*config.inputCompressionSettings);
+    } else {
+      switch (config.compressionAlgo) {
+        case Config::CompressionAlgos::kLZMA:
+          options.SetCompression(ROOT::RCompressionSetting::EAlgorithm::kLZMA, config.compressionLevel);
+          break;
+        case Config::CompressionAlgos::kZSTD:
+          options.SetCompression(ROOT::RCompressionSetting::EAlgorithm::kZSTD, config.compressionLevel);
+          break;
+        case Config::CompressionAlgos::kZLIB:
+          options.SetCompression(ROOT::RCompressionSetting::EAlgorithm::kZLIB, config.compressionLevel);
+          break;
+        case Config::CompressionAlgos::kLZ4:
+          options.SetCompression(ROOT::RCompressionSetting::EAlgorithm::kLZ4, config.compressionLevel);
+          break;
+        default:
+          throw edm::Exception(edm::errors::Configuration)
+              << "Unknown compression algorithm enum value: " << static_cast<int>(config.compressionAlgo) << "\n";
+      }
     }
     options.SetApproxZippedClusterSize(config.approxZippedClusterSize);
     options.SetMaxUnzippedClusterSize(config.maxUnzippedClusterSize);
@@ -182,11 +187,13 @@ explicitly pass the correct variable to `SetColumnRepresentatives`).
     }
   }  // namespace
 
-  void RootOutputRNTuple::addField(std::string const& branchName,
-                                   std::string const& className,
-                                   void const** pProd,
-                                   bool useStreamer,
-                                   std::vector<std::string> const& iNoSplitFields) {
+  void RootOutputRNTuple::addField(
+      std::string const& branchName,
+      std::string const& className,
+      void const** pProd,
+      bool useStreamer,
+      std::vector<std::string> const& iNoSplitFields,
+      std::unordered_map<std::string, std::vector<ROOT::ENTupleColumnType>> const& inputColumnTypes) {
     const bool noSplitSubFields = (iNoSplitFields.size() == 1 and iNoSplitFields[0] == "all") ? true : false;
     if (useStreamer) {
       auto field = std::make_unique<ROOT::RStreamerField>(branchName, className);
@@ -200,6 +207,33 @@ explicitly pass the correct variable to `SetColumnRepresentatives`).
         }
       } else if (not iNoSplitFields.empty()) {
         findSubFieldsForNoSplitThenApply(*field, iNoSplitFields);
+      }
+      // The column types of the first input file take precedence over the noSplitSubFields configuration
+      // (the data of later input files with other column types are written with these column types).
+      // The inputColumnTypes is filled only with mergeJob=True, and only for native (non-streamer)
+      // products copied from the first input file when overrideInputFileFieldStorage=False. It is
+      // empty for all other products, for which the noSplitSubFields configuration is used as is.
+      if (not inputColumnTypes.empty()) {
+        for (auto& subfield : *field) {
+          auto found = inputColumnTypes.find(subfield.GetQualifiedFieldName());
+          if (found == inputColumnTypes.end()) {
+            continue;
+          }
+          // The recorded column types are those on disk in the input file, also after schema evolution
+          // changed the type of the subfield in memory. If they are not valid for the current type
+          // (e.g. Int32 for a member changed from int to long), an exception is thrown and the default
+          // is used. Note that types valid for the current type are applied even if the type changed
+          // (e.g. SplitReal32 for a member changed from float to double, losing precision), and that
+          // Real32Trunc and Real32Quant are accepted here but abort when the RNTupleWriter is created,
+          // because their bit width (and value range) are not set.
+          try {
+            subfield.SetColumnRepresentatives({found->second});
+          } catch (ROOT::RException const& e) {
+            edm::LogInfo("RNTupleTempOutputModule")
+                << "Could not use the column types of input file for subfield " << found->first << " of " << branchName
+                << ", using the default: " << e.what();
+          }
+        }
       }
       model_->AddField(std::move(field));
     }

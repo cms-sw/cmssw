@@ -14,8 +14,6 @@ namespace ROOT {
 }
 
 namespace edm::rntuple_temp {
-  // RNTupleReaders are not owned.
-  // Process names and RNTupleReaders must have equal lengths and corresponding order.
   class RNTupleFileBlock : public FileBlock {
   public:
     RNTupleFileBlock() = default;
@@ -63,9 +61,11 @@ namespace edm::rntuple_temp {
     void close() override;
 
   private:
+    // RNTupleReaders are not owned.
     ROOT::RNTupleReader* eventReader_ = nullptr;
     ROOT::RNTupleReader* lumiReader_ = nullptr;
     ROOT::RNTupleReader* runReader_ = nullptr;
+    // Process names and RNTupleReaders must have equal lengths and corresponding order.
     std::vector<ROOT::RNTupleReader*> processBlockReaders_;
     std::vector<std::string> processesWithProcessBlockReaders_;
   };

@@ -7,15 +7,19 @@ RootOutputRNTuple.h // used by ROOT output modules
 
 ----------------------------------------------------------------------*/
 
-#include <string>
-#include <vector>
-#include <set>
+#include <cstdint>
 #include <memory>
+#include <optional>
+#include <set>
+#include <string>
+#include <unordered_map>
+#include <vector>
 
 #include "FWCore/Utilities/interface/BranchType.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
 
 #include "ROOT/RNTuple.hxx"
+#include "ROOT/RNTupleTypes.hxx"
 #include "ROOT/RNTupleWriter.hxx"
 
 class TFile;
@@ -30,6 +34,9 @@ namespace edm {
       std::vector<std::string> doNotSplitSubFields;
       CompressionAlgos compressionAlgo = CompressionAlgos::kZSTD;
       int compressionLevel = 4;
+      // If set, ROOT compression settings (algorithm * 100 + level) copied from the input file,
+      // used instead of compressionAlgo and compressionLevel
+      std::optional<std::uint32_t> inputCompressionSettings;
       unsigned long long approxZippedClusterSize;
       unsigned long long maxUnzippedClusterSize;
       unsigned long long initialUnzippedPageSize;
@@ -63,7 +70,8 @@ namespace edm {
                   std::string const& className,
                   void const** pProd,
                   bool useStreamer,
-                  std::vector<std::string> const& iNoSplitFields);
+                  std::vector<std::string> const& iNoSplitFields,
+                  std::unordered_map<std::string, std::vector<ROOT::ENTupleColumnType>> const& inputColumnTypes);
 
     void fill();
 

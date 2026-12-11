@@ -143,6 +143,9 @@ namespace edm::rntuple_temp {
           << "'\n"
           << "Allowed compression algorithms are ZLIB, LZMA, LZ4, and ZSTD\n";
     }
+    if (auto const& settings = om_->inputCompressionSettings()) {
+      filePtr_->SetCompressionSettings(*settings);
+    }
     eventRNTuple_.addAuxiliary<EventAuxiliary>(
         BranchTypeToAuxiliaryBranchName(InEvent), &pEventAux_, om_->auxItems()[InEvent].basketSize_);
 
@@ -183,8 +186,9 @@ namespace edm::rntuple_temp {
             theRNTuple->addField(fixName(desc.branchName()),
                                  desc.wrappedName(),
                                  item.productPtr(),
-                                 item.streamerProduct() or om_->allProductsUseStreamer(),
-                                 om_->noSplitSubFields());
+                                 item.streamerProduct(),
+                                 om_->noSplitSubFields(),
+                                 item.inputColumnTypes());
           });
         } catch (cms::Exception& iExcept) {
           iExcept.addContext(std::format("adding field {} with class type {}", desc.branchName(), desc.className()));
@@ -201,6 +205,7 @@ namespace edm::rntuple_temp {
         : om_->compressionAlgorithm() == std::string("LZ4")  ? RootOutputRNTuple::Config::CompressionAlgos::kLZ4
                                                              : RootOutputRNTuple::Config::CompressionAlgos::kZLIB;
     config.compressionLevel = om_->compressionLevel();
+    config.inputCompressionSettings = om_->inputCompressionSettings();
     auto& optimizations = om_->optimizations();
     config.approxZippedClusterSize = optimizations.approxZippedClusterSize;
     config.maxUnzippedClusterSize = optimizations.maxUnzippedClusterSize;
@@ -396,6 +401,9 @@ namespace edm::rntuple_temp {
           : iOM.compressionAlgorithm() == std::string("LZ4")  ? ROOT::RCompressionSetting::EAlgorithm::kLZ4
                                                               : ROOT::RCompressionSetting::EAlgorithm::kZLIB;
       writeOptions.SetCompression(compressionAlgo, iOM.compressionLevel());
+      if (auto const& settings = iOM.inputCompressionSettings()) {
+        writeOptions.SetCompression(*settings);
+      }
       return writeOptions;
     }
   }  // namespace
