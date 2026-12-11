@@ -59,6 +59,7 @@ public:
                                           const double,
                                           const double,
                                           const double,
+                                          const double,
                                           const GainRange_t gainPreChoice = GainRange_t::AUTO);
 
   void setDoseMap(const std::string &, const unsigned int);

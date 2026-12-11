@@ -142,7 +142,8 @@ hgchebackDigitizer = cms.PSet(
         doTimeSamples = cms.bool(False),
         nPEperMIP = cms.double(80.0), # reference light yield (is scaled depending on tile type and size)
         nTotalPE  = cms.double(39770), # 39770 is number of pixels for 9 mm^2 SiPM (for 4 mm^2 SiPM it is 17459, for 2 mm^2 SiPM it is 8649)
-        refGain   = cms.double(0.7), # reference SiPM gain in ADC for ConvGain 2 and Overvoltage 4V
+        gain      = cms.double(0.35), # ConvGain/2 times the reference SiPM gain in ADC of 0.7 for ConvGain 2 and Overvoltage 4V
+        overVoltage   = cms.double(1.65), # Overvoltage
         sigma     = cms.double(0.05), # sigma for light yield for new realistic sci digitizer
         thresholdFollowsMIP = cms.bool(thresholdTracksMIP),
         feCfg = hgcROCSettings.clone(
@@ -150,10 +151,8 @@ hgchebackDigitizer = cms.PSet(
             adcNbits        = 10,      # standard ROC operations (was 2 bits more up to 11_0_0_pre12)
             adcSaturation_fC = 1024,  # in unit of counts
             tdcSaturation_fC  = 12288,  # in units of counts
-            adcThreshold_fC = 0.5,     # in units of MIPs
-            tdcOnset_fC       = 0,    # in units of counts
-            tdcForToAOnset_fC = cms.vdouble(175, 175, 175),  # in units of counts, turn ToA for 20% of the TDC threshold (indicative at this point)
-            
+            tdcOnset_fC       = 819,    # in units of counts
+            tdcForToAOnset_fC = cms.vdouble(204, 204, 204),  # in units of counts, turn ToA for 20% of the TDC threshold (indicative at this point)        )
         )
     )
 )
