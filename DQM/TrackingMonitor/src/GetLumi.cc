@@ -18,18 +18,16 @@ GetLumi::GetLumi(const edm::InputTag& lumiInputTag, double lumiScale)
     : lumiInputTag_(lumiInputTag), lumiScale_(lumiScale) {}
 
 GetLumi::GetLumi(const edm::ParameterSet& iConfig, edm::ConsumesCollector& iC) : GetLumi(iConfig) {
-  lumiDetailsToken_ = iC.consumes<LumiDetails>(lumiInputTag_);
+  lumiDetailsEventToken_ = iC.consumes<LumiDetails>(lumiInputTag_);
   lumiSummaryLumiToken_ =
       iC.consumes<LumiSummary, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(lumiInputTag_);
-  lumiSummaryEventToken_ = iC.consumes<LumiSummary, edm::InLumi, edm::TransitionAction::Event>(lumiInputTag_);
 }
 
 GetLumi::GetLumi(const edm::InputTag& lumiInputTag, double lumiScale, edm::ConsumesCollector& iC)
     : GetLumi(lumiInputTag, lumiScale) {
-  lumiDetailsToken_ = iC.consumes<LumiDetails>(lumiInputTag_);
+  lumiDetailsEventToken_ = iC.consumes<LumiDetails>(lumiInputTag_);
   lumiSummaryLumiToken_ =
       iC.consumes<LumiSummary, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(lumiInputTag_);
-  lumiSummaryEventToken_ = iC.consumes<LumiSummary, edm::InLumi, edm::TransitionAction::Event>(lumiInputTag_);
 }
 
 GetLumi::~GetLumi() = default;
@@ -39,7 +37,7 @@ double GetLumi::getRawValue(const edm::Event& iEvent) {
   // DPGAnalysis/SiStripTools/src/DigiLumiCorrHistogramMaker.cc
   // the scale factor 6.37 should follow the lumi prescriptions
   edm::Handle<LumiDetails> lumi;
-  iEvent.getLuminosityBlock().getByToken(lumiSummaryEventToken_, lumi);
+  iEvent.getLuminosityBlock().getByToken(lumiDetailsEventToken_, lumi);
 
   double bxlumi = -1.;
   if (lumi->isValid()) {
