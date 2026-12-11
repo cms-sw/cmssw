@@ -1,3 +1,7 @@
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <memory>
 #include <string>
 #include <type_traits>
 #include <typeinfo>
@@ -16,10 +20,15 @@
 #include "DataFormats/PortableTestObjects/interface/TestSoA.h"
 #include "DataFormats/PortableTestObjects/interface/alpaka/TestDeviceCollection.h"
 #include "DataFormats/PortableTestObjects/interface/alpaka/TestDeviceObject.h"
+#include "DataFormats/SoATemplate/interface/SoALayout.h"
 #include "DataFormats/TrivialSerialisation/interface/MemoryCopyTraits.h"
 #include "FWCore/PluginManager/interface/PluginManager.h"
 #include "FWCore/PluginManager/interface/standard.h"
+#include "FWCore/Utilities/interface/stringize.h"
 #include "HeterogeneousCore/AlpakaInterface/interface/config.h"
+#include "HeterogeneousCore/AlpakaInterface/interface/devices.h"
+#include "HeterogeneousCore/TrivialSerialisation/interface/SerialiserFactory.h"
+#include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/SerialiserBase.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/SerialiserFactoryDevice.h"
 
 using namespace ALPAKA_ACCELERATOR_NAMESPACE;
@@ -42,6 +51,24 @@ namespace alpaka_ngt = ALPAKA_ACCELERATOR_NAMESPACE::ngt;
  * Tested types: single-block PortableCollection, PortableObject, 2-block and
  * 3-block PortableCollections.
  */
+
+namespace portableonlytest {
+
+  // The host collection of this layout has only the portable serialiser
+  // registered below, and no serialiser in the host SerialiserFactory
+  GENERATE_SOA_LAYOUT(PortableOnlySoALayout, SOA_COLUMN(int32_t, id))
+
+  using PortableOnlyHostCollection = PortableHostCollection<PortableOnlySoALayout<>>;
+
+}  // namespace portableonlytest
+
+namespace ALPAKA_ACCELERATOR_NAMESPACE {
+
+  using PortableOnlyDeviceCollection = ::PortableCollection<Device, portableonlytest::PortableOnlySoALayout<>>;
+
+}  // namespace ALPAKA_ACCELERATOR_NAMESPACE
+
+DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN(portableonlytest::PortableOnlyHostCollection, PortableOnlyDeviceCollection);
 
 namespace test {
 
@@ -348,6 +375,62 @@ TEST_CASE("Test MemoryCopyTraits", "[MemoryCopyTraits]") {
         REQUIRE(verifyHost.const_view().second()[i].x2() == i * 20.0);
         REQUIRE(verifyHost.const_view().second()[i].id2() == i + 100);
       }
+    }
+  }
+}
+
+TEST_CASE("Test the host reader and writer of a portable serialiser", "[SerialiserFactoryDevice]") {
+  if (not edmplugin::PluginManager::isAvailable())
+    edmplugin::PluginManager::configure(edmplugin::standard::config());
+
+  auto const& devices = cms::alpakatools::devices<Platform>();
+  if (devices.empty()) {
+    FAIL("No devices available for the " EDM_STRINGIZE(ALPAKA_ACCELERATOR_NAMESPACE) " backend");
+  }
+
+  using HostCollectionType = portableonlytest::PortableOnlyHostCollection;
+  const int size = 10;
+
+  // Check that the host SerialiserFactory has no serialiser for the host type,
+  // so the host product can be read and written only through the portable
+  // serialiser
+  REQUIRE(not ::ngt::SerialiserFactory::get()->tryToCreate(typeid(HostCollectionType).name()));
+  std::unique_ptr<alpaka_ngt::SerialiserBase> portableSerialiser =
+      alpaka_ngt::SerialiserFactoryDevice::get()->tryToCreate(typeid(HostCollectionType).name());
+  REQUIRE(portableSerialiser);
+
+  for (auto const& device : devices) {
+    Queue queue(device);
+
+    // Create a host collection with some data, and hide its type behind edm::WrapperBase
+    edm::Wrapper<HostCollectionType> wrapper(edm::WrapperBase::Emplace{}, size);
+    for (int i = 0; i < size; i++) {
+      wrapper.bareProduct().view()[i].id() = 3 * i + 2;
+    }
+    edm::WrapperBase const& wrapperBase = wrapper;
+
+    // Clone the host collection through its memory regions, allocating the
+    // clone through the work queue
+    auto reader = portableSerialiser->hostReader(wrapperBase);
+    auto writer = portableSerialiser->hostWriter();
+    writer->initialize(queue, reader->parameters());
+    auto targets = writer->regions();
+    auto sources = reader->regions();
+    REQUIRE(sources.size() == targets.size());
+    for (size_t i = 0; i < sources.size(); ++i) {
+      REQUIRE(targets[i].size_bytes() == sources[i].size_bytes());
+      std::memcpy(targets[i].data(), sources[i].data(), sources[i].size_bytes());
+    }
+    writer->finalize();
+
+    // Check that the clone is a host product on every backend, and check its content
+    std::unique_ptr<edm::WrapperBase> cloneBase = writer->get(test::makeMetadata(queue));
+    auto const* clone = dynamic_cast<edm::Wrapper<HostCollectionType> const*>(cloneBase.get());
+    REQUIRE(clone);
+    auto const view = clone->bareProduct().const_view();
+    REQUIRE(view.metadata().size() == size);
+    for (int i = 0; i < size; i++) {
+      REQUIRE(view[i].id() == 3 * i + 2);
     }
   }
 }

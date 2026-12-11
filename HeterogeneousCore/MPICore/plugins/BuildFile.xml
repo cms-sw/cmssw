@@ -20,6 +20,7 @@
   <use name="mpi"/>
   <use name="rootcore"/>
   <use name="DataFormats/Common"/>
+  <use name="DataFormats/Provenance"/>
   <use name="FWCore/Concurrency"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/MessageLogger"/>
