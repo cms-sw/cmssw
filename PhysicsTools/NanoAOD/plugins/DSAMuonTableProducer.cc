@@ -307,7 +307,7 @@ std::tuple<int, int> DSAMuonTableProducer::getSegments(const reco::Track& dsaMuo
         continue;
       if (id.subdetId() == MuonSubdetId::DT)
         nHitsDT++;
-      if (id.subdetId() == MuonSubdetId::DT)
+      if (id.subdetId() == MuonSubdetId::CSC)
         nHitsCSC++;
     }
   }
