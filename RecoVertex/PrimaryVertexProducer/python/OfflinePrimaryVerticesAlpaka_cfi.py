@@ -2,29 +2,16 @@ import FWCore.ParameterSet.Config as cms
 from RecoVertex.PrimaryVertexProducer.OfflinePrimaryVertices_cfi import offlinePrimaryVertices as _offlinePrimaryVertices
 
 # Primary vertices with the Alpaka implementation of the deterministic annealing in blocks
-#   pvTracksSoA --\
-#   pvBeamSpotSoA -+-> pvVertexSoA       -> unsortedOfflinePrimaryVerticesFromSoA        (collection without beam constraint)
-#                  +-> pvVertexSoAWithBS -> unsortedOfflinePrimaryVerticesFromSoAWithBS   (collection with beam constraint)
+# The vertex producers select and convert the reco::Tracks themselves (the track SoA is internal, not an event product).
 
-pvTracksSoA = cms.EDProducer("PortableTrackSoAProducer@alpaka",
+pvVertexSoA = cms.EDProducer("PrimaryVertexProducerPortable@alpaka",
     TrackLabel = cms.InputTag("generalTracks"),
     BeamSpotLabel = cms.InputTag("offlineBeamSpot"),
+    # same track selection as the standard producer; vertexSize and d0CutOff are used to compute the track weights
     TkFilterParameters = _offlinePrimaryVertices.TkFilterParameters.clone(
         vertexSize = cms.double(0.006),
         d0CutOff = cms.double(3.)
-    )
-)
-
-from Configuration.Eras.Modifier_phase2_tracker_cff import phase2_tracker
-phase2_tracker.toModify(pvTracksSoA, TkFilterParameters = dict(maxEta = 4.0))
-
-pvBeamSpotSoA = cms.EDProducer("BeamSpotDeviceProducer@alpaka",
-    src = cms.InputTag("offlineBeamSpot")
-)
-
-pvVertexSoA = cms.EDProducer("PrimaryVertexProducerPortable@alpaka",
-    TrackLabel = cms.InputTag("pvTracksSoA"),
-    BeamSpotLabel = cms.InputTag("pvBeamSpotSoA"),
+    ),
     blockOverlap = cms.double(0.50),
     blockSize = cms.int32(512),
     TkFitterParameters = cms.PSet(
@@ -50,6 +37,10 @@ pvVertexSoA = cms.EDProducer("PrimaryVertexProducerPortable@alpaka",
 pvVertexSoAWithBS = pvVertexSoA.clone(
     TkFitterParameters = dict(useBeamSpotConstraint = True)
 )
+# higher eta cut for the phase 2 tracker, as in the standard producer
+from Configuration.Eras.Modifier_phase2_tracker_cff import phase2_tracker
+for _pv in (pvVertexSoA, pvVertexSoAWithBS):
+    phase2_tracker.toModify(_pv, TkFilterParameters = dict(maxEta = 4.0))
 
 unsortedOfflinePrimaryVerticesFromSoA = cms.EDProducer("RecoVertexFromSoAProducer",
     soaVertex = cms.InputTag("pvVertexSoA"),

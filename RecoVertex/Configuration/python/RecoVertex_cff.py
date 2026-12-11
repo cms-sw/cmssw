@@ -88,9 +88,9 @@ vertex4DTrackSelMVA.toModify(unsortedOfflinePrimaryVertices4D, useMVACut = True)
 vertex4DTrackSelMVA.toModify(unsortedOfflinePrimaryVertices4DwithPID, useMVACut = True)
 
 from Configuration.ProcessModifiers.vertexInBlocksAlpaka_cff import vertexInBlocksAlpaka
-from RecoVertex.PrimaryVertexProducer.OfflinePrimaryVerticesAlpaka_cfi import pvTracksSoA, pvBeamSpotSoA, pvVertexSoA, pvVertexSoAWithBS, unsortedOfflinePrimaryVerticesFromSoA, unsortedOfflinePrimaryVerticesFromSoAWithBS
+from RecoVertex.PrimaryVertexProducer.OfflinePrimaryVerticesAlpaka_cfi import pvVertexSoA, pvVertexSoAWithBS, unsortedOfflinePrimaryVerticesFromSoA, unsortedOfflinePrimaryVerticesFromSoAWithBS
 
-_alpakaVertexTask = cms.Task(pvTracksSoA, pvBeamSpotSoA, pvVertexSoA, pvVertexSoAWithBS, unsortedOfflinePrimaryVerticesFromSoAWithBS)
+_alpakaVertexTask = cms.Task(pvVertexSoA, pvVertexSoAWithBS, unsortedOfflinePrimaryVerticesFromSoAWithBS)
 
 vertexInBlocksAlpaka.toReplaceWith(unsortedOfflinePrimaryVertices, unsortedOfflinePrimaryVerticesFromSoA.clone())
 vertexInBlocksAlpaka.toModify(offlinePrimaryVerticesWithBS, vertices = "unsortedOfflinePrimaryVerticesFromSoAWithBS")
