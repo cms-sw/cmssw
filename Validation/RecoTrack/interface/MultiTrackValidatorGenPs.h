@@ -27,6 +27,8 @@ private:
   edm::EDGetTokenT<reco::TrackToGenParticleAssociator> label_gen_associator;
   edm::EDGetTokenT<reco::GenToRecoCollection> associatormapGtR;
   edm::EDGetTokenT<reco::RecoToGenCollection> associatormapRtG;
+  edm::EDGetTokenT<reco::GenParticleCollection> gp_effic_;
+  edm::EDGetTokenT<reco::GenParticleCollection> gp_fake_;
 };
 
 #endif

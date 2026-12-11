@@ -57,7 +57,7 @@ private:
   TFile* rootFile_;
 
   std::string outputFile_;  // output file
-  edm::EDGetTokenT<reco::TrackCollection> token_tracks;
+  edm::EDGetTokenT<edm::View<reco::Track>> token_tracks;
   edm::EDGetTokenT<TrackingParticleCollection> token_TrackTruth;
   edm::EDGetTokenT<TrackingVertexCollection> token_VertexTruth;
   edm::EDGetTokenT<reco::TrackToTrackingParticleAssociator> token_associatorForParamAtPca;

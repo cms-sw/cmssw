@@ -13,19 +13,19 @@ PFIsoReader::PFIsoReader(const edm::ParameterSet& iConfig)
       inputTagValueMapPhotons_(iConfig.getParameter<edm::InputTag>("PhotonValueMap")),
       inputTagValueMapElectrons_(iConfig.getParameter<edm::InputTag>("ElectronValueMap")),
       inputTagValueMapMerged_(iConfig.getParameter<edm::InputTag>("MergedValueMap")),
-      inputTagElectronIsoDeposits_(iConfig.getParameter<std::vector<edm::InputTag> >("ElectronIsoDeposits")),
-      inputTagPhotonIsoDeposits_(iConfig.getParameter<std::vector<edm::InputTag> >("PhotonIsoDeposits")),
+      inputTagElectronIsoDeposits_(iConfig.getParameter<std::vector<edm::InputTag>>("ElectronIsoDeposits")),
+      inputTagPhotonIsoDeposits_(iConfig.getParameter<std::vector<edm::InputTag>>("PhotonIsoDeposits")),
       useValueMaps_(iConfig.getParameter<bool>("useEGPFValueMaps")),
       pfCandToken_(consumes<reco::PFCandidateCollection>(inputTagPFCandidates_)),
       elecToken_(consumes<reco::GsfElectronCollection>(inputTagGsfElectrons_)),
       photonToken_(consumes<reco::PhotonCollection>(inputTagPhotons_)),
-      elecMapToken_(consumes<edm::ValueMap<reco::PFCandidatePtr> >(inputTagValueMapElectrons_)),
-      photonMapToken_(consumes<edm::ValueMap<reco::PFCandidatePtr> >(inputTagValueMapPhotons_)),
-      mergeMapToken_(consumes<edm::ValueMap<reco::PFCandidatePtr> >(inputTagValueMapMerged_)) {
+      elecMapToken_(consumes<edm::ValueMap<reco::PFCandidatePtr>>(inputTagValueMapElectrons_)),
+      photonMapToken_(consumes<edm::ValueMap<reco::PFCandidatePtr>>(inputTagValueMapPhotons_)),
+      mergeMapToken_(consumes<edm::ValueMap<reco::PFCandidatePtr>>(inputTagValueMapMerged_)) {
   for (auto const& tag : inputTagElectronIsoDeposits_)
-    isoElecToken_.emplace_back(consumes<edm::Handle<edm::ValueMap<reco::IsoDeposit> > >(tag));
+    isoElecToken_.emplace_back(consumes<edm::ValueMap<reco::IsoDeposit>>(tag));
   for (auto const& tag : inputTagPhotonIsoDeposits_)
-    isoPhotToken_.emplace_back(consumes<edm::Handle<edm::ValueMap<reco::IsoDeposit> > >(tag));
+    isoPhotToken_.emplace_back(consumes<edm::ValueMap<reco::IsoDeposit>>(tag));
 }
 
 void PFIsoReader::analyze(const edm::Event& iEvent, const edm::EventSetup& c) {
@@ -55,7 +55,7 @@ void PFIsoReader::analyze(const edm::Event& iEvent, const edm::EventSetup& c) {
 
   // Get the value maps
 
-  const edm::Handle<edm::ValueMap<reco::PFCandidatePtr> >& electronValMapH = iEvent.getHandle(elecMapToken_);
+  const edm::Handle<edm::ValueMap<reco::PFCandidatePtr>>& electronValMapH = iEvent.getHandle(elecMapToken_);
   const edm::ValueMap<reco::PFCandidatePtr>& myElectronValMap(*electronValMapH);
 
   edm::LogVerbatim("PFIsoReader") << " Read Electron Value Map " << myElectronValMap.size();
@@ -63,7 +63,7 @@ void PFIsoReader::analyze(const edm::Event& iEvent, const edm::EventSetup& c) {
   //  const edm::Handle<edm::ValueMap<reco::PFCandidatePtr> >& photonValMapH nd = iEvent.getHandle(photonMapToken_);
   //   const edm::ValueMap<reco::PFCandidatePtr> & myPhotonValMap(*photonValMapH);
 
-  const edm::Handle<edm::ValueMap<reco::PFCandidatePtr> >& mergedValMapH = iEvent.getHandle(mergeMapToken_);
+  const edm::Handle<edm::ValueMap<reco::PFCandidatePtr>>& mergedValMapH = iEvent.getHandle(mergeMapToken_);
   const edm::ValueMap<reco::PFCandidatePtr>& myMergedValMap(*mergedValMapH);
 
   // get the iso deposits

@@ -154,8 +154,8 @@ bool CSCDigiValidator::filter(edm::Event& iEvent, const edm::EventSetup& iSetup)
   iEvent.getByToken(sd2_token, _st);
 
   //get comparator digis before and after unpacking
-  iEvent.getByToken(co1_token, _scmp);
-  iEvent.getByToken(co2_token, _cmp);
+  iEvent.getByToken(cd1_token, _scmp);
+  iEvent.getByToken(cd2_token, _cmp);
 
   //get clcts
   iEvent.getByToken(cl1_token, _sclct);

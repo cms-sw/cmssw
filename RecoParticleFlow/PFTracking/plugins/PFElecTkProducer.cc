@@ -117,13 +117,14 @@ private:
 
   void createGsfPFRecTrackRef(const edm::OrphanHandle<reco::GsfPFRecTrackCollection>& gsfPfHandle,
                               std::vector<reco::GsfPFRecTrack>& gsfPFRecTrackPrimary,
-                              const std::map<unsigned int, std::vector<reco::GsfPFRecTrack> >& MapPrimSec);
+                              const std::map<unsigned int, std::vector<reco::GsfPFRecTrack>>& MapPrimSec);
 
   // ----------member data ---------------------------
   reco::GsfPFRecTrack pftrack_;
   reco::GsfPFRecTrack secpftrack_;
   edm::ParameterSet conf_;
   edm::EDGetTokenT<reco::GsfTrackCollection> gsfTrackLabel_;
+  edm::EDGetTokenT<std::vector<Trajectory>> gsfTrajectory_;
   edm::EDGetTokenT<reco::PFRecTrackCollection> pfTrackLabel_;
   edm::EDGetTokenT<reco::VertexCollection> primVtxLabel_;
   edm::EDGetTokenT<reco::PFClusterCollection> pfEcalClusters_;
@@ -263,6 +264,10 @@ PFElecTkProducer::PFElecTkProducer(const ParameterSet& iConfig, const convbremhe
   produces<GsfPFRecTrackCollection>("Secondary").setBranchAlias("secondary");
 
   trajinev_ = iConfig.getParameter<bool>("TrajInEvents");
+  if (trajinev_) {
+    gsfTrajectory_ = consumes(iConfig.getParameter<InputTag>("GsfTrackModuleLabel"));
+  }
+
   modemomentum_ = iConfig.getParameter<bool>("ModeMomentum");
   applySel_ = iConfig.getParameter<bool>("applyEGSelection");
   applyGsfClean_ = iConfig.getParameter<bool>("applyGsfTrackCleaning");
@@ -301,7 +306,7 @@ void PFElecTkProducer::produce(Event& iEvent, const EventSetup& iSetup) {
   iEvent.getByToken(gsfTrackLabel_, gsftrackscoll);
 
   //read collections of trajectories
-  Handle<vector<Trajectory> > TrajectoryCollection;
+  Handle<vector<Trajectory>> TrajectoryCollection;
 
   //read pfrectrack collection
   Handle<PFRecTrackCollection> thePfRecTrackCollection;
@@ -338,14 +343,14 @@ void PFElecTkProducer::produce(Event& iEvent, const EventSetup& iSetup) {
   GsfTrackCollection gsftracks = *(gsftrackscoll.product());
   vector<Trajectory> tjvec(0);
   if (trajinev_) {
-    iEvent.getByToken(gsfTrackLabel_, TrajectoryCollection);
+    iEvent.getByToken(gsfTrajectory_, TrajectoryCollection);
 
     tjvec = *(TrajectoryCollection.product());
   }
 
   vector<reco::GsfPFRecTrack> selGsfPFRecTracks;
   vector<reco::GsfPFRecTrack> primaryGsfPFRecTracks;
-  std::map<unsigned int, std::vector<reco::GsfPFRecTrack> > GsfPFMap;
+  std::map<unsigned int, std::vector<reco::GsfPFRecTrack>> GsfPFMap;
 
   for (unsigned igsf = 0; igsf < gsftracks.size(); igsf++) {
     GsfTrackRef trackRef(gsftrackscoll, igsf);
@@ -491,7 +496,7 @@ void PFElecTkProducer::produce(Event& iEvent, const EventSetup& iSetup) {
             }
           }
         }
-        GsfPFMap.insert(pair<unsigned int, std::vector<reco::GsfPFRecTrack> >(count_primary, trueGsfPFRecTracks));
+        GsfPFMap.insert(pair<unsigned int, std::vector<reco::GsfPFRecTrack>>(count_primary, trueGsfPFRecTracks));
         trueGsfPFRecTracks.clear();
         count_primary++;
       }
@@ -520,10 +525,10 @@ void PFElecTkProducer::produce(Event& iEvent, const EventSetup& iSetup) {
 void PFElecTkProducer::createGsfPFRecTrackRef(
     const edm::OrphanHandle<reco::GsfPFRecTrackCollection>& gsfPfHandle,
     std::vector<reco::GsfPFRecTrack>& gsfPFRecTrackPrimary,
-    const std::map<unsigned int, std::vector<reco::GsfPFRecTrack> >& MapPrimSec) {
+    const std::map<unsigned int, std::vector<reco::GsfPFRecTrack>>& MapPrimSec) {
   unsigned int cgsf = 0;
   unsigned int csecgsf = 0;
-  for (std::map<unsigned int, std::vector<reco::GsfPFRecTrack> >::const_iterator igsf = MapPrimSec.begin();
+  for (std::map<unsigned int, std::vector<reco::GsfPFRecTrack>>::const_iterator igsf = MapPrimSec.begin();
        igsf != MapPrimSec.end();
        igsf++, cgsf++) {
     vector<reco::GsfPFRecTrack> SecGsfPF = igsf->second;

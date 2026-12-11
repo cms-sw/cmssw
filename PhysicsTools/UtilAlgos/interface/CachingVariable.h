@@ -224,14 +224,14 @@ public:
     var_ = arg.iConfig.getParameter<std::string>("var");
     useUnderFlow_ = arg.iConfig.getParameter<bool>("useUnderFlow");
     useOverFlow_ = arg.iConfig.getParameter<bool>("useOverFlow");
-    slots_ = arg.iConfig.getParameter<std::vector<double> >("slots");
+    slots_ = arg.iConfig.getParameter<std::vector<double>>("slots");
     if (useUnderFlow_) {
       labels_.push_back("underflow");
       short_labels_.push_back("_" + arg.n + "_underflow");
     }
     std::vector<std::string> confLabels;
     if (arg.iConfig.exists("labels")) {
-      confLabels = arg.iConfig.getParameter<std::vector<std::string> >("labels");
+      confLabels = arg.iConfig.getParameter<std::vector<std::string>>("labels");
     } else {
       std::string labelFormat = arg.iConfig.getParameter<std::string>("labelsFormat");
       for (unsigned int is = 0; is != slots_.size() - 1; ++is) {
@@ -285,7 +285,7 @@ public:
         f_(nullptr),
         forder_(nullptr) {
     srcTag_ = edm::Service<InputTagDistributorService>()->retrieve("src", arg.iConfig);
-    src_ = iC.consumes<edm::View<Object> >(srcTag_);
+    src_ = iC.consumes<edm::View<Object>>(srcTag_);
     //old style constructor
     if (arg.iConfig.exists("expr") && arg.iConfig.exists("index")) {
       std::string expr = arg.iConfig.getParameter<std::string>("expr");
@@ -317,7 +317,7 @@ public:
       std::map<std::string, edm::Entry> indexEntry;
       if (arg.n.find("_N") != std::string::npos) {
         //will have to loop over indexes
-        std::vector<unsigned int> indexes = arg.iConfig.getParameter<std::vector<unsigned int> >("indexes");
+        std::vector<unsigned int> indexes = arg.iConfig.getParameter<std::vector<unsigned int>>("indexes");
         for (unsigned int iI = 0; iI != indexes.size(); ++iI) {
           edm::ParameterSet toUse = arg.iConfig;
           edm::Entry e("unsigned int", indexes[iI], true);
@@ -331,7 +331,7 @@ public:
       std::map<std::string, edm::Entry> varEntry;
       if (arg.n.find("_V") != std::string::npos) {
         //do something fancy for multiple variable from one PSet
-        std::vector<std::string> vars = arg.iConfig.getParameter<std::vector<std::string> >("vars");
+        std::vector<std::string> vars = arg.iConfig.getParameter<std::vector<std::string>>("vars");
         for (unsigned int v = 0; v != vars.size(); ++v) {
           unsigned int sep = vars[v].find(':');
           std::string name = vars[v].substr(0, sep);
@@ -402,7 +402,7 @@ public:
       edm::LogError(method()) << " no parser attached.";
       return std::make_pair(false, 0);
     }
-    edm::Handle<edm::View<Object> > oH;
+    edm::Handle<edm::View<Object>> oH;
     iEvent.getByToken(src_, oH);
     if (index_ >= oH->size()) {
       LogDebug(method()) << "fail to get object at index: " << index_ << " in collection: " << srcTag_;
@@ -433,7 +433,7 @@ public:
 
 private:
   edm::InputTag srcTag_;
-  edm::EDGetTokenT<edm::View<Object> > src_;
+  edm::EDGetTokenT<edm::View<Object>> src_;
   unsigned int index_;
   StringObjectFunction<Object>* f_;
   StringObjectFunction<Object>* forder_;
@@ -446,10 +446,10 @@ public:
   TwoObjectVariable(const CachingVariableFactoryArg& arg, edm::ConsumesCollector& iC)
       : CachingVariable(Calculator::calculationType() + std::string(lLHS) + std::string(lRHS), arg.n, arg.iConfig, iC),
         srcLhsTag_(edm::Service<InputTagDistributorService>()->retrieve("srcLhs", arg.iConfig)),
-        srcLhs_(iC.consumes<std::vector<LHS> >(srcLhsTag_)),
+        srcLhs_(iC.consumes<std::vector<LHS>>(srcLhsTag_)),
         indexLhs_(arg.iConfig.getParameter<unsigned int>("indexLhs")),
         srcRhsTag_(edm::Service<InputTagDistributorService>()->retrieve("srcRhs", arg.iConfig)),
-        srcRhs_(iC.consumes<std::vector<RHS> >(srcRhsTag_)),
+        srcRhs_(iC.consumes<std::vector<RHS>>(srcRhsTag_)),
         indexRhs_(arg.iConfig.getParameter<unsigned int>("indexRhs")) {
     std::stringstream ss;
     addDescriptionLine(Calculator::description());
@@ -471,7 +471,7 @@ public:
   };
   getObject objects(const edm::Event& iEvent) const {
     getObject failed;
-    edm::Handle<std::vector<LHS> > lhsH;
+    edm::Handle<std::vector<LHS>> lhsH;
     iEvent.getByToken(srcLhs_, lhsH);
     if (lhsH.failedToGet()) {
       LogDebug("TwoObjectVariable") << name() << " could not get a collection with label: " << srcLhsTag_;
@@ -484,7 +484,7 @@ public:
     }
     const LHS& lhs = (*lhsH)[indexLhs_];
 
-    edm::Handle<std::vector<RHS> > rhsH;
+    edm::Handle<std::vector<RHS>> rhsH;
     iEvent.getByToken(srcRhs_, rhsH);
     if (rhsH.failedToGet()) {
       LogDebug("TwoObjectVariable") << name() << " could not get a collection with label: " << srcLhsTag_;
@@ -518,10 +518,10 @@ public:
 
 private:
   edm::InputTag srcLhsTag_;
-  edm::EDGetTokenT<std::vector<LHS> > srcLhs_;
+  edm::EDGetTokenT<std::vector<LHS>> srcLhs_;
   unsigned int indexLhs_;
   edm::InputTag srcRhsTag_;
-  edm::EDGetTokenT<std::vector<RHS> > srcRhs_;
+  edm::EDGetTokenT<std::vector<RHS>> srcRhs_;
   unsigned int indexRhs_;
 };
 
@@ -572,12 +572,12 @@ class SimpleValueVectorVariable : public CachingVariable {
 public:
   SimpleValueVectorVariable(const CachingVariableFactoryArg& arg, edm::ConsumesCollector& iC)
       : CachingVariable("SimpleValueVectorVariable", arg.n, arg.iConfig, iC),
-        src_(iC.consumes<TYPE>(edm::Service<InputTagDistributorService>()->retrieve("src", arg.iConfig))),
+        src_(iC.consumes<std::vector<TYPE>>(edm::Service<InputTagDistributorService>()->retrieve("src", arg.iConfig))),
         index_(arg.iConfig.getParameter<unsigned int>("index")) {
     arg.m[arg.n] = this;
   }
   CachingVariable::evalType eval(const edm::Event& iEvent) const override {
-    edm::Handle<std::vector<TYPE> > values;
+    edm::Handle<std::vector<TYPE>> values;
     iEvent.getByToken(src_, values);
     if (values.failedToGet() || !values.isValid())
       return std::make_pair(false, 0);
@@ -588,7 +588,7 @@ public:
   }
 
 private:
-  edm::EDGetTokenT<TYPE> src_;
+  edm::EDGetTokenT<std::vector<TYPE>> src_;
   unsigned int index_;
 };
 

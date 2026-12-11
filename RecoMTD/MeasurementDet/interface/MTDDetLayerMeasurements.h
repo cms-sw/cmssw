@@ -103,7 +103,7 @@ private:
   template <class T>
   T sortResult(T&);
 
-  edm::EDGetTokenT<MTDTrackingRecHit> theMTDToken;
+  edm::EDGetTokenT<edmNew::DetSetVector<MTDTrackingRecHit>> theMTDToken;
 
   // caches that should get filled once per event
   edm::Handle<edmNew::DetSetVector<MTDTrackingRecHit>> theMTDRecHits;

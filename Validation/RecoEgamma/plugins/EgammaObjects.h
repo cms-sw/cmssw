@@ -12,6 +12,7 @@
 #include "DQMServices/Core/interface/DQMStore.h"
 
 #include "DataFormats/EgammaCandidates/interface/Photon.h"
+#include "DataFormats/EgammaCandidates/interface/PhotonFwd.h"
 #include "DataFormats/EgammaCandidates/interface/GsfElectron.h"
 
 #include "TFile.h"
@@ -33,7 +34,8 @@ private:
   TFile* rootFile_;
 
   edm::EDGetTokenT<edm::HepMCProduct> MCTruthCollectionT_;
-  edm::EDGetTokenT<reco::GsfElectronCollection> RecoCollectionT_;
+  edm::EDGetTokenT<reco::GsfElectronCollection> ElectronCollectionT_;
+  edm::EDGetTokenT<reco::PhotonCollection> PhotonCollectionT_;
 
   int particleID;
   std::string particleString;

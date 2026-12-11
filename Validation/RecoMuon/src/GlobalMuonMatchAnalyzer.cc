@@ -50,10 +50,11 @@ GlobalMuonMatchAnalyzer::GlobalMuonMatchAnalyzer(const edm::ParameterSet &ps)
   out = iConfig.getUntrackedParameter<std::string>("out");
   dbe_ = edm::Service<DQMStore>().operator->();
 
-  tpToken_ = consumes<edm::View<reco::Track> >(tpName_);
+  tpToken_ = consumes(tpName_);
   tkToken_ = consumes<edm::View<reco::Track> >(tkName_);
   staToken_ = consumes<edm::View<reco::Track> >(staName_);
   glbToken_ = consumes<edm::View<reco::Track> >(glbName_);
+  muLinksToken_ = consumes(glbName_);
 }
 
 GlobalMuonMatchAnalyzer::~GlobalMuonMatchAnalyzer() {
@@ -75,7 +76,7 @@ void GlobalMuonMatchAnalyzer::analyze(const edm::Event &iEvent, const edm::Event
   const TrackingParticleCollection tpColl = *(tpHandle.product());
 
   Handle<reco::MuonTrackLinksCollection> muHandle;
-  iEvent.getByToken(glbToken_, muHandle);
+  iEvent.getByToken(muLinksToken_, muHandle);
   const reco::MuonTrackLinksCollection muColl = *(muHandle.product());
 
   Handle<View<Track> > staHandle;

@@ -41,7 +41,15 @@ MultiTrackValidatorGenPs::MultiTrackValidatorGenPs(const edm::ParameterSet& pset
                                          pset.getParameter<bool>("chargedOnlyGP"),
                                          pset.getParameter<int>("statusGP"),
                                          pset.getParameter<std::vector<int> >("pdgIdGP"));
-
+  //Replicating what is done in MultiTrackValidator
+  if (not pset.getParameter<bool>("label_tp_effic_refvector")) {
+    const edm::InputTag& label_tp_effic_tag = pset.getParameter<edm::InputTag>("label_tp_effic");
+    gp_effic_ = consumes(label_tp_effic_tag);
+  }
+  if (not pset.getParameter<bool>("label_tp_fake_refvector")) {
+    const edm::InputTag& label_tp_fake_tag = pset.getParameter<edm::InputTag>("label_tp_fake");
+    gp_fake_ = consumes(label_tp_fake_tag);
+  }
   if (useAssociators_) {
     for (auto const& src : associators) {
       if (src.label() == kTrackAssociatorByChi2) {
@@ -75,11 +83,11 @@ void MultiTrackValidatorGenPs::dqmAnalyze(const edm::Event& event,
   const TrackerTopology& ttopo = setup.getData(tTopoEsToken);
 
   edm::Handle<GenParticleCollection> TPCollectionHeff;
-  event.getByToken(label_tp_effic, TPCollectionHeff);
+  event.getByToken(gp_effic_, TPCollectionHeff);
   const GenParticleCollection tPCeff = *(TPCollectionHeff.product());
 
   edm::Handle<GenParticleCollection> TPCollectionHfake;
-  event.getByToken(label_tp_fake, TPCollectionHfake);
+  event.getByToken(gp_fake_, TPCollectionHfake);
   const GenParticleCollection tPCfake = *(TPCollectionHfake.product());
 
   //if (tPCeff.size()==0) {edm::LogInfo("TrackValidator")

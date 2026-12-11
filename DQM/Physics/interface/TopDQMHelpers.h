@@ -253,11 +253,11 @@ public:
 
 private:
   /// input collection
-  edm::EDGetTokenT<edm::View<Object> > src_;
+  edm::EDGetTokenT<edm::View<Object>> src_;
   /// min/max for object multiplicity
   int min_, max_;
   /// electronId label as extra selection type
-  edm::EDGetTokenT<edm::ValueMap<float> > electronId_;
+  edm::EDGetTokenT<edm::ValueMap<float>> electronId_;
   /// electronId pattern we expect the following pattern:
   ///  0: fails
   ///  1: passes electron ID only
@@ -274,13 +274,14 @@ private:
   edm::EDGetTokenT<reco::JetCorrector> jetCorrector_;
   /// choice for b-tag as extra selection type
   edm::EDGetTokenT<reco::JetTagCollection> btagLabel_;
+  edm::EDGetTokenT<edm::View<reco::Jet>> bjets_;
   /// choice of b-tag working point as extra selection type
   double btagWorkingPoint_;
   /// jetID as an extra selection type
   edm::EDGetTokenT<reco::JetIDValueMap> jetIDLabel_;
 
-  edm::EDGetTokenT<edm::View<reco::Vertex> > pvs_;
-  edm::EDGetTokenT<edm::View<reco::GsfElectron> > gsfEs_;
+  edm::EDGetTokenT<edm::View<reco::Vertex>> pvs_;
+  edm::EDGetTokenT<edm::View<reco::GsfElectron>> gsfEs_;
   /// string cut selector
   StringCutObjectSelector<Object> select_;
   /// selection string on the jetID
@@ -291,15 +292,15 @@ private:
 template <typename Object>
 SelectionStep<Object>::SelectionStep(const edm::ParameterSet& cfg, edm::ConsumesCollector&& iC)
     : select_(cfg.getParameter<std::string>("select")), jetIDSelect_(nullptr) {
-  src_ = iC.consumes<edm::View<Object> >(cfg.getParameter<edm::InputTag>("src"));
+  src_ = iC.consumes<edm::View<Object>>(cfg.getParameter<edm::InputTag>("src"));
   // exist otherwise they are initialized with -1
   cfg.exists("min") ? min_ = cfg.getParameter<int>("min") : min_ = -1;
   cfg.exists("max") ? max_ = cfg.getParameter<int>("max") : max_ = -1;
   std::string mygSF = "gedGsfElectrons";
-  gsfEs_ = iC.consumes<edm::View<reco::GsfElectron> >(cfg.getUntrackedParameter<edm::InputTag>("myGSF", mygSF));
+  gsfEs_ = iC.consumes<edm::View<reco::GsfElectron>>(cfg.getUntrackedParameter<edm::InputTag>("myGSF", mygSF));
   if (cfg.existsAs<edm::ParameterSet>("electronId")) {
     edm::ParameterSet elecId = cfg.getParameter<edm::ParameterSet>("electronId");
-    electronId_ = iC.consumes<edm::ValueMap<float> >(elecId.getParameter<edm::InputTag>("src"));
+    electronId_ = iC.consumes<edm::ValueMap<float>>(elecId.getParameter<edm::InputTag>("src"));
     eidCutValue_ = elecId.getParameter<double>("cutValue");
   }
   if (cfg.exists("jetCorrector")) {
@@ -308,6 +309,7 @@ SelectionStep<Object>::SelectionStep(const edm::ParameterSet& cfg, edm::Consumes
   if (cfg.existsAs<edm::ParameterSet>("jetBTagger")) {
     edm::ParameterSet jetBTagger = cfg.getParameter<edm::ParameterSet>("jetBTagger");
     btagLabel_ = iC.consumes<reco::JetTagCollection>(jetBTagger.getParameter<edm::InputTag>("label"));
+    bjets_ = iC.consumes(cfg.getParameter<edm::InputTag>("src"));
     btagWorkingPoint_ = jetBTagger.getParameter<double>("workingPoint");
   }
   if (cfg.existsAs<edm::ParameterSet>("jetID")) {
@@ -321,12 +323,12 @@ SelectionStep<Object>::SelectionStep(const edm::ParameterSet& cfg, edm::Consumes
 template <typename Object>
 bool SelectionStep<Object>::select(const edm::Event& event) {
   // fetch input collection
-  edm::Handle<edm::View<Object> > src;
+  edm::Handle<edm::View<Object>> src;
   if (!event.getByToken(src_, src))
     return false;
 
   // load electronId value map if configured such
-  edm::Handle<edm::ValueMap<float> > electronId;
+  edm::Handle<edm::ValueMap<float>> electronId;
   if (!electronId_.isUninitialized()) {
     if (!event.getByToken(electronId_, electronId))
       return false;
@@ -357,15 +359,15 @@ bool SelectionStep<Object>::select(const edm::Event& event) {
 template <typename Object>
 bool SelectionStep<Object>::select(const edm::Event& event, const std::string& type) {
   // fetch input collection
-  edm::Handle<edm::View<Object> > src;
+  edm::Handle<edm::View<Object>> src;
   if (!event.getByToken(src_, src))
     return false;
 
   // special for gsfElectron
-  edm::Handle<edm::View<reco::GsfElectron> > elecs_gsf;
+  edm::Handle<edm::View<reco::GsfElectron>> elecs_gsf;
 
   // load electronId value map if configured such
-  edm::Handle<edm::ValueMap<float> > electronId;
+  edm::Handle<edm::ValueMap<float>> electronId;
   if (!electronId_.isUninitialized()) {
     if (!event.getByToken(electronId_, electronId))
       return false;
@@ -412,12 +414,12 @@ bool SelectionStep<Object>::select(const edm::Event& event, const std::string& t
 template <typename Object>
 bool SelectionStep<Object>::selectVertex(const edm::Event& event) {
   // fetch input collection
-  edm::Handle<edm::View<Object> > src;
+  edm::Handle<edm::View<Object>> src;
   if (!event.getByToken(src_, src))
     return false;
 
   // load electronId value map if configured such
-  edm::Handle<edm::ValueMap<float> > electronId;
+  edm::Handle<edm::ValueMap<float>> electronId;
   if (!electronId_.isUninitialized()) {
     if (!event.getByToken(electronId_, electronId))
       return false;
@@ -437,7 +439,7 @@ bool SelectionStep<Object>::selectVertex(const edm::Event& event) {
 template <typename Object>
 bool SelectionStep<Object>::select(const edm::Event& event, const edm::EventSetup& setup) {
   // fetch input collection
-  edm::Handle<edm::View<Object> > src;
+  edm::Handle<edm::View<Object>> src;
   if (!event.getByToken(src_, src))
     return false;
 
@@ -445,11 +447,11 @@ bool SelectionStep<Object>::select(const edm::Event& event, const edm::EventSetu
   // NOTE that the JetTagCollection needs an
   // edm::View to reco::Jets; we have to add
   // another Handle bjets for this purpose
-  edm::Handle<edm::View<reco::Jet> > bjets;
+  edm::Handle<edm::View<reco::Jet>> bjets;
   edm::Handle<reco::JetTagCollection> btagger;
-  edm::Handle<edm::View<reco::Vertex> > pvertex;
+  edm::Handle<edm::View<reco::Vertex>> pvertex;
   if (!btagLabel_.isUninitialized()) {
-    if (!event.getByToken(src_, bjets))
+    if (!event.getByToken(bjets_, bjets))
       return false;
     if (!event.getByToken(btagLabel_, btagger))
       return false;
