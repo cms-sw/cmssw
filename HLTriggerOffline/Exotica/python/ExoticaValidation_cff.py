@@ -17,34 +17,6 @@ recoExoticaValidationHT = cms.EDProducer(
     srcJets = cms.InputTag("ak4PFJetsCHS") # for significance calculation
     )
 
-recoExoticaValidationMETNoMu = cms.EDProducer( 
-    "HLTHtMhtProducer",
-    usePt = cms.bool( True ),
-    minPtJetHt = cms.double( 0.0 ),
-    minPtJetMht = cms.double( 0.0 ),
-    maxEtaJetHt = cms.double( 999.0 ),
-    maxEtaJetMht = cms.double( 999.0 ),
-    minNJetHt = cms.int32( 0 ),
-    minNJetMht = cms.int32( 0 ),
-    jetsLabel = cms.InputTag( "ak4PFJetsCHS" ),
-    excludePFMuons = cms.bool( True ),
-    pfCandidatesLabel = cms.InputTag("particleFlow")
-    )
-
-recoExoticaValidationMHTNoMu = cms.EDProducer( 
-    "HLTHtMhtProducer",                                                                                                                     
-    usePt = cms.bool( False ), 
-    minPtJetHt = cms.double( 20.0 ),
-    maxEtaJetMht = cms.double( 5.2 ),
-    minNJetMht = cms.int32( 0 ),
-    jetsLabel = cms.InputTag( "ak4PFJetsCHS" ),
-    maxEtaJetHt = cms.double( 5.2 ),
-    minPtJetMht = cms.double( 20.0 ),
-    minNJetHt = cms.int32( 0 ),
-    pfCandidatesLabel = cms.InputTag( "particleFlow" ),
-    excludePFMuons = cms.bool( True )
-    )   
-
 recoExoticaValidationCaloHT = cms.EDProducer(
     "CaloMETProducer",
     src = cms.InputTag("ak4CaloJets"),
@@ -55,7 +27,7 @@ recoExoticaValidationCaloHT = cms.EDProducer(
     )
 
 ExoticaValidationProdSeq = cms.Sequence(
-    recoExoticaValidationHT + recoExoticaValidationMETNoMu + recoExoticaValidationMHTNoMu + recoExoticaValidationCaloHT
+    recoExoticaValidationHT + recoExoticaValidationCaloHT
     )
 
 ExoticaValidationSequence = cms.Sequence(
