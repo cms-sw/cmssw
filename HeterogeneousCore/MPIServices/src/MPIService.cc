@@ -1,4 +1,5 @@
 // -*- C++ -*-
+#include <atomic>
 #include <cstdlib>
 #include <exception>
 #include <mutex>
@@ -54,6 +55,17 @@ MPIService::MPIService(edm::ParameterSet const& config, edm::ActivityRegistry& i
       [this](edm::GlobalContext const&, edm::TerminationOrigin) { abortOnError_("PreGlobalEarlyTermination"); });
   iRegistry.watchPreStreamEarlyTermination(
       [this](edm::StreamContext const&, edm::TerminationOrigin) { abortOnError_("PreStreamEarlyTermination"); });
+  // An exception thrown after the modules' beginJob started (e.g. by the MPIConsistencyChecker) does not trigger any of
+  // the early termination signals. Then cmsRun prints the exception and calls endJob, and the destructors of the MPI
+  // modules would block waiting for the other processes, which may themselves be waiting for this one, so abort the MPI
+  // job instead. This assumes that the job runs through EventProcessor::runToCompletion(), as in cmsRun, because only
+  // runToCompletion() emits the BeginProcessing signal.
+  iRegistry.watchBeginProcessing([this]() { processing_started_ = true; });
+  iRegistry.watchPreEndJob([this]() {
+    if (not processing_started_) {
+      abortOnError_("beginJob failure");
+    }
+  });
 
   // If a CUDAService or a ROCmService is configured for this job, construct it
   // now, before the MPIService is constructed. This is to make sure the
