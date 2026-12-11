@@ -352,7 +352,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         // weight is based on transverse displacement of the track
         weight = 1. / (1. + exp(std::pow(significance, 2) - std::pow(filterParams_.d0CutOff, 2)));
       }
-      const auto trackStateAtPCA = stateAtBeamLine.trackStateAtPCA();
+      const auto& trackStateAtPCA = stateAtBeamLine.trackStateAtPCA();
       const auto position = trackStateAtPCA.position();
       const auto momentum = trackStateAtPCA.momentum();
       // Just fill up variables
