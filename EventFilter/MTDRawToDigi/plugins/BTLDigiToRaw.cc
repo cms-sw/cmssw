@@ -1,3 +1,4 @@
+#include <bitset>
 #include <vector>
 #include <cstdint>
 #include <cstring>
@@ -99,8 +100,10 @@ void BTLDigiToRaw::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) {
   // -- Linear scan: the digi collection is sorted by BTLDetId, so crystals
   // belonging to the same FED are contiguous. We accumulate channel
   // words into a single buffer and flush it as soon as the FED id
-  // changes
+  // changes. An exception is thrown if a FED id appears again after its
+  // fragment has been written (its data would be lost)
   int currentFed = -1;
+  std::bitset<BTLElectronicsSpecs::kNumberOfFEDs> fedStarted;
 
   for (const auto& digi : digis) {
     BTLDetId detId(digi.krawId());
@@ -130,6 +133,11 @@ void BTLDigiToRaw::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) {
       if (currentFed >= 0) {
         fillFEDBuffer(currentFed, eventId, currentChannelWords_, *rawDataBuffer);
       }
+      const int fedIndex = fedId - BTLElectronicsSpecs::kFirstFEDId;
+      if (fedStarted.test(fedIndex)) {
+        throw cms::Exception("BTLDigiToRaw") << "FED " << fedId << " appears more than once in the event";
+      }
+      fedStarted.set(fedIndex);
       currentChannelWords_.clear();
       currentFed = fedId;
     }
