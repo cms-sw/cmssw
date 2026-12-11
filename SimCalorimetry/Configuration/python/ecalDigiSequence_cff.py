@@ -54,7 +54,7 @@ simEcalDigisSoA = _ecalPhase2ZeroSuppressionProducer.clone(
 
 # ECAL Phase 2 SoA digis to digis conversion module
 from EventFilter.EcalRawToDigi.ecalDigisPhase2FromPortableProducer_cfi import ecalDigisPhase2FromPortableProducer as _ecalDigisPhase2FromPortableProducer
-simEcalDigis = _ecalDigisPhase2FromPortableProducer.clone(
+_simEcalDigisPh2 = _ecalDigisPhase2FromPortableProducer.clone(
     digisIn = 'simEcalDigisSoA:ebDigis'
 )
 simEcalDigisSuppressed = _ecalDigisPhase2FromPortableProducer.clone(
@@ -79,6 +79,7 @@ ecalPhase2ZeroSuppressionTask = cms.Task(
 from Configuration.Eras.Modifier_phase2_ecal_devel_cff import phase2_ecal_devel
 _phase2_ecalDigiTask_devel = cms.Task(ecalPhase2ZeroSuppressionTask)
 phase2_ecal_devel.toReplaceWith(ecalDigiTask, _phase2_ecalDigiTask_devel)
+phase2_ecal_devel.toReplaceWith(simEcalDigis, _simEcalDigisPh2)
 
 # Get the digis from the mixing module for premixing
 from Configuration.ProcessModifiers.premix_stage2_cff import premix_stage2
