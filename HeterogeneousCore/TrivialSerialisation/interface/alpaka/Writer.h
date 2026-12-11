@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <memory>
 #include <span>
+#include <type_traits>
 #include <vector>
 
 #include "DataFormats/Common/interface/Wrapper.h"
@@ -17,14 +18,19 @@
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 
-  // Writer for device products.
-  // T is the inner product type (e.g. PortableDeviceCollection<...>)
-  template <typename T>
+  // Writer for device products, and for host products allocated through a
+  // work queue.
+  // T is the inner product type (e.g. PortableDeviceCollection<...>), and
+  // TProduct is the type of the product in the event, that is
+  // detail::DeviceProductType<T> for a device product, or T for a host product.
+  template <typename T, typename TProduct = detail::DeviceProductType<T>>
   class Writer : public WriterBase {
     static_assert(::ngt::HasMemoryCopyTraits<T>, "No specialization of MemoryCopyTraits found for type T");
+    static_assert(std::is_same_v<TProduct, T> or std::is_same_v<TProduct, detail::DeviceProductType<T>>,
+                  "TProduct must be T or detail::DeviceProductType<T>");
 
   public:
-    using WrapperType = edm::Wrapper<detail::DeviceProductType<T>>;
+    using WrapperType = edm::Wrapper<TProduct>;
 
     Writer() : WriterBase(), data_{construct_()} {}
 
@@ -53,7 +59,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
     void finalize() override { ::ngt::do_finalize<T>(object()); }
 
     std::unique_ptr<edm::WrapperBase> get(std::shared_ptr<EDMetadata> metadata) override {
-      if constexpr (detail::useProductDirectly) {
+      if constexpr (std::is_same_v<TProduct, T>) {
         return std::make_unique<WrapperType>(edm::WrapperBase::Emplace{}, std::move(data_));
       } else {
         // metadata is needed to construct edm::DeviceProduct<T>
@@ -78,6 +84,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 
     T data_;
   };
+
+  // Writer for host products allocated through a work queue
+  template <typename T>
+  using HostWriter = Writer<T, T>;
 
 }  // namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt
 

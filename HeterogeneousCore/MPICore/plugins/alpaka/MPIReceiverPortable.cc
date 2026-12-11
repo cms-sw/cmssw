@@ -89,7 +89,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         static std::string const kAlpakaNamespace = std::string(EDM_STRINGIZE(ALPAKA_ACCELERATOR_NAMESPACE)) + "::";
 
         // Name with "ALPAKA_ACCELERATOR_NAMESPACE::" replaced by this backend's
-        // namespace. This will be used to look up a device serialiser.
+        // namespace. This will be used to look up the portable serialiser of a
+        // device type.
         std::string deviceTypeName = type;
 
         bool isDeviceType = false;
@@ -100,7 +101,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         }
 
         // Name with "ALPAKA_ACCELERATOR_NAMESPACE::" removed. This will be used
-        // to look up a host serialiser or a ROOT dictionary.
+        // to look up the serialiser of a host type or a ROOT dictionary.
         std::string bareType = type;
 
         for (size_t pos = bareType.find(kAlpakaNamespacePlaceholder); pos != std::string::npos;
@@ -108,43 +109,44 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           bareType.erase(pos, kAlpakaNamespacePlaceholder.size());
         }
 
-        std::unique_ptr<ngt::SerialiserBase> deviceSerialiser;
+        std::unique_ptr<ngt::SerialiserBase> portableSerialiser;
         if (isDeviceType) {
           // Check 1: Use the mangled typeid of the resolved device type (e.g.
           // "alpaka_cuda_async::sistrip::SiStripClusterDevice") to look up a
-          // device serialiser.
-          LogDebug("MPIReceiverPortable") << "looking for device serialiser for type \"" << type << "\"";
+          // portable serialiser.
+          LogDebug("MPIReceiverPortable") << "looking for portable serialiser for device type \"" << type << "\"";
           edm::TypeWithDict const deviceTypeTwd = edm::TypeWithDict::byName(deviceTypeName);
           if (bool(deviceTypeTwd)) {
-            deviceSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(deviceTypeTwd.typeInfo().name());
+            portableSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(deviceTypeTwd.typeInfo().name());
           }
-          if (!deviceSerialiser) {
+          if (!portableSerialiser) {
             // Try directly with the type name
-            deviceSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(deviceTypeName);
+            portableSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(deviceTypeName);
           }
         }
 
-        if (deviceSerialiser) {
-          edm::TypeID typeID{deviceSerialiser->productTypeID()};
-          hasDeviceProducts_ = true;
+        if (portableSerialiser) {
+          edm::TypeID typeID{portableSerialiser->productTypeID()};
+          needsMetadata_ = true;
 
-          LogDebug("MPIReceiverPortable") << "found device serialiser for type \"" << type << "\"";
+          LogDebug("MPIReceiverPortable") << "found portable serialiser for device type \"" << type << "\"";
 
-          if (deviceSerialiser->hasCopyToHost()) {
+          if (portableSerialiser->hasCopyToHost()) {
             LogDebug("MPIReceiverPortable") << "Registering D to H transform for type \"" << type << "\"";
             // Register the D to H transform
             entry.token = this->produces(produceInstance)
-                              .deviceProduces(edm::TypeID{deviceSerialiser->productTypeID()},
-                                              edm::TypeID{deviceSerialiser->hostProductTypeID()},
-                                              deviceSerialiser->getQueue(),
-                                              deviceSerialiser->preTransformDtoH(),
-                                              deviceSerialiser->transformDtoH());
+                              .deviceProduces(edm::TypeID{portableSerialiser->productTypeID()},
+                                              edm::TypeID{portableSerialiser->hostProductTypeID()},
+                                              portableSerialiser->getQueue(),
+                                              portableSerialiser->preTransformDtoH(),
+                                              portableSerialiser->transformDtoH());
           } else {
             LogDebug("MPIReceiverPortable") << "No D to H transform found for type \"" << type << "\"";
             entry.token =
                 this->producesCollector().template produces<edm::TransitionAction::Event>(typeID, produceInstance);
           }
-          entry.deviceSerialiser = std::move(deviceSerialiser);
+          entry.portableSerialiser = std::move(portableSerialiser);
+          entry.deviceProduct = true;
 
           LogDebug("MPIReceiverPortable") << "receive device type \"" << typeID << "\" (" << type << ") for instance \""
                                           << produceInstance << "\" over MPI channel instance " << instance_;
@@ -153,21 +155,23 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           continue;
         }
 
-        // Check 2: "type" could be a host type alias "T" for which a host
-        // serialiser (and perhaps a portable serialiser for the H->D transform)
-        // exists.
+        // Check 2: "type" could be a host type alias "T" for which a portable
+        // serialiser exists, which provides a writer for the host type and the
+        // H->D transform, or else a host serialiser registered in the host
+        // SerialiserFactory.
         edm::TypeWithDict twd = edm::TypeWithDict::byName(bareType);
-        std::unique_ptr<ngt::SerialiserBase> portableSerialiser;
         std::unique_ptr<::ngt::SerialiserBase> hostSerialiser;
-        LogDebug("MPIReceiverPortable") << "looking for host serialiser for type \"" << type << "\"";
+        LogDebug("MPIReceiverPortable") << "looking for serialiser for host type \"" << type << "\"";
         if (bool(twd)) {
           portableSerialiser = ngt::SerialiserFactoryDevice::get()->tryToCreate(twd.typeInfo().name());
-          hostSerialiser = ::ngt::SerialiserFactory::get()->tryToCreate(twd.typeInfo().name());
+          if (not portableSerialiser) {
+            hostSerialiser = ::ngt::SerialiserFactory::get()->tryToCreate(twd.typeInfo().name());
+          }
         }
 
-        if (hostSerialiser && bool(twd)) {
+        if ((portableSerialiser or hostSerialiser) and bool(twd)) {
           edm::TypeID typeID{twd.typeInfo()};
-          LogDebug("MPIReceiverPortable") << "found host serialiser for type \"" << type << "\"";
+          LogDebug("MPIReceiverPortable") << "found serialiser for host type \"" << type << "\"";
 
           if (portableSerialiser && portableSerialiser->hasCopyToDevice()) {
             LogDebug("MPIReceiverPortable") << "Registering H to D transform for type \"" << type << "\"";
@@ -182,7 +186,14 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             entry.token =
                 this->producesCollector().template produces<edm::TransitionAction::Event>(typeID, produceInstance);
           }
-          entry.hostSerialiser = std::move(hostSerialiser);
+          if (portableSerialiser) {
+            // Allocate the host product through the alpaka queue. This makes
+            // memory allocations more efficient.
+            entry.portableSerialiser = std::move(portableSerialiser);
+            needsMetadata_ = true;
+          } else {
+            entry.hostSerialiser = std::move(hostSerialiser);
+          }
 
           LogDebug("MPIReceiverPortable") << "receive host type \"" << typeID << "\" (" << type << ") for instance \""
                                           << produceInstance << "\" over MPI channel instance " << instance_;
@@ -254,7 +265,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     void acquire(edm::Event const& event, edm::EventSetup const&, edm::WaitingTaskWithArenaHolder holder) final {
       // reset the metadata that could have been left behind by a previous event
       metadata_.reset();
-      if (hasDeviceProducts_) {
+      if (needsMetadata_) {
         metadata_ = std::make_shared<EDMetadata>(detail::chooseDevice(event.streamID()));
       }
 
@@ -283,7 +294,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                   token.channel()->receiveSerializedBuffer(instance_, receivedProductMetadata_->serializedBufferSize());
             }
 
-            struct PendingDeviceWriter {
+            struct PendingPortableWriter {
               size_t index;
               std::unique_ptr<ngt::WriterBase> writer;
             };
@@ -293,7 +304,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             };
 
             std::vector<MPI_Request> requests;
-            std::vector<PendingDeviceWriter> pendingDeviceWriters;
+            std::vector<PendingPortableWriter> pendingPortableWriters;
             std::vector<PendingHostWriter> pendingHostWriters;
 
             for (size_t i = 0; i < products_.size(); ++i) {
@@ -329,23 +340,29 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
               // At this point, all remaining products should be of type
               // ProductMetadata::Kind::TrivialCopy, and thus a serialiser (host
-              // or device) should exist for them.
+              // or portable) should exist for them.
 
-              if (entry.deviceSerialiser) {
-                auto writer = entry.deviceSerialiser->writer();
+              if (entry.portableSerialiser) {
+                // Allocate the product through the alpaka queue, then post a
+                // non-blocking receive.
+                auto writer =
+                    entry.deviceProduct ? entry.portableSerialiser->writer() : entry.portableSerialiser->hostWriter();
                 ::ngt::AnyBuffer buffer = writer->uninitialized_parameters();
                 if (buffer.size_bytes() != product_meta.sizeMeta) {
                   throw cms::Exception("MPIReceiverPortable")
-                      << "Buffer size mismatch for device product '" << entry.typeName << "': deviceSerialiser expects "
+                      << "Buffer size mismatch for product '" << entry.typeName << "': the portable serialiser expects "
                       << buffer.size_bytes() << " bytes of metadata, but sender sent " << product_meta.sizeMeta
                       << " bytes.";
                 }
                 std::memcpy(buffer.data(), product_meta.trivialCopyOffset, product_meta.sizeMeta);
 
                 writer->initialize(metadata_->queue(), buffer);
-                asyncWorkLaunched_ = true;
+                // a host product does not launch any work on the work queue
+                if (entry.deviceProduct) {
+                  asyncWorkLaunched_ = true;
+                }
                 token.channel()->receiveInitializedTrivialCopyAsync(instance_, *writer, requests);
-                pendingDeviceWriters.push_back({i, std::move(writer)});
+                pendingPortableWriters.push_back({i, std::move(writer)});
               } else {
                 // Host path: allocate host buffer, then post a non-blocking receive.
                 auto writer = entry.hostSerialiser->writer();
@@ -367,7 +384,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             // Wait for all non-blocking receives to complete.
             MPIChannel::waitAll(requests);
 
-            for (auto& pending : pendingDeviceWriters) {
+            for (auto& pending : pendingPortableWriters) {
               pending.writer->finalize();
               receivedWrappers_[pending.index] = pending.writer->get(metadata_);
             }
@@ -451,9 +468,13 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     struct Entry {
       std::string typeName;  // type name from config, for logging
       edm::EDPutToken token;
-      std::unique_ptr<ngt::SerialiserBase> deviceSerialiser;
+      std::unique_ptr<ngt::SerialiserBase> portableSerialiser;
       std::unique_ptr<::ngt::SerialiserBase> hostSerialiser;
       edm::TypeWithDict wrappedType;
+      // whether the product is a device product, read and written by the
+      // reader() and writer() of portableSerialiser rather than by its
+      // hostReader() and hostWriter()
+      bool deviceProduct = false;
     };
 
     edm::EDGetTokenT<MPIToken> const upstream_;
@@ -462,7 +483,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     int32_t const instance_;
     edm::EDPutTokenT<edm::PathStateToken> pathStateToken_;
     bool const activity_;
-    bool hasDeviceProducts_ = false;
+    // whether each event needs an EDMetadata, because some products are
+    // allocated through its work queue
+    bool needsMetadata_ = false;
 
     std::shared_ptr<ProductMetadataBuilder> receivedProductMetadata_;
     std::vector<std::unique_ptr<edm::WrapperBase>> receivedWrappers_;
