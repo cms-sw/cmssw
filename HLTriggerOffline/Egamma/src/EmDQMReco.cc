@@ -593,7 +593,7 @@ void EmDQMReco::analyze(const edm::Event &event, const edm::EventSetup &setup) {
   bool plotMonpath = false;
   bool plotReco = true;
 
-  edm::Handle<edm::View<reco::Candidate>> recoObjects;
+  edm::Handle<reco::GsfElectronCollection> recoObjects;
   edm::Handle<std::vector<reco::SuperCluster>> recoObjectsEB;
   edm::Handle<std::vector<reco::SuperCluster>> recoObjectsEE;
 
@@ -678,10 +678,9 @@ void EmDQMReco::analyze(const edm::Event &event, const edm::EventSetup &setup) {
   std::vector<reco::Particle> sortedReco;
   if (plotReco == true) {
     if (pdgGen == 11) {
-      for (edm::View<reco::Candidate>::const_iterator recopart = recoObjects->begin(); recopart != recoObjects->end();
-           recopart++) {
+      for (auto const &recopart : *recoObjects) {
         reco::Particle tmpcand(
-            recopart->charge(), recopart->p4(), recopart->vertex(), recopart->pdgId(), recopart->status());
+            recopart.charge(), recopart.p4(), recopart.vertex(), recopart.pdgId(), recopart.status());
         sortedReco.push_back(tmpcand);
       }
     } else if (pdgGen == 22) {
