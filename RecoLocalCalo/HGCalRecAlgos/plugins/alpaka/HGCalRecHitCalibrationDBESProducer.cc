@@ -251,6 +251,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             throw cms::Exception("ConfigError") << "HGCal thickness scale factor is not positive.";
           }
 
+          // Apply the thickness correction and convert the energy loss from MeV to GeV.
           energyLoss *= (1.f / thicknessScale) * 1.e-3f;
 
           fill_SoA_column_single<float>(product.view().EM_scale().data(), energyLoss, offset, rows);
