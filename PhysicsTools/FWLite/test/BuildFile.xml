@@ -5,14 +5,4 @@
     <use name="PhysicsTools/FWLite"/>
   </bin>
 
-  <bin name="testScanner.exe" file="testScanner.cc">
-    <flags NO_TESTRUN="1"/>
-    <use name="root"/>
-    <use name="roofitcore"/>
-    <use name="rootgraphics"/>
-    <use name="FWCore/FWLite"/>
-    <use name="DataFormats/TrackReco"/>
-    <use name="PhysicsTools/FWLite"/>
-  </bin>
-
 </environment>
