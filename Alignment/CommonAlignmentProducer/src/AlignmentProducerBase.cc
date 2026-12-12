@@ -821,7 +821,10 @@ void AlignmentProducerBase::storeAlignmentsToDB() {
     // Deal with extra alignables, e.g. beam spot
     if (alignableExtras_) {
       auto& alis = alignableExtras_->beamSpot();
-      if (!alis.empty()) {
+      // The beam spot may be present only to provide the beam-spot constraint to the tracks
+      // (e.g. UseBeamSpot in the trajectory factory) without being aligned itself: then it has
+      // no alignment parameters and there is nothing to report.
+      if (!alis.empty() && alis[0]->alignmentParameters()) {
         auto beamSpotAliPars = dynamic_cast<BeamSpotAlignmentParameters*>(alis[0]->alignmentParameters());
         if (!beamSpotAliPars) {
           throw cms::Exception("LogicError") << "@SUB=AlignmentProducerBase::storeAlignmentsToDB\n"
@@ -834,7 +837,7 @@ void AlignmentProducerBase::storeAlignmentsToDB() {
     }
   }
 
-  if (alignableExtras_) {
+  if (alignableExtras_ && !beamSpotParameters.empty()) {
     std::ostringstream bsOutput;
 
     auto itPar = beamSpotParameters.cbegin();
