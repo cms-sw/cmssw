@@ -451,12 +451,15 @@ void ReferenceTrajectory::fillMeasurementAndError(const TransientTrackingRecHit:
 
   if (!includeAPEs_) {
     // subtract APEs (if existing) from covariance matrix
-    auto det = static_cast<const TrackerGeomDet *>(newHitPtr->det());
-    const auto localAPE = det->localAlignmentError();
-    if (localAPE.valid()) {
-      theMeasurementsCov[iRow][iRow] -= localAPE.xx();
-      theMeasurementsCov[iRow][iRow + 1] -= localAPE.xy();
-      theMeasurementsCov[iRow + 1][iRow + 1] -= localAPE.yy();
+    // Only tracker modules carry an APE: hits on other GeomDets, like the BeamSpotGeomDet of the
+    // beam-spot pseudo-measurement (useBeamSpot), have none and are left unchanged.
+    if (const auto det = dynamic_cast<const TrackerGeomDet *>(newHitPtr->det())) {
+      const auto localAPE = det->localAlignmentError();
+      if (localAPE.valid()) {
+        theMeasurementsCov[iRow][iRow] -= localAPE.xx();
+        theMeasurementsCov[iRow][iRow + 1] -= localAPE.xy();
+        theMeasurementsCov[iRow + 1][iRow + 1] -= localAPE.yy();
+      }
     }
   }
 }
