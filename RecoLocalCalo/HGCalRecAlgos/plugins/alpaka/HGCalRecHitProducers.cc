@@ -26,8 +26,7 @@
 #include "DataFormats/HGCalReco/interface/alpaka/HGCalSoARecHitsDeviceCollection.h"
 
 // includes for size, calibration, and configuration parameters
-#include "CondFormats/DataRecord/interface/HGCalElectronicsMappingRcd.h"
-#include "CondFormats/DataRecord/interface/HGCalModuleConfigurationRcd.h"
+#include "CondFormats/DataRecord/interface/HGCalCalibrationRcd.h"
 #include "CondFormats/DataRecord/interface/HGCalElectronicsMappingRcd.h"
 #include "CondFormats/HGCalObjects/interface/HGCalMappingModuleIndexer.h"
 #include "CondFormats/HGCalObjects/interface/HGCalCalibrationParameterHost.h"
@@ -53,9 +52,10 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
   private:
     void acquire(device::Event const&, device::EventSetup const&) override;
     void produce(device::Event&, device::EventSetup const&) override;
-    edm::ESWatcher<HGCalElectronicsMappingRcd> calibWatcher_;
+    edm::ESWatcher<HGCalCalibrationRcd> calibWatcher_;
+
     const edm::EDGetTokenT<hgcaldigi::HGCalDigiHost> digisToken_;
-    const edm::ESGetToken<hgcalrechit::HGCalCalibParamHost, HGCalModuleConfigurationRcd> calibToken_;
+    const edm::ESGetToken<hgcalrechit::HGCalCalibParamHost, HGCalCalibrationRcd> calibToken_;
     const device::ESGetToken<hgcal::HGCalMappingCellParamDevice, HGCalElectronicsMappingRcd> mappingToken_;
     const device::ESGetToken<hgcal::HGCalDenseIndexInfoDevice, HGCalDenseIndexInfoRcd> indexingToken_;
     const edm::EDGetTokenT<hgcaldigi::HGCalECONDPacketInfoHost> econdToken_;
@@ -73,7 +73,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
   HGCalRecHitsProducer::HGCalRecHitsProducer(const edm::ParameterSet& iConfig)
       : SynchronizingEDProducer(iConfig),
         digisToken_{consumes<hgcaldigi::HGCalDigiHost>(iConfig.getParameter<edm::InputTag>("digis"))},
-        calibToken_{esConsumes(iConfig.getParameter<edm::ESInputTag>("calibSource"))},
+        calibToken_{esConsumes<hgcalrechit::HGCalCalibParamHost, HGCalCalibrationRcd>(
+            iConfig.getParameter<edm::ESInputTag>("calibSource"))},
         mappingToken_{esConsumes(iConfig.getParameter<edm::ESInputTag>("mappingSource"))},
         indexingToken_{esConsumes(iConfig.getParameter<edm::ESInputTag>("indexingSource"))},
         econdToken_{consumes<hgcaldigi::HGCalECONDPacketInfoHost>(iConfig.getParameter<edm::InputTag>("econd"))},
@@ -117,7 +118,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
     //printout new conditions if available
     LogDebug("HGCalCalibrationParameter").log([&](auto& log) {
-      if (calibWatcher_.check(iSetup)) {
+      const bool calibrationChanged = calibWatcher_.check(iSetup);
+
+      if (calibrationChanged) {
         for (int i = 0; i < hostCalibParamProvider.view().metadata().size(); i++) {
           log << "idx = " << i << ", "
               << "ADC_ped = " << hostCalibParamProvider.view()[i].ADC_ped() << ", "
