@@ -1128,7 +1128,9 @@ unsigned int MillePedeAlignmentAlgorithm::doIO(int loop) const {
     // only for first iov add hit counts, else 2x, 3x,... number of hits in IOV 2, 3,...
     const std::vector<std::string> inFiles(theConfig.getParameter<std::vector<std::string> >("mergeTreeFiles"));
     const std::vector<std::string> binFiles(theConfig.getParameter<std::vector<std::string> >("mergeBinaryFiles"));
-    if (inFiles.size() != binFiles.size()) {
+    // An empty 'mergeTreeFiles' is a valid choice (e.g. in the PCL harvesting, where only the
+    // binary files are available): then no hit statistics are merged and there is nothing to warn about.
+    if (!inFiles.empty() && inFiles.size() != binFiles.size()) {
       edm::LogWarning("Alignment") << "@SUB=MillePedeAlignmentAlgorithm::doIO"
                                    << "'vstring mergeTreeFiles' and 'vstring mergeBinaryFiles' "
                                    << "differ in size";
