@@ -6,4 +6,8 @@
   <class name="alpaka_cuda_async::EcalDigiPhase2DeviceCollection" persistent="false"/>
   <class name="edm::DeviceProduct<alpaka_cuda_async::EcalDigiPhase2DeviceCollection>" persistent="false"/>
   <class name="edm::Wrapper<edm::DeviceProduct<alpaka_cuda_async::EcalDigiPhase2DeviceCollection>>" persistent="false"/>
+
+  <class name="alpaka_cuda_async::EcalEBPhase2TrigPrimDigiDeviceCollection" persistent="false"/>
+  <class name="edm::DeviceProduct<alpaka_cuda_async::EcalEBPhase2TrigPrimDigiDeviceCollection>" persistent="false"/>
+  <class name="edm::Wrapper<edm::DeviceProduct<alpaka_cuda_async::EcalEBPhase2TrigPrimDigiDeviceCollection>>" persistent="false"/>
 </lcgdict>
