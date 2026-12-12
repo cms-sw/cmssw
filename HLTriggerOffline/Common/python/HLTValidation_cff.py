@@ -84,6 +84,7 @@ _phase2_hltassociation += hltTiclSimTrackstersSeq
 
 # Add gentau reference for validation
 _phase2_hltassociation += tauPreValidSeq
+_phase2_hltassociation += hltTiclGenVisTaus
 
 # Apply the modification
 phase2_common.toReplaceWith(hltassociation, _phase2_hltassociation)
