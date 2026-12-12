@@ -137,6 +137,8 @@ namespace reco {
       bool stripFrontInvalidHits_;
       bool stripBackInvalidHits_;
       bool stripAllInvalidHits_;
+      bool removeDuplicateHits_;
+      void removeDuplicateHits(std::vector<TrackingRecHit *> &hits) const;
 
       bool isPhase2_;
       bool rejectBadStoNHits_;
@@ -315,6 +317,7 @@ namespace reco {
           stripFrontInvalidHits_(iConfig.getParameter<bool>("stripFrontInvalidHits")),
           stripBackInvalidHits_(iConfig.getParameter<bool>("stripBackInvalidHits")),
           stripAllInvalidHits_(iConfig.getParameter<bool>("stripAllInvalidHits")),
+          removeDuplicateHits_(iConfig.getParameter<bool>("removeDuplicateHits")),
           isPhase2_(iConfig.getParameter<bool>("isPhase2")),
           rejectBadStoNHits_(iConfig.getParameter<bool>("rejectBadStoNHits")),
           CMNSubtractionMode_(iConfig.getParameter<std::string>("CMNSubtractionMode")),
@@ -448,6 +451,8 @@ namespace reco {
           const Track *trk = &(*tkref);
           const Trajectory *myTrajectory = &(*traj);
           produceFromTrajectory(iSetup, myTrajectory, hits);
+          if (removeDuplicateHits_)
+            removeDuplicateHits(hits);
 
           std::vector<TrackingRecHit *>::iterator begin = hits.begin(), end = hits.end();
 
@@ -503,6 +508,8 @@ namespace reco {
           const Track *trk = &(*ittrk);
 
           produceFromTrack(iSetup, trk, hits);
+          if (removeDuplicateHits_)
+            removeDuplicateHits(hits);
           //-----------------------
           /*
       std::cout<<"Hit collection in output has size "<<hits.size()<<". Dumping hit positions..."<<std::endl;
@@ -1101,6 +1108,42 @@ namespace reco {
 
     }  //end TrackerTrackHitFilter::checkPXLCorrClustCharge
 
+    void TrackerTrackHitFilter::removeDuplicateHits(std::vector<TrackingRecHit *> &hits) const {
+      // Consecutive hits on the same module give a zero-length step in the refit and in the alignment
+      // trajectories. Each hit is compared with the last kept one; on the same module:
+      // - an invalid hit is removed,
+      // - a valid hit replaces a kept invalid one,
+      // - a valid hit with the same cluster as the kept valid one is removed.
+      // Two different valid clusters on the same module are kept.
+      auto kept = hits.begin();
+      for (auto it = hits.begin(); it != hits.end(); ++it) {
+        TrackingRecHit *hit = *it;
+        TrackingRecHit *last = (kept != hits.begin()) ? *(kept - 1) : nullptr;
+        if (hit != nullptr && last != nullptr && hit->geographicalId() == last->geographicalId()) {
+          if (!hit->isValid()) {
+            LogDebug("TrackerTrackHitFilter")
+                << "Removing invalid hit repeating DetId " << hit->geographicalId().rawId();
+            delete hit;
+            continue;
+          }
+          if (!last->isValid()) {
+            LogDebug("TrackerTrackHitFilter")
+                << "Replacing invalid hit by valid hit on DetId " << hit->geographicalId().rawId();
+            delete last;
+            *(kept - 1) = hit;
+            continue;
+          }
+          if (hit->sharesInput(last, TrackingRecHit::all)) {
+            LogDebug("TrackerTrackHitFilter") << "Removing duplicate hit on DetId " << hit->geographicalId().rawId();
+            delete hit;
+            continue;
+          }
+        }
+        *kept++ = hit;
+      }
+      hits.erase(kept, hits.end());
+    }
+
     int TrackerTrackHitFilter::layerFromId(const DetId &id, const TrackerTopology *tTopo) const {
       return tTopo->layer(id);
     }
@@ -1130,6 +1173,10 @@ namespace reco {
       desc.add<bool>("stripBackInvalidHits", false)
           ->setComment("strip invalid & inactive hits from any end of the track");
       desc.add<bool>("stripAllInvalidHits", false)->setComment("dangerous to turn on, you might forget about MS");
+      desc.add<bool>("removeDuplicateHits", false)
+          ->setComment(
+              "reduce consecutive hits on the same module to one, keeping the valid hit (different valid clusters on "
+              "the same module are kept)");
       desc.add<bool>("isPhase2", false);
       desc.add<bool>("rejectBadStoNHits", false);
       desc.add<std::string>("CMNSubtractionMode", std::string("Median"))->setComment("TT6");

@@ -39,6 +39,15 @@ ALCARECOTkAlHLTTracks.pMin = 1.5 ##GeV
 ALCARECOTkAlHLTTracks.etaMin = -3.5
 ALCARECOTkAlHLTTracks.etaMax = 3.5
 ALCARECOTkAlHLTTracks.nHitMin = 7 ## at least 7 hits required
+
+## modify input tracks and acceptance for the Phase-2 HLT (hltGeneralTracks, |eta| < 4),
+## after the common cuts above, which would otherwise override the acceptance
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(ALCARECOTkAlHLTTracks,
+                       src = "hltGeneralTracks",
+                       etaMin = -4.0,
+                       etaMax = 4.0)
+
 ALCARECOTkAlHLTTracks.GlobalSelector.applyIsolationtest = False
 ALCARECOTkAlHLTTracks.GlobalSelector.applyGlobalMuonFilter = False
 ALCARECOTkAlHLTTracks.TwoBodyDecaySelector.applyMassrangeFilter = False
@@ -46,3 +55,9 @@ ALCARECOTkAlHLTTracks.TwoBodyDecaySelector.applyChargeFilter = False
 ALCARECOTkAlHLTTracks.TwoBodyDecaySelector.applyAcoplanarityFilter = False
 
 seqALCARECOTkAlHLTTracks = cms.Sequence(ALCARECOTkAlHLTTracksHLT+ALCARECOTkAlHLTTracksDCSFilter+ALCARECOTkAlHLTTracks)
+
+## Phase-2: no DCSRecord / scalersRawToDigi in the event, and the Run-1/2/3
+## tracker partitions (TIB/TID/TOB/TEC, BPIX/FPIX) do not exist, so the DCS
+## filter has nothing to look at. Drop it from the sequence.
+_seqALCARECOTkAlHLTTracksPhase2 = seqALCARECOTkAlHLTTracks.copyAndExclude([ALCARECOTkAlHLTTracksDCSFilter])
+phase2_common.toReplaceWith(seqALCARECOTkAlHLTTracks, _seqALCARECOTkAlHLTTracksPhase2)

@@ -26,6 +26,12 @@ import Alignment.CommonAlignmentProducer.TkAlMuonSelectors_cfi
 ALCARECOTkAlHLTTracksZMuMuGoodMuons = Alignment.CommonAlignmentProducer.TkAlMuonSelectors_cfi.TkAlGoodIdMuonSelector.clone(
     #    src =  cms.InputTag("hltPFMuonMerging") # TODO type cast to muon ???
 )
+
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMuGoodMuons,
+                       throwOnMissing = False,
+                       src = "hltPhase2L3Muons")
+
 ALCARECOTkAlHLTTracksZMuMuRelCombIsoMuons = Alignment.CommonAlignmentProducer.TkAlMuonSelectors_cfi.TkAlRelCombIsoMuonSelector.clone(
     src = 'ALCARECOTkAlHLTTracksZMuMuGoodMuons'
 )
@@ -45,6 +51,13 @@ ALCARECOTkAlHLTTracksZMuMu.ptMin = 15.0 ##GeV
 ALCARECOTkAlHLTTracksZMuMu.etaMin = -3.5
 ALCARECOTkAlHLTTracksZMuMu.etaMax = 3.5
 ALCARECOTkAlHLTTracksZMuMu.nHitMin = 0
+
+## modify input tracks and acceptance for the Phase-2 HLT (hltGeneralTracks, |eta| < 4),
+## after the common cuts above, which would otherwise override the acceptance
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMu,
+                       src = "hltGeneralTracks",
+                       etaMin = -4.0,
+                       etaMax = 4.0)
 
 ALCARECOTkAlHLTTracksZMuMu.GlobalSelector.muonSource = 'ALCARECOTkAlHLTTracksZMuMuRelCombIsoMuons'
 # Isolation is shifted to the muon preselection, and then applied intrinsically if applyGlobalMuonFilter = True
@@ -75,6 +88,10 @@ pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTPixelZMuMuVertexTracks,
                          src = 'hltPixelTracksPPOnAA',
                          vertices = 'hltPixelVerticesPPOnAA')
 
+phase2_common.toModify(ALCARECOTkAlHLTPixelZMuMuVertexTracks,
+                       src = 'hltPhase2PixelTracks',
+                       vertices = 'hltPhase2PixelVertices')
+
 
 seqALCARECOTkAlHLTTracksZMuMu = cms.Sequence(ALCARECOTkAlHLTTracksZMuMuHLT+
                                              ALCARECOTkAlHLTTracksZMuMuDCSFilter+
@@ -83,4 +100,9 @@ seqALCARECOTkAlHLTTracksZMuMu = cms.Sequence(ALCARECOTkAlHLTTracksZMuMuHLT+
                                              ALCARECOTkAlHLTTracksZMuMu+
                                              ALCARECOTkAlHLTPixelZMuMuVertexTracks)
 
+## Phase-2: no DCSRecord / scalersRawToDigi in the event, and the Run-1/2/3
+## tracker partitions (TIB/TID/TOB/TEC, BPIX/FPIX) do not exist, so the DCS
+## filter has nothing to look at. Drop it from the sequence.
+_seqALCARECOTkAlHLTTracksZMuMuPhase2 = seqALCARECOTkAlHLTTracksZMuMu.copyAndExclude([ALCARECOTkAlHLTTracksZMuMuDCSFilter])
 
+phase2_common.toReplaceWith(seqALCARECOTkAlHLTTracksZMuMu, _seqALCARECOTkAlHLTTracksZMuMuPhase2)

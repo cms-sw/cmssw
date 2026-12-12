@@ -9,10 +9,14 @@
 /*** header-file ***/
 #include "Alignment/MillePedeAlignmentAlgorithm/plugins/MillePedeDQMModule.h"
 
+/*** system includes ***/
+#include <algorithm>
+
 /*** ROOT objects ***/
 #include "TH1F.h"
 
 /*** Core framework functionality ***/
+#include "FWCore/Framework/interface/ESHandle.h"
 #include "FWCore/Framework/interface/EventSetup.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 
@@ -69,16 +73,15 @@ void MillePedeDQMModule::bookHistograms(DQMStore::IBooker& booker) {
 
     booker.setCurrentFolder(outputFolder_);
 
-    layerVec = {{"Layer1", pixelTopologyMap_->getPXBLadders(1)},
-                {"Layer2", pixelTopologyMap_->getPXBLadders(2)},
-                {"Layer3", pixelTopologyMap_->getPXBLadders(3)},
-                {"Layer4", pixelTopologyMap_->getPXBLadders(4)},
-                {"Disk-3", pixelTopologyMap_->getPXFBlades(-3) * 2},
-                {"Disk-2", pixelTopologyMap_->getPXFBlades(-2) * 2},
-                {"Disk-1", pixelTopologyMap_->getPXFBlades(-1) * 2},
-                {"Disk1", pixelTopologyMap_->getPXFBlades(1) * 2},
-                {"Disk2", pixelTopologyMap_->getPXFBlades(2) * 2},
-                {"Disk3", pixelTopologyMap_->getPXFBlades(3) * 2}};
+    // The HG partition layout (labels and number of ladders / panels per
+    // partition) is owned by the reader, which derives it from the geometry.
+    // For Phase-1 this is the historical Layer1..4 / Disk-3..Disk3 list; for
+    // Phase-2 it is Layer1..4 / Disk-12..Disk12. Requires read() to have run.
+    layerVec = mpReader_->getHGPartitionLayout();
+    if (layerVec.empty()) {
+      throw cms::Exception("LogicError") << "@SUB=MillePedeDQMModule::bookHistograms\n"
+                                         << "Empty HG partition layout: MillePedeFileReader::read() must run first";
+    }
 
     for (const auto& layer : layerVec) {
       h_xPos_HG[layer.first] = booker.book1D("Xpos_HG_" + layer.first,
@@ -113,8 +116,10 @@ void MillePedeDQMModule::bookHistograms(DQMStore::IBooker& booker) {
                                              layer.second + 5);
     }
 
-    statusResults =
-        booker.book2D("statusResults", "Fraction threshold check for SiPixelAliHG PCL;;", 6, 0., 6., 10, 0., 10.);
+    // one y-bin per HG partition: 10 for Phase-1 (as historically), 28 for Phase-2
+    const int nPartitions = std::max<int>(1, layerVec.size());
+    statusResults = booker.book2D(
+        "statusResults", "Fraction threshold check for SiPixelAliHG PCL;;", 6, 0., 6., nPartitions, 0., nPartitions);
   }
 
   binariesAvalaible = booker.bookInt("BinariesFound");
@@ -125,13 +130,15 @@ void MillePedeDQMModule::bookHistograms(DQMStore::IBooker& booker) {
 }
 
 void MillePedeDQMModule::dqmEndJob(DQMStore::IBooker& booker, DQMStore::IGetter&) {
-  bookHistograms(booker);
-  if (mpReader_) {
-    mpReader_->read();
-  } else {
+  if (!mpReader_) {
     throw cms::Exception("LogicError") << "@SUB=MillePedeDQMModule::dqmEndJob\n"
                                        << "Try to read MillePede results before initializing MillePedeFileReader";
   }
+  // read first: booking of the HG histograms needs the partition layout,
+  // which the reader only knows after read()
+  mpReader_->read();
+  bookHistograms(booker);
+
   if (!isHG_) {
     fillExpertHistos();
     fillStatusHisto(statusResults);
@@ -180,10 +187,21 @@ void MillePedeDQMModule::beginRun(const edm::Run&, const edm::EventSetup& setup)
   const PTrackerAdditionalParametersPerDet* ptitp = &setup.getData(ptitpToken_);
   const TrackerGeometry* geom = &setup.getData(geomToken_);
 
-  // Retrieve the SiPixelQuality object from setup
-  const SiPixelQuality& qual = setup.getData(siPixelQualityToken_);
-  // Create a new SiPixelQuality object on the heap using the copy constructor
-  pixelQuality_ = std::make_shared<SiPixelQuality>(qual);
+  // Retrieve the SiPixelQuality object from setup, if there is one. Phase-2
+  // conditions do not (yet) carry a SiPixelQuality payload, in which case the
+  // reader treats every alignable as active. tryToGet covers a missing record
+  // (getHandle would throw), isValid a record without the payload.
+  edm::ESHandle<SiPixelQuality> qualHandle;
+  if (const auto qualRcd = setup.tryToGet<SiPixelQualityFromDbRcd>()) {
+    qualHandle = qualRcd->getHandle(siPixelQualityToken_);
+  }
+  if (qualHandle.isValid()) {
+    pixelQuality_ = std::make_shared<SiPixelQuality>(*qualHandle);
+  } else {
+    edm::LogWarning("MillePedeDQMModule")
+        << "No SiPixelQuality payload available; inactive-module veto logic will be disabled";
+    pixelQuality_.reset();
+  }
 
   pixelTopologyMap_ = std::make_shared<PixelTopologyMap>(geom, tTopo);
 
@@ -196,6 +214,8 @@ void MillePedeDQMModule::beginRun(const edm::Run&, const edm::EventSetup& setup)
 
   TrackerGeomBuilderFromGeometricDet builder;
 
+  // AlignableTracker picks the Phase-1 or Phase-2 AlignableObjectId from the
+  // TrackerGeometry itself, so nothing geometry-specific is needed here.
   const auto trackerGeometry = builder.build(geometricDet, ptitp, *ptp, tTopo);
   tracker_ = std::make_unique<AlignableTracker>(trackerGeometry, tTopo);
 
@@ -242,8 +262,32 @@ void MillePedeDQMModule::fillStatusHistoHG(MonitorElement* statusHisto) {
   histo_status->GetXaxis()->SetBinLabel(5, "#Delta#theta_{Y}");
   histo_status->GetXaxis()->SetBinLabel(6, "#Delta#theta_{Z}");
 
+  // Phase-1 keeps the historical (alphabetical) order of the results map. Phase-2 follows the
+  // HG layout, as the map order would put e.g. TPEPanelDisk10 before TPEPanelDisk2.
+  std::vector<std::pair<std::string, std::array<bool, 6>>> orderedResults;
+  if (mpReader_->isPhase2()) {
+    for (const auto& name : mpReader_->getHGPartitionNames()) {
+      const auto it = theResults.find(name);
+      if (it != theResults.end())
+        orderedResults.emplace_back(*it);
+    }
+    for (const auto& result : theResults) {  // partitions not in the layout, if any, at the end
+      if (std::find(mpReader_->getHGPartitionNames().begin(), mpReader_->getHGPartitionNames().end(), result.first) ==
+          mpReader_->getHGPartitionNames().end())
+        orderedResults.emplace_back(result);
+    }
+  } else {
+    orderedResults.assign(theResults.begin(), theResults.end());
+  }
+
+  const int nYbins = histo_status->GetNbinsY();
   int i = 0;
-  for (const auto& result : theResults) {
+  for (const auto& result : orderedResults) {
+    if (i >= nYbins) {
+      edm::LogWarning("MillePedeDQMModule") << "More HG partitions (" << orderedResults.size()
+                                            << ") than y-bins in statusResults (" << nYbins << "); truncating";
+      break;
+    }
     histo_status->GetYaxis()->SetBinLabel(i + 1, result.first.data());
     for (std::size_t j = 0; j < result.second.size(); ++j) {
       histo_status->SetBinContent(j + 1, i + 1, result.second[j]);
@@ -446,14 +490,22 @@ void MillePedeDQMModule::fillExpertHisto_HG(std::map<std::string, MonitorElement
                                             const std::array<double, SIZE_INDEX>& sigCut,
                                             const std::array<double, SIZE_INDEX>& maxMoveCut,
                                             const std::array<double, SIZE_INDEX>& maxErrorCut,
-                                            const std::array<double, SIZE_HG_STRUCTS>& obs,
-                                            const std::array<double, SIZE_HG_STRUCTS>& obsErr) {
+                                            const std::vector<double>& obs,
+                                            const std::vector<double>& obsErr) {
   int currentStart = 0;
   int bin = 0;
   double max_ = 0;
 
   for (const auto& layer : layerVec) {
     TH1F* histo_0 = histo_map[layer.first]->getTH1F();
+
+    // guard against a layout / result-vector mismatch
+    if (currentStart + layer.second > static_cast<int>(obs.size())) {
+      throw cms::Exception("LogicError") << "@SUB=MillePedeDQMModule::fillExpertHisto_HG\n"
+                                         << "HG partition " << layer.first << " needs indices up to "
+                                         << currentStart + layer.second << " but the reader only holds " << obs.size()
+                                         << " HG alignables";
+    }
 
     max_ = -1;
     for (int i = currentStart; i < (currentStart + layer.second); ++i) {
@@ -517,6 +569,8 @@ bool MillePedeDQMModule::setupChanged(const edm::EventSetup& setup) {
 }
 
 int MillePedeDQMModule::getIndexFromString(const std::string& alignableId) {
+  // The prefix matches for ladders / panels already cover the Phase-2 names
+  // ("TPEPanelDisk12", "TPEPanelDiskM9", ...) produced by the reader.
   if (alignableId == "TPBHalfBarrelXminus") {
     return 3;
   } else if (alignableId == "TPBHalfBarrelXplus") {

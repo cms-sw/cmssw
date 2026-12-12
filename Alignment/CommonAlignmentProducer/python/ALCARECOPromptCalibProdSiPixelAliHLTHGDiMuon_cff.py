@@ -49,6 +49,11 @@ SiPixelAliTrackSelectorHLTHGDimuon = SiPixelAliTrackSelectorHLT.clone(
     minHitsPerSubDet = dict(inPIXEL = 1)
 )
 
+# Phase-2: extend the muon acceptance to the full Inner Tracker coverage
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+for _sel in (SiPixelAliLooseSelectorHLTHGDimuon, SiPixelAliTrackSelectorHLTHGDimuon):
+    phase2_common.toModify(_sel, etaMin = -4.0, etaMax = 4.0)
+
 # Ingredient: SiPixelAliTrackRefitter0
 # refitting
 SiPixelAliTrackRefitterHLTHGDimuon0 = SiPixelAliTrackRefitterHLT0.clone(
@@ -103,6 +108,9 @@ SiPixelAliMilleAlignmentProducerHLTHGDimuon = SiPixelAliMilleAlignmentProducerHL
         )
     )
 )
+
+from Alignment.CommonAlignmentProducer.SiPixelAliHLTHGAlignParams_cff import setPhase2AlignParamsHLTHG
+setPhase2AlignParamsHLTHG(SiPixelAliMilleAlignmentProducerHLTHGDimuon)
 
 # Ingredient: SiPixelAliTrackerTrackHitFilter
 SiPixelAliTrackerTrackHitFilterHLTHGDimuon = SiPixelAliTrackerTrackHitFilterHLT.clone(

@@ -51,6 +51,9 @@ SiPixelAliMilleAlignmentProducerHLTHG = SiPixelAliMilleAlignmentProducerHLT.clon
     )
 )
 
+from Alignment.CommonAlignmentProducer.SiPixelAliHLTHGAlignParams_cff import setPhase2AlignParamsHLTHG
+setPhase2AlignParamsHLTHG(SiPixelAliMilleAlignmentProducerHLTHG)
+
 # Ingredient: SiPixelAliTrackerTrackHitFilter
 SiPixelAliTrackerTrackHitFilterHLTHG = SiPixelAliTrackerTrackHitFilterHLT.clone(
     src = 'SiPixelAliTrackRefitterHLTHG0',

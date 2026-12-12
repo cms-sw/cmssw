@@ -13,6 +13,7 @@ from Alignment.CommonAlignmentProducer.AlcaSiPixelAliHarvester_cff import *
 from Alignment.CommonAlignmentProducer.AlcaSiPixelAliHarvesterHG_cff import *
 from Alignment.CommonAlignmentProducer.AlcaSiPixelAliHarvesterHGCombined_cff import *
 from Alignment.CommonAlignmentProducer.AlcaSiPixelAliHarvesterHLTHGCombined_cff import *
+from Alignment.CommonAlignmentProducer.AlcaSiPixelAliHarvesterHLT_cff import *
 from Calibration.EcalCalibAlgos.AlcaEcalPedestalsHarvester_cff import *
 from Calibration.LumiAlCaRecoProducers.AlcaLumiPCCHarvester_cff import *
 from CalibTracker.SiPixelQuality.SiPixelStatusHarvester_cfi import *
@@ -206,6 +207,15 @@ ALCAHARVESTSiPixelAliHLTHGCombined_dbOutput = cms.PSet(record = cms.string('Trac
                                                        timetype   = cms.untracked.string('runnumber')
                                                        )
 
+# --------------------------------------------------------------------------------------
+# SiPixel Alignment (low granularity) for HLT Calibration
+ALCAHARVESTSiPixelAliHLT_metadata = cms.PSet(record = cms.untracked.string('TrackerAlignmentHLTRcd'))
+
+ALCAHARVESTSiPixelAliHLT_dbOutput = cms.PSet(record = cms.string('TrackerAlignmentHLTRcd'),
+                                             tag = cms.string('SiPixelAliHLT_pcl'),
+                                             timetype   = cms.untracked.string('runnumber')
+                                             )
+
 
 # --------------------------------------------------------------------------------------
 # SiPixel Lorentz Angle
@@ -318,6 +328,7 @@ SiPixelAli     = cms.Path(ALCAHARVESTSiPixelAli)
 SiPixelAliHG     = cms.Path(ALCAHARVESTSiPixelAliHG)
 SiPixelAliHGCombined = cms.Path(ALCAHARVESTSiPixelAliHGCombined)
 SiPixelAliHLTHGCombined = cms.Path(ALCAHARVESTSiPixelAliHLTHGCombined)
+SiPixelAliHLT = cms.Path(ALCAHARVESTSiPixelAliHLT)
 SiPixelLA      = cms.Path(ALCAHARVESTSiPixelLorentzAngle)
 SiPixelLAMCS      = cms.Path(ALCAHARVESTSiPixelLorentzAngleMCS)
 EcalPedestals  = cms.Path(ALCAHARVESTEcalPedestals)
