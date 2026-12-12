@@ -32,7 +32,7 @@ MBUEandQCDValidation::MBUEandQCDValidation(const edm::ParameterSet& iPSet)
   hepmcCollectionToken_ = consumes<HepMCProduct>(hepmcCollection_);
   genjetCollectionToken_ = consumes<reco::GenJetCollection>(genjetCollection_);
   genchjetCollectionToken_ = consumes<reco::GenJetCollection>(genchjetCollection_);
-  fPDGTableToken = esConsumes<edm::Transition::BeginRun>();
+  fPDGTableToken = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 MBUEandQCDValidation::~MBUEandQCDValidation() { delete theCalo; }

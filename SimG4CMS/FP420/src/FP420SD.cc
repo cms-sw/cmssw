@@ -6,9 +6,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 
 #include "SimG4Core/SensitiveDetector/interface/FrameRotation.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
-
 #include "SimDataFormats/SimHitMaker/interface/TrackingSlaveSD.h"
 #include "SimDataFormats/TrackingHit/interface/UpdatablePSimHit.h"
 #include "DataFormats/GeometryVector/interface/LocalPoint.h"
@@ -21,8 +18,6 @@
 #include "FWCore/Framework/interface/EventSetup.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
-
-#include "SimG4Core/Notification/interface/SimTrackManager.h"
 
 #include "G4Track.hh"
 #include "G4SDManager.hh"
@@ -44,12 +39,11 @@
 FP420SD::FP420SD(const std::string& name,
                  const SensitiveDetectorCatalog& clg,
                  edm::ParameterSet const& p,
-                 const SimTrackManager* manager)
+                 const SimTrackManager*)
     : SensitiveTkDetector(name, clg),
       numberingScheme(nullptr),
       hcID(-1),
       theHC(nullptr),
-      theManager(manager),
       currentHit(nullptr),
       theTrack(nullptr),
       currentPV(nullptr),

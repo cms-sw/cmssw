@@ -54,11 +54,11 @@ public:
 
 SiStripLAProfileBooker::SiStripLAProfileBooker(edm::ParameterSet const& conf)
     : conf_(conf),
-      tTopoToken_(esConsumes<edm::Transition::BeginRun>()),
-      tkGeomToken_(esConsumes<edm::Transition::BeginRun>()),
-      magFieldToken_(esConsumes<edm::Transition::BeginRun>()),
+      tTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tkGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      magFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       detCablingToken_(conf_.getParameter<bool>("UseStripCablingDB")
-                           ? decltype(detCablingToken_){esConsumes<edm::Transition::BeginRun>()}
+                           ? decltype(detCablingToken_){esConsumes<edm::TransitionAction::BeginRun>()}
                            : decltype(detCablingToken_){}) {}
 
 //BeginRun

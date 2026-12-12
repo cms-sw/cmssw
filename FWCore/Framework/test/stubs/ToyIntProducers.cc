@@ -68,7 +68,7 @@ namespace edmtest {
   class FailingInLumiProducer : public edm::global::EDProducer<edm::BeginLuminosityBlockProducer> {
   public:
     explicit FailingInLumiProducer(edm::ParameterSet const& /*p*/) {
-      produces<IntProduct, edm::Transition::BeginLuminosityBlock>();
+      produces<IntProduct, edm::TransitionAction::BeginLuminosityBlock>();
     }
     void produce(edm::StreamID, edm::Event& e, edm::EventSetup const& c) const override;
 
@@ -89,7 +89,9 @@ namespace edmtest {
   //
   class FailingInRunProducer : public edm::global::EDProducer<edm::BeginRunProducer> {
   public:
-    explicit FailingInRunProducer(edm::ParameterSet const& /*p*/) { produces<IntProduct, edm::Transition::BeginRun>(); }
+    explicit FailingInRunProducer(edm::ParameterSet const& /*p*/) {
+      produces<IntProduct, edm::TransitionAction::BeginRun>();
+    }
     void produce(edm::StreamID, edm::Event& e, edm::EventSetup const& c) const override;
 
     void globalBeginRunProduce(edm::Run&, edm::EventSetup const&) const override;
@@ -702,12 +704,12 @@ namespace edmtest {
                                                              edm::InputProcessBlockCache<>> {
   public:
     explicit NonEventIntProducer(edm::ParameterSet const& p)
-        : bpbToken_{produces<IntProduct, edm::Transition::BeginProcessBlock>("beginProcessBlock")},
-          brToken_{produces<IntProduct, edm::Transition::BeginRun>("beginRun")},
-          blToken_{produces<IntProduct, edm::Transition::BeginLuminosityBlock>("beginLumi")},
-          elToken_{produces<IntProduct, edm::Transition::EndLuminosityBlock>("endLumi")},
-          erToken_{produces<IntProduct, edm::Transition::EndRun>("endRun")},
-          epbToken_{produces<IntProduct, edm::Transition::EndProcessBlock>("endProcessBlock")},
+        : bpbToken_{produces<IntProduct, edm::TransitionAction::BeginProcessBlock>("beginProcessBlock")},
+          brToken_{produces<IntProduct, edm::TransitionAction::BeginRun>("beginRun")},
+          blToken_{produces<IntProduct, edm::TransitionAction::BeginLuminosityBlock>("beginLumi")},
+          elToken_{produces<IntProduct, edm::TransitionAction::EndLuminosityBlock>("endLumi")},
+          erToken_{produces<IntProduct, edm::TransitionAction::EndRun>("endRun")},
+          epbToken_{produces<IntProduct, edm::TransitionAction::EndProcessBlock>("endProcessBlock")},
           value_(p.getParameter<int>("ivalue")),
           sleepTime_(p.getParameter<unsigned int>("sleepTime")),
           bpbExpect_{p.getUntrackedParameter<int>("expectBeginProcessBlock")},
@@ -720,43 +722,43 @@ namespace edmtest {
       {
         auto tag = p.getParameter<edm::InputTag>("consumesBeginProcessBlock");
         if (not tag.label().empty()) {
-          bpbGet_ = consumes<edm::InProcess, edm::Transition::BeginProcessBlock>(tag);
+          bpbGet_ = consumes<edm::InProcess, edm::TransitionAction::BeginProcessBlock>(tag);
         }
       }
       {
         auto tag = p.getParameter<edm::InputTag>("consumesBeginRun");
         if (not tag.label().empty()) {
-          brGet_ = consumes<edm::InRun, edm::Transition::BeginRun>(tag);
+          brGet_ = consumes<edm::InRun, edm::TransitionAction::BeginRun>(tag);
         }
       }
       {
         auto tag = p.getParameter<edm::InputTag>("consumesBeginLuminosityBlock");
         if (not tag.label().empty()) {
-          blGet_ = consumes<edm::InLumi, edm::Transition::BeginLuminosityBlock>(tag);
+          blGet_ = consumes<edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
         }
       }
       {
         auto tag = p.getParameter<edm::InputTag>("consumesEndLuminosityBlock");
         if (not tag.label().empty()) {
-          elGet_ = consumes<edm::InLumi, edm::Transition::EndLuminosityBlock>(tag);
+          elGet_ = consumes<edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
         }
       }
       {
         auto tag = p.getParameter<edm::InputTag>("consumesEndRun");
         if (not tag.label().empty()) {
-          erGet_ = consumes<edm::InRun, edm::Transition::EndRun>(tag);
+          erGet_ = consumes<edm::InRun, edm::TransitionAction::EndRun>(tag);
         }
       }
       {
         auto tag = p.getParameter<edm::InputTag>("consumesEndProcessBlock");
         if (not tag.label().empty()) {
-          epbGet_ = consumes<edm::InProcess, edm::Transition::EndProcessBlock>(tag);
+          epbGet_ = consumes<edm::InProcess, edm::TransitionAction::EndProcessBlock>(tag);
         }
       }
       {
         auto tag = p.getParameter<edm::InputTag>("consumesAccessInputProcessBlock");
         if (not tag.label().empty()) {
-          aipbGet_ = consumes<edm::InProcess, edm::Transition::AccessInputProcessBlock>(tag);
+          aipbGet_ = consumes<edm::InProcess, edm::TransitionAction::AccessInputProcessBlock>(tag);
         }
       }
     }
@@ -897,7 +899,8 @@ namespace edmtest {
   class IntProducerBeginProcessBlock : public edm::global::EDProducer<edm::BeginProcessBlockProducer> {
   public:
     explicit IntProducerBeginProcessBlock(edm::ParameterSet const& p)
-        : token_{produces<IntProduct, edm::Transition::BeginProcessBlock>()}, value_(p.getParameter<int>("ivalue")) {}
+        : token_{produces<IntProduct, edm::TransitionAction::BeginProcessBlock>()},
+          value_(p.getParameter<int>("ivalue")) {}
     void produce(edm::StreamID, edm::Event&, edm::EventSetup const&) const override {}
     void beginProcessBlockProduce(edm::ProcessBlock&) override;
 
@@ -917,10 +920,10 @@ namespace edmtest {
   class IntProducerEndProcessBlock : public edm::global::EDProducer<edm::EndProcessBlockProducer> {
   public:
     explicit IntProducerEndProcessBlock(edm::ParameterSet const& p)
-        : token_{produces<IntProduct, edm::Transition::EndProcessBlock>()},
-          token2_{produces<IntProduct, edm::Transition::EndProcessBlock>("two")},
-          token3_{produces<IntProduct, edm::Transition::EndProcessBlock>("three")},
-          token4_{produces<IntProduct, edm::Transition::EndProcessBlock>("four")},
+        : token_{produces<IntProduct, edm::TransitionAction::EndProcessBlock>()},
+          token2_{produces<IntProduct, edm::TransitionAction::EndProcessBlock>("two")},
+          token3_{produces<IntProduct, edm::TransitionAction::EndProcessBlock>("three")},
+          token4_{produces<IntProduct, edm::TransitionAction::EndProcessBlock>("four")},
           value_(p.getParameter<int>("ivalue")) {}
     void produce(edm::StreamID, edm::Event&, edm::EventSetup const&) const override {}
     void endProcessBlockProduce(edm::ProcessBlock&) override;
@@ -947,7 +950,7 @@ namespace edmtest {
   class TransientIntProducerEndProcessBlock : public edm::global::EDProducer<edm::EndProcessBlockProducer> {
   public:
     explicit TransientIntProducerEndProcessBlock(edm::ParameterSet const& p)
-        : token_{produces<TransientIntProduct, edm::Transition::EndProcessBlock>()},
+        : token_{produces<TransientIntProduct, edm::TransitionAction::EndProcessBlock>()},
           value_(p.getParameter<int>("ivalue")) {}
     void produce(edm::StreamID, edm::Event&, edm::EventSetup const&) const override {}
     void endProcessBlockProduce(edm::ProcessBlock&) override;

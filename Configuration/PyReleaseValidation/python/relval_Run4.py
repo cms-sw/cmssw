@@ -46,6 +46,7 @@ numWFIB.extend([prefixDet+34.9])   #vector hits
 numWFIB.extend([prefixDet+34.402]) #Alpaka local reconstruction offloaded on device (GPU if available)
 numWFIB.extend([prefixDet+34.711]) #LST+mkFit tracking on CPU (initialStep+HighPtTripletStep only)
 numWFIB.extend([prefixDet+34.714]) #LST+mkFit tracking on CPU (all iterations, full reco)
+numWFIB.extend([prefixDet+34.716]) #LST+mkFit tracking on CPU (all iterations including JetCore, full reco)
 numWFIB.extend([prefixDet+34.21])  #prodlike
 numWFIB.extend([prefixDet+96.0])   #CloseByPGun CE_E_Front_120um
 numWFIB.extend([prefixDet+100.0])  #CloseByPGun CE_H_Coarse_Scint
@@ -53,14 +54,14 @@ numWFIB.extend([prefixDet+61.0])   #Nu Gun
 numWFIB.extend([prefixDet+34.75])  #Timing menu
 numWFIB.extend([prefixDet+151.85]) #Heavy ion reconstruction
 #Default Phase-2 Det PU
-numWFIB.extend([prefixDet+234.0])     #standard PU	
-#numWFIB.extend([prefixDet+261.97])   #premixing stage1 (NuGun+PU)  COMMENT: reads old format file
-#numWFIB.extend([prefixDet+234.99])   #premixing combined stage1+stage2 ttbar+PU200  COMMENT: reads old format file
-#numWFIB.extend([prefixDet+234.999])  #premixing combined stage1+stage2 ttbar+PU50 for PR test  COMMENT: reads old format file
-#numWFIB.extend([prefixDet+234.21])   #prodlike PU  COMMENT: reads old format file
-#numWFIB.extend([prefixDet+234.9921]) #prodlike premix stage1+stage2  COMMENT: reads old format file
-#numWFIB.extend([prefixDet+234.114])  #PU, with 10% OT inefficiency  COMMENT: reads old format file
-#numWFIB.extend([prefixDet+234.711])  #LST tracking on CPU (initialStep+HighPtTripletStep only) COMMENT: reads old format file
+numWFIB.extend([prefixDet+234.0])    #standard PU	
+numWFIB.extend([prefixDet+261.97])   #premixing stage1 (NuGun+PU)
+numWFIB.extend([prefixDet+234.99])   #premixing combined stage1+stage2 ttbar+PU200
+numWFIB.extend([prefixDet+234.999])  #premixing combined stage1+stage2 ttbar+PU50 for PR test
+numWFIB.extend([prefixDet+234.21])   #prodlike PU
+numWFIB.extend([prefixDet+234.9921]) #prodlike premix stage1+stage2
+numWFIB.extend([prefixDet+234.114])  #PU, with 10% OT inefficiency
+numWFIB.extend([prefixDet+234.711])  #LST tracking on CPU (initialStep+HighPtTripletStep only)
 
 # Phase-2 HLT tests
 numWFIB.extend([prefixDet+34.7501]) # HLTTrackingOnly75e33
@@ -69,6 +70,7 @@ numWFIB.extend([prefixDet+34.7503]) # HLTHeterogeneousValid
 numWFIB.extend([prefixDet+34.7504]) # HLTDev75e33
 # timing menu, heterogeneous backend
 numWFIB.extend([prefixDet+34.751])  # HLTTiming75e33, alpaka
+numWFIB.extend([prefixDet+34.7511]) # HLTTiming75e33, portable e/gamma pixel seeding
 # timing menu, tracking variants
 numWFIB.extend([prefixDet+34.753])  # HLTTiming75e33, legacy tracking
 numWFIB.extend([prefixDet+34.7531]) # HLTTiming75e33, trackingLST

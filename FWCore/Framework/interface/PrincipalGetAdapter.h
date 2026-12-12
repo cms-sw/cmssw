@@ -106,7 +106,7 @@ edm::Ref<AppleCollection> ref(refApples, index);
 #include "FWCore/Utilities/interface/ProductKindOfType.h"
 #include "FWCore/Utilities/interface/ProductLabels.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/ProductResolverIndex.h"
 
 namespace edm {
@@ -155,7 +155,7 @@ namespace edm {
     template <typename PROD>
     bool checkIfComplete() const;
 
-    Transition transition() const;
+    TransitionAction transition() const;
 
     ProcessHistory const& processHistory() const;
 

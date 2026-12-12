@@ -102,7 +102,7 @@ namespace edm {
         playback_(config->playback_),
         sequential_(pset.getUntrackedParameter<bool>("sequential", false)) {
     if (mixingConfigFromDB) {
-      configToken_ = iC.esConsumes<edm::Transition::BeginLuminosityBlock>();
+      configToken_ = iC.esConsumes<edm::TransitionAction::BeginLuminosityBlock>();
     }
 
     // Use the empty parameter set for the parameter set ID of our "@MIXING" process.

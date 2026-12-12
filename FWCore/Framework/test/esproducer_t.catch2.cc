@@ -55,8 +55,8 @@ namespace {
 
   struct DummyDataConsumerBase : public edm::EDConsumerBase {
     void prefetch(edm::EventSetupImpl const& iImpl) const {
-      auto const& recs = this->esGetTokenRecordIndicesVector(edm::Transition::Event);
-      auto const& resolvers = this->esGetTokenIndicesVector(edm::Transition::Event);
+      auto const& recs = this->esGetTokenRecordIndicesVector(edm::TransitionAction::Event);
+      auto const& resolvers = this->esGetTokenIndicesVector(edm::TransitionAction::Event);
       for (size_t i = 0; i != resolvers.size(); ++i) {
         auto rec = iImpl.findImpl(recs[i]);
         if (rec) {
@@ -394,8 +394,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       edm::ESHandle<DummyData> pDummy = eventSetup.getHandle(consumer.m_token);
       REQUIRE(0 != pDummy.product());
@@ -422,8 +422,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       edm::ESHandle<DummyData> pDummy = eventSetup.getHandle(consumer.m_token);
       REQUIRE(0 != pDummy.product());
@@ -451,8 +451,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       edm::ESHandle<DummyData> pDummy = eventSetup.getHandle(consumer.m_token);
       REQUIRE(0 != pDummy.product());
@@ -480,8 +480,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       REQUIRE_THROWS_AS(eventSetup.getHandle(consumer.m_token), cms::Exception);
       REQUIRE_THROWS_AS(eventSetup.getData(consumer.m_token), cms::Exception);
@@ -508,8 +508,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       edm::ESHandle<DummyData> pDummy = eventSetup.getHandle(consumer.m_token);
       REQUIRE(0 != pDummy.product());
@@ -537,8 +537,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       REQUIRE_THROWS_AS(eventSetup.getHandle(consumer.m_token), cms::Exception);
       REQUIRE_THROWS_AS(eventSetup.getData(consumer.m_token), cms::Exception);
@@ -564,8 +564,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       edm::ESHandle<DummyData> pDummy = eventSetup.getHandle(consumer.m_token);
       REQUIRE(0 != pDummy.product());
@@ -592,8 +592,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       REQUIRE_THROWS_AS(eventSetup.getHandle(consumer.m_token), cms::Exception);
       REQUIRE_THROWS_AS(eventSetup.getData(consumer.m_token), cms::Exception);
@@ -621,8 +621,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
         consumer.updateLookup(provider.recordsToResolverIndices());
         consumer.prefetch(provider.eventSetupImpl());
         const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                         static_cast<unsigned int>(edm::Transition::Event),
-                                         consumer.esGetTokenIndices(edm::Transition::Event),
+                                         static_cast<unsigned int>(edm::TransitionAction::Event),
+                                         consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                          parentC);
 
         edm::ESHandle<DummyData> pDummy = eventSetup.getHandle(consumer.m_token1);
@@ -665,8 +665,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       REQUIRE(iTime - 1 == TestDecorator::s_post);
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       edm::ESHandle<DummyData> pDummy = eventSetup.getHandle(consumer.m_token);
       REQUIRE(0 != pDummy.product());
@@ -712,8 +712,8 @@ TEST_CASE("ESProducer", "[Framework][EventSetup]") {
       consumer.updateLookup(provider.recordsToResolverIndices());
       consumer.prefetch(provider.eventSetupImpl());
       const edm::EventSetup eventSetup(provider.eventSetupImpl(),
-                                       static_cast<unsigned int>(edm::Transition::Event),
-                                       consumer.esGetTokenIndices(edm::Transition::Event),
+                                       static_cast<unsigned int>(edm::TransitionAction::Event),
+                                       consumer.esGetTokenIndices(edm::TransitionAction::Event),
                                        parentC);
       edm::ESHandle<DummyData> pDummy = eventSetup.getHandle(consumer.m_token);
       REQUIRE(0 != pDummy.product());

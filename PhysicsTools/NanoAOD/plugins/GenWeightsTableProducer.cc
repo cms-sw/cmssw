@@ -256,9 +256,12 @@ public:
         lheTag_(edm::vector_transform(lheLabel_,
                                       [this](const edm::InputTag& tag) { return consumes<LHEEventProduct>(tag); })),
         lheRunTag_(edm::vector_transform(
-            lheLabel_, [this](const edm::InputTag& tag) { return consumes<LHERunInfoProduct, edm::InRun>(tag); })),
-        genLumiInfoHeadTag_(
-            consumes<GenLumiInfoHeader, edm::InLumi>(params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
+            lheLabel_,
+            [this](const edm::InputTag& tag) {
+              return consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(tag);
+            })),
+        genLumiInfoHeadTag_(consumes<GenLumiInfoHeader, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(
+            params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
         namedWeightIDs_(params.getParameter<std::vector<std::string>>("namedWeightIDs")),
         namedWeightLabels_(params.getParameter<std::vector<std::string>>("namedWeightLabels")),
         lheWeightPrecision_(params.getParameter<int32_t>("lheWeightPrecision")),
@@ -276,7 +279,7 @@ public:
     produces<nanoaod::FlatTable>("LHEReweighting");
     produces<nanoaod::FlatTable>("LHENamed");
     produces<nanoaod::FlatTable>("PS");
-    produces<nanoaod::MergeableCounterTable, edm::Transition::EndRun>();
+    produces<nanoaod::MergeableCounterTable, edm::TransitionAction::EndRun>();
     if (namedWeightIDs_.size() != namedWeightLabels_.size()) {
       throw cms::Exception("Configuration", "Size mismatch between namedWeightIDs & namedWeightLabels");
     }

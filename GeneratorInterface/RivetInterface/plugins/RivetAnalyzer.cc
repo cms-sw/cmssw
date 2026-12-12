@@ -28,11 +28,12 @@ RivetAnalyzer::RivetAnalyzer(const edm::ParameterSet& pset)
   usesResource("Rivet");
 
   _hepmcCollection = consumes<HepMC3Product>(pset.getParameter<edm::InputTag>("HepMCCollection"));
-  _genLumiInfoToken = consumes<GenLumiInfoHeader, edm::InLumi>(pset.getParameter<edm::InputTag>("genLumiInfo"));
+  _genLumiInfoToken = consumes<GenLumiInfoHeader, edm::InLumi, edm::TransitionAction::Event>(
+      pset.getParameter<edm::InputTag>("genLumiInfo"));
 
   _useLHEweights = pset.getParameter<bool>("useLHEweights");
   if (_useLHEweights) {
-    _lheRunInfoToken = consumes<LHERunInfoProduct, edm::InRun, edm::Transition::BeginRun>(_lheLabel);
+    _lheRunInfoToken = consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(_lheLabel);
     _LHECollection = consumes<LHEEventProduct>(_lheLabel);
   }
 

@@ -18,7 +18,7 @@
 #include "FWCore/ServiceRegistry/interface/ModuleConsumesESInfo.h"
 #include "FWCore/ServiceRegistry/interface/ModuleConsumesInfo.h"
 #include "FWCore/Utilities/interface/Exception.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "DataFormats/Provenance/interface/ParameterSetID.h"
 #include "DataFormats/Provenance/interface/ModuleDescription.h"
 #include "DataFormats/Provenance/interface/ProcessConfiguration.h"
@@ -73,7 +73,7 @@ namespace {
     // The next 6 functions only exist to allow this to compile. These functions are
     // pure virtual in the base class. They're not used in this test and never get called.
     std::vector<edm::eventsetup::ComponentDescription const*> const& doESModulesWhoseProductsAreConsumedBy(
-        unsigned int, edm::Transition) const {
+        unsigned int, edm::TransitionAction) const {
       return m_dummy1;
     }
     std::vector<edm::ModuleConsumesESInfo> doModuleConsumesESInfos(unsigned int) const final { return {}; }
@@ -178,7 +178,7 @@ namespace {
       auto& consumes = m_moduleConsumesInfo[moduleID];
       consumes.reserve(md.second.size());
       for (auto const& dep : md.second) {
-        consumes.emplace_back(dummy, dep.c_str(), "", "TEST", edm::InEvent, edm::PRODUCT_TYPE, true, false);
+        consumes.emplace_back(dummy, dep.c_str(), "", "TEST", edm::InEvent, edm::PRODUCT_TYPE, false);
         m_modulesWhoseProductsAreConsumedBy[moduleID].push_back(m_modules[modsToIndex[dep]]);
         //m_modulesWhoseProductsAreConsumedBy[modsToIndex[dep]].push_back(m_modules[moduleID]);
       }

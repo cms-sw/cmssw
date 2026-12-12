@@ -96,7 +96,7 @@ private:
 EcalDigiStudy::EcalDigiStudy(const edm::ParameterSet& ps)
     : EBdigiCollection_(consumes<EBDigiCollection>(ps.getParameter<edm::InputTag>("EBdigiCollection"))),
       EEdigiCollection_(consumes<EEDigiCollection>(ps.getParameter<edm::InputTag>("EEdigiCollection"))),
-      pAgc(esConsumes<edm::Transition::BeginRun>()) {
+      pAgc(esConsumes<edm::TransitionAction::BeginRun>()) {
   usesResource(TFileService::kSharedResource);
   // verbosity switch
   verbose_ = ps.getUntrackedParameter<bool>("verbose", false);

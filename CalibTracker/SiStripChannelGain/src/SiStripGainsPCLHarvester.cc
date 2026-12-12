@@ -58,11 +58,11 @@ SiStripGainsPCLHarvester::SiStripGainsPCLHarvester(const edm::ParameterSet& ps)
   dqm_tag_.push_back("IsoMuon0T");   // statistic collection from Isolated Muon @ 0 T
   dqm_tag_.push_back("Harvest");     // statistic collection: Harvest
 
-  tTopoTokenBR_ = esConsumes<edm::Transition::BeginRun>();
-  tTopoTokenER_ = esConsumes<edm::Transition::EndRun>();
-  tkGeomToken_ = esConsumes<edm::Transition::BeginRun>();
-  gainToken_ = esConsumes<edm::Transition::BeginRun>();
-  qualityToken_ = esConsumes<edm::Transition::BeginRun>();
+  tTopoTokenBR_ = esConsumes<edm::TransitionAction::BeginRun>();
+  tTopoTokenER_ = esConsumes<edm::TransitionAction::EndRun>();
+  tkGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  gainToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  qualityToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 //********************************************************************************//

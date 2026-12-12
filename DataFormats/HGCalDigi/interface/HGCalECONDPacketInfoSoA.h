@@ -1,8 +1,7 @@
 #ifndef DataFormats_HGCalDigi_interface_HGCalECONDPacketInfoSoA_h
 #define DataFormats_HGCalDigi_interface_HGCalECONDPacketInfoSoA_h
 
-#include <cstdint>  // for uint8_t
-
+#include <cstdint>
 #include <Eigen/Core>
 
 #include "DataFormats/SoATemplate/interface/SoACommon.h"
@@ -11,7 +10,7 @@
 namespace hgcaldigi {
 
   // use Matrix for common modes
-  using Matrix = Eigen::Matrix<uint16_t, 12, 2>;
+  using CMMatrix = Eigen::Matrix<uint16_t, 12, 2>;
   // enum for getting ECONDFlag
   namespace ECONDFlag {
     constexpr uint8_t BITT_POS = 0, BITM_POS = 1, EBO_POS = 2, EBO_MASK = 0b11, HT_POS = 4, HT_MASK = 0b11,
@@ -82,7 +81,7 @@ namespace hgcaldigi {
                       SOA_COLUMN(uint8_t, CBL1A),
                       SOA_COLUMN(uint8_t, CBOrbit),
                       // Common modes
-                      SOA_EIGEN_COLUMN(Matrix, cm))
+                      SOA_EIGEN_COLUMN(CMMatrix, cm))
   using HGCalECONDPacketInfoSoA = HGCalECONDPacketInfoSoALayout<>;
 }  // namespace hgcaldigi
 

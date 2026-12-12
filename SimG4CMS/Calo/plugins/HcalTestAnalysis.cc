@@ -149,7 +149,7 @@ HcalTestAnalysis::~HcalTestAnalysis() {
 }
 
 void HcalTestAnalysis::registerConsumes(edm::ConsumesCollector cc) {
-  ddconsToken_ = cc.esConsumes<HcalDDDSimConstants, HcalSimNumberingRecord, edm::Transition::BeginRun>();
+  ddconsToken_ = cc.esConsumes<HcalDDDSimConstants, HcalSimNumberingRecord, edm::TransitionAction::BeginRun>();
   edm::LogVerbatim("HcalSim") << "HcalTestAnalysis::Initialize ESGetToken for HcalDDDSimConstants";
 }
 

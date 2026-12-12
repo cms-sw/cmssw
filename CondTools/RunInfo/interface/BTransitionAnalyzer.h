@@ -18,10 +18,10 @@ namespace cond {
   public:
     BTransitionAnalyzer(const edm::ParameterSet& pset)
         : m_currentThreshold(pset.getUntrackedParameter<double>("currentThreshold", 18000.)),
-          m_RunInfoToken(esConsumes<edm::Transition::EndRun>()),
-          m_ESToken(esConsumes<edm::Transition::EndRun>()),
-          m_ESTokenB0T(esConsumes<edm::Transition::EndRun>(edm::ESInputTag("", "0T"))),
-          m_ESTokenB38T(esConsumes<edm::Transition::EndRun>(edm::ESInputTag("", "38T"))) {}
+          m_RunInfoToken(esConsumes<edm::TransitionAction::EndRun>()),
+          m_ESToken(esConsumes<edm::TransitionAction::EndRun>()),
+          m_ESTokenB0T(esConsumes<edm::TransitionAction::EndRun>(edm::ESInputTag("", "0T"))),
+          m_ESTokenB38T(esConsumes<edm::TransitionAction::EndRun>(edm::ESInputTag("", "38T"))) {}
 #ifdef __INTEL_COMPILER
     virtual ~BTransitionAnalyzer() = default;
 #endif

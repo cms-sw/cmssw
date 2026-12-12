@@ -16,7 +16,7 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 // Pixel geometry and cabling map
 #include "Geometry/CommonTopologies/interface/PixelGeomDetUnit.h"
 #include "CondFormats/DataRecord/interface/SiPixelFedCablingMapRcd.h"
@@ -70,12 +70,12 @@ SiPixelStatusHarvester::SiPixelStatusHarvester(const edm::ParameterSet& iConfig)
                       .getUntrackedParameter<std::string>("moduleName")),
       label_(iConfig.getParameter<ParameterSet>("SiPixelStatusManagerParameters")
                  .getUntrackedParameter<std::string>("label")),
-      trackerGeometryToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::EndRun>()),
-      trackerTopologyToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::EndRun>()),
-      siPixelFedCablingMapToken_(esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::Transition::EndRun>()),
-      siPixelQualityToken_(esConsumes<SiPixelQuality, SiPixelQualityFromDbRcd, edm::Transition::EndRun>()) {
-  SiPixelStatusManager* siPixelStatusManager = new SiPixelStatusManager(iConfig, consumesCollector());
-  siPixelStatusManager_ = *siPixelStatusManager;
+      siPixelStatusManager_(iConfig, consumesCollector()),
+      trackerGeometryToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::EndRun>()),
+      trackerTopologyToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::EndRun>()),
+      siPixelFedCablingMapToken_(
+          esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::TransitionAction::EndRun>()),
+      siPixelQualityToken_(esConsumes<SiPixelQuality, SiPixelQualityFromDbRcd, edm::TransitionAction::EndRun>()) {
   debug_ = iConfig.getUntrackedParameter<bool>("debug");
   recordName_ = iConfig.getUntrackedParameter<std::string>("recordName", "SiPixelQualityFromDbRcd");
 

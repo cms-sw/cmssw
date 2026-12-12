@@ -128,7 +128,7 @@ SiStripCMMonitorPlugin::SiStripCMMonitorPlugin(const edm::ParameterSet& iConfig)
       fedCablingWatcher_(this, &SiStripCMMonitorPlugin::updateCabling),
       fedCablingToken_(esConsumes<>()),
       tTopoToken_(esConsumes<>()),
-      tkDetMapToken_(esConsumes<edm::Transition::BeginRun>()) {
+      tkDetMapToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   rawDataToken_ = consumes<FEDRawDataCollection>(rawDataTag_);
   //print config to debug log
   std::ostringstream debugStream;

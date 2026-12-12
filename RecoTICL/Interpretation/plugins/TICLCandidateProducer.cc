@@ -133,14 +133,15 @@ TICLCandidateProducer::TICLCandidateProducer(const edm::ParameterSet &ps, const 
       useMTDTiming_(ps.getParameter<bool>("useMTDTiming")),
       useTimingAverage_(ps.getParameter<bool>("useTimingAverage")),
       timingQualityThreshold_(ps.getParameter<float>("timingQualityThreshold")),
-      ticlGeomToken_(esConsumes<TICLGeomHost, CaloGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag("", ""))),
-      bfield_token_(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>()),
+      ticlGeomToken_(esConsumes<TICLGeomHost, CaloGeometryRecord, edm::TransitionAction::BeginRun>(
+          ps.getParameter<edm::ESInputTag>("ticlGeom"))),
+      bfield_token_(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>()),
       detector_(ps.getParameter<std::string>("detector")),
       propName_(ps.getParameter<std::string>("propagator")),
-      propagator_token_(
-          esConsumes<Propagator, TrackingComponentsRecord, edm::Transition::BeginRun>(edm::ESInputTag("", propName_))),
+      propagator_token_(esConsumes<Propagator, TrackingComponentsRecord, edm::TransitionAction::BeginRun>(
+          edm::ESInputTag("", propName_))),
       trackingGeometry_token_(
-          esConsumes<GlobalTrackingGeometry, GlobalTrackingGeometryRecord, edm::Transition::BeginRun>()),
+          esConsumes<GlobalTrackingGeometry, GlobalTrackingGeometryRecord, edm::TransitionAction::BeginRun>()),
       cutTk_(ps.getParameter<std::string>("cutTk")) {
   // These are the CLUE3DEM Tracksters put in the event by the TracksterLinksProducer with the superclustering algorithm
   for (auto const &tag : ps.getParameter<std::vector<edm::InputTag>>("egamma_tracksters_collections")) {
@@ -174,8 +175,8 @@ TICLCandidateProducer::TICLCandidateProducer(const edm::ParameterSet &ps, const 
   }
 
   std::string detectorName_ = (detector_ == "HFNose") ? "HGCalHFNoseSensitive" : "HGCalEESensitive";
-  hdc_token_ =
-      esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag("", detectorName_));
+  hdc_token_ = esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+      edm::ESInputTag("", detectorName_));
   if (useMTDTiming_) {
     inputTimingToken_ = consumes<MtdHostCollection>(ps.getParameter<edm::InputTag>("timingSoA"));
   }
@@ -586,6 +587,7 @@ void TICLCandidateProducer::assignTimeToCandidates(std::vector<TICLCandidate> &r
 
 void TICLCandidateProducer::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {
   edm::ParameterSetDescription desc;
+  desc.add<edm::ESInputTag>("ticlGeom", edm::ESInputTag("", ""));
   edm::ParameterSetDescription interpretationDesc;
   interpretationDesc.addNode(edm::PluginDescription<TICLGeneralInterpretationPluginFactory>("type", "General", true));
   edm::ParameterSetDescription muonInterpretationDesc;

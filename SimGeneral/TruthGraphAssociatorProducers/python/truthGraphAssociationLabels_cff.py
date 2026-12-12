@@ -35,6 +35,10 @@ tracksterProducerTypes = (
 # needs an instance label is written "label:instance" and split by the producers.
 truthGraphRecoLabelsPSet = cms.PSet(
     tracks=cms.vstring("generalTracks"),
+    # The electron tracks: their own pattern recognition from the electron seeds
+    # (electronCkfTrackCandidates), fitted with the Gaussian-sum filter. A seed need not
+    # come from an electron.
+    gsfTracks=cms.vstring("electronGsfTracks"),
     vertices=cms.vstring("offlinePrimaryVertices"),
     secondaryVertices=cms.vstring("inclusiveSecondaryVertices"),
     # Particle-flow clusters, one domain per subdetector because the shared-energy
@@ -48,6 +52,10 @@ truthGraphRecoLabelsPSet = cms.PSet(
     # that does run them replaces this with what its process actually schedules, via
     # setTracksterLabelsFromProcess below.
     tracksters=cms.vstring(*sorted(ticlIterLabelsPSet.labels)),
+    # HGCAL layer clusters, the constituents of the tracksters, matched on their own cells
+    # against the same candidate roots as the tracksters, so a layer cluster and the
+    # trackster built from it point at the same truth.
+    layerClusters=cms.vstring("hgcalMergeLayerClusters"),
     # TICL candidates, matched on the layer clusters of their tracksters; their tracks are matched as tracks.
     candidates=cms.vstring("ticlCandidate"),
 )
@@ -57,6 +65,8 @@ truthGraphRecoLabelsPSet = cms.PSet(
 # the truth objects with a hit in them. An empty list means the whole hit channel.
 truthBranchDenominatorDetectors = dict(
     tracks=[],
+    gsfTracks=[],
+    layerClusters=["HGCalEE", "HGCalHSi", "HGCalHSc"],
     tracksters=["HGCalEE", "HGCalHSi", "HGCalHSc"],
     candidates=["HGCalEE", "HGCalHSi", "HGCalHSc"],
     pfClustersEcal=["Ecal"],
@@ -70,6 +80,9 @@ truthBranchDenominatorDetectors = dict(
 # and simply produces nothing.
 truthGraphHltRecoLabelsPSet = cms.PSet(
     tracks=cms.vstring("hltGeneralTracks"),
+    # The menu has GSF tracks (hltEgammaGsfTracks*), but no HLT associator is configured
+    # for them yet.
+    gsfTracks=cms.vstring(),
     vertices=cms.vstring("hltOfflinePrimaryVertices"),
     secondaryVertices=cms.vstring(),
     pfClustersEcal=cms.vstring(),
@@ -78,6 +91,7 @@ truthGraphHltRecoLabelsPSet = cms.PSet(
     # Validation/HGCalValidation. A RECO or DQM job reads the HLT tracksters from its
     # input file and so has no HLT producer to discover.
     tracksters=cms.vstring(*sorted(hltTiclIterLabelsPSet.labels)),
+    layerClusters=cms.vstring(),
 )
 
 # Working points of the branch association. Fixed is the plain per-root match; the

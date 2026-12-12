@@ -50,7 +50,7 @@
 #include "FWCore/Utilities/interface/ESGetTokenGeneric.h"
 #include "FWCore/Utilities/interface/ESInputTag.h"
 #include "FWCore/Utilities/interface/SoATuple.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/ProductResolverIndex.h"
 #include "FWCore/Utilities/interface/ProductKindOfType.h"
 #include "FWCore/Utilities/interface/ProductLabels.h"
@@ -60,13 +60,13 @@
 namespace edm {
   class ProductResolverIndexHelper;
   class ConsumesCollector;
-  template <Transition Tr>
+  template <TransitionAction Tr>
   class EDConsumerBaseESAdaptor;
-  template <Transition Tr>
+  template <TransitionAction Tr>
   class EDConsumerBaseWithTagESAdaptor;
-  template <BranchType B>
+  template <BranchType B, edm::TransitionAction Tr>
   class EDConsumerBaseAdaptor;
-  template <typename T, edm::Transition Tr>
+  template <typename T, edm::TransitionAction Tr>
   class WillGetIfMatch;
 
   namespace eventsetup {
@@ -101,10 +101,9 @@ namespace edm {
                                   bool skipCurrentProcess) const;
 
     void itemsToGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const;
-    void itemsMayGet(BranchType, std::vector<ProductResolverIndexAndSkipBit>&) const;
 
     //used for prefetching
-    std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(Transition iTransition) const {
+    std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction iTransition) const {
       return itemsToGetFromBranch_[convertToBranchType(iTransition)];
     }
 
@@ -114,7 +113,7 @@ namespace edm {
     // ---------- static member functions --------------------
 
     // ---------- member functions ---------------------------
-    void updateLookup(BranchType iBranchType, ProductResolverIndexHelper const&, bool iPrefetchMayGet);
+    void updateLookup(BranchType iBranchType, ProductResolverIndexHelper const&);
     void updateLookup(eventsetup::ESRecordsToProductResolverIndices const&);
     void releaseMemoryPostLookupSignal();
     void selectInputProcessBlocks(ProductRegistry const& productRegistry,
@@ -134,8 +133,8 @@ namespace edm {
     /// that class should not be held beyond the end of beginJob.
     std::vector<ModuleConsumesMinimalESInfo> moduleConsumesMinimalESInfos() const;
 
-    ESResolverIndex const* esGetTokenIndices(edm::Transition iTrans) const {
-      if (iTrans < edm::Transition::NumberOfEventSetupTransitions) {
+    ESResolverIndex const* esGetTokenIndices(edm::TransitionAction iTrans) const {
+      if (iTrans < edm::TransitionAction::NumberOfEventSetupTransitions) {
         auto const& v = esItemsToGetFromTransition_[static_cast<unsigned int>(iTrans)];
         if (v.empty()) {
           return nullptr;
@@ -145,72 +144,71 @@ namespace edm {
       return nullptr;
     }
 
-    std::vector<ESResolverIndex> const& esGetTokenIndicesVector(edm::Transition iTrans) const {
-      assert(iTrans < edm::Transition::NumberOfEventSetupTransitions);
+    std::vector<ESResolverIndex> const& esGetTokenIndicesVector(edm::TransitionAction iTrans) const {
+      assert(iTrans < edm::TransitionAction::NumberOfEventSetupTransitions);
       return esItemsToGetFromTransition_[static_cast<unsigned int>(iTrans)];
     }
 
-    std::vector<ESRecordIndex> const& esGetTokenRecordIndicesVector(edm::Transition iTrans) const {
-      assert(iTrans < edm::Transition::NumberOfEventSetupTransitions);
+    std::vector<ESRecordIndex> const& esGetTokenRecordIndicesVector(edm::TransitionAction iTrans) const {
+      assert(iTrans < edm::TransitionAction::NumberOfEventSetupTransitions);
       return esRecordsToGetFromTransition_[static_cast<unsigned int>(iTrans)];
     }
 
   protected:
     friend class ConsumesCollector;
-    template <Transition Tr>
+    template <TransitionAction Tr>
     friend class EDConsumerBaseESAdaptor;
-    template <Transition Tr>
+    template <TransitionAction Tr>
     friend class EDConsumerBaseWithTagESAdaptor;
-    template <BranchType B>
+    template <BranchType B, TransitionAction Tr>
     friend class EDConsumerBaseAdaptor;
-    template <typename T, edm::Transition Tr>
+    template <typename T, edm::TransitionAction Tr>
     friend class WillGetIfMatch;
     ///Use a ConsumesCollector to gather consumes information from helper functions
     ConsumesCollector consumesCollector();
 
-    template <typename ProductType, BranchType B = InEvent>
+    template <typename ProductType, BranchType B = edm::InEvent>
+      requires(B == edm::InEvent or B == edm::InProcess)
     EDGetTokenT<ProductType> consumes(edm::InputTag const& tag) {
       TypeToGet tid = TypeToGet::make<ProductType>();
-      return EDGetTokenT<ProductType>{recordConsumes(B, tid, checkIfEmpty(tag), true)};
+      return EDGetTokenT<ProductType>{recordConsumes(B, tid, checkIfEmpty(tag))};
     }
 
     template <BranchType B = InEvent>
-    [[nodiscard]] EDConsumerBaseAdaptor<B> consumes(edm::InputTag tag) noexcept {
-      return EDConsumerBaseAdaptor<B>(this, std::move(tag));
+      requires(B == InEvent or B == InProcess)
+    [[nodiscard]] EDConsumerBaseAdaptor<B, TransitionAction::Event> consumes(edm::InputTag tag) noexcept {
+      return EDConsumerBaseAdaptor<B, TransitionAction::Event>(this, std::move(tag));
     }
 
-    template <typename ProductType, BranchType B, Transition Tr>
+    template <typename ProductType, BranchType B, TransitionAction Tr>
     EDGetTokenT<ProductType> consumes(edm::InputTag const& tag) {
       TypeToGet tid = TypeToGet::make<ProductType>();
-      return EDGetTokenT<ProductType>{recordConsumes(B, tid, checkIfEmpty(tag), true)};
+      return EDGetTokenT<ProductType>{recordConsumes(B, tid, checkIfEmpty(tag))};
     }
 
-    template <BranchType B, Transition Tr>
-    [[nodiscard]] EDConsumerBaseAdaptor<B> consumes(edm::InputTag tag) noexcept {
-      return EDConsumerBaseAdaptor<B>(this, std::move(tag));
+    template <BranchType B, TransitionAction Tr>
+    [[nodiscard]] EDConsumerBaseAdaptor<B, Tr> consumes(edm::InputTag tag) noexcept {
+      return EDConsumerBaseAdaptor<B, Tr>(this, std::move(tag));
     }
 
+    template <BranchType B = edm::InEvent>
+      requires(B == edm::InEvent or B == edm::InProcess)
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) {
-      return EDGetToken{recordConsumes(InEvent, id, checkIfEmpty(tag), true)};
+      return EDGetToken{recordConsumes(B, id, checkIfEmpty(tag))};
     }
 
-    template <BranchType B>
+    template <BranchType B, TransitionAction Tr>
     EDGetToken consumes(TypeToGet const& id, edm::InputTag const& tag) {
-      return EDGetToken{recordConsumes(B, id, checkIfEmpty(tag), true)};
-    }
-
-    template <BranchType B, Transition Tr>
-    EDGetToken consumes(TypeToGet const& id, edm::InputTag const& tag) {
-      return EDGetToken{recordConsumes(B, id, checkIfEmpty(tag), true)};
+      return EDGetToken{recordConsumes(B, id, checkIfEmpty(tag))};
     }
 
     // For consuming event-setup products
-    template <typename ESProduct, typename ESRecord, Transition Tr = Transition::Event>
+    template <typename ESProduct, typename ESRecord, TransitionAction Tr = TransitionAction::Event>
     auto esConsumes() {
       return esConsumes<ESProduct, ESRecord, Tr>(ESInputTag{});
     }
 
-    template <typename ESProduct, typename ESRecord, Transition Tr = Transition::Event>
+    template <typename ESProduct, typename ESRecord, TransitionAction Tr = TransitionAction::Event>
     auto esConsumes(ESInputTag const& tag) {
       auto [index, productLabel] =
           recordESConsumes(Tr,
@@ -223,18 +221,18 @@ namespace edm {
       return ESGetToken<ESProduct, ESRecord>{static_cast<unsigned int>(Tr), index, productLabel};
     }
 
-    template <Transition Tr = Transition::Event>
+    template <TransitionAction Tr = TransitionAction::Event>
     [[nodiscard]] constexpr auto esConsumes() {
       return EDConsumerBaseESAdaptor<Tr>(this);
     }
 
-    template <Transition Tr = Transition::Event>
+    template <TransitionAction Tr = TransitionAction::Event>
     [[nodiscard]] auto esConsumes(ESInputTag tag) {
       return EDConsumerBaseWithTagESAdaptor<Tr>(this, std::move(tag));
     }
 
     ///Used with EventSetupRecord::doGet
-    template <Transition Tr = Transition::Event>
+    template <TransitionAction Tr = TransitionAction::Event>
     ESGetTokenGeneric esConsumes(eventsetup::EventSetupRecordKey const& iRecord, eventsetup::DataKey const& iKey) {
       auto [index, productLabel] = recordESConsumes(Tr, iRecord, iKey.type(), ESInputTag("", iKey.name().value()));
       return ESGetTokenGeneric(static_cast<unsigned int>(Tr), index, iRecord.type());
@@ -257,8 +255,8 @@ namespace edm {
   private:
     virtual void extendUpdateLookup(BranchType iBranchType, ProductResolverIndexHelper const&);
     virtual void registerLateConsumes(eventsetup::ESRecordsToProductResolverIndices const&) {}
-    unsigned int recordConsumes(BranchType iBranch, TypeToGet const& iType, edm::InputTag const& iTag, bool iAlwaysGets);
-    std::tuple<ESTokenIndex, char const*> recordESConsumes(Transition,
+    unsigned int recordConsumes(BranchType iBranch, TypeToGet const& iType, edm::InputTag const& iTag);
+    std::tuple<ESTokenIndex, char const*> recordESConsumes(TransitionAction,
                                                            eventsetup::EventSetupRecordKey const&,
                                                            eventsetup::heterocontainer::HCTypeTag const&,
                                                            edm::ESInputTag const& iTag);
@@ -324,8 +322,8 @@ namespace edm {
     };
 
     //define the purpose of each 'column' in m_tokenInfo
-    enum { kLookupInfo, kAlwaysGets, kLabels, kKind };
-    edm::SoATuple<TokenLookupInfo, bool, LabelPlacement, edm::KindOfType> m_tokenInfo;
+    enum { kLookupInfo, kLabels, kKind };
+    edm::SoATuple<TokenLookupInfo, LabelPlacement, edm::KindOfType> m_tokenInfo;
 
     //m_tokenStartOfLabels holds the entries into this container
     // for each of the 3 labels needed to id the data
@@ -352,9 +350,8 @@ namespace edm {
   void EDConsumerBase::consumedProducts(F&& iFunc) const {
     auto itKind = m_tokenInfo.begin<kKind>();
     auto itLabels = m_tokenInfo.begin<kLabels>();
-    auto itAlways = m_tokenInfo.begin<kAlwaysGets>();
     for (auto itInfo = m_tokenInfo.begin<kLookupInfo>(), itEnd = m_tokenInfo.end<kLookupInfo>(); itInfo != itEnd;
-         ++itInfo, ++itKind, ++itLabels, ++itAlways) {
+         ++itInfo, ++itKind, ++itLabels) {
       auto labels = *itLabels;
       unsigned int start = labels.m_startOfModuleLabel;
       auto module = &(m_tokenLabels[start]);
@@ -367,7 +364,6 @@ namespace edm {
                                process,
                                itInfo->m_branchType,
                                *itKind,
-                               *itAlways,
                                itInfo->m_index.skipCurrentProcess()));
     }
   }
@@ -381,7 +377,7 @@ namespace edm {
          ++it, ++index, ++itResolverIndex) {
       //NOTE: memory for it->m_key is passed on to call via the ModuleConsumesMinimalESInfo constructor
       // this avoids a copy and avoids code later in the call chain accidently using deleted memory
-      iFunc(ModuleConsumesMinimalESInfo(static_cast<Transition>(consumesIndexConverter()[index].first),
+      iFunc(ModuleConsumesMinimalESInfo(static_cast<TransitionAction>(consumesIndexConverter()[index].first),
                                         it->m_record,
                                         it->m_key,
                                         &(m_tokenLabels[it->m_startOfComponentName]),
@@ -389,7 +385,7 @@ namespace edm {
     }
   }
 
-  template <Transition TR>
+  template <TransitionAction TR>
   class EDConsumerBaseESAdaptor {
   public:
     template <typename TYPE, typename REC>
@@ -405,7 +401,7 @@ namespace edm {
     EDConsumerBase* m_consumer;
   };
 
-  template <Transition TR>
+  template <TransitionAction TR>
   class EDConsumerBaseWithTagESAdaptor {
   public:
     template <typename TYPE, typename REC>
@@ -423,12 +419,12 @@ namespace edm {
     ESInputTag const m_tag;
   };
 
-  template <BranchType B>
+  template <BranchType B, TransitionAction Tr>
   class EDConsumerBaseAdaptor {
   public:
     template <typename TYPE>
     EDGetTokenT<TYPE> consumes() {
-      return m_consumer->template consumes<TYPE, B>(m_tag);
+      return m_consumer->template consumes<TYPE, B, Tr>(m_tag);
     }
 
   private:

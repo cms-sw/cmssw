@@ -60,7 +60,7 @@ namespace LHAPDF {
 LHECOMWeightProducer::LHECOMWeightProducer(const edm::ParameterSet& pset)
     : lheTag_(pset.getParameter<edm::InputTag>("lheSrc")),
       _newECMS(pset.getParameter<double>("NewECMS")),
-      tokenLHERun_(consumes<LHERunInfoProduct, edm::InRun, edm::Transition::BeginRun>(lheTag_)),
+      tokenLHERun_(consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(lheTag_)),
       tokenLHEEvent_(consumes<LHEEventProduct>(lheTag_)) {
   std::stringstream labelStr;
   labelStr << "com"

@@ -23,7 +23,7 @@ using namespace edm;
 using namespace std;
 
 DTOccupancyTest::DTOccupancyTest(const edm::ParameterSet& ps)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   LogVerbatim("DTDQM|DTMonitorClient|DTOccupancyTest") << "[DTOccupancyTest]: Constructor";
 
   // Get the DQM service

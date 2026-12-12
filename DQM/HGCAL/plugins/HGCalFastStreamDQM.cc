@@ -134,12 +134,12 @@ private:
 // constructors and destructor
 //
 HGCalFastStreamDQM::HGCalFastStreamDQM(const edm::ParameterSet& iConfig)
-    : moduleIdxTkn_(esConsumes<edm::Transition::BeginRun>()),
+    : moduleIdxTkn_(esConsumes<edm::TransitionAction::BeginRun>()),
       econdInfoTkn_(
           consumes<hgcaldigi::HGCalECONDPacketInfoHost>(iConfig.getParameter<edm::InputTag>("ECONDPacketInfo"))),
       fedRawToken_(consumes<FEDRawDataCollection>(iConfig.getParameter<edm::InputTag>("Raw"))),
       fedInfoTkn_(consumes<hgcaldigi::HGCalFEDPacketInfoHost>(iConfig.getParameter<edm::InputTag>("FEDPacketInfo"))),
-      moduleInfoTkn_(esConsumes<edm::Transition::BeginRun>()) {}
+      moduleInfoTkn_(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 HGCalFastStreamDQM::~HGCalFastStreamDQM() {}
 

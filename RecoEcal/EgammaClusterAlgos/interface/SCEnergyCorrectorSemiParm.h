@@ -44,7 +44,7 @@ public:
   static void fillPSetDescription(edm::ParameterSetDescription& desc);
   static edm::ParameterSetDescription makePSetDescription();
 
-  template <edm::Transition tr = edm::Transition::BeginLuminosityBlock>
+  template <edm::TransitionAction tr = edm::TransitionAction::BeginLuminosityBlock>
   void setTokens(const edm::ParameterSet& iConfig, edm::ConsumesCollector cc);
 
   void setEventSetup(const edm::EventSetup& es);
@@ -78,7 +78,7 @@ private:
         : RegParam(meanKey, meanLow, meanHigh, sigmaKey, sigmaLow, sigmaHigh) {
       setTokens(cc);
     }
-    template <edm::Transition esTransition = edm::Transition::BeginLuminosityBlock>
+    template <edm::TransitionAction esTransition = edm::TransitionAction::BeginLuminosityBlock>
     void setTokens(edm::ConsumesCollector cc);
     void setForests(const edm::EventSetup& setup);
 
@@ -137,13 +137,13 @@ private:
   HGCalShowerShapeHelper hgcalShowerShapes_;
 };
 
-template <edm::Transition esTransition>
+template <edm::TransitionAction esTransition>
 void SCEnergyCorrectorSemiParm::RegParam::setTokens(edm::ConsumesCollector cc) {
   meanForestToken_ = cc.esConsumes<GBRForestD, GBRDWrapperRcd, esTransition>(edm::ESInputTag("", meanKey_));
   sigmaForestToken_ = cc.esConsumes<GBRForestD, GBRDWrapperRcd, esTransition>(edm::ESInputTag("", sigmaKey_));
 }
 
-template <edm::Transition esTransition>
+template <edm::TransitionAction esTransition>
 void SCEnergyCorrectorSemiParm::setTokens(const edm::ParameterSet& iConfig, edm::ConsumesCollector cc) {
   isHLT_ = iConfig.getParameter<bool>("isHLT");
   isPhaseII_ = iConfig.getParameter<bool>("isPhaseII");

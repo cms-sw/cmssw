@@ -449,10 +449,9 @@ std::unique_ptr<LHCInfoPerFill> LHCInfoPerFillPopConSourceHandler::findFillToPro
   else
     query->filterEQ("end_time", cond::OMSServiceQuery::SNULL);
 
-  bool foundFill = query->execute();
   std::unique_ptr<LHCInfoPerFill> fillToBeProcessedPayload;
-  if (foundFill)
-    foundFill = theLHCInfoPerFillImpl::makeFillPayload(fillToBeProcessedPayload, query->result());
+  if (query->execute())
+    theLHCInfoPerFillImpl::makeFillPayload(fillToBeProcessedPayload, query->result());
   return fillToBeProcessedPayload;
 }
 

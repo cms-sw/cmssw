@@ -27,13 +27,13 @@
 class HcalSensitiveDetectorBuilder : public SensitiveDetectorMakerBase {
 public:
   explicit HcalSensitiveDetectorBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc)
-      : hdscToken_{cc.esConsumes<edm::Transition::BeginRun>()},
-        hdrcToken_{cc.esConsumes<edm::Transition::BeginRun>()},
-        hscsToken_{cc.esConsumes<edm::Transition::BeginRun>()},
-        hbdkToken_{
-            cc.esConsumes<HBHEDarkening, HBHEDarkeningRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", "HB"})},
-        hedkToken_{
-            cc.esConsumes<HBHEDarkening, HBHEDarkeningRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", "HE"})},
+      : hdscToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()},
+        hdrcToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()},
+        hscsToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()},
+        hbdkToken_{cc.esConsumes<HBHEDarkening, HBHEDarkeningRecord, edm::TransitionAction::BeginRun>(
+            edm::ESInputTag{"", "HB"})},
+        hedkToken_{cc.esConsumes<HBHEDarkening, HBHEDarkeningRecord, edm::TransitionAction::BeginRun>(
+            edm::ESInputTag{"", "HE"})},
         hcalDDSim_{nullptr},
         hcalDDRec_{nullptr},
         hcalSimConstants_{nullptr},

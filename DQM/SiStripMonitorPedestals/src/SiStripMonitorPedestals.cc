@@ -57,8 +57,8 @@ SiStripMonitorPedestals::SiStripMonitorPedestals(edm::ParameterSet const &iConfi
       nEvTot_(0),
       nIteration_(0),
       apvFactory_(nullptr),
-      tTopoToken_(esConsumes<edm::Transition::BeginRun>()),
-      detCablingToken_(esConsumes<edm::Transition::BeginRun>()) {
+      tTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      detCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   // retrieve producer name of input StripDigiCollection
   std::string digiProducer = conf_.getParameter<std::string>("DigiProducer");
   std::string digiType = "VirginRaw";
@@ -73,9 +73,9 @@ SiStripMonitorPedestals::SiStripMonitorPedestals(edm::ParameterSet const &iConfi
   runTypeFlag_ = conf_.getParameter<std::string>("RunTypeFlag");
 
   if (runTypeFlag_ == RunMode1 || runTypeFlag_ == RunMode3) {
-    pedestalToken_ = esConsumes<edm::Transition::BeginRun>();
-    noiseToken_ = esConsumes<edm::Transition::BeginRun>();
-    qualityToken_ = esConsumes<edm::Transition::BeginRun>(
+    pedestalToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+    noiseToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+    qualityToken_ = esConsumes<edm::TransitionAction::BeginRun>(
         edm::ESInputTag{"", iConfig.getParameter<std::string>("StripQualityLabel")});
   }
 }

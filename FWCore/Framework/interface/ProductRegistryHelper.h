@@ -8,7 +8,7 @@ ProductRegistryHelper:
 ----------------------------------------------------------------------*/
 
 #include "FWCore/Utilities/interface/TypeID.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
 #include "DataFormats/Provenance/interface/BranchType.h"
 #include <string>
@@ -20,7 +20,7 @@ namespace edm {
   class SignallingProductRegistryFiller;
   struct DoNotRecordParents;
 
-  template <Transition B>
+  template <TransitionAction B>
   class ProductRegistryHelperAdaptor;
 
   class ProductRegistryHelper {
@@ -38,14 +38,14 @@ namespace edm {
     struct TypeLabelItem {
       enum class AliasType : char { kBranchAlias, kSwitchAlias };
 
-      TypeLabelItem(Transition const& transition, TypeID const& tid, std::string pin)
+      TypeLabelItem(TransitionAction const& transition, TypeID const& tid, std::string pin)
           : transition_(transition),
             typeID_(tid),
             productInstanceName_(std::move(pin)),
             branchAlias_(),
             aliasType_(AliasType::kBranchAlias),
             isTransform_(false) {}
-      Transition transition_;
+      TransitionAction transition_;
       TypeID typeID_;
       std::string productInstanceName_;
       std::string branchAlias_;
@@ -115,11 +115,11 @@ namespace edm {
         \endcode
         should be added to the producer ctor for every product */
 
-    template <Transition Tr = Transition::Event>
+    template <TransitionAction Tr = TransitionAction::Event>
     [[nodiscard]] auto produces(std::string instanceName) noexcept {
       return ProductRegistryHelperAdaptor<Tr>(*this, std::move(instanceName));
     }
-    template <Transition Tr = Transition::Event>
+    template <TransitionAction Tr = TransitionAction::Event>
     [[nodiscard]] auto produces() noexcept {
       return ProductRegistryHelperAdaptor<Tr>(*this);
     }
@@ -146,22 +146,24 @@ namespace edm {
           produces<B>(tid, std::move(instanceName), (not has_donotrecordparents<ProductType>::value) and B == InEvent)};
     }
 
-    template <typename ProductType, Transition B>
+    template <typename ProductType, TransitionAction B>
     BranchAliasSetterT<ProductType> produces() {
       return produces<ProductType, B>(std::string());
     }
 
-    template <typename ProductType, Transition B>
+    template <typename ProductType, TransitionAction B>
     BranchAliasSetterT<ProductType> produces(std::string instanceName) {
       TypeID tid(typeid(ProductType));
-      return BranchAliasSetterT<ProductType>{produces<B>(
-          tid, std::move(instanceName), (not has_donotrecordparents<ProductType>::value) and B == Transition::Event)};
+      return BranchAliasSetterT<ProductType>{
+          produces<B>(tid,
+                      std::move(instanceName),
+                      (not has_donotrecordparents<ProductType>::value) and B == TransitionAction::Event)};
     }
 
     BranchAliasSetter produces(const TypeID& id,
                                std::string instanceName = std::string(),
                                bool recordProvenance = true) {
-      return produces<Transition::Event>(id, std::move(instanceName), recordProvenance);
+      return produces<TransitionAction::Event>(id, std::move(instanceName), recordProvenance);
     }
 
     template <BranchType B>
@@ -173,19 +175,19 @@ namespace edm {
       recordProvenanceList_.push_back(recordProvenance and B == InEvent);
       return BranchAliasSetter{typeLabelList_.back(), EDPutToken{static_cast<unsigned int>(index)}};
     }
-    template <Transition B>
+    template <TransitionAction B>
     BranchAliasSetter produces(const TypeID& id,
                                std::string instanceName = std::string(),
                                bool recordProvenance = true) {
       unsigned int index = typeLabelList_.size();
       typeLabelList_.emplace_back(B, id, std::move(instanceName));
-      recordProvenanceList_.push_back(recordProvenance and B == Transition::Event);
+      recordProvenanceList_.push_back(recordProvenance and B == TransitionAction::Event);
       return BranchAliasSetter{typeLabelList_.back(), EDPutToken{index}};
     }
 
     EDPutToken transforms(const TypeID& id, std::string instanceName) {
       unsigned int index = typeLabelList_.size();
-      typeLabelList_.emplace_back(Transition::Event, id, std::move(instanceName));
+      typeLabelList_.emplace_back(TransitionAction::Event, id, std::move(instanceName));
       typeLabelList_.back().isTransform_ = true;
       recordProvenanceList_.push_back(true);
       return EDPutToken{index};
@@ -205,7 +207,7 @@ namespace edm {
     std::vector<bool> recordProvenanceList_;
   };
 
-  template <Transition B>
+  template <TransitionAction B>
   class ProductRegistryHelperAdaptor {
   public:
     template <typename TYPE>

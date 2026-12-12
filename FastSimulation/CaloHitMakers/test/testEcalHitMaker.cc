@@ -89,7 +89,7 @@ private:
 testEcalHitMaker::testEcalHitMaker(const edm::ParameterSet& iConfig)
     : tokCaloTopo_(esConsumes()),
       tokCaloGeom_(esConsumes()),
-      tokPdt_(esConsumes<edm::Transition::BeginRun>()),
+      tokPdt_(esConsumes<edm::TransitionAction::BeginRun>()),
       calorimetryPset_(iConfig.getParameter<edm::ParameterSet>("Calorimetry")),
       aGammaGenerator_(std::make_unique<GammaFunctionGenerator>()),
       mySimEvent_(std::make_unique<FSimEvent>(iConfig.getParameter<edm::ParameterSet>("TestParticleFilter"))) {}

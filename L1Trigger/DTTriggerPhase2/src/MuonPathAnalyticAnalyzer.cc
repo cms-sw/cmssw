@@ -60,7 +60,7 @@ MuonPathAnalyticAnalyzer::MuonPathAnalyticAnalyzer(const ParameterSet &pset,
     assert(chosen_sl_ != 1 && chosen_sl_ != 3 && chosen_sl_ != 4);  //4 means run using the two superlayers
   }
 
-  dtGeomH = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  dtGeomH = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
   globalcoordsobtainer_ = globalcoordsobtainer;
 }
 

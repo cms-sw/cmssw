@@ -18,7 +18,7 @@ namespace sistrip {
         lowBin(conf.getParameter<double>("LowBin")),
         highBin(conf.getParameter<double>("HighBin")),
         vMethods(conf.getParameter<std::vector<int> >("Methods")),
-        tTopoToken_(esConsumes<edm::Transition::EndRun>()) {}
+        tTopoToken_(esConsumes<edm::TransitionAction::EndRun>()) {}
 
   EnsembleCalibrationLA::~EnsembleCalibrationLA() {}
 

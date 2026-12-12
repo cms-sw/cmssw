@@ -1,4 +1,3 @@
-
 // -*- C++ -*-
 //
 // Package:    HGCalGeometry
@@ -58,6 +57,7 @@ public:
   void endJob() override {}
 
 private:
+  void printId(uint32_t id);
   const std::string nameDetector_;
   const std::string fileName_;
   const int nskip_;
@@ -70,7 +70,7 @@ HGCalNeighbourTester::HGCalNeighbourTester(const edm::ParameterSet &iC)
     : nameDetector_(iC.getParameter<std::string>("nameDetector")),
       fileName_(iC.getParameter<std::string>("fileName")),
       nskip_(iC.getParameter<int>("nSkip")),
-      tok_hgcal_{esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tok_hgcal_{esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})},
       dets_((nameDetector_ == "HGCalEESensitive") ? DetId::HGCalEE : DetId::HGCalHSi) {
   edm::LogVerbatim("HGCalGeom") << "Test neighbours of cells for " << nameDetector_ << " with inputs from "
@@ -136,16 +136,21 @@ void HGCalNeighbourTester::beginRun(edm::Run const &iRun, edm::EventSetup const 
     if (detIds_.empty()) {
       detIds = geom->getValidDetIds(dets_);
     } else {
-      static constexpr uint32_t mask = 0x1FFFFFF;
+      static constexpr uint32_t mask0 = 0x3FFFFFF;
+      static constexpr uint32_t mask1 = 0xF3FFFFFF;
       std::vector<DetId> allIds = geom->getValidDetIds(dets_);
       for (auto const &id : detIds_) {
+        bool found(false);
         for (auto const &idz : allIds) {
-          if ((id & mask) == (idz & mask)) {
-            detIds.emplace_back(id);
+          if ((id & mask0) == (idz & mask0)) {
+            detIds.emplace_back(idz);
             edm::LogVerbatim("HGCGeom") << "Finds " << HGCSiliconDetId(idz) << " for " << HGCSiliconDetId(id);
+            found = true;
             break;
           }
         }
+        if (!found)
+          printId(id & mask1);
       }
       nskip = 1;
     }
@@ -169,8 +174,8 @@ void HGCalNeighbourTester::beginRun(edm::Run const &iRun, edm::EventSetup const 
             HGCSiliconDetId idx(idZ);
             if (geom->validDetId(idx)) {
               edm::LogVerbatim("HGCalGeom")
-                  << "[" << k1 << "] " << idx.waferTypeX() << " Layer " << idx.layer() << " Wafer " << idx.waferU()
-                  << ":" << idx.waferV() << " Cell " << idx.cellU() << ":" << idx.cellV();
+                  << "[" << k1 << "] " << idx.waferTypeX() << " zside " << idx.zside() << " Layer " << idx.layer()
+                  << " Wafer " << idx.waferU() << ":" << idx.waferV() << " Cell " << idx.cellU() << ":" << idx.cellV();
               ++k1;
             }
           }
@@ -183,6 +188,23 @@ void HGCalNeighbourTester::beginRun(edm::Run const &iRun, edm::EventSetup const 
   } else {
     edm::LogWarning("HGCalGeom") << "Cannot initiate HGCalGeometry for " << nameDetector_ << std::endl;
   }
+}
+
+void HGCalNeighbourTester::printId(uint32_t id) {
+  int idet = ((id >> DetId::kDetOffset) & DetId::kDetMask);
+  std::string det = (idet == 8) ? "HGCalEE" : ((idet == 9) ? "HGCalHSi" : "Unknown");
+  int zside = (((id >> HGCSiliconDetId::kHGCalZsideOffset) & HGCSiliconDetId::kHGCalZsideMask) ? -1 : 1);
+  int layer = (id >> HGCSiliconDetId::kHGCalLayerOffset) & HGCSiliconDetId::kHGCalLayerMask;
+  int cellU = (id >> HGCSiliconDetId::kHGCalCellUOffset) & HGCSiliconDetId::kHGCalCellUMask;
+  int cellV = (id >> HGCSiliconDetId::kHGCalCellVOffset) & HGCSiliconDetId::kHGCalCellVMask;
+  int waferU = (((id >> HGCSiliconDetId::kHGCalWaferUSignOffset) & HGCSiliconDetId::kHGCalWaferUSignMask)
+                    ? -((id >> HGCSiliconDetId::kHGCalWaferUOffset) & HGCSiliconDetId::kHGCalWaferUMask)
+                    : ((id >> HGCSiliconDetId::kHGCalWaferUOffset) & HGCSiliconDetId::kHGCalWaferUMask));
+  int waferV = (((id >> HGCSiliconDetId::kHGCalWaferVSignOffset) & HGCSiliconDetId::kHGCalWaferVSignMask)
+                    ? -((id >> HGCSiliconDetId::kHGCalWaferVOffset) & HGCSiliconDetId::kHGCalWaferVMask)
+                    : ((id >> HGCSiliconDetId::kHGCalWaferVOffset) & HGCSiliconDetId::kHGCalWaferVMask));
+  edm::LogVerbatim("HGCalGeom") << "Cannot find a valid ID for " << det << " Zside " << zside << " Layer " << layer
+                                << " Wafer (" << waferU << ":" << waferV << ") Cell (" << cellU << ":" << cellV << ")";
 }
 
 // define this as a plug-in

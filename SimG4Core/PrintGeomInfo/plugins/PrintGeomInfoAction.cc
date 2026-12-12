@@ -138,10 +138,10 @@ PrintGeomInfoAction::PrintGeomInfoAction(const edm::ParameterSet &p) {
 
 void PrintGeomInfoAction::registerConsumes(edm::ConsumesCollector cc) {
   if (dd4hep_) {
-    dd4hepToken_ = cc.esConsumes<cms::DDCompactView, IdealGeometryRecord, edm::Transition::BeginRun>();
+    dd4hepToken_ = cc.esConsumes<cms::DDCompactView, IdealGeometryRecord, edm::TransitionAction::BeginRun>();
     G4cout << "PrintGeomInfoAction::Initialize ESGetToken for cms::DDCompactView" << G4endl;
   } else {
-    dddToken_ = cc.esConsumes<DDCompactView, IdealGeometryRecord, edm::Transition::BeginRun>();
+    dddToken_ = cc.esConsumes<DDCompactView, IdealGeometryRecord, edm::TransitionAction::BeginRun>();
     G4cout << "PrintGeomInfoAction::Initialize ESGetToken for DDCompactView" << G4endl;
   }
 }

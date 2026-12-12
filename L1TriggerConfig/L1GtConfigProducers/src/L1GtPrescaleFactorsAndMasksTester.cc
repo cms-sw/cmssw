@@ -46,7 +46,7 @@
 // forward declarations
 
 namespace {
-  template <edm::Transition iTrans>
+  template <edm::TransitionAction iTrans>
   L1GtPrescaleFactorsAndMasksTester::Tokens tokens(edm::ConsumesCollector iCC,
                                                    bool prescales,
                                                    bool masks,
@@ -79,11 +79,11 @@ L1GtPrescaleFactorsAndMasksTester::L1GtPrescaleFactorsAndMasksTester(const edm::
       m_printInBeginLuminosityBlock(parSet.getParameter<bool>("PrintInBeginLuminosityBlock")),
       m_printInAnalyze(parSet.getParameter<bool>("PrintInAnalyze")),
       m_printOutput(parSet.getUntrackedParameter<int>("PrintOutput", 3)),
-      m_run(tokens<edm::Transition::BeginRun>(
+      m_run(tokens<edm::TransitionAction::BeginRun>(
           consumesCollector(), m_testerPrescaleFactors, m_testerTriggerMask, m_testerTriggerVetoMask)),
-      m_lumi(tokens<edm::Transition::BeginLuminosityBlock>(
+      m_lumi(tokens<edm::TransitionAction::BeginLuminosityBlock>(
           consumesCollector(), m_testerPrescaleFactors, m_testerTriggerMask, m_testerTriggerVetoMask)),
-      m_event(tokens<edm::Transition::Event>(
+      m_event(tokens<edm::TransitionAction::Event>(
           consumesCollector(), m_testerPrescaleFactors, m_testerTriggerMask, m_testerTriggerVetoMask)) {
   // empty
 }

@@ -61,7 +61,7 @@ namespace edm {
     try {
       ESParentContext parentC(&moduleCallingContext_);
       const EventSetup es{
-          esi, static_cast<unsigned int>(Transition::Event), esGetTokenIndices(Transition::Event), parentC};
+          esi, static_cast<unsigned int>(TransitionAction::Event), esGetTokenIndices(TransitionAction::Event), parentC};
       status = duringLoop(event, es, ioController);
     } catch (cms::Exception& e) {
       e.addContext("Calling the 'duringLoop' method of a looper");
@@ -78,7 +78,7 @@ namespace edm {
   EDLooperBase::Status EDLooperBase::doEndOfLoop(const edm::EventSetupImpl& esi) {
     ESParentContext parentC(&moduleCallingContext_);
     const EventSetup es{
-        esi, static_cast<unsigned int>(Transition::EndRun), esGetTokenIndices(Transition::EndRun), parentC};
+        esi, static_cast<unsigned int>(TransitionAction::EndRun), esGetTokenIndices(TransitionAction::EndRun), parentC};
     return endOfLoop(es, iCounter_);
   }
 
@@ -86,8 +86,10 @@ namespace edm {
 
   void EDLooperBase::beginOfJob(const edm::EventSetupImpl& iImpl) {
     ESParentContext parentC(&moduleCallingContext_);
-    beginOfJob(EventSetup{
-        iImpl, static_cast<unsigned int>(Transition::BeginRun), esGetTokenIndices(Transition::BeginRun), parentC});
+    beginOfJob(EventSetup{iImpl,
+                          static_cast<unsigned int>(TransitionAction::BeginRun),
+                          esGetTokenIndices(TransitionAction::BeginRun),
+                          parentC});
   }
   void EDLooperBase::beginOfJob(const edm::EventSetup&) { beginOfJob(); }
   void EDLooperBase::beginOfJob() {}
@@ -106,8 +108,10 @@ namespace edm {
     Run run(iRP, moduleDescription_, &moduleCallingContext_, false);
     run.setConsumer(this);
     ESParentContext parentC(&moduleCallingContext_);
-    const EventSetup es{
-        iES, static_cast<unsigned int>(Transition::BeginRun), esGetTokenIndices(Transition::BeginRun), parentC};
+    const EventSetup es{iES,
+                        static_cast<unsigned int>(TransitionAction::BeginRun),
+                        esGetTokenIndices(TransitionAction::BeginRun),
+                        parentC};
     beginRun(run, es);
   }
 
@@ -124,7 +128,7 @@ namespace edm {
     run.setConsumer(this);
     ESParentContext parentC(&moduleCallingContext_);
     const EventSetup es{
-        iES, static_cast<unsigned int>(Transition::EndRun), esGetTokenIndices(Transition::EndRun), parentC};
+        iES, static_cast<unsigned int>(TransitionAction::EndRun), esGetTokenIndices(TransitionAction::EndRun), parentC};
     endRun(run, es);
   }
   void EDLooperBase::doBeginLuminosityBlock(LuminosityBlockPrincipal& iLB,
@@ -142,8 +146,8 @@ namespace edm {
     luminosityBlock.setConsumer(this);
     ESParentContext parentC(&moduleCallingContext_);
     const EventSetup es{iES,
-                        static_cast<unsigned int>(Transition::BeginLuminosityBlock),
-                        esGetTokenIndices(Transition::BeginLuminosityBlock),
+                        static_cast<unsigned int>(TransitionAction::BeginLuminosityBlock),
+                        esGetTokenIndices(TransitionAction::BeginLuminosityBlock),
                         parentC};
     beginLuminosityBlock(luminosityBlock, es);
   }
@@ -162,8 +166,8 @@ namespace edm {
     luminosityBlock.setConsumer(this);
     ESParentContext parentC(&moduleCallingContext_);
     const EventSetup es{iES,
-                        static_cast<unsigned int>(Transition::EndLuminosityBlock),
-                        esGetTokenIndices(Transition::EndLuminosityBlock),
+                        static_cast<unsigned int>(TransitionAction::EndLuminosityBlock),
+                        esGetTokenIndices(TransitionAction::EndLuminosityBlock),
                         parentC};
     endLuminosityBlock(luminosityBlock, es);
   }
@@ -177,7 +181,7 @@ namespace edm {
 
   void EDLooperBase::prefetchAsync(WaitingTaskHolder iTask,
                                    ServiceToken const& token,
-                                   Transition iTrans,
+                                   TransitionAction iTrans,
                                    Principal const& iPrincipal,
                                    EventSetupImpl const& iImpl) const noexcept {
     esPrefetchAsync(iTask, iImpl, iTrans, token);
@@ -186,7 +190,7 @@ namespace edm {
 
   void EDLooperBase::edPrefetchAsync(WaitingTaskHolder iTask,
                                      Principal const& iPrincipal,
-                                     Transition iTransition,
+                                     TransitionAction iTransition,
                                      ServiceToken const& token) const noexcept {
     //Based on Worker edPrefetchAsync
 
@@ -203,10 +207,10 @@ namespace edm {
 
   void EDLooperBase::esPrefetchAsync(WaitingTaskHolder iTask,
                                      EventSetupImpl const& iImpl,
-                                     Transition iTrans,
+                                     TransitionAction iTrans,
                                      ServiceToken const& iToken) const noexcept {
     //Based on TransitionWorkerBase::esPrefetchAsync
-    if (iTrans >= edm::Transition::NumberOfEventSetupTransitions) {
+    if (iTrans >= edm::TransitionAction::NumberOfEventSetupTransitions) {
       return;
     }
     auto const& recs = esGetTokenRecordIndicesVector(iTrans);

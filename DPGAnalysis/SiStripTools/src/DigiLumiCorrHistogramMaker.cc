@@ -12,7 +12,8 @@
 #include "DPGAnalysis/SiStripTools/interface/RunHistogramManager.h"
 
 DigiLumiCorrHistogramMaker::DigiLumiCorrHistogramMaker(edm::ConsumesCollector&& iC)
-    : m_lumiProducerToken(iC.consumes<LumiDetails, edm::InLumi>(edm::InputTag("lumiProducer"))),
+    : m_lumiProducerToken(
+          iC.consumes<LumiDetails, edm::InLumi, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"))),
       m_fhm(),
       m_runHisto(false),
       m_hitname(),
@@ -26,7 +27,8 @@ DigiLumiCorrHistogramMaker::DigiLumiCorrHistogramMaker(edm::ConsumesCollector&& 
       m_subdirs() {}
 
 DigiLumiCorrHistogramMaker::DigiLumiCorrHistogramMaker(const edm::ParameterSet& iConfig, edm::ConsumesCollector&& iC)
-    : m_lumiProducerToken(iC.consumes<LumiDetails, edm::InLumi>(iConfig.getParameter<edm::InputTag>("lumiProducer"))),
+    : m_lumiProducerToken(iC.consumes<LumiDetails, edm::InLumi, edm::TransitionAction::Event>(
+          iConfig.getParameter<edm::InputTag>("lumiProducer"))),
       m_fhm(),
       m_runHisto(iConfig.getUntrackedParameter<bool>("runHisto", false)),
       m_hitname(iConfig.getUntrackedParameter<std::string>("hitName", "digi")),

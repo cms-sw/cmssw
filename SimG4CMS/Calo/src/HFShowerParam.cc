@@ -5,7 +5,7 @@
 
 #include "SimG4CMS/Calo/interface/HFShowerParam.h"
 #include "SimG4CMS/Calo/interface/HFFibreFiducial.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 
 #include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
@@ -105,7 +105,7 @@ HFShowerParam::HFShowerParam(const std::string& name,
 std::vector<HFShowerParam::Hit> HFShowerParam::getHits(const G4Step* aStep, double weight, bool& isKilled) {
   auto const preStepPoint = aStep->GetPreStepPoint();
   auto const track = aStep->GetTrack();
-  bool isEM = G4TrackToParticleID::isGammaElectronPositron(track);
+  bool isEM = TrackToParticleID::isGammaElectronPositron(track);
   const G4ThreeVector& hitPoint = preStepPoint->GetPosition();
   double zv = std::abs(hitPoint.z()) - gpar_[4] - 0.5 * gpar_[1];
   G4ThreeVector localPoint = G4ThreeVector(hitPoint.x(), hitPoint.y(), zv);

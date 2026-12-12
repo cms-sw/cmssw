@@ -50,6 +50,10 @@ process.receiver = MPIReceiver(
         dict(
             type = "ushort",
             label = "backend"
+        ),
+        dict(
+            type = "std::vector<double>",
+            label = ""
         )
     ]
 )
@@ -60,6 +64,12 @@ process.validatePortableCollections = cms.EDAnalyzer("TestAlpakaAnalyzer",
 
 process.validatePortableObject = cms.EDAnalyzer("TestAlpakaObjectAnalyzer",
     source = cms.InputTag("receiver")
+)
+
+# check that the empty vector is received, and that it is still empty
+process.validateEmptyVector = cms.EDAnalyzer("edmtest::GlobalVectorAnalyzer",
+    source = cms.InputTag("receiver"),
+    expected = cms.vdouble()
 )
 
 
@@ -105,6 +115,7 @@ process.pathSoA = cms.Path(
     process.receiver +
     process.validatePortableCollections +
     process.validatePortableObject +
+    process.validateEmptyVector +
     process.receiverNoTrivialSerialisation +
     process.validatePortableCollectionsNoTrivialSerialisation +
     process.validatePortableObjectNoTrivialSerialisation

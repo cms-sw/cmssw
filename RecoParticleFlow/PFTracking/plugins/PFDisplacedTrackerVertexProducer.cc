@@ -44,7 +44,7 @@ void PFDisplacedTrackerVertexProducer::fillDescriptions(edm::ConfigurationDescri
 using namespace std;
 using namespace edm;
 PFDisplacedTrackerVertexProducer::PFDisplacedTrackerVertexProducer(const ParameterSet& iConfig)
-    : pfTransformer_(), magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : pfTransformer_(), magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   produces<reco::PFRecTrackCollection>();
   produces<reco::PFDisplacedTrackerVertexCollection>();
 

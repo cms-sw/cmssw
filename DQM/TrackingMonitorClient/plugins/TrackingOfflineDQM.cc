@@ -54,7 +54,7 @@
 *   Regular Parameter Set that represent read configuration file
 */
 TrackingOfflineDQM::TrackingOfflineDQM(edm::ParameterSet const& pSet)
-    : configPar_(pSet), runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::Transition::BeginRun>()) {
+    : configPar_(pSet), runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::TransitionAction::BeginRun>()) {
   // Action Executor
   actionExecutor_ = new TrackingActionExecutor(pSet);
 

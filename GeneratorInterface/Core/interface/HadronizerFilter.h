@@ -115,7 +115,7 @@ namespace edm {
         this->eventProductToken_ = consumes<LHEEventProduct>(
             InputTag((iBD.moduleLabel() == "externalLHEProducer") ? "externalLHEProducer" : "source"));
         this->runInfoProductTag_ = InputTag(iBD.moduleLabel(), iBD.productInstanceName(), iBD.processName());
-        this->runInfoProductToken_ = consumes<LHERunInfoProduct, InRun, Transition::BeginRun>(
+        this->runInfoProductToken_ = consumes<LHERunInfoProduct, InRun, TransitionAction::BeginRun>(
             InputTag(iBD.moduleLabel(), iBD.productInstanceName(), iBD.processName()));
       }
     });
@@ -173,11 +173,11 @@ namespace edm {
       produces<edm::HepMC3Product>("unsmeared");
       produces<GenEventInfoProduct3>();
     }
-    produces<GenLumiInfoHeader, edm::Transition::BeginLuminosityBlock>();
-    produces<GenLumiInfoProduct, edm::Transition::EndLuminosityBlock>();
-    produces<GenRunInfoProduct, edm::Transition::EndRun>();
+    produces<GenLumiInfoHeader, edm::TransitionAction::BeginLuminosityBlock>();
+    produces<GenLumiInfoProduct, edm::TransitionAction::EndLuminosityBlock>();
+    produces<GenRunInfoProduct, edm::TransitionAction::EndRun>();
     if (filter_ || filter3_)
-      produces<GenFilterInfo, edm::Transition::EndLuminosityBlock>();
+      produces<GenFilterInfo, edm::TransitionAction::EndLuminosityBlock>();
   }
 
   template <class HAD, class DEC>

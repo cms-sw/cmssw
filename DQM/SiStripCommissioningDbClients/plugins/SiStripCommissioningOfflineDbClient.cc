@@ -28,8 +28,8 @@ SiStripCommissioningOfflineDbClient::SiStripCommissioningOfflineDbClient(const e
     : SiStripCommissioningOfflineClient(pset),
       uploadAnal_(pset.getUntrackedParameter<bool>("UploadAnalyses", false)),
       uploadConf_(pset.getUntrackedParameter<bool>("UploadHwConfig", false)),
-      tTopoToken_{esConsumes<edm::Transition::BeginRun>()},
-      tkGeomToken_{esConsumes<edm::Transition::BeginRun>()} {
+      tTopoToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      tkGeomToken_{esConsumes<edm::TransitionAction::BeginRun>()} {
   LogTrace(mlDqmClient_) << "[SiStripCommissioningOfflineDbClient::" << __func__ << "]"
                          << " Constructing object...";
   if (!uploadConf_) {

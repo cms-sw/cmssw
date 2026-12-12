@@ -40,6 +40,8 @@ hltTriggerObjP4Table = cms.EDProducer(
         "HLT_IsoMu24_FromL1TkMuon",
         "HLT_Mu37_Mu27_FromL1TkMuon",
         "HLT_Mu17_TrkIsoVVL_Mu8_TrkIsoVVL_DZ_FromL1TkMuon",
+        "HLT_Mu23_TrkIsoVVL_Ele13_CaloIdL_TrackIdL_IsoVL",
+        "HLT_Mu9_TrkIsoVVL_Ele23_CaloIdL_TrackIdL_IsoVL_DZ",
         "HLT_TriMu_10_5_5_DZ_FromL1TkMuon",
         "HLT_DoubleMu4_3_LowMass_FromL1TkMuon",
         "HLT_DoubleMu4_3_Bs_FromL1TkMuon",
@@ -69,7 +71,9 @@ hltTriggerObjP4Table = cms.EDProducer(
 
     # Extra HLT filter labels whose passing objects are also included in the
     # table rows (union with the path seeds above, deduplicated).
-    # No additional bool column is created for these - they only extend coverage.
+    # Each object also gets a filterBits column: bit i is set if it passed extraFilters[i]
+    # (filterBits1, filterBits2, ... hold filters 64-127, 128-191, ...; the column
+    # description lists which bit is which filter).
     # Useful for intermediate filters, L1-seeded objects, or cross-trigger seeds.
     extraFilters=cms.vstring(
         # e.g. "hltEGL1SingleEGOrFilter",

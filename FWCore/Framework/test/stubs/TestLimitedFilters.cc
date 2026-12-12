@@ -557,7 +557,7 @@ namespace edmtest {
           : edm::limited::EDFilterBase(pset),
             edm::limited::EDFilter<edm::BeginProcessBlockProducer>(pset),
             trans_(pset.getParameter<int>("transitions")),
-            token_(produces<unsigned int, edm::Transition::BeginProcessBlock>("begin")) {
+            token_(produces<unsigned int, edm::TransitionAction::BeginProcessBlock>("begin")) {
         produces<unsigned int>();
         auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
         if (not tag.label().empty()) {
@@ -610,7 +610,7 @@ namespace edmtest {
           : edm::limited::EDFilterBase(pset),
             edm::limited::EDFilter<edm::EndProcessBlockProducer>(pset),
             trans_(pset.getParameter<int>("transitions")),
-            token_(produces<unsigned int, edm::Transition::EndProcessBlock>("end")) {
+            token_(produces<unsigned int, edm::TransitionAction::EndProcessBlock>("end")) {
         produces<unsigned int>();
         auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
         if (not tag.label().empty()) {
@@ -660,7 +660,7 @@ namespace edmtest {
             edm::limited::EDFilter<edm::RunCache<Dummy>, edm::BeginRunProducer>(p),
             trans_(p.getParameter<int>("transitions")) {
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::BeginRun>("a");
+        produces<unsigned int, edm::TransitionAction::BeginRun>("a");
       }
 
       const unsigned int trans_;
@@ -701,7 +701,7 @@ namespace edmtest {
             edm::limited::EDFilter<edm::RunCache<Dummy>, edm::EndRunProducer>(p),
             trans_(p.getParameter<int>("transitions")) {
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::EndRun>("a");
+        produces<unsigned int, edm::TransitionAction::EndRun>("a");
       }
       const unsigned int trans_;
       mutable std::atomic<unsigned int> m_count{0};
@@ -742,7 +742,7 @@ namespace edmtest {
             edm::limited::EDFilter<edm::LuminosityBlockCache<Dummy>, edm::BeginLuminosityBlockProducer>(p),
             trans_(p.getParameter<int>("transitions")) {
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::BeginLuminosityBlock>("a");
+        produces<unsigned int, edm::TransitionAction::BeginLuminosityBlock>("a");
       }
       const unsigned int trans_;
       mutable std::atomic<unsigned int> m_count{0};
@@ -785,7 +785,7 @@ namespace edmtest {
             edm::limited::EDFilter<edm::LuminosityBlockCache<Dummy>, edm::EndLuminosityBlockProducer>(p),
             trans_(p.getParameter<int>("transitions")) {
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::EndLuminosityBlock>("a");
+        produces<unsigned int, edm::TransitionAction::EndLuminosityBlock>("a");
       }
       const unsigned int trans_;
       mutable std::atomic<unsigned int> m_count{0};

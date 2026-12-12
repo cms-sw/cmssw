@@ -97,7 +97,7 @@ edm::CosMuoGenProducer::CosMuoGenProducer(const ParameterSet& pset)
   CosMuoGen->setSurfaceDepth(SurfaceDepthToCMS);
   produces<HepMCProduct>("unsmeared");
   produces<GenEventInfoProduct>();
-  produces<GenRunInfoProduct, edm::Transition::EndRun>();
+  produces<GenRunInfoProduct, edm::TransitionAction::EndRun>();
 }
 
 edm::CosMuoGenProducer::~CosMuoGenProducer() { clear(); }

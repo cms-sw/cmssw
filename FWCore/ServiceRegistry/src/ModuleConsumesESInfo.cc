@@ -3,7 +3,7 @@
 namespace edm {
 
   ModuleConsumesESInfo::ModuleConsumesESInfo()
-      : transitionOfConsumer_(Transition::Event),
+      : transitionOfConsumer_(TransitionAction::Event),
         produceMethodIDOfProducer_(0),
         isSource_(false),
         isLooper_(false),

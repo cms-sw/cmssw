@@ -4,7 +4,7 @@
 
 GEMEffByGEMCSCSegmentSource::GEMEffByGEMCSCSegmentSource(const edm::ParameterSet& ps)
     : GEMDQMEfficiencySourceBase(ps),
-      kGEMGeometryTokenBeginRun_(esConsumes<edm::Transition::BeginRun>()),
+      kGEMGeometryTokenBeginRun_(esConsumes<edm::TransitionAction::BeginRun>()),
       kGEMCSCSegmentCollectionToken_(
           consumes<GEMCSCSegmentCollection>(ps.getUntrackedParameter<edm::InputTag>("gemcscSegmentTag"))),
       kMuonCollectionToken_(consumes<reco::MuonCollection>(ps.getUntrackedParameter<edm::InputTag>("muonTag"))),

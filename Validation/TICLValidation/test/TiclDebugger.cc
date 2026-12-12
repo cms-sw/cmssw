@@ -66,7 +66,8 @@ TiclDebugger::TiclDebugger(const edm::ParameterSet& iConfig)
       tracks_(iConfig.getParameter<edm::InputTag>("tracks")),
       caloParticles_(iConfig.getParameter<edm::InputTag>("caloParticles")),
       layerClusters_(iConfig.getParameter<edm::InputTag>("layerClusters")),
-      ticlGeomToken_(esConsumes<TICLGeomHost, CaloGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag("", ""))) {
+      ticlGeomToken_(
+          esConsumes<TICLGeomHost, CaloGeometryRecord, edm::TransitionAction::BeginRun>(edm::ESInputTag("", ""))) {
   edm::ConsumesCollector&& iC = consumesCollector();
   trackstersMergeToken_ = iC.consumes<std::vector<ticl::Trackster>>(trackstersMerge_);
   tracksToken_ = iC.consumes<std::vector<reco::Track>>(tracks_);

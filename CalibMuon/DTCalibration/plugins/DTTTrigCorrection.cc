@@ -38,8 +38,8 @@ DTTTrigCorrection::DTTTrigCorrection(const ParameterSet& pset)
                                                               pset.getParameter<ParameterSet>("correctionAlgoConfig"),
                                                               consumesCollector())} {
   ttrigToken_ =
-      esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
-  dtGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+      esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
+  dtGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   LogVerbatim("Calibration") << "[DTTTrigCorrection] Constructor called" << endl;
 }
 

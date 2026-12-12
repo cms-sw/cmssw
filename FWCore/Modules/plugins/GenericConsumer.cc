@@ -43,7 +43,13 @@
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 
 namespace edm {
-  class GenericConsumer : public edm::global::EDAnalyzer<> {
+  namespace genericconsumer {
+    struct DummyCache {};
+  }  // namespace genericconsumer
+  class GenericConsumer : public edm::global::EDAnalyzer<edm::RunCache<genericconsumer::DummyCache>,
+                                                         edm::LuminosityBlockCache<genericconsumer::DummyCache>,
+                                                         edm::WatchProcessBlock,
+                                                         edm::InputProcessBlockCache<genericconsumer::DummyCache>> {
   public:
     explicit GenericConsumer(ParameterSet const&);
     ~GenericConsumer() override = default;
@@ -51,6 +57,20 @@ namespace edm {
     void analyze(StreamID, Event const&, EventSetup const&) const override {}
 
     static void fillDescriptions(ConfigurationDescriptions& descriptions);
+
+    std::shared_ptr<genericconsumer::DummyCache> globalBeginRun(Run const&, EventSetup const&) const override {
+      return {};
+    }
+    void globalEndRun(Run const&, EventSetup const&) const override {}
+
+    std::shared_ptr<genericconsumer::DummyCache> globalBeginLuminosityBlock(LuminosityBlock const&,
+                                                                            EventSetup const&) const override {
+      return {};
+    }
+    void globalEndLuminosityBlock(LuminosityBlock const&, EventSetup const&) const override {}
+
+    void beginProcessBlock(ProcessBlock const&) override {}
+    void endProcessBlock(ProcessBlock const&) override {}
 
   private:
     std::vector<edm::ProductNamePattern> eventProducts_;
@@ -73,6 +93,8 @@ namespace edm {
       static const std::string kPathStatus("edm::PathStatus");
       static const std::string kEndPathStatus("edm::EndPathStatus");
 
+      auto const& processName = moduleDescription().processName();
+      assert(processName.empty() == false);
       switch (branch.branchType()) {
         case InEvent:
           if (branch.className() == kPathStatus or branch.className() == kEndPathStatus)
@@ -93,7 +115,7 @@ namespace edm {
         case InLumi:
           for (auto const& label : lumiProducts_)
             if (label.match(branch)) {
-              this->consumes<edm::InLumi, edm::Transition::BeginLuminosityBlock>(
+              this->consumes<edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(
                   edm::TypeToGet{branch.unwrappedTypeID(), PRODUCT_TYPE},
                   edm::InputTag{branch.moduleLabel(), branch.productInstanceName(), branch.processName()});
               if (verbose_) {
@@ -109,7 +131,7 @@ namespace edm {
         case InRun:
           for (auto const& label : runProducts_)
             if (label.match(branch)) {
-              this->consumes<edm::InRun, edm::Transition::BeginRun>(
+              this->consumes<edm::InRun, edm::TransitionAction::BeginRun>(
                   edm::TypeToGet{branch.unwrappedTypeID(), PRODUCT_TYPE},
                   edm::InputTag{branch.moduleLabel(), branch.productInstanceName(), branch.processName()});
               if (verbose_) {
@@ -124,9 +146,18 @@ namespace edm {
         case InProcess:
           for (auto const& label : processProducts_)
             if (label.match(branch)) {
-              this->consumes<edm::InProcess>(
-                  edm::TypeToGet{branch.unwrappedTypeID(), PRODUCT_TYPE},
-                  edm::InputTag{branch.moduleLabel(), branch.productInstanceName(), branch.processName()});
+              auto const& processName = moduleDescription().processName();
+              if (processName == branch.processName()) {
+                this->consumes<edm::InProcess, edm::TransitionAction::BeginProcessBlock>(
+                    edm::TypeToGet{branch.unwrappedTypeID(), PRODUCT_TYPE},
+                    edm::InputTag{branch.moduleLabel(), branch.productInstanceName(), branch.processName()});
+              } else {
+                //NOTE: can only register a InputProcessBlock callback if have the type of the data product.
+                edm::LogWarning("GenericConsumer")
+                    << "Process product " << branch.friendlyClassName() << '_' << branch.moduleLabel() << '_'
+                    << branch.productInstanceName() << '_' << branch.processName()
+                    << " is not from the current process, so it will not be consumed by GenericConsumer";
+              }
               if (verbose_) {
                 edm::LogVerbatim("GenericConsumer")
                     << label_ << " consumes Process product " << branch.friendlyClassName() << '_'

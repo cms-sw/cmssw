@@ -51,7 +51,7 @@ namespace testinter {
     }
 
     template <typename SERIAL>
-    auto doTransition(SERIAL& iDeserializer, edm::Transition iTrans, unsigned long long iTransitionID)
+    auto doTransition(SERIAL& iDeserializer, edm::TransitionAction iTrans, unsigned long long iTransitionID)
         -> decltype(iDeserializer.deserialize()) {
       decltype(iDeserializer.deserialize()) value;
       if (not channel_.doTransition(
@@ -68,27 +68,27 @@ namespace testinter {
       return value;
     }
     edmtest::ThingCollection produce(unsigned long long iTransitionID) {
-      return doTransition(deserializer_, edm::Transition::Event, iTransitionID);
+      return doTransition(deserializer_, edm::TransitionAction::Event, iTransitionID);
     }
 
     edmtest::ThingCollection beginRunProduce(unsigned long long iTransitionID) {
-      return doTransition(br_deserializer_, edm::Transition::BeginRun, iTransitionID);
+      return doTransition(br_deserializer_, edm::TransitionAction::BeginRun, iTransitionID);
     }
 
     edmtest::ThingCollection endRunProduce(unsigned long long iTransitionID) {
       if (not externalFailed_) {
-        return doTransition(er_deserializer_, edm::Transition::EndRun, iTransitionID);
+        return doTransition(er_deserializer_, edm::TransitionAction::EndRun, iTransitionID);
       }
       return edmtest::ThingCollection();
     }
 
     edmtest::ThingCollection beginLumiProduce(unsigned long long iTransitionID) {
-      return doTransition(bl_deserializer_, edm::Transition::BeginLuminosityBlock, iTransitionID);
+      return doTransition(bl_deserializer_, edm::TransitionAction::BeginLuminosityBlock, iTransitionID);
     }
 
     edmtest::ThingCollection endLumiProduce(unsigned long long iTransitionID) {
       if (not externalFailed_) {
-        return doTransition(el_deserializer_, edm::Transition::EndLuminosityBlock, iTransitionID);
+        return doTransition(el_deserializer_, edm::TransitionAction::EndLuminosityBlock, iTransitionID);
       }
       return edmtest::ThingCollection();
     }
@@ -184,10 +184,10 @@ private:
 
 TestInterProcessProd::TestInterProcessProd(edm::ParameterSet const& iPSet)
     : token_{produces<edmtest::ThingCollection>()},
-      brToken_{produces<edmtest::ThingCollection, edm::Transition::BeginRun>("beginRun")},
-      erToken_{produces<edmtest::ThingCollection, edm::Transition::EndRun>("endRun")},
-      blToken_{produces<edmtest::ThingCollection, edm::Transition::BeginLuminosityBlock>("beginLumi")},
-      elToken_{produces<edmtest::ThingCollection, edm::Transition::EndLuminosityBlock>("endLumi")},
+      brToken_{produces<edmtest::ThingCollection, edm::TransitionAction::BeginRun>("beginRun")},
+      erToken_{produces<edmtest::ThingCollection, edm::TransitionAction::EndRun>("endRun")},
+      blToken_{produces<edmtest::ThingCollection, edm::TransitionAction::BeginLuminosityBlock>("beginLumi")},
+      elToken_{produces<edmtest::ThingCollection, edm::TransitionAction::EndLuminosityBlock>("endLumi")},
       config_{iPSet.getUntrackedParameter<std::string>("@python_config")} {}
 
 std::unique_ptr<testinter::StreamCache> TestInterProcessProd::beginStream(edm::StreamID iID) const {

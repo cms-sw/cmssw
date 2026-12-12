@@ -156,10 +156,10 @@ int main(int argc, char* argv[]) {
       communicationChannel.workerSetupDone();
 
       std::cerr << uniqueID << " process: waiting " << counter << std::endl;
-      communicationChannel.handleTransitions([&](edm::Transition iTransition, unsigned long long iTransitionID) {
+      communicationChannel.handleTransitions([&](edm::TransitionAction iTransition, unsigned long long iTransitionID) {
         ++counter;
         switch (iTransition) {
-          case edm::Transition::BeginRun: {
+          case edm::TransitionAction::BeginRun: {
             std::cerr << uniqueID << " process: start beginRun " << std::endl;
             auto value = harness.getBeginRunValue(iTransitionID);
 
@@ -168,7 +168,7 @@ int main(int argc, char* argv[]) {
 
             break;
           }
-          case edm::Transition::BeginLuminosityBlock: {
+          case edm::TransitionAction::BeginLuminosityBlock: {
             std::cerr << uniqueID << " process: start beginLumi " << std::endl;
             auto value = harness.getBeginLumiValue(iTransitionID);
 
@@ -177,7 +177,7 @@ int main(int argc, char* argv[]) {
 
             break;
           }
-          case edm::Transition::Event: {
+          case edm::TransitionAction::Event: {
             std::cerr << uniqueID << " process: integrating " << counter << std::endl;
             auto value = harness.getEventValue();
 
@@ -188,7 +188,7 @@ int main(int argc, char* argv[]) {
             //std::this_thread::sleep_for(std::chrono::microseconds(10000000));
             break;
           }
-          case edm::Transition::EndLuminosityBlock: {
+          case edm::TransitionAction::EndLuminosityBlock: {
             std::cerr << uniqueID << " process: start endLumi " << std::endl;
             auto value = harness.getEndLumiValue();
 
@@ -197,7 +197,7 @@ int main(int argc, char* argv[]) {
 
             break;
           }
-          case edm::Transition::EndRun: {
+          case edm::TransitionAction::EndRun: {
             std::cerr << uniqueID << " process: start endRun " << std::endl;
             auto value = harness.getEndRunValue();
 

@@ -144,7 +144,7 @@ EcalTrigPrimProducer::EcalTrigPrimProducer(const edm::ParameterSet &iConfig)
           edm::InputTag(iConfig.getParameter<std::string>("Label"), iConfig.getParameter<std::string>("InstanceEB")))),
       tokenEE_(consumes<EEDigiCollection>(
           edm::InputTag(iConfig.getParameter<std::string>("Label"), iConfig.getParameter<std::string>("InstanceEE")))),
-      tokenEcalMapping_(esConsumes<edm::Transition::BeginRun>()),
+      tokenEcalMapping_(esConsumes<edm::TransitionAction::BeginRun>()),
       tokenEcalTPGLinearization_(esConsumes()),
       tokenEcalTPGPedestals_(esConsumes()),
       tokenEcalTPGCrystalStatus_(esConsumes()),
@@ -171,8 +171,8 @@ EcalTrigPrimProducer::EcalTrigPrimProducer(const edm::ParameterSet &iConfig)
   if (tcpFormat_)
     produces<EcalTrigPrimDigiCollection>("formatTCP");
   if (not barrelOnly_) {
-    tokenEndcapGeom_ = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "EcalEndcap"));
-    tokenETTMap_ = esConsumes<edm::Transition::BeginRun>();
+    tokenEndcapGeom_ = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "EcalEndcap"));
+    tokenETTMap_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
 }
 

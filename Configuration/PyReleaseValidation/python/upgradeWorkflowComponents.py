@@ -107,6 +107,10 @@ upgradeKeys['Run4'] = [
     'Run4D121SimOnGen',
     'Run4D128',
     'Run4D128PU',
+    'Run4D129',
+    'Run4D129PU',
+    'Run4D130',
+    'Run4D130PU',
 ]
 
 # pre-generation of WF numbers
@@ -648,6 +652,23 @@ upgradeWFs['lstmkFitOnGPUAllIters'].suffix = '_lstmkFitOnGPUAllIters'
 upgradeWFs['lstmkFitOnGPUAllIters'].offset = 0.715
 upgradeWFs['lstmkFitOnGPUAllIters'].step3 = {
     '--procModifiers': 'trackingLST,seedingLST,trackingMkFitHighPtTripletStep'
+}
+
+# LST and mkFit on CPU, all tracking iterations including the JetCore iteration (with pixel cluster splitting), full reco
+upgradeWFs['lstmkFitOnCPUAllItersJetCore'] = deepcopy(upgradeWFs['lstmkFitOnCPUAllIters'])
+upgradeWFs['lstmkFitOnCPUAllItersJetCore'].suffix = '_lstmkFitOnCPUAllItersJetCore'
+upgradeWFs['lstmkFitOnCPUAllItersJetCore'].offset = 0.716
+upgradeWFs['lstmkFitOnCPUAllItersJetCore'].step3 = {
+    '--procModifiers': 'trackingLST,seedingLST,trackingMkFitHighPtTripletStep,jetCoreInPhase2,splitClustersInPhase2Pixel,trackingMkFitInitialStepPreSplitting',
+    '--accelerators' : 'cpu'
+}
+
+# LST and mkFit on GPU (if available), all tracking iterations including the JetCore iteration (with pixel cluster splitting), full reco
+upgradeWFs['lstmkFitOnGPUAllItersJetCore'] = deepcopy(upgradeWFs['lstmkFitOnCPUAllIters'])
+upgradeWFs['lstmkFitOnGPUAllItersJetCore'].suffix = '_lstmkFitOnGPUAllItersJetCore'
+upgradeWFs['lstmkFitOnGPUAllItersJetCore'].offset = 0.717
+upgradeWFs['lstmkFitOnGPUAllItersJetCore'].step3 = {
+    '--procModifiers': 'trackingLST,seedingLST,trackingMkFitHighPtTripletStep,jetCoreInPhase2,splitClustersInPhase2Pixel,trackingMkFitInitialStepPreSplitting'
 }
 
 #DeepCore seeding for JetCore iteration workflow
@@ -1206,6 +1227,22 @@ upgradeWFs['phase2L3MuonsOIFirst'].step2 = {'-s':'DIGI:pdigi_valid,L1TrackTrigge
 upgradeWFs['phase2L3MuonsOIFirst'].step3 = {'--procModifiers':'phase2L3MuonsOIFirst'}
 upgradeWFs['phase2L3MuonsOIFirst'].step4 = {'--procModifiers':'phase2L3MuonsOIFirst'}
 
+# L3 Tracker Muon single-iteration Inside-Out reconstruction seeded by Pixel Tracks selected with L1Tk Muons
+upgradeWFs['phase2MuonPixelTracksSelector'] = deepcopy(upgradeWFs['phase2L3MuonsOIFirst'])
+upgradeWFs['phase2MuonPixelTracksSelector'].suffix = '_phase2MuonPixelTracksSelector'
+upgradeWFs['phase2MuonPixelTracksSelector'].offset = 0.7781
+upgradeWFs['phase2MuonPixelTracksSelector'].step2['--procModifiers'] = 'phase2MuonPixelTracksSelector'
+upgradeWFs['phase2MuonPixelTracksSelector'].step3 = {'--procModifiers':'phase2MuonPixelTracksSelector'}
+upgradeWFs['phase2MuonPixelTracksSelector'].step4 = {'--procModifiers':'phase2MuonPixelTracksSelector'}
+
+# L3 Tracker Muon single-iteration Inside-Out reconstruction seeded by LST seeds selected with L1Tk Muons
+upgradeWFs['phase2MuonSeedsSelector'] = deepcopy(upgradeWFs['phase2L3MuonsOIFirst'])
+upgradeWFs['phase2MuonSeedsSelector'].suffix = '_phase2MuonSeedsSelector'
+upgradeWFs['phase2MuonSeedsSelector'].offset = 0.7782
+upgradeWFs['phase2MuonSeedsSelector'].step2['--procModifiers'] = 'phase2MuonSeedsSelector'
+upgradeWFs['phase2MuonSeedsSelector'].step3 = {'--procModifiers':'phase2MuonSeedsSelector'}
+upgradeWFs['phase2MuonSeedsSelector'].step4 = {'--procModifiers':'phase2MuonSeedsSelector'}
+
 # Track DNN workflows
 class UpgradeWorkflow_trackdnn(UpgradeWorkflow):
     def setup_(self, step, stepName, stepDict, k, properties):
@@ -1612,12 +1649,12 @@ upgradeWFs['PatatrackHCALOnlyGPUandAlpakaValidation'] = PatatrackWorkflow(
         '--customise' : 'HeterogeneousCore/AlpakaServices/customiseAlpakaServiceMemoryFilling.customiseAlpakaServiceMemoryFilling',
     },
     reco = {
-        '-s': 'RAW2DIGI:RawToDigi_hcalOnly,RECO:reconstruction_hcalOnlyLegacy+reconstruction_hcalOnly,VALIDATION:@hcalOnlyValidation+pfClusterHBHEOnlyAlpakaComparisonSequence,DQM:@hcalOnly+@hcal2Only+hcalOnlyOfflineSourceSequenceAlpaka+@hltGPUvsCPU',
+        '-s': 'RAW2DIGI:RawToDigi_hcalOnly,RECO:reconstruction_hcalOnlyLegacy+reconstruction_hcalOnly,VALIDATION:@hcalOnlyValidation,DQM:@hcalOnly+@hcal2Only+hcalOnlyOfflineSourceSequenceAlpaka+@hltGPUvsCPU+@gpuvsCPU',
         '--procModifiers': 'alpaka',
         '--customise' : 'HeterogeneousCore/AlpakaServices/customiseAlpakaServiceMemoryFilling.customiseAlpakaServiceMemoryFilling',
     },
     harvest = {
-        '-s': 'HARVESTING:@hcalOnlyValidation+@hltGPUvsCPU'
+        '-s': 'HARVESTING:@hcalOnlyValidation+@hltGPUvsCPU+@gpuvsCPU'
     },
     suffix = 'Patatrack_HCALOnlyGPUandAlpaka_Validation',
     offset = 0.423,
@@ -2216,6 +2253,11 @@ upgradeWFs['HLTTiming75e33Alpaka'] = deepcopy(upgradeWFs['HLTTiming75e33'])
 upgradeWFs['HLTTiming75e33Alpaka'].suffix = '_HLT75e33TimingAlpaka'
 upgradeWFs['HLTTiming75e33Alpaka'].offset = 0.751
 upgradeWFs['HLTTiming75e33Alpaka'].step2['--procModifiers'] = 'alpaka'
+
+upgradeWFs['HLTTiming75e33EgammaSeedingPortable'] = deepcopy(upgradeWFs['HLTTiming75e33'])
+upgradeWFs['HLTTiming75e33EgammaSeedingPortable'].suffix = '_HLT75e33TimingEgammaSeedingPortable'
+upgradeWFs['HLTTiming75e33EgammaSeedingPortable'].offset = 0.7511
+upgradeWFs['HLTTiming75e33EgammaSeedingPortable'].step2['--procModifiers'] = 'egammaPixelSeedingPortable'
 
 upgradeWFs['HLTTiming75e33LegacyTracking'] = deepcopy(upgradeWFs['HLTTiming75e33'])
 upgradeWFs['HLTTiming75e33LegacyTracking'].suffix = '_HLT75e33TimingLegacyTracking'
@@ -3912,6 +3954,55 @@ upgradeWFs['Phase2_HeavyIon'] = UpgradeWorkflow_Phase2_HeavyIon(
     offset = 0.85,
 )
 
+# RPC development WF
+class UpgradeWorkflow_rpcDevel(UpgradeWorkflow):
+    def __init__(self, digi = {}, reco = {}, harvest = {}, **kwargs):
+        super(UpgradeWorkflow_rpcDevel, self).__init__(
+            steps = [
+                'DigiTrigger',
+                'RecoGlobal',
+                'RecoGlobalFakeHLT',
+                'HARVESTGlobal',
+                'HARVESTGlobalFakeHLT',
+                'ALCAPhase2',
+            ],
+            PU = [
+                'DigiTrigger',
+                'RecoGlobal',
+                'RecoGlobalFakeHLT',
+                'HARVESTGlobal',
+                'HARVESTGlobalFakeHLT',
+                'ALCAPhase2',
+            ],
+            **kwargs
+        )
+        self.__digi = digi
+        self.__reco = reco
+        self.__harvest = harvest
+
+    def setup_(self, step, stepName, stepDict, k, properties):
+        # run the RPC Phase2 devel modules
+        mods = {'--era': stepDict[step][k]['--era'] + ',phase2_rpc_devel'}
+        # temporarily skip RECO, HARVEST and ALCA
+        if 'Digi' in step:
+            mods |= self.__digi
+            stepDict[stepName][k] = merge([mods, stepDict[step][k]])
+        elif 'Reco' in step:
+            stepDict[stepName][k] = None
+        elif 'HARVEST' in step:
+            stepDict[stepName][k] = None
+        elif 'ALCA' in step or 'Nano'==step:
+            stepDict[stepName][k] = None
+
+    def condition(self, fragment, stepList, key, hasHarvest):
+        return fragment == "TTbar_14TeV" and 'Run4' in key
+
+
+upgradeWFs['rpcDevel'] = UpgradeWorkflow_rpcDevel(
+    suffix = '_rpcDevel',
+    offset = 0.62,
+)
+
 # check for duplicates in offsets or suffixes
 offsets  = [specialWF.offset for specialType,specialWF in upgradeWFs.items()]
 suffixes = [specialWF.suffix for specialType,specialWF in upgradeWFs.items()]
@@ -4334,6 +4425,20 @@ upgradeProperties['Run4'] = {
         'GT' : 'auto:phase2_realistic_T35',
         'Era' : 'Phase2C22I13M9',
         'ScenToRun' : ['GenHLBeamSpot','Sim','DigiTrigger','RecoGlobal', 'HARVESTGlobal', 'ALCAPhase2'],
+    },
+    'Run4D129' : {
+        'Geom' : 'ExtendedRun4D129',
+        'HLTmenu': '@relvalRun4',
+        'GT' : 'auto:phase2_realistic_T40',
+        'Era' : 'Phase2C26I13M9',
+        'ScenToRun' : ['GenSimHLBeamSpot','DigiTrigger','RecoGlobal', 'HARVESTGlobal', 'ALCAPhase2'],
+    },
+    'Run4D130' : {
+        'Geom' : 'ExtendedRun4D130',
+        'HLTmenu': '@relvalRun4',
+        'GT' : 'auto:phase2_realistic_T41',
+        'Era' : 'Phase2C26I13M9',
+        'ScenToRun' : ['GenSimHLBeamSpot','DigiTrigger','RecoGlobal', 'HARVESTGlobal', 'ALCAPhase2'],
     },
 }
 

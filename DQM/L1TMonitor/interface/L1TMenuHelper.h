@@ -81,7 +81,7 @@ public:
     edm::ESGetToken<L1GtPrescaleFactors, L1GtPrescaleFactorsAlgoTrigRcd> l1GtPfAlgo;
   };
 
-  template <edm::Transition Tr = edm::Transition::Event>
+  template <edm::TransitionAction Tr = edm::TransitionAction::Event>
   static Tokens consumes(edm::ConsumesCollector iC) {
     Tokens tok;
     tok.menu = iC.esConsumes<Tr>();

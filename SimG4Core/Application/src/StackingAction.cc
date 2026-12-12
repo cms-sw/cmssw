@@ -2,7 +2,7 @@
 #include "SimG4Core/Notification/interface/MCTruthUtil.h"
 #include "SimG4Core/Notification/interface/TrackInformation.h"
 #include "SimG4Core/Notification/interface/CMSSteppingVerbose.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "SimG4Core/Physics/interface/CMSG4TrackInterface.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
@@ -257,7 +257,7 @@ G4ClassificationOfNewTrack StackingAction::ClassifyNewTrack(const G4Track* aTrac
           }
 
           if (killDeltaRay && classification != fKill && aTrack->GetParentID() > 0 &&
-              G4TrackToParticleID::isGammaElectronPositron(aTrack)) {
+              TrackToParticleID::isGammaElectronPositron(aTrack)) {
             classification = fKill;
           }
 
@@ -290,6 +290,10 @@ G4ClassificationOfNewTrack StackingAction::ClassifyNewTrack(const G4Track* aTrac
           }
           if (saveFirstSecondary && 0 == flag) {
             flag = isItFromPrimary(mother, flag);
+          }
+          // products of a quirk pair annihilation: stored like the decay products of a primary
+          if (quirkTracking && 0 == flag && nullptr != creatorProc && creatorProc->GetProcessName() == "QuirkWatcher") {
+            flag = 1;
           }
 
           // Russian roulette

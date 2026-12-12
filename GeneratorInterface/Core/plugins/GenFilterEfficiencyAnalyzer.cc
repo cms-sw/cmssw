@@ -51,7 +51,7 @@ private:
 };
 
 GenFilterEfficiencyAnalyzer::GenFilterEfficiencyAnalyzer(const edm::ParameterSet& pset)
-    : genFilterInfoToken_(consumes<GenFilterInfo, edm::InLumi, edm::Transition::EndLuminosityBlock>(
+    : genFilterInfoToken_(consumes<GenFilterInfo, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
           pset.getParameter<edm::InputTag>("genFilterInfoTag"))),
       totalGenFilterInfo_(0, 0, 0, 0, 0., 0., 0., 0.) {}
 

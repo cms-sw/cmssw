@@ -110,10 +110,10 @@ APVCyclePhaseProducerFromL1TS::APVCyclePhaseProducerFromL1TS(const edm::Paramete
           consumes<Level1TriggerScalersCollection>(iConfig.getParameter<edm::InputTag>("l1TSCollection"))),
       _tcdsRecordToken(consumes<TCDSRecord>(iConfig.getParameter<edm::InputTag>("tcdsRecordLabel"))),
       _confObjectToken((!m_ignoreDB)
-                           ? decltype(_confObjectToken){esConsumes<edm::Transition::BeginRun>(edm::ESInputTag{
+                           ? decltype(_confObjectToken){esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag{
                                  "", iConfig.getUntrackedParameter<std::string>("recordLabel", "apvphaseoffsets")})}
                            : decltype(_confObjectToken){}),
-      _tTopoToken((!m_ignoreDB) ? decltype(_tTopoToken){esConsumes<edm::Transition::BeginRun>()}
+      _tTopoToken((!m_ignoreDB) ? decltype(_tTopoToken){esConsumes<edm::TransitionAction::BeginRun>()}
                                 : decltype(_tTopoToken){}),
       _defpartnames(iConfig.getParameter<std::vector<std::string> >("defaultPartitionNames")),
       _defphases(iConfig.getParameter<std::vector<int> >("defaultPhases")),

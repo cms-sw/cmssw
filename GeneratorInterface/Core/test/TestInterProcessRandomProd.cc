@@ -63,7 +63,7 @@ namespace testinter {
     }
 
     template <typename SERIAL>
-    auto doTransition(SERIAL& iDeserializer, edm::Transition iTrans, unsigned long long iTransitionID)
+    auto doTransition(SERIAL& iDeserializer, edm::TransitionAction iTrans, unsigned long long iTransitionID)
         -> decltype(iDeserializer.deserialize()) {
       decltype(iDeserializer.deserialize()) value;
       if (not channel_.doTransition(
@@ -84,7 +84,7 @@ namespace testinter {
       auto& engine = gen->getEngine(iStream);
       edm::RandomNumberGeneratorState state{engine.put(), engine.getSeed()};
       randSerializer_.serialize(state);
-      auto v = doTransition(deserializer_, edm::Transition::Event, iTransitionID);
+      auto v = doTransition(deserializer_, edm::TransitionAction::Event, iTransitionID);
       if (v.second.state_[0] != CLHEP::engineIDulong<CLHEP::RanecuEngine>()) {
         engine.setSeed(v.second.seed_, 0);
       }
@@ -98,7 +98,7 @@ namespace testinter {
       edm::Service<edm::RandomNumberGenerator> gen;
       //NOTE: root serialize requires a `void*` not a `void const*` even though it doesn't modify the object
       randSerializer_.serialize(const_cast<edm::RandomNumberGeneratorState&>(iState));
-      return doTransition(bl_deserializer_, edm::Transition::BeginLuminosityBlock, iTransitionID);
+      return doTransition(bl_deserializer_, edm::TransitionAction::BeginLuminosityBlock, iTransitionID);
     }
 
     ~StreamCache() {
@@ -173,7 +173,7 @@ private:
 
 TestInterProcessRandomProd::TestInterProcessRandomProd(edm::ParameterSet const& iPSet)
     : token_{produces<edmtest::IntProduct>()},
-      blToken_{produces<edmtest::IntProduct, edm::Transition::BeginLuminosityBlock>("lumi")},
+      blToken_{produces<edmtest::IntProduct, edm::TransitionAction::BeginLuminosityBlock>("lumi")},
       config_{iPSet.getUntrackedParameter<std::string>("@python_config")} {}
 
 std::unique_ptr<testinter::StreamCache> TestInterProcessRandomProd::beginStream(edm::StreamID iID) const {

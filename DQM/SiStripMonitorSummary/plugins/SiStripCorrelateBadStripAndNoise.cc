@@ -6,10 +6,10 @@
 #include "Geometry/TrackerGeometryBuilder/interface/TrackerGeometry.h"
 
 SiStripCorrelateBadStripAndNoise::SiStripCorrelateBadStripAndNoise(const edm::ParameterSet &iConfig)
-    : qualityToken_{esConsumes<edm::Transition::BeginRun>()},
-      noiseToken_{esConsumes<edm::Transition::BeginRun>()},
-      tTopoToken_{esConsumes<edm::Transition::BeginRun>()},
-      tkGeomToken_{esConsumes<edm::Transition::BeginRun>()} {
+    : qualityToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      noiseToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      tTopoToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      tkGeomToken_{esConsumes<edm::TransitionAction::BeginRun>()} {
   // now do what ever initialization is needed
   file = new TFile("correlTest.root", "RECREATE");
   tkmap = new TrackerMap();

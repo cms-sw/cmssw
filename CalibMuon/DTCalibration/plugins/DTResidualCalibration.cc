@@ -35,7 +35,7 @@ DTResidualCalibration::DTResidualCalibration(const edm::ParameterSet& pset)
       segment4DToken_(consumes<DTRecSegment4DCollection>(pset.getParameter<edm::InputTag>("segment4DLabel"))),
       rootBaseDir_(pset.getUntrackedParameter<std::string>("rootBaseDir", "DT/Residuals")),
       detailedAnalysis_(pset.getUntrackedParameter<bool>("detailedAnalysis", false)),
-      dtGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+      dtGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   edm::ConsumesCollector collector(consumesCollector());
   select_ = new DTSegmentSelector(pset, collector);
 

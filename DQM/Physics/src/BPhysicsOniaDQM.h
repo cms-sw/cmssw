@@ -44,7 +44,6 @@ private:
   edm::EDGetTokenT<reco::VertexCollection> vertex_;
   // Muon Label
   edm::EDGetTokenT<reco::MuonCollection> theMuonCollectionLabel_;
-  edm::EDGetTokenT<LumiSummary> lumiSummaryToken_;
 
   // Switch for verbosity
   std::string metname;

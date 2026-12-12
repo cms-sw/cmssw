@@ -85,16 +85,17 @@ HGCalWaferStudy::HGCalWaferStudy(const edm::ParameterSet& iConfig)
     : nameDetectors_(iConfig.getParameter<std::vector<std::string>>("detectorNames")),
       caloHitSources_(iConfig.getParameter<std::vector<std::string>>("caloHitSources")),
       digiSources_(iConfig.getParameter<std::vector<edm::InputTag>>("digiSources")),
-      ddTokens_{
-          edm::vector_transform(nameDetectors_,
-                                [this](const std::string& name) {
-                                  return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
-                                      edm::ESInputTag{"", name});
-                                })},
+      ddTokens_{edm::vector_transform(
+          nameDetectors_,
+          [this](const std::string& name) {
+            return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+                edm::ESInputTag{"", name});
+          })},
       geomTokens_{edm::vector_transform(
           nameDetectors_,
           [this](const std::string& name) {
-            return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name});
+            return esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+                edm::ESInputTag{"", name});
           })},
       verbosity_(iConfig.getUntrackedParameter<int>("verbosity", 0)),
       nBinHit_(iConfig.getUntrackedParameter<int>("nBinHit", 600)),

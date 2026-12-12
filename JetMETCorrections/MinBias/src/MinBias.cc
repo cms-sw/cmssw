@@ -7,7 +7,7 @@
 
 namespace cms {
   MinBias::MinBias(const edm::ParameterSet& iConfig)
-      : caloGeometryESToken_(esConsumes<edm::Transition::BeginRun>()), geo_(nullptr) {
+      : caloGeometryESToken_(esConsumes<edm::TransitionAction::BeginRun>()), geo_(nullptr) {
     // get names of modules, producing object collections
     hbheLabel_ = iConfig.getParameter<std::string>("hbheInput");
     hoLabel_ = iConfig.getParameter<std::string>("hoInput");

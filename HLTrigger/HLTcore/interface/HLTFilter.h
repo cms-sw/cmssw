@@ -22,7 +22,7 @@
 #include <utility>
 
 //
-// class decleration
+// class declaration
 //
 
 class HLTFilter : public edm::global::EDFilter<> {
@@ -30,6 +30,14 @@ public:
   explicit HLTFilter(const edm::ParameterSet& config);
   static void makeHLTFilterDescription(edm::ParameterSetDescription& desc);
   ~HLTFilter() override;
+
+  bool saveTags() const { return saveTags_; }
+
+  int path(edm::Event const&) const;
+  int module(edm::Event const&) const;
+  std::pair<int, int> pmid(edm::Event const&) const;
+  const std::string* pathName(edm::Event const&) const;
+  const std::string* moduleLabel() const;
 
 private:
   bool filter(edm::StreamID, edm::Event& event, const edm::EventSetup& setup) const final;
@@ -39,18 +47,7 @@ private:
                          const edm::EventSetup& setup,
                          trigger::TriggerFilterObjectWithRefs& filterobject) const = 0;
 
-private:
   const bool saveTags_;
-
-public:
-  bool saveTags() const { return saveTags_; }
-
-public:
-  int path(edm::Event const&) const;
-  int module(edm::Event const&) const;
-  std::pair<int, int> pmid(edm::Event const&) const;
-  const std::string* pathName(edm::Event const&) const;
-  const std::string* moduleLabel() const;
 };
 
 #endif  // HLTFilter_h

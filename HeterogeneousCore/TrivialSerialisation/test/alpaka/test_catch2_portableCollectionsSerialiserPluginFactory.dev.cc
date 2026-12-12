@@ -1,4 +1,6 @@
 #include <string>
+#include <type_traits>
+#include <typeinfo>
 
 #include <alpaka/alpaka.hpp>
 
@@ -217,6 +219,12 @@ TEST_CASE("Test MemoryCopyTraits", "[MemoryCopyTraits]") {
           alpaka_ngt::SerialiserFactoryDevice::get()->create(deviceProductTypeAlias)};
       REQUIRE(serialiser);
 
+      // the H to D and D to H transformations exist only on the non-CPU backends
+      constexpr bool isCpu = std::is_same_v<Device, alpaka::DevCpu>;
+      REQUIRE(serialiser->hostProductTypeID() == typeid(PortableHostObject<alpaka_portabletest::TestStruct>));
+      REQUIRE(serialiser->hasCopyToHost() == not isCpu);
+      REQUIRE(serialiser->hasCopyToDevice() == not isCpu);
+
       // Read and write
       auto reader = serialiser->reader(*wb, *metadata);
       auto writer = serialiser->writer();
@@ -296,6 +304,12 @@ TEST_CASE("Test MemoryCopyTraits", "[MemoryCopyTraits]") {
       std::unique_ptr<alpaka_ngt::SerialiserBase> serialiser{
           alpaka_ngt::SerialiserFactoryDevice::get()->create(deviceProductTypeAlias)};
       REQUIRE(serialiser);
+
+      // the H to D and D to H transformations exist only on the non-CPU backends
+      constexpr bool isCpu = std::is_same_v<Device, alpaka::DevCpu>;
+      REQUIRE(serialiser->hostProductTypeID() == typeid(HostCollection2Type));
+      REQUIRE(serialiser->hasCopyToHost() == not isCpu);
+      REQUIRE(serialiser->hasCopyToDevice() == not isCpu);
 
       // Read and write
       auto reader = serialiser->reader(*wb, *metadata);

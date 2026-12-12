@@ -20,8 +20,8 @@
 #include "Geometry/MuonNumbering/interface/MuonSimHitNumberingScheme.h"
 
 #include "SimG4Core/Notification/interface/TrackInformation.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
+#include "SimG4Core/Physics/interface/ProcessTypeEnumerator.h"
 
 #include "G4VProcess.hh"
 #include "G4EventManager.hh"
@@ -42,15 +42,14 @@ MuonSensitiveDetector::MuonSensitiveDetector(const std::string& name,
                                              const MuonGeometryConstants& constants,
                                              const SensitiveDetectorCatalog& clg,
                                              edm::ParameterSet const& p,
-                                             const SimTrackManager* manager)
+                                             const SimTrackManager*)
     : SensitiveTkDetector(name, clg),
       thePV(nullptr),
       theHit(nullptr),
       theDetUnitId(0),
       newDetUnitId(0),
       theTrackID(0),
-      thePrinter(nullptr),
-      theManager(manager) {
+      thePrinter(nullptr) {
   // Here simply create 1 MuonSlaveSD for the moment
   //
   bool dd4hep = p.getParameter<bool>("g4GeometryDD4hepSource");
@@ -95,7 +94,7 @@ MuonSensitiveDetector::MuonSensitiveDetector(const std::string& name,
     if (detector->isBarrel())
       sdet = "Barrel";
   }
-  slaveMuon = new MuonSlaveSD(detector, theManager);
+  slaveMuon = new MuonSlaveSD(detector);
   numbering = new MuonSimHitNumberingScheme(detector, constants);
   g4numbering = new MuonG4Numbering(constants, offmap, dd4hep);
 
@@ -106,7 +105,7 @@ MuonSensitiveDetector::MuonSensitiveDetector(const std::string& name,
   edm::LogVerbatim("MuonSim") << " of type " << sdet << " <" << GetName() << "> EnergyThresholdForPersistency(GeV) "
                               << ePersistentCutGeV_ / CLHEP::GeV << " allMuonsPersistent: " << allMuonsPersistent_;
 
-  theG4ProcessTypeEnumerator = new G4ProcessTypeEnumerator;
+  theG4ProcessTypeEnumerator = new ProcessTypeEnumerator;
 }
 
 MuonSensitiveDetector::~MuonSensitiveDetector() {
@@ -120,6 +119,9 @@ MuonSensitiveDetector::~MuonSensitiveDetector() {
 
 void MuonSensitiveDetector::update(const BeginOfEvent* i) {
   clearHits();
+  for (auto& oh : openHits_)  // left over by an aborted event
+    delete oh.second.hit;
+  openHits_.clear();
   //----- Initialize variables to check if two steps belong to same hit
   thePV = nullptr;
   theDetUnitId = 0;
@@ -138,7 +140,10 @@ bool MuonSensitiveDetector::ProcessHits(G4Step* aStep, G4TouchableHistory* ROhis
   edm::LogVerbatim("MuonSim") << " MuonSensitiveDetector::ProcessHits " << InitialStepPosition(aStep, WorldCoordinates);
 #endif
 
-  if (aStep->GetTotalEnergyDeposit() > 0.) {
+  // quirk mode: zero-deposit steps of charged tracks too, since short quirk steps in the gas often
+  // deposit nothing and skipping them moves the hit entry point off the cell border
+  if (aStep->GetTotalEnergyDeposit() > 0. ||
+      (quirkTracking_ && aStep->GetTrack()->GetDynamicParticle()->GetCharge() != 0)) {
     newDetUnitId = setDetUnitId(aStep);
 #ifdef EDM_ML_DEBUG
     G4VPhysicalVolume* vol = aStep->GetPreStepPoint()->GetTouchable()->GetVolume(0);
@@ -147,15 +152,9 @@ bool MuonSensitiveDetector::ProcessHits(G4Step* aStep, G4TouchableHistory* ROhis
     if (name == "RE")
       edm::LogVerbatim("MuonSim") << "DETID " << namx << " " << RPCDetId(newDetUnitId);
 #endif
-    // another track without BeginOfTrack: a suspended track resumed
-    if (quirkTracking_ && theHit && aStep->GetTrack()->GetTrackID() != theTrackID) {
-      if (parkedHit && parkedTrackID != aStep->GetTrack()->GetTrackID()) {
-        swapParked();
-        saveHit();
-        swapParked();
-      }
-      swapParked();
-    }
+    // quirk mode: another track steps, keep the open hit of each track
+    if (quirkTracking_ && aStep->GetTrack()->GetTrackID() != theTrackID)
+      switchTrack(aStep->GetTrack()->GetTrackID());
     if (newHit(aStep)) {
       saveHit();
       createHit(aStep);
@@ -224,7 +223,7 @@ void MuonSensitiveDetector::createHit(const G4Step* aStep) {
   float thePabs = preStepPoint->GetMomentum().mag() / CLHEP::GeV;
   float theTof = preStepPoint->GetGlobalTime() / CLHEP::nanosecond;
   float theEnergyLoss = aStep->GetTotalEnergyDeposit() / CLHEP::GeV;
-  int theParticleType = G4TrackToParticleID::particleID(theTrack);
+  int theParticleType = TrackToParticleID::particleID(theTrack);
 
   theDetUnitId = newDetUnitId;
   thePV = preStepPoint->GetPhysicalVolume();
@@ -327,6 +326,10 @@ void MuonSensitiveDetector::updateHit(const G4Step* aStep) {
 }
 
 void MuonSensitiveDetector::saveHit() {
+  if (theHit && quirkTracking_ && theHit->energyLoss() <= 0.) {  // no deposit at all
+    delete theHit;
+    theHit = nullptr;
+  }
   if (theHit) {
     if (acceptHit(theHit->detUnitId())) {
       if (printHits_) {
@@ -344,26 +347,32 @@ void MuonSensitiveDetector::saveHit() {
 
 void MuonSensitiveDetector::EndOfEvent(G4HCofThisEvent*) { flushHits(); }
 
-void MuonSensitiveDetector::update(const BeginOfTrack*) {
-  // a new track: the previous one has ended
-  if (quirkTracking_)
-    flushHits();
-}
-
-void MuonSensitiveDetector::swapParked() {
-  std::swap(theHit, parkedHit);
-  std::swap(thePV, parkedPV);
-  std::swap(theDetUnitId, parkedDetUnitId);
-  std::swap(theTrackID, parkedTrackID);
+// quirk mode: open hits stay in openHits_ until their track steps again or the event ends,
+// since a secondary (e.g. a delta ray) may start while a quirk is suspended inside a cell
+void MuonSensitiveDetector::switchTrack(int trackID) {
+  if (theHit)
+    openHits_[theTrackID] = OpenHit{theHit, thePV, theDetUnitId};
+  auto it = openHits_.find(trackID);
+  if (it != openHits_.end()) {
+    theHit = it->second.hit;
+    thePV = it->second.pv;
+    theDetUnitId = it->second.detUnitId;
+    openHits_.erase(it);
+  } else {
+    theHit = nullptr;
+    thePV = nullptr;
+    theDetUnitId = 0;
+  }
+  theTrackID = trackID;
 }
 
 void MuonSensitiveDetector::flushHits() {
   saveHit();
-  if (parkedHit) {
-    swapParked();
+  for (auto& oh : openHits_) {
+    theHit = oh.second.hit;
     saveHit();
-    swapParked();
   }
+  openHits_.clear();
 }
 
 void MuonSensitiveDetector::fillHits(edm::PSimHitContainer& cc, const std::string& hname) {

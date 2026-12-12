@@ -98,8 +98,8 @@ private:
 SiPixelCalSingleMuonAnalyzer::SiPixelCalSingleMuonAnalyzer(const edm::ParameterSet& iConfig)
     : geomEsToken_(esConsumes()),
       pixelCPEEsToken_(esConsumes(edm::ESInputTag("", "PixelCPEGeneric"))),
-      geomEsTokenBR_(esConsumes<edm::Transition::BeginRun>()),
-      topoEsTokenBR_(esConsumes<edm::Transition::BeginRun>()),
+      geomEsTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
+      topoEsTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
       clustersToken_(consumes<SiPixelClusterCollectionNew>(iConfig.getParameter<edm::InputTag>("clusterCollection"))),
       nearByClustersToken_(
           consumes<SiPixelClusterCollectionNew>(iConfig.getParameter<edm::InputTag>("nearByClusterCollection"))),

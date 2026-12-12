@@ -6,17 +6,20 @@ from ..modules.hltHgcalDigis_cfi import hltHgcalDigis
 from ..modules.hltHgcalSoALayerClustersProducer_cfi import hltHgcalSoALayerClustersProducer
 from ..modules.hltHgcalSoARecHitsLayerClustersProducer_cfi import hltHgcalSoARecHitsLayerClustersProducer
 from ..modules.hltHgcalSoARecHitsProducer_cfi import hltHgcalSoARecHitsProducer
+from ..modules.hltHgcalSoALayerClustersProducerHSci_cfi import hltHgcalSoALayerClustersProducerHSci
+from ..modules.hltHgcalSoALayerClustersProducerHSi_cfi import hltHgcalSoALayerClustersProducerHSi
+from ..modules.hltHgcalSoARecHitsLayerClustersProducerHSci_cfi import hltHgcalSoARecHitsLayerClustersProducerHSci
+from ..modules.hltHgcalSoARecHitsLayerClustersProducerHSi_cfi import hltHgcalSoARecHitsLayerClustersProducerHSi
+from ..modules.hltHgcalSoARecHitsProducerHSci_cfi import hltHgcalSoARecHitsProducerHSci
+from ..modules.hltHgcalSoARecHitsProducerHSi_cfi import hltHgcalSoARecHitsProducerHSi
 from ..modules.hltInputLST_cfi import hltInputLST
 from ..modules.hltInitialStepSeeds_cfi import hltInitialStepSeeds
-from ..modules.hltInitialStepTrajectorySeedsLST_cfi import hltInitialStepTrajectorySeedsLST
 from ..modules.hltL1GTAcceptFilter_cfi import hltL1GTAcceptFilter
 from ..modules.hltLST_cfi import hltLST
 from ..modules.hltPhase2OtRecHitsSoA_cfi import hltPhase2OtRecHitsSoA
 from ..modules.hltPhase2PixelTracks_cfi import hltPhase2PixelTracks
 from ..modules.hltPhase2PixelTracksSoA_cfi import hltPhase2PixelTracksSoA
 from ..modules.hltPhase2PixelTrackTorchHighPuritySelector_cfi import hltPhase2PixelTrackTorchHighPuritySelector
-from ..modules.hltPhase2PixelVertices_cfi import hltPhase2PixelVertices
-#from ..modules.hltPhase2PixelVerticesSoA_cfi import hltPhase2PixelVerticesSoA
 from ..modules.hltPhase2SiPixelClustersSoA_cfi import hltPhase2SiPixelClustersSoA
 from ..modules.hltPhase2SiPixelRecHitsSoA_cfi import hltPhase2SiPixelRecHitsSoA
 from ..modules.hltSiPixelClusters_cfi import hltSiPixelClusters
@@ -26,14 +29,9 @@ from ..modules.hltSiPhase2RecHits_cfi import hltSiPhase2RecHits
 from ..sequences.HLTBeginSequence_cfi import *
 from ..sequences.HLTEndSequence_cfi import *
 
-#hltExtendedPhase2PixelVerticesSoA = hltPhase2PixelVerticesSoA.clone(pixelTrackSrc = 'hltExtendedPhase2PixelTracksSoA')
-
-# This path lists every heterogeneous module the menu defines, whichever process modifiers a
-# job turns on (the menu test checks the path against the whole heterogeneous content of the
-# menu). The vector-hit-based local reconstruction (seeding OT rechit SoA, vector hit producer) therefore sits
-# next to the extended pixel+OT rechit SoA, which it replaces under phase2CAVectorHits.
-from ..modules.hltCAOTRecHitsSoA_cfi import hltCAOTRecHitsSoA
-from ..modules.hltPhase2OTVectorHitsSoA_cfi import hltPhase2OTVectorHitsSoA
+# This path holds the heterogeneous modules that HLT_75e33_timing runs without process modifiers,
+# and the modules that feed them. testHeterogeneousMenu.py checks this content and lists the
+# heterogeneous modules that the path leaves out on purpose.
 
 HLTLocalTrackerSequence = cms.Sequence(
     hltPhase2SiPixelClustersSoA
@@ -41,8 +39,6 @@ HLTLocalTrackerSequence = cms.Sequence(
     + hltSiPhase2Clusters
     + hltSiPhase2RecHits
     + hltPhase2OtRecHitsSoA
-    + hltCAOTRecHitsSoA
-    + hltPhase2OTVectorHitsSoA
     + hltSiPixelClusters
     + hltSiPixelRecHits
 )
@@ -51,7 +47,6 @@ HLTPixelTrackingSequence = cms.Sequence(
     hltPhase2PixelTracksSoA
     + hltPhase2PixelTrackTorchHighPuritySelector
     + hltPhase2PixelTracks
-    #+ hltExtendedPhase2PixelVerticesSoA # not yet ready
 )
 
 HLTLSTSequence = cms.Sequence(
@@ -65,8 +60,14 @@ HLTHeterogeneousHGCalRecoSequence = cms.Sequence(
     + hltHGCalUncalibRecHit
     + hltHGCalRecHit
     + hltHgcalSoARecHitsProducer
+    + hltHgcalSoARecHitsProducerHSi
+    + hltHgcalSoARecHitsProducerHSci
     + hltHgcalSoARecHitsLayerClustersProducer
+    + hltHgcalSoARecHitsLayerClustersProducerHSi
+    + hltHgcalSoARecHitsLayerClustersProducerHSci
     + hltHgcalSoALayerClustersProducer
+    + hltHgcalSoALayerClustersProducerHSi
+    + hltHgcalSoALayerClustersProducerHSci
 )
 
 DST_HeterogeneousReco = cms.Path(

@@ -16,15 +16,15 @@ namespace edmtest {
   class IntTestLooper : public edm::ESProducerLooper {
   public:
     IntTestLooper(edm::ParameterSet const& iPSet)
-        : tokensBeginRun_(
-              edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun"),
-                                    [this](edm::InputTag const& tag) {
-                                      return this->consumes<IntProduct, edm::InRun, edm::Transition::BeginRun>(tag);
-                                    })),
+        : tokensBeginRun_(edm::vector_transform(
+              iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun"),
+              [this](edm::InputTag const& tag) {
+                return this->consumes<IntProduct, edm::InRun, edm::TransitionAction::BeginRun>(tag);
+              })),
           tokensBeginLumi_(edm::vector_transform(
               iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginLumi"),
               [this](edm::InputTag const& tag) {
-                return this->consumes<IntProduct, edm::InLumi, edm::Transition::BeginLuminosityBlock>(tag);
+                return this->consumes<IntProduct, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
               })),
           tokensEvent_(
               edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent"),
@@ -32,14 +32,14 @@ namespace edmtest {
           tokensEndLumi_(edm::vector_transform(
               iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndLumi"),
               [this](edm::InputTag const& tag) {
-                return this->consumes<IntProduct, edm::InLumi, edm::Transition::EndLuminosityBlock>(tag);
+                return this->consumes<IntProduct, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
               })),
-          tokensEndRun_(edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndRun"),
-                                              [this](edm::InputTag const& tag) {
-                                                return this->consumes<IntProduct, edm::InRun, edm::Transition::EndRun>(
-                                                    tag);
-                                              })),
-          esTokenBeginRun_(esConsumes<edm::Transition::BeginRun>()),
+          tokensEndRun_(
+              edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndRun"),
+                                    [this](edm::InputTag const& tag) {
+                                      return this->consumes<IntProduct, edm::InRun, edm::TransitionAction::EndRun>(tag);
+                                    })),
+          esTokenBeginRun_(esConsumes<edm::TransitionAction::BeginRun>()),
           esToken_(esConsumes()),
           valuesBeginRun_(iPSet.getUntrackedParameter<std::vector<int>>("expectBeginRunValues")),
           valuesBeginLumi_(iPSet.getUntrackedParameter<std::vector<int>>("expectBeginLumiValues")),

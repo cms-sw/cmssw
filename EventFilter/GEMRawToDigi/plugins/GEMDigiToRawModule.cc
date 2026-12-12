@@ -60,7 +60,7 @@ GEMDigiToRawModule::GEMDigiToRawModule(const edm::ParameterSet& pset)
       simulatePulseStretching_(pset.getParameter<bool>("simulatePulseStretching")) {
   produces<FEDRawDataCollection>();
   if (useDBEMap_) {
-    gemChMapToken_ = esConsumes<GEMChMap, GEMChMapRcd, edm::Transition::BeginRun>();
+    gemChMapToken_ = esConsumes<GEMChMap, GEMChMapRcd, edm::TransitionAction::BeginRun>();
   }
 }
 

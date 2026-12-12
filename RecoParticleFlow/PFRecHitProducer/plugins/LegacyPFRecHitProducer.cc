@@ -22,7 +22,7 @@ public:
   LegacyPFRecHitProducer(edm::ParameterSet const& config)
       : alpakaPfRecHitsToken_(consumes(config.getParameter<edm::InputTag>("src"))),
         legacyPfRecHitsToken_(produces()),
-        geomToken_(esConsumes<edm::Transition::BeginRun>()) {}
+        geomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
   static void fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
     edm::ParameterSetDescription desc;

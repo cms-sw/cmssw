@@ -34,7 +34,7 @@ using namespace edm;
 using namespace std;
 
 DTSegmentAnalysisTest::DTSegmentAnalysisTest(const ParameterSet& ps)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   LogTrace("DTDQM|DTMonitorClient|DTSegmentAnalysisTest") << "[DTSegmentAnalysisTest]: Constructor";
   parameters = ps;
 

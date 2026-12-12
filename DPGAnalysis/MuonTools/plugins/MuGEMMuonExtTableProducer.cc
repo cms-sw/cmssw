@@ -50,7 +50,7 @@ private:
   bool m_fillPropagated;
 
   /// GEM Geometry
-  nano_mu::ESTokenHandle<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun> m_gemGeometry;
+  nano_mu::ESTokenHandle<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun> m_gemGeometry;
 
   /// Transient Track Builder
   nano_mu::ESTokenHandle<TransientTrackBuilder, TransientTrackRecord> m_transientTrackBuilder;

@@ -7,7 +7,7 @@
 #include "SimDataFormats/SimHitMaker/interface/CaloSlaveSD.h"
 #include "SimG4Core/Geometry/interface/DD4hep2DDDName.h"
 #include "SimG4Core/Notification/interface/TrackInformation.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "SimG4Core/Notification/interface/SimTrackManager.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/Exception.h"
@@ -267,7 +267,7 @@ G4bool CaloSD::ProcessHits(G4Step* aStep, G4TouchableHistory*) {
     currentID[0].markAsFinecaloTrackID();
   }
 
-  if (G4TrackToParticleID::isGammaElectronPositron(theTrack)) {
+  if (TrackToParticleID::isGammaElectronPositron(theTrack)) {
     edepositEM = energy;
   } else {
     edepositHAD = energy;
@@ -320,7 +320,7 @@ bool CaloSD::ProcessHits(G4GFlashSpot* aSpot, G4TouchableHistory*) {
     return false;
   }
 
-  if (G4TrackToParticleID::isGammaElectronPositron(track)) {
+  if (TrackToParticleID::isGammaElectronPositron(track)) {
     edepositEM = edep;
   } else {
     edepositHAD = edep;
@@ -800,15 +800,15 @@ void CaloSD::update(const ::EndOfEvent*) {
   endEvent();
   for (int k = 0; k < nHC_; ++k) {
 #ifdef EDM_ML_DEBUG
-    edm::LogVerbatim("CaloSim") << "CaloSD: " << k << ":" << slave[k]->name() << " pointer " << slave[k].get();
+    edm::LogVerbatim("CaloSim") << "CaloSD: " << k << "  pointer " << slave[k].get();
 #endif
     if (nullptr == slave[k].get()) {
       continue;
     }
     slave[k].get()->ReserveMemory(theHC[k]->entries());
-    //#ifdef EDM_ML_DEBUG
+#ifdef EDM_ML_DEBUG
     edm::LogVerbatim("CaloSim") << "CaloSD:" << slave[k]->name() << " Entries " << theHC[k]->entries();
-    //#endif
+#endif
     int count(0);
     double eEM(0.0);
     double eHAD(0.0);
