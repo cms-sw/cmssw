@@ -38,6 +38,8 @@ namespace mkfit {
 
     m_Chi2.setVal(0);
     mtp.pack(m_Err[iC], m_Par[iC]);
+    m_startPar = m_Par[iC];
+    m_startErr = m_Err[iC];
     m_Err[iC].scale(100.0f);
   }
 
@@ -105,10 +107,14 @@ namespace mkfit {
       // isFinite, not x != x: -Ofast assumes finite math and folds x != x to false.  A failed forward pass keeps the
       // track's previous state, from which the backward pass refits it; a failed backward pass, which gives the
       // track's final state, is a failed fit: the chi2 is set negative, and the converter drops the candidate
-      // (whether or not per-hit states are stored)
+      // (whether or not per-hit states are stored). Restore the start state: the forward pass left the track at its
+      // outermost hit, and a refit after an outlier removal would start from the wrong end.
       if (!isFinite(m_Chi2(itrack, 0, 0))) {
-        if (bkw)
+        if (bkw) {
           trk.setChi2(-1.f);
+          m_startErr.copyOut(itrack, trk.errors_nc().Array());
+          m_startPar.copyOut(itrack, trk.parameters_nc().Array());
+        }
         continue;
       }
 
@@ -260,6 +266,10 @@ namespace mkfit {
       m_fwdLocErr.resize(nFoundHits);
       m_fwdPzSign.resize(nFoundHits);
     }
+    if (m_combinedChi2 && (int)m_fwdPredPar.size() < nFoundHits) {
+      m_fwdPredPar.resize(nFoundHits);
+      m_fwdPredErr.resize(nFoundHits);
+    }
 
     int hitIndex[N_proc];
 
@@ -365,6 +375,11 @@ namespace mkfit {
         fwdLoc.updErr = &m_fwdLocErr[h];
         fwdLoc.pzSign = &m_fwdPzSign[h];
       }
+      // for the outlier test: keep the predicted state at every hit
+      if (m_combinedChi2) {
+        fwdLoc.predPar = &m_fwdPredPar[h];
+        fwdLoc.predErr = &m_fwdPredErr[h];
+      }
       final_fit::propagate_update(m_Err[i1],
                                   m_Par[i1],
                                   m_Chg,
@@ -383,7 +398,7 @@ namespace mkfit {
                                   &do_cpe,
                                   m_cpe_corr_func,
                                   &modMat,
-                                  keepLoc ? &fwdLoc : nullptr);
+                                  keepLoc || m_combinedChi2 ? &fwdLoc : nullptr);
       if (keepLoc && h == nFoundHits - 1)
         m_fwdChi2Outer = outChi2;
 
@@ -417,7 +432,8 @@ namespace mkfit {
                                   const int N_proc,
                                   int nFoundHits,
                                   std::vector<std::vector<int>> indices_R2Z,
-                                  float *chi2) {
+                                  float *chi2,
+                                  float *chi2comb) {
 #ifdef DEBUG_FIT_BKW
     std::cout << "bkReFitFitTracks " << nFoundHits << std::endl;
 #endif
@@ -576,6 +592,16 @@ namespace mkfit {
         }
         bkLoc.pzSign = &bkPzSign;
       }
+      // for the outlier test (hits between the two ends): the backward prediction and the measurement
+      const bool combine = chi2comb && m_combinedChi2 && h > 0 && !innermost;
+      MPlex2V measPar;
+      MPlex2S measErr;
+      if (combine) {
+        bkLoc.predPar = &bkPredPar;
+        bkLoc.predErr = &bkPredErr;
+        bkLoc.measPar = &measPar;
+        bkLoc.measErr = &measErr;
+      }
       final_fit::propagate_update(m_Err[i1],
                                   m_Par[i1],
                                   m_Chg,
@@ -594,7 +620,33 @@ namespace mkfit {
                                   &do_cpe,
                                   m_cpe_corr_func,
                                   &modMat,
-                                  keepBkLoc ? &bkLoc : nullptr);
+                                  keepBkLoc || combine ? &bkLoc : nullptr);
+
+      // Chi2 of the hit against the combined forward and backward predictions (neither uses the hit), as in
+      // KFTrajectorySmoother. At the two ends, or if the combination fails (rare), use the backward chi2.
+      if (chi2comb) {
+        MPlexQF combChi2 = outChi2;
+        if (combine) {
+          MPlex5V uPar;
+          MPlex5S uErr;
+          MPlexQI ok;
+          const int hFwd = nFoundHits - 1 - h;  // the same hit in the forward pass
+          final_fit::smooth_local_states(
+              m_fwdPredPar[hFwd], m_fwdPredErr[hFwd], bkPredPar, bkPredErr, uPar, uErr, ok, N_proc);
+          for (int i = 0; i < N_proc; ++i) {
+            const float r0 = measPar.constAt(i, 0, 0) - uPar.constAt(i, 3, 0);
+            const float r1 = measPar.constAt(i, 1, 0) - uPar.constAt(i, 4, 0);
+            const float s00 = measErr.constAt(i, 0, 0) + uErr.constAt(i, 3, 3);
+            const float s01 = measErr.constAt(i, 0, 1) + uErr.constAt(i, 3, 4);
+            const float s11 = measErr.constAt(i, 1, 1) + uErr.constAt(i, 4, 4);
+            const float det = s00 * s11 - s01 * s01;
+            if (ok.constAt(i, 0, 0) && det > 0.f)
+              combChi2.At(i, 0, 0) = (r0 * r0 * s11 - 2.f * r0 * r1 * s01 + r1 * r1 * s00) / det;
+          }
+        }
+        for (int i = 0; i < N_proc; ++i)
+          chi2comb[h + i * nFoundHits] = combChi2.constAt(i, 0, 0);
+      }
 
       if (keepBkLoc)
         storeHitStates(h, nFoundHits, N_proc, bkHot, bkPredPar, bkPredErr, bkUpdPar, bkUpdErr, bkPzSign, outChi2);

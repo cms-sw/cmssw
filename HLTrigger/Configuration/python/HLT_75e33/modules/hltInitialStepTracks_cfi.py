@@ -26,6 +26,9 @@ from Configuration.ProcessModifiers.trackingLST_cff import trackingLST
 from Configuration.ProcessModifiers.hltPhase2LegacyTracking_cff import hltPhase2LegacyTracking
 (trackingLST | hltPhase2LegacyTracking).toModify(hltInitialStepTracks, Fitter = 'hltESPFlexibleKFFittingSmoother')
 
+# CKF-fit version, kept for modules that fit other LST candidates with the CKF fit (hltInitialStepTracksT4T5TCLST)
+_hltInitialStepTracksCKFFit = hltInitialStepTracks.clone()
+
 _hltInitialStepTracksMkFitFit = cms.EDProducer("MkFitOutputTrackConverter",
     mkFitEventOfHits = cms.InputTag("hltMkFitEventOfHits"),
     mkFitPixelHits = cms.InputTag("hltMkFitSiPixelHits"),
@@ -50,6 +53,10 @@ _hltInitialStepTracksMkFitFit = cms.EDProducer("MkFitOutputTrackConverter",
     mightGet = cms.optional.untracked.vstring
 )
 
-from Configuration.ProcessModifiers.trackingMkFitFit_cff import trackingMkFitFit
-trackingMkFitFit.toReplaceWith(hltInitialStepTracks, _hltInitialStepTracksMkFitFit)
-(trackingMkFitFit & mtd_at_hlt).toModify(hltInitialStepTracks, trajectoryInEvent = True)
+# mkFit final fit where mkFit builds the initialStep candidates (see HLTInitialStepSequence_cfi);
+# trackingCKFFit switches back to the CKF fit
+from Configuration.ProcessModifiers.trackingCKFFit_cff import trackingCKFFit
+from Configuration.ProcessModifiers.ngtScouting_cff import ngtScouting
+_hltMkFitFit = ~trackingCKFFit & ~trackingLST & ~hltPhase2LegacyTracking & ~ngtScouting
+_hltMkFitFit.toReplaceWith(hltInitialStepTracks, _hltInitialStepTracksMkFitFit)
+(_hltMkFitFit & mtd_at_hlt).toModify(hltInitialStepTracks, trajectoryInEvent = True)

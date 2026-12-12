@@ -137,6 +137,9 @@ def customiseTrackingNtupleHLT(process):
         if not hasattr(process, modName):
             setattr(process,modName, globals()[modName].clone(beamSpot = "hltOnlineBeamSpot"))
         _seedSelectorsTask.add(getattr(process, modName))
+    # With the mkFit fit, the HLT sequence does not run hltInitialStepTrackCandidates; run it for the ntuple
+    if hasattr(process, "hltInitialStepTrackCandidates"):
+        _seedSelectorsTask.add(process.hltInitialStepTrackCandidates)
 
     customiseTrackingNtupleTool(process, isRECO = False)
 
