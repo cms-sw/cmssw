@@ -35,7 +35,8 @@ private:
 
 TestLumiCorrectionSource::TestLumiCorrectionSource(edm::ParameterSet const& ps)
     : lumiCorrectionToken_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()) {
-  consumes<LumiSummary, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(edm::InputTag("lumiProducer", ""));
+  consumes<LumiSummary, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+      edm::InputTag("lumiProducer", ""));
 }
 
 // -----------------------------------------------------------------

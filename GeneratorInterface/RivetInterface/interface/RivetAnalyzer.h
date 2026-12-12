@@ -2,6 +2,7 @@
 #define GeneratorInterface_RivetInterface_RivetAnalyzer
 
 #include "FWCore/Framework/interface/one/EDAnalyzer.h"
+#include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "Rivet/AnalysisHandler.hh"
 
 //DQM services
@@ -47,8 +48,8 @@ private:
   std::string _setNominalWeightName;
   edm::EDGetTokenT<LHEEventProduct> _LHECollection;
   edm::EDGetTokenT<GenEventInfoProduct> _genEventInfoCollection;
-  edm::EDGetTokenT<GenLumiInfoHeader> _genLumiInfoToken;
-  edm::EDGetTokenT<LHERunInfoProduct> _lheRunInfoToken;
+  edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock> _genLumiInfoToken;
+  edm::EDGetTokenT<LHERunInfoProduct, edm::Run> _lheRunInfoToken;
   std::unique_ptr<Rivet::AnalysisHandler> _analysisHandler;
   bool _isFirstEvent;
   std::string _outFileName;

@@ -46,7 +46,7 @@ public:
 private:
   const edm::EDGetTokenT<GenEventInfoProduct> tokenGenEvent_;
   const edm::EDGetTokenT<edm::HepMCProduct> tokenHepMC_;
-  const edm::EDGetTokenT<GenRunInfoProduct> tokenGenRun_;
+  const edm::EDGetTokenT<GenRunInfoProduct, edm::Run> tokenGenRun_;
 
   LeptonAnalyserHepMC LA;
   JetInputHepMC JetInput;
@@ -64,7 +64,7 @@ ZJetsAnalyzer::ZJetsAnalyzer(const edm::ParameterSet& pset)
           edm::InputTag(pset.getUntrackedParameter("moduleLabel", std::string("generator")), ""))),
       tokenHepMC_(consumes<edm::HepMCProduct>(
           edm::InputTag(pset.getUntrackedParameter("moduleLabel", std::string("generator")), "unsmeared"))),
-      tokenGenRun_(consumes<GenRunInfoProduct, edm::InRun, edm::TransitionAction::EndRun>(
+      tokenGenRun_(consumes<GenRunInfoProduct, edm::Run, edm::TransitionAction::EndRun>(
           edm::InputTag(pset.getUntrackedParameter("moduleLabel", std::string("generator")), ""))),
       fHist2muMass(0) {
   usesResource(TFileService::kSharedResource);

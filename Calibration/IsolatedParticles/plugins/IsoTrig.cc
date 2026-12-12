@@ -68,6 +68,7 @@
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/one/EDAnalyzer.h"
 #include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
@@ -166,7 +167,7 @@ private:
   const double a_mipR_, a_neutR1_, a_neutR2_, cutMip_;
   const double cutCharge_, cutNeutral_;
   const int minRunNo_, maxRunNo_;
-  edm::EDGetTokenT<LumiDetails> tok_lumi_;
+  edm::EDGetTokenT<LumiDetails, edm::LuminosityBlock> tok_lumi_;
   edm::EDGetTokenT<trigger::TriggerEvent> tok_trigEvt_;
   edm::EDGetTokenT<edm::TriggerResults> tok_trigRes_;
   edm::EDGetTokenT<trigger::TriggerFilterObjectWithRefs> tok_hlt_;
@@ -363,7 +364,7 @@ IsoTrig::IsoTrig(const edm::ParameterSet &iConfig)
   selectionParameters_.maxOutMiss = iConfig.getUntrackedParameter<int>("maxOutMiss", 0);
 
   // define tokens for access
-  tok_lumi_ = consumes<LumiDetails, edm::InLumi, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"));
+  tok_lumi_ = consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"));
   edm::InputTag triggerEvent_("hltTriggerSummaryAOD", "", processName_);
   tok_trigEvt_ = consumes<trigger::TriggerEvent>(triggerEvent_);
   edm::InputTag theTriggerResultsLabel("TriggerResults", "", processName_);

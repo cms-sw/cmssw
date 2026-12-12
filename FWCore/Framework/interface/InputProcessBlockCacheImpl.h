@@ -130,13 +130,13 @@ namespace edm {
       using CacheTypeT = typename std::tuple_element<N, std::tuple<CacheTypes...>>::type;
 
       template <std::size_t ICacheType, typename DataType, typename Func>
-      void registerProcessBlockCacheFiller(EDGetTokenT<DataType> const& token, Func&& func) {
+      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
         registerProcessBlockCacheFiller<ICacheType, CacheTypeT<ICacheType>, DataType, Func>(token,
                                                                                             std::forward<Func>(func));
       }
 
       template <typename CacheType, typename DataType, typename Func>
-      void registerProcessBlockCacheFiller(EDGetTokenT<DataType> const& token, Func&& func) {
+      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
         static_assert(countTypeInParameterPack<CacheType, CacheTypes...>() == 1u,
                       "If registerProcessBlockCacheFiller is called with a type template parameter\n"
                       "then that type must appear exactly once in the template parameters of InputProcessBlockCache");
@@ -203,7 +203,7 @@ namespace edm {
 
     private:
       template <std::size_t ICacheType, typename CacheType, typename DataType, typename Func>
-      void registerProcessBlockCacheFiller(EDGetTokenT<DataType> const& token, Func&& func) {
+      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
         static_assert(ICacheType < sizeof...(CacheTypes), "ICacheType out of range");
         processNames_.resize(sizeof...(CacheTypes));
         tokenInfos_.resize(sizeof...(CacheTypes));

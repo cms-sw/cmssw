@@ -5,9 +5,9 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/GetterOfProducts.h"
 #include "FWCore/Framework/interface/ProcessMatch.h"
-#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Version/interface/GetReleaseVersion.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
@@ -64,8 +64,8 @@ private:
   // needed only for the harvesting step when saving in the endJob
   int irun_;
 
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndProcessBlock> jobmegetter_;
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun> runmegetter_;
+  edm::GetterOfProducts<DQMToken, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock> jobmegetter_;
+  edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun> runmegetter_;
 };
 
 //--------------------------------------------------------

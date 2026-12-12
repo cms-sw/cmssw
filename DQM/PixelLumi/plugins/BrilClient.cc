@@ -10,9 +10,9 @@
 #include "TH2F.h"
 
 BrilClient::BrilClient(const edm::ParameterSet &ps) {
-  pathToken_ = consumes<std::string, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+  pathToken_ = consumes<std::string, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("source", "sourceDataPath"));
-  jsonToken_ = consumes<std::string, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+  jsonToken_ = consumes<std::string, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("source", "sourceJsonPath"));
 }
 

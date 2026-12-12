@@ -57,8 +57,8 @@ class PrescaleWeightProvider {
   unsigned verbosity_;               // optional (default: 0)
   edm::InputTag triggerResultsTag_;  // optional (default: "TriggerResults::HLT")
   edm::EDGetTokenT<edm::TriggerResults> triggerResultsToken_;
-  edm::InputTag l1GtTriggerMenuLiteTag_;                            // optional (default: "l1GtTriggerMenuLite")
-  edm::EDGetTokenT<L1GtTriggerMenuLite> l1GtTriggerMenuLiteToken_;  // optional (default: "l1GtTriggerMenuLite")
+  edm::InputTag l1GtTriggerMenuLiteTag_;  // optional (default: "l1GtTriggerMenuLite")
+  edm::EDGetTokenT<L1GtTriggerMenuLite, edm::Run> l1GtTriggerMenuLiteToken_;  // optional (default: "l1GtTriggerMenuLite")
   std::vector<std::string> hltPaths_;
 
 public:

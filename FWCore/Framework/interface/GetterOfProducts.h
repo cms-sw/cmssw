@@ -69,10 +69,13 @@ And that is all you need in most cases. In the above example,
 "YourDataType" is the type of the product you want to get.
 There are some variants for special cases
 
-  - Use an extra argument to the constructor for products
-  in a Run, LuminosityBlock or ProcessBlock For example:
+  - For products in a Run, LuminosityBlock, or ProcessBlock, specify the
+  record type and transition action in the getter type, and pass the matching
+  branch type to the constructor. For example, for a run product:
 
-    getterOfProducts_ = edm::GetterOfProducts<Thing>(edm::ProcessMatch(processName_), this, edm::InRun);
+    edm::GetterOfProducts<Thing, edm::Run, edm::TransitionAction::BeginRun> getterOfProducts_;
+    getterOfProducts_ = edm::GetterOfProducts<Thing, edm::Run, edm::TransitionAction::BeginRun>(
+        edm::ProcessMatch(processName_), this, edm::InRun);
 
   - You can use multiple GetterOfProducts's in the same module. The
   only tricky part is to use a lambda as follows to register the
@@ -147,15 +150,17 @@ namespace edm {
     static constexpr BranchType branchType = InProcess;
   };
 
-  template <typename T, edm::TransitionAction Tr = edm::TransitionAction::Event>
+  template <typename T,
+            typename TR = edm::gettoken::DefaultTransition,
+            edm::TransitionAction TA = edm::TransitionAction::Event>
   class GetterOfProducts {
   public:
     GetterOfProducts() : branchType_(edm::InEvent) {}
 
     template <typename U, typename M>
     GetterOfProducts(U const& match, M* module, edm::BranchType branchType = edm::InEvent)
-        : matcher_(WillGetIfMatch<T, Tr>(match, module)),
-          tokens_(new std::vector<edm::EDGetTokenT<T>>),
+        : matcher_(WillGetIfMatch<T, TA, TR>(match, module)),
+          tokens_(new std::vector<edm::EDGetTokenT<T, TR>>()),
           branchType_(branchType) {}
 
     void operator()(edm::ProductDescription const& productDescription) {
@@ -183,14 +188,14 @@ namespace edm {
       }
     }
 
-    std::vector<edm::EDGetTokenT<T>> const& tokens() const { return *tokens_; }
+    std::vector<edm::EDGetTokenT<T, TR>> const& tokens() const { return *tokens_; }
     edm::BranchType branchType() const { return branchType_; }
 
   private:
-    std::function<EDGetTokenT<T>(ProductDescription const&)> matcher_;
+    std::function<EDGetTokenT<T, TR>(ProductDescription const&)> matcher_;
     // A shared pointer is needed because objects of this type get assigned
     // to std::function's and we want the copies in those to share the same vector.
-    std::shared_ptr<std::vector<edm::EDGetTokenT<T>>> tokens_;
+    std::shared_ptr<std::vector<edm::EDGetTokenT<T, TR>>> tokens_;
     edm::BranchType branchType_;
   };
 }  // namespace edm

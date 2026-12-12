@@ -39,24 +39,21 @@ namespace edmtest {
   private:
     void shouldBeInvalid(edm::Handle<ThingCollection> const&) const;
 
-    edm::EDGetTokenT<ThingCollection> beginRun_;
-    edm::EDGetTokenT<ThingCollection> beginLumi_;
+    edm::EDGetTokenT<ThingCollection, edm::Run> beginRun_;
+    edm::EDGetTokenT<ThingCollection, edm::LuminosityBlock> beginLumi_;
     edm::EDGetTokenT<ThingCollection> event_;
-    edm::EDGetTokenT<ThingCollection> endLumi_;
-    edm::EDGetTokenT<ThingCollection> endRun_;
+    edm::EDGetTokenT<ThingCollection, edm::LuminosityBlock> endLumi_;
+    edm::EDGetTokenT<ThingCollection, edm::Run> endRun_;
   };
 
   ThingAnalyzer::ThingAnalyzer(edm::ParameterSet const& iPSet)
-      : beginRun_(consumes<edm::InRun, edm::TransitionAction::BeginRun>(
-            iPSet.getUntrackedParameter<edm::InputTag>("beginRun"))),
-        beginLumi_(consumes<edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(
+      : beginRun_(consumes<edm::TransitionAction::BeginRun>(iPSet.getUntrackedParameter<edm::InputTag>("beginRun"))),
+        beginLumi_(consumes<edm::TransitionAction::BeginLuminosityBlock>(
             iPSet.getUntrackedParameter<edm::InputTag>("beginLumi"))),
         event_(consumes(iPSet.getUntrackedParameter<edm::InputTag>("event"))),
-        endLumi_(consumes<edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
-            iPSet.getUntrackedParameter<edm::InputTag>("endLumi"))),
-        endRun_(
-            consumes<edm::InRun, edm::TransitionAction::EndRun>(iPSet.getUntrackedParameter<edm::InputTag>("endRun"))) {
-  }
+        endLumi_(
+            consumes<edm::TransitionAction::EndLuminosityBlock>(iPSet.getUntrackedParameter<edm::InputTag>("endLumi"))),
+        endRun_(consumes<edm::TransitionAction::EndRun>(iPSet.getUntrackedParameter<edm::InputTag>("endRun"))) {}
 
   void ThingAnalyzer::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
     edm::ParameterSetDescription desc;

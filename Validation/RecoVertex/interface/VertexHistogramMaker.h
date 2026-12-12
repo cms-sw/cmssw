@@ -49,7 +49,7 @@ private:
   const bool m_runHisto2D;
   const bool m_bsConstrained;
   const edm::ParameterSet m_histoParameters;
-  edm::EDGetTokenT<LumiDetails> m_lumiDetailsToken;
+  edm::EDGetTokenT<LumiDetails, edm::LuminosityBlock> m_lumiDetailsToken;
 
   RunHistogramManager m_rhm;
   RunHistogramManager m_fhm;

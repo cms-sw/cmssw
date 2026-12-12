@@ -10,6 +10,7 @@
 
 #include "FWCore/Framework/interface/EventForOutput.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
+#include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Utilities/interface/UnixSignalHandlers.h"
@@ -223,7 +224,7 @@ namespace evf {
     std::unique_ptr<const StreamerOutputMsgBuilders> msgBuilders_;
     std::string streamLabel_;
     edm::EDGetTokenT<edm::TriggerResults> trToken_;
-    edm::EDGetTokenT<edm::SendJobHeader::ParameterSetMap> psetToken_;
+    edm::EDGetTokenT<edm::SendJobHeader::ParameterSetMap, edm::Run> psetToken_;
 
     evf::FastMonitoringService* fms_;
 
@@ -330,7 +331,7 @@ namespace evf {
         commonParameters_(StreamerOutputMsgBuilders::parameters(ps)),
         streamLabel_(ps.getParameter<std::string>("@module_label")),
         trToken_(consumes<edm::TriggerResults>(edm::InputTag("TriggerResults"))),
-        psetToken_(consumes<edm::SendJobHeader::ParameterSetMap, edm::InRun, edm::TransitionAction::BeginRun>(
+        psetToken_(consumes<edm::SendJobHeader::ParameterSetMap, edm::Run, edm::TransitionAction::BeginRun>(
             ps.getUntrackedParameter<edm::InputTag>("psetMap"))) {
     //replace hltOutoputA with stream if the HLT menu uses this convention
     std::string testPrefix = "hltOutput";

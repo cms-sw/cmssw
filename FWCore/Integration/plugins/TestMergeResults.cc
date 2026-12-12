@@ -61,9 +61,9 @@ namespace edmtest {
   private:
     void checkExpectedLumiProducts(unsigned int index,
                                    std::vector<int> const& expectedValues,
-                                   edm::EDGetTokenT<edmtest::Thing> const& thingToken,
-                                   edm::EDGetTokenT<edmtest::ThingWithMerge> const& mergeToken,
-                                   edm::EDGetTokenT<edmtest::ThingWithIsEqual> const& isEqualToken,
+                                   edm::EDGetTokenT<edmtest::Thing, edm::LuminosityBlock> const& thingToken,
+                                   edm::EDGetTokenT<edmtest::ThingWithMerge, edm::LuminosityBlock> const& mergeToken,
+                                   edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::LuminosityBlock> const& isEqualToken,
                                    edm::InputTag const& tag,
                                    char const* functionName,
                                    edm::LuminosityBlock const& lumi,
@@ -71,9 +71,9 @@ namespace edmtest {
 
     void checkExpectedRunProducts(unsigned int index,
                                   std::vector<int> const& expectedValues,
-                                  edm::EDGetTokenT<edmtest::Thing> const& thingToken,
-                                  edm::EDGetTokenT<edmtest::ThingWithMerge> const& mergeToken,
-                                  edm::EDGetTokenT<edmtest::ThingWithIsEqual> const& isEqualToken,
+                                  edm::EDGetTokenT<edmtest::Thing, edm::Run> const& thingToken,
+                                  edm::EDGetTokenT<edmtest::ThingWithMerge, edm::Run> const& mergeToken,
+                                  edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::Run> const& isEqualToken,
                                   edm::InputTag const& tag,
                                   char const* functionName,
                                   edm::Run const& run,
@@ -135,42 +135,42 @@ namespace edmtest {
     edm::EDGetTokenT<edmtest::Thing> eventAliasPRODToken_;
 
     // Run branch tokens
-    edm::EDGetTokenT<edmtest::Thing> runBeginProdThingToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> runBeginProdMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> runBeginProdIsEqualToken_;
-    edm::EDGetTokenT<edmtest::Thing> runBeginNewThingToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> runBeginNewMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> runBeginNewIsEqualToken_;
-    edm::EDGetTokenT<edmtest::Thing> runEndProdThingToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> runEndProdMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> runEndProdIsEqualToken_;
-    edm::EDGetTokenT<edmtest::Thing> runEndNewThingToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> runEndNewMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> runEndNewIsEqualToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> runDroppedMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> runDroppedIsEqualToken_;
-    edm::EDGetTokenT<edmtest::Thing> runAliasToken_;
-    edm::EDGetTokenT<edmtest::Thing> runAliasPRODToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> runBeginDroppedIsEqualToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::Run> runBeginProdThingToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::Run> runBeginProdMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::Run> runBeginProdIsEqualToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::Run> runBeginNewThingToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::Run> runBeginNewMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::Run> runBeginNewIsEqualToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::Run> runEndProdThingToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::Run> runEndProdMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::Run> runEndProdIsEqualToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::Run> runEndNewThingToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::Run> runEndNewMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::Run> runEndNewIsEqualToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::Run> runDroppedMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::Run> runDroppedIsEqualToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::Run> runAliasToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::Run> runAliasPRODToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::Run> runBeginDroppedIsEqualToken_;
 
     // LuminosityBlock branch tokens
-    edm::EDGetTokenT<edmtest::Thing> lumiBeginProdThingToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> lumiBeginProdMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> lumiBeginProdIsEqualToken_;
-    edm::EDGetTokenT<edmtest::Thing> lumiBeginNewThingToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> lumiBeginNewMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> lumiBeginNewIsEqualToken_;
-    edm::EDGetTokenT<edmtest::Thing> lumiEndProdThingToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> lumiEndProdMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> lumiEndProdIsEqualToken_;
-    edm::EDGetTokenT<edmtest::Thing> lumiEndNewThingToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> lumiEndNewMergeToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> lumiEndNewIsEqualToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> lumiDroppedBeginIsEqualToken_;
-    edm::EDGetTokenT<edmtest::ThingWithIsEqual> lumiDroppedEndIsEqualToken_;
-    edm::EDGetTokenT<edmtest::ThingWithMerge> lumiDroppedEndMergeToken_;
-    edm::EDGetTokenT<edmtest::Thing> lumiAliasToken_;
-    edm::EDGetTokenT<edmtest::Thing> lumiAliasPRODToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::LuminosityBlock> lumiBeginProdThingToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::LuminosityBlock> lumiBeginProdMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::LuminosityBlock> lumiBeginProdIsEqualToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::LuminosityBlock> lumiBeginNewThingToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::LuminosityBlock> lumiBeginNewMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::LuminosityBlock> lumiBeginNewIsEqualToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::LuminosityBlock> lumiEndProdThingToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::LuminosityBlock> lumiEndProdMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::LuminosityBlock> lumiEndProdIsEqualToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::LuminosityBlock> lumiEndNewThingToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::LuminosityBlock> lumiEndNewMergeToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::LuminosityBlock> lumiEndNewIsEqualToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::LuminosityBlock> lumiDroppedBeginIsEqualToken_;
+    edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::LuminosityBlock> lumiDroppedEndIsEqualToken_;
+    edm::EDGetTokenT<edmtest::ThingWithMerge, edm::LuminosityBlock> lumiDroppedEndMergeToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::LuminosityBlock> lumiAliasToken_;
+    edm::EDGetTokenT<edmtest::Thing, edm::LuminosityBlock> lumiAliasPRODToken_;
   };
 
   // -----------------------------------------------------------------
@@ -225,7 +225,7 @@ namespace edmtest {
       eventDroppedMergeToken_ =
           consumes<edmtest::ThingWithMerge>(edm::InputTag{"makeThingToBeDropped", "event", "PROD"});
 
-      runBeginDroppedIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::InRun, edm::TransitionAction::BeginRun>(
+      runBeginDroppedIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::Run, edm::TransitionAction::BeginRun>(
           edm::InputTag{"makeThingToBeDropped", "beginRun", "PROD"});
     }
     for (auto const& parent : expectedParents_) {
@@ -245,100 +245,104 @@ namespace edmtest {
 
     {
       edm::InputTag tag("thingWithMergeProducer", "beginRun", "PROD");
-      runBeginProdThingToken_ = consumes<edmtest::Thing, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runBeginProdMergeToken_ = consumes<edmtest::ThingWithMerge, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runBeginProdIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::InRun, edm::TransitionAction::EndRun>(tag);
+      runBeginProdThingToken_ = consumes<edmtest::Thing, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runBeginProdMergeToken_ = consumes<edmtest::ThingWithMerge, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runBeginProdIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::Run, edm::TransitionAction::EndRun>(tag);
     }
 
     {
       edm::InputTag tag("thingWithMergeProducer", "beginRun");
-      runBeginNewThingToken_ = consumes<edmtest::Thing, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runBeginNewMergeToken_ = consumes<edmtest::ThingWithMerge, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runBeginNewIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::InRun, edm::TransitionAction::EndRun>(tag);
+      runBeginNewThingToken_ = consumes<edmtest::Thing, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runBeginNewMergeToken_ = consumes<edmtest::ThingWithMerge, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runBeginNewIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::Run, edm::TransitionAction::EndRun>(tag);
     }
 
     {
       edm::InputTag tag("thingWithMergeProducer", "endRun", "PROD");
-      runEndProdThingToken_ = consumes<edmtest::Thing, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runEndProdMergeToken_ = consumes<edmtest::ThingWithMerge, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runEndProdIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::InRun, edm::TransitionAction::EndRun>(tag);
+      runEndProdThingToken_ = consumes<edmtest::Thing, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runEndProdMergeToken_ = consumes<edmtest::ThingWithMerge, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runEndProdIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::Run, edm::TransitionAction::EndRun>(tag);
     }
 
     {
       edm::InputTag tag("thingWithMergeProducer", "endRun");
-      runEndNewThingToken_ = consumes<edmtest::Thing, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runEndNewMergeToken_ = consumes<edmtest::ThingWithMerge, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runEndNewIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::InRun, edm::TransitionAction::EndRun>(tag);
+      runEndNewThingToken_ = consumes<edmtest::Thing, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runEndNewMergeToken_ = consumes<edmtest::ThingWithMerge, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runEndNewIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::Run, edm::TransitionAction::EndRun>(tag);
     }
 
     if (expectedDroppedEvent_.size() > 2) {
       edm::InputTag tag("makeThingToBeDropped", "endRun", "PROD");
-      runDroppedMergeToken_ = consumes<edmtest::ThingWithMerge, edm::InRun, edm::TransitionAction::EndRun>(tag);
-      runDroppedIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::InRun, edm::TransitionAction::EndRun>(tag);
+      runDroppedMergeToken_ = consumes<edmtest::ThingWithMerge, edm::Run, edm::TransitionAction::EndRun>(tag);
+      runDroppedIsEqualToken_ = consumes<edmtest::ThingWithIsEqual, edm::Run, edm::TransitionAction::EndRun>(tag);
     }
 
     if (testAlias_) {
-      runAliasToken_ = consumes<edmtest::Thing, edm::InRun, edm::TransitionAction::EndRun>(
+      runAliasToken_ = consumes<edmtest::Thing, edm::Run, edm::TransitionAction::EndRun>(
           edm::InputTag{"aliasForThingToBeDropped2", "endRun2"});
       edm::InputTag tag("aliasForThingToBeDropped2", "endRun2", "PROD");
-      runAliasPRODToken_ = consumes<edmtest::Thing, edm::InRun, edm::TransitionAction::EndRun>(tag);
+      runAliasPRODToken_ = consumes<edmtest::Thing, edm::Run, edm::TransitionAction::EndRun>(tag);
     }
 
     if (expectedDroppedEvent_.size() > 3) {
       edm::InputTag tag("makeThingToBeDropped", "beginLumi", "PROD");
       lumiDroppedBeginIsEqualToken_ =
-          consumes<edmtest::ThingWithIsEqual, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
     }
     {
       edm::InputTag tag("thingWithMergeProducer", "endLumi", "PROD");
-      lumiEndProdThingToken_ = consumes<edmtest::Thing, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+      lumiEndProdThingToken_ =
+          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiEndProdMergeToken_ =
-          consumes<edmtest::ThingWithMerge, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiEndProdIsEqualToken_ =
-          consumes<edmtest::ThingWithIsEqual, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
     }
 
     {
       edm::InputTag tag("thingWithMergeProducer", "endLumi");
-      lumiEndNewThingToken_ = consumes<edmtest::Thing, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+      lumiEndNewThingToken_ =
+          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiEndNewMergeToken_ =
-          consumes<edmtest::ThingWithMerge, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiEndNewIsEqualToken_ =
-          consumes<edmtest::ThingWithIsEqual, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
     }
 
     {
       edm::InputTag tag("thingWithMergeProducer", "beginLumi", "PROD");
       lumiBeginProdThingToken_ =
-          consumes<edmtest::Thing, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
       lumiBeginProdMergeToken_ =
-          consumes<edmtest::ThingWithMerge, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
       lumiBeginProdIsEqualToken_ =
-          consumes<edmtest::ThingWithIsEqual, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
     }
 
     {
       edm::InputTag tag("thingWithMergeProducer", "beginLumi");
-      lumiBeginNewThingToken_ = consumes<edmtest::Thing, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+      lumiBeginNewThingToken_ =
+          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
       lumiBeginNewMergeToken_ =
-          consumes<edmtest::ThingWithMerge, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
       lumiBeginNewIsEqualToken_ =
-          consumes<edmtest::ThingWithIsEqual, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
     }
 
     if (expectedDroppedEvent_.size() > 4) {
       edm::InputTag tag("makeThingToBeDropped", "endLumi", "PROD");
       lumiDroppedEndIsEqualToken_ =
-          consumes<edmtest::ThingWithIsEqual, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiDroppedEndMergeToken_ =
-          consumes<edmtest::ThingWithMerge, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
     }
 
     if (testAlias_) {
-      lumiAliasToken_ = consumes<edmtest::Thing, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+      lumiAliasToken_ = consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
           edm::InputTag{"aliasForThingToBeDropped2", "endLumi2"});
       edm::InputTag tag("aliasForThingToBeDropped2", "endLumi2", "PROD");
-      lumiAliasPRODToken_ = consumes<edmtest::Thing, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(tag);
+      lumiAliasPRODToken_ =
+          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
     }
   }
 
@@ -650,15 +654,16 @@ namespace edmtest {
     }
   }
 
-  void TestMergeResults::checkExpectedRunProducts(unsigned int index,
-                                                  std::vector<int> const& expectedValues,
-                                                  edm::EDGetTokenT<edmtest::Thing> const& thingToken,
-                                                  edm::EDGetTokenT<edmtest::ThingWithMerge> const& mergeToken,
-                                                  edm::EDGetTokenT<edmtest::ThingWithIsEqual> const& isEqualToken,
-                                                  edm::InputTag const& tag,
-                                                  char const* functionName,
-                                                  edm::Run const& run,
-                                                  std::vector<int> const& expectedValueImproperlyMerged) {
+  void TestMergeResults::checkExpectedRunProducts(
+      unsigned int index,
+      std::vector<int> const& expectedValues,
+      edm::EDGetTokenT<edmtest::Thing, edm::Run> const& thingToken,
+      edm::EDGetTokenT<edmtest::ThingWithMerge, edm::Run> const& mergeToken,
+      edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::Run> const& isEqualToken,
+      edm::InputTag const& tag,
+      char const* functionName,
+      edm::Run const& run,
+      std::vector<int> const& expectedValueImproperlyMerged) {
     if ((index + 2) < expectedValues.size()) {
       int expected = expectedValues[index];
       if (expected != 0) {
@@ -713,15 +718,16 @@ namespace edmtest {
     }
   }
 
-  void TestMergeResults::checkExpectedLumiProducts(unsigned int index,
-                                                   std::vector<int> const& expectedValues,
-                                                   edm::EDGetTokenT<edmtest::Thing> const& thingToken,
-                                                   edm::EDGetTokenT<edmtest::ThingWithMerge> const& mergeToken,
-                                                   edm::EDGetTokenT<edmtest::ThingWithIsEqual> const& isEqualToken,
-                                                   edm::InputTag const& tag,
-                                                   char const* functionName,
-                                                   edm::LuminosityBlock const& lumi,
-                                                   std::vector<int> const& expectedValueImproperlyMerged) {
+  void TestMergeResults::checkExpectedLumiProducts(
+      unsigned int index,
+      std::vector<int> const& expectedValues,
+      edm::EDGetTokenT<edmtest::Thing, edm::LuminosityBlock> const& thingToken,
+      edm::EDGetTokenT<edmtest::ThingWithMerge, edm::LuminosityBlock> const& mergeToken,
+      edm::EDGetTokenT<edmtest::ThingWithIsEqual, edm::LuminosityBlock> const& isEqualToken,
+      edm::InputTag const& tag,
+      char const* functionName,
+      edm::LuminosityBlock const& lumi,
+      std::vector<int> const& expectedValueImproperlyMerged) {
     if ((index + 2) < expectedValues.size()) {
       int expected = expectedValues[index];
       if (expected != 0) {

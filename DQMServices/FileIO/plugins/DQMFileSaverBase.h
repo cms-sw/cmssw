@@ -10,7 +10,9 @@
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "FWCore/Framework/interface/GetterOfProducts.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/ProcessMatch.h"
+#include "FWCore/Framework/interface/Run.h"
 
 #include "DataFormats/Histograms/interface/DQMToken.h"
 
@@ -75,8 +77,8 @@ namespace dqm {
     FileParameters initial_fp_;
     int runNumber_;
 
-    edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock> lumigetter_;
-    edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun> rungetter_;
+    edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock> lumigetter_;
+    edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun> rungetter_;
 
   public:
     static void fillDescription(edm::ParameterSetDescription &d);

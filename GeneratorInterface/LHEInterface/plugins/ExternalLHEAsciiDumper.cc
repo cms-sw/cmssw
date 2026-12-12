@@ -40,7 +40,7 @@ private:
   const edm::InputTag lheProduct_;
   const std::string lheFileName_;
 
-  const edm::EDGetTokenT<LHEXMLStringProduct> LHEAsciiToken_;
+  const edm::EDGetTokenT<LHEXMLStringProduct, edm::Run> LHEAsciiToken_;
 
   // ----------member data ---------------------------
 };
@@ -49,7 +49,7 @@ ExternalLHEAsciiDumper::ExternalLHEAsciiDumper(const edm::ParameterSet& ps)
     : lheProduct_(ps.getParameter<edm::InputTag>("lheProduct")),
       lheFileName_(ps.getParameter<std::string>("lheFileName")),
       LHEAsciiToken_(
-          consumes<LHEXMLStringProduct, edm::InRun, edm::TransitionAction::EndRun>(edm::InputTag(lheProduct_))) {}
+          consumes<LHEXMLStringProduct, edm::Run, edm::TransitionAction::EndRun>(edm::InputTag(lheProduct_))) {}
 
 // ------------ method called once each job just after ending the event loop  ------------
 

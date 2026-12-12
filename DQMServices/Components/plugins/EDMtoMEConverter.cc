@@ -96,8 +96,8 @@ private:
     void getData(const edm::LuminosityBlock &iLumi, edm::Handle<Product> &handle) const;
 
   private:
-    edm::EDGetTokenT<Product> runToken;
-    edm::EDGetTokenT<Product> lumiToken;
+    edm::EDGetTokenT<Product, edm::Run> runToken;
+    edm::EDGetTokenT<Product, edm::LuminosityBlock> lumiToken;
   };
 
   std::tuple<Tokens<TH1F>,
@@ -130,8 +130,8 @@ template <typename T>
 void EDMtoMEConverter::Tokens<T>::set(const edm::InputTag &runInputTag,
                                       const edm::InputTag &lumiInputTag,
                                       edm::ConsumesCollector &iC) {
-  runToken = iC.consumes<MEtoEDM<T>, edm::InRun, edm::TransitionAction::EndRun>(runInputTag);
-  lumiToken = iC.consumes<MEtoEDM<T>, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(lumiInputTag);
+  runToken = iC.consumes<MEtoEDM<T>, edm::Run, edm::TransitionAction::EndRun>(runInputTag);
+  lumiToken = iC.consumes<MEtoEDM<T>, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(lumiInputTag);
 }
 
 template <typename T>

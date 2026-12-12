@@ -23,6 +23,7 @@ For its usage, see "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Framework/interface/Run.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
 #include "FWCore/Utilities/interface/ProductKindOfType.h"
@@ -97,13 +98,13 @@ namespace edm {
     bool getByToken(EDGetToken token, Handle<PROD>& result) const;
 
     template <typename PROD>
-    bool getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const;
+    bool getByToken(EDGetTokenT<PROD, edm::LuminosityBlock> token, Handle<PROD>& result) const;
 
     template <typename PROD>
-    Handle<PROD> getHandle(EDGetTokenT<PROD> token) const;
+    Handle<PROD> getHandle(EDGetTokenT<PROD, edm::LuminosityBlock> token) const;
 
     template <typename PROD>
-    PROD const& get(EDGetTokenT<PROD> token) const noexcept(false);
+    PROD const& get(EDGetTokenT<PROD, edm::LuminosityBlock> token) const noexcept(false);
 
     Run const& getRun() const {
       if (not run_) {
@@ -331,7 +332,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  bool LuminosityBlock::getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const {
+  bool LuminosityBlock::getByToken(EDGetTokenT<PROD, edm::LuminosityBlock> token, Handle<PROD>& result) const {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Lumi", TypeID(typeid(PROD)), token);
     }
@@ -345,7 +346,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  Handle<PROD> LuminosityBlock::getHandle(EDGetTokenT<PROD> token) const {
+  Handle<PROD> LuminosityBlock::getHandle(EDGetTokenT<PROD, edm::LuminosityBlock> token) const {
     if UNLIKELY (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Lumi", TypeID(typeid(PROD)), token);
     }
@@ -354,7 +355,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  PROD const& LuminosityBlock::get(EDGetTokenT<PROD> token) const noexcept(false) {
+  PROD const& LuminosityBlock::get(EDGetTokenT<PROD, edm::LuminosityBlock> token) const noexcept(false) {
     if UNLIKELY (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Lumi", TypeID(typeid(PROD)), token);
     }
@@ -382,7 +383,7 @@ namespace edm {
   }
 
   template <typename T>
-  T const& get(LuminosityBlock const& event, EDGetTokenT<T> const& token) {
+  T const& get(LuminosityBlock const& event, EDGetTokenT<T, edm::LuminosityBlock> const& token) {
     Handle<T> handle;
     event.getByToken(token, handle);
     // throw if the handle is not valid

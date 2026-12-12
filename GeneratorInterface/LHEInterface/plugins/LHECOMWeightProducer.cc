@@ -35,7 +35,7 @@ private:
 
   const edm::InputTag lheTag_;
   const double _newECMS;
-  const edm::EDGetTokenT<LHERunInfoProduct> tokenLHERun_;
+  const edm::EDGetTokenT<LHERunInfoProduct, edm::Run> tokenLHERun_;
   const edm::EDGetTokenT<LHEEventProduct> tokenLHEEvent_;
   int _pdfset;
   int _pdfmember;
@@ -60,7 +60,7 @@ namespace LHAPDF {
 LHECOMWeightProducer::LHECOMWeightProducer(const edm::ParameterSet& pset)
     : lheTag_(pset.getParameter<edm::InputTag>("lheSrc")),
       _newECMS(pset.getParameter<double>("NewECMS")),
-      tokenLHERun_(consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(lheTag_)),
+      tokenLHERun_(consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(lheTag_)),
       tokenLHEEvent_(consumes<LHEEventProduct>(lheTag_)) {
   std::stringstream labelStr;
   labelStr << "com"

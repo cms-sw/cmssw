@@ -42,7 +42,7 @@ private:
   std::string beamSpotLabel_;
   double sigmaZCut_;
   edm::InputTag beamSpotTag_;
-  edm::EDGetTokenT<reco::BeamSpot> beamSpotToken_;
+  edm::EDGetTokenT<reco::BeamSpot, edm::LuminosityBlock> beamSpotToken_;
 };
 
 #endif
