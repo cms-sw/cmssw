@@ -27,7 +27,7 @@ hltTiclTauValidator = _ticlTauValidator.clone(
         "hltAllTrackstersToSimTrackstersAssociationsByLCs",
         "hltTiclCandidateTohltTiclSimTrackstersfromCPs"
     ),
-    genVisTaus = cms.InputTag("genVisTaus"),
+    genVisTaus = cms.InputTag("hltTiclGenVisTaus"),
     genParticles = cms.InputTag("genParticles"),
     hltProcessName = cms.string("HLT"),
     hltTauFilterLabels = cms.vstring(
@@ -38,3 +38,8 @@ hltTiclTauValidator = _ticlTauValidator.clone(
     maxAssocScore = 0.6
 )
 
+hltTiclGenVisTaus = cms.EDProducer(
+    "GenVisTauProducer",
+    src=cms.InputTag("tauGenJetsSelectorAllHadrons"),
+    srcGenParticles=cms.InputTag("genParticles"),
+)
