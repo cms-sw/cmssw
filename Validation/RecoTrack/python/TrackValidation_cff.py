@@ -612,6 +612,7 @@ for n in ["Eta", "Phi", "Pt", "VTXR", "VTXZ"]:
     pset = getattr(trackValidatorConversion.histoProducerAlgoBlock, "TpSelectorForEfficiencyVs"+n)
     pset.lip = trackValidatorConversion.lipTP.value()
     pset.tip = trackValidatorConversion.tipTP.value()
+trackValidatorConversion.histoProducerAlgoBlock.doDisplacedVertexPlots = False
 
 # For electrons
 trackValidatorGsfTracks = trackValidatorConversion.clone(
@@ -682,6 +683,7 @@ trackValidatorDisplaced = trackValidator.clone(
         minDz  = -30,
         maxDz  =  30,
         nintDz =  60,
+        doDisplacedVertexPlots = False,
     ),
     signalOnlyTP = True,
     lipTP = 1e5,

@@ -176,6 +176,23 @@ MultiTrackValidator::MultiTrackValidator(const edm::ParameterSet& pset)
                                         pset.getParameter<bool>("invertRapidityCutTP"),
                                         pset.getParameter<double>("minPhi"),
                                         pset.getParameter<double>("maxPhi"));
+  doDisplacedVertexPlots_ = psetForHistoProducerAlgo.getParameter<bool>("doDisplacedVertexPlots");
+  tpSelectorDisplaced =
+      TrackingParticleSelector(pset.getParameter<double>("ptMinTP"),
+                               pset.getParameter<double>("ptMaxTP"),
+                               pset.getParameter<double>("minRapidityTP"),
+                               pset.getParameter<double>("maxRapidityTP"),
+                               pset.getParameter<double>("tipTP"),
+                               psetForHistoProducerAlgo.getParameter<double>("lipDisplacedVertexPlots"),
+                               pset.getParameter<int>("minHitTP"),
+                               pset.getParameter<bool>("signalOnlyTP"),
+                               pset.getParameter<bool>("intimeOnlyTP"),
+                               pset.getParameter<bool>("chargedOnlyTP"),
+                               pset.getParameter<bool>("stableOnlyTP"),
+                               pset.getParameter<std::vector<int>>("pdgIdTP"),
+                               pset.getParameter<bool>("invertRapidityCutTP"),
+                               pset.getParameter<double>("minPhi"),
+                               pset.getParameter<double>("maxPhi"));
 
   cosmictpSelector = CosmicTrackingParticleSelector(pset.getParameter<double>("ptMinTP"),
                                                     pset.getParameter<double>("minRapidityTP"),
@@ -432,8 +449,10 @@ void MultiTrackValidator::tpParametersAndSelection(
     const edm::EventSetup& setup,
     const reco::BeamSpot& bs,
     std::vector<std::tuple<TrackingParticle::Vector, TrackingParticle::Point>>& momVert_tPCeff,
-    std::vector<size_t>& selected_tPCeff) const {
+    std::vector<size_t>& selected_tPCeff,
+    std::vector<bool>& inTpSelector_tPCeff) const {
   selected_tPCeff.reserve(tPCeff.size());
+  inTpSelector_tPCeff.reserve(tPCeff.size());
   momVert_tPCeff.reserve(tPCeff.size());
   int nIntimeTPs = 0;
   if (parametersDefinerIsCosmic_) {
@@ -452,6 +471,7 @@ void MultiTrackValidator::tpParametersAndSelection(
 
       if (cosmictpSelector(tpr, &bs, event, setup)) {
         selected_tPCeff.push_back(j);
+        inTpSelector_tPCeff.push_back(true);
         momVert_tPCeff.emplace_back(momentum, vertex);
       }
     }
@@ -471,8 +491,10 @@ void MultiTrackValidator::tpParametersAndSelection(
       if (tp.eventId().bunchCrossing() == 0)
         ++nIntimeTPs;
 
-      if (tpSelector(tp)) {
+      const bool inTpSelector = tpSelector(tp);
+      if (inTpSelector || (doDisplacedVertexPlots_ && tpSelectorDisplaced(tp))) {
         selected_tPCeff.push_back(j);
+        inTpSelector_tPCeff.push_back(inTpSelector);
         momVert_tPCeff.emplace_back(parametersDefinerTP_->momentumAndVertex(event, setup, tpr));
       }
       ++j;
@@ -485,6 +507,7 @@ void MultiTrackValidator::tpParametersAndSelection(
 
 size_t MultiTrackValidator::tpDR(const TrackingParticleRefVector& tPCeff,
                                  const std::vector<size_t>& selected_tPCeff,
+                                 const std::vector<bool>& inTpSelector_tPCeff,
                                  DynArray<float>& dR_tPCeff,
                                  DynArray<float>& dR_tPCeff_jet,
                                  const edm::View<reco::Candidate>* cores) const {
@@ -508,9 +531,10 @@ size_t MultiTrackValidator::tpDR(const TrackingParticleRefVector& tPCeff,
       ++n_selTP_dr;
       float eta = etaL[iTP1];
       float phi = phiL[iTP1];
-      for (size_t iTP2 : selected_tPCeff) {
+      for (size_t i2 = 0; i2 < selected_tPCeff.size(); ++i2) {
         //calculare dR wrt inclusive collection (also with PU, low pT, displaced)
-        if (iTP1 == iTP2) {
+        const size_t iTP2 = selected_tPCeff[i2];
+        if (iTP1 == iTP2 || !inTpSelector_tPCeff[i2]) {
           continue;
         }
         auto dR_tmp = reco::deltaR2(eta, phi, etaL[iTP2], phiL[iTP2]);
@@ -727,8 +751,9 @@ void MultiTrackValidator::dqmAnalyze(const edm::Event& event,
   // TP-selection to obtain the "fake" collection like we already do
   // for "efficiency" TPs.
   std::vector<size_t> selected_tPCeff;
+  std::vector<bool> inTpSelector_tPCeff;
   std::vector<std::tuple<TrackingParticle::Vector, TrackingParticle::Point>> momVert_tPCeff;
-  tpParametersAndSelection(histograms, tPCeff, event, setup, bs, momVert_tPCeff, selected_tPCeff);
+  tpParametersAndSelection(histograms, tPCeff, event, setup, bs, momVert_tPCeff, selected_tPCeff, inTpSelector_tPCeff);
 
   //calculate dR for TPs
   declareDynArray(float, tPCeff.size(), dR_tPCeff);
@@ -744,7 +769,7 @@ void MultiTrackValidator::dqmAnalyze(const edm::Event& event,
   }
   declareDynArray(float, tPCeff.size(), dR_tPCeff_jet);
 
-  size_t n_selTP_dr = tpDR(tPCeff, selected_tPCeff, dR_tPCeff, dR_tPCeff_jet, coresVector);
+  size_t n_selTP_dr = tpDR(tPCeff, selected_tPCeff, inTpSelector_tPCeff, dR_tPCeff, dR_tPCeff_jet, coresVector);
 
   edm::Handle<View<Track>> trackCollectionForDrCalculation;
   if (calculateDrSingleCollection_) {
@@ -880,6 +905,8 @@ void MultiTrackValidator::dqmAnalyze(const edm::Event& event,
       //loop over already-selected TPs for tracking efficiency
       for (size_t i = 0; i < selected_tPCeff.size(); ++i) {
         size_t iTP = selected_tPCeff[i];
+        // TPs added only for the displaced vertex plots are not used for MVA and duplicates
+        const bool inTpSelector = inTpSelector_tPCeff[i];
         const TrackingParticleRef& tpr = tPCeff[iTP];
         const TrackingParticle& tp = *tpr;
 
@@ -947,7 +974,7 @@ void MultiTrackValidator::dqmAnalyze(const edm::Event& event,
             LogTrace("TrackValidator") << "TrackingParticle #" << st << " with pt=" << sqrt(momentumTP.perp2())
                                        << " associated with quality:" << rt.begin()->second << "\n";
 
-            if (doMVAPlots_) {
+            if (doMVAPlots_ && inTpSelector) {
               // for each MVA we need to take the value of the track
               // with largest MVA value (for the cumulative histograms)
               //
@@ -1009,7 +1036,7 @@ void MultiTrackValidator::dqmAnalyze(const edm::Event& event,
                                                                 selectsHP);
         mvaValues.clear();
 
-        if (matchedTrackPointer && matchedSecondTrackPointer) {
+        if (inTpSelector && matchedTrackPointer && matchedSecondTrackPointer) {
           histoProducerAlgo_->fill_duplicate_histos(
               histograms.histoProducerAlgo, w, *matchedTrackPointer, *matchedSecondTrackPointer);
         }
