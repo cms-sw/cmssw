@@ -16,6 +16,8 @@ ECONDInput TrivialEmulator::next() {
         .adcm = std::vector<uint16_t>(params_.num_channels_per_erx, 0),
         .toa = std::vector<uint16_t>(params_.num_channels_per_erx, 0),
         .tot = std::vector<uint16_t>(params_.num_channels_per_erx, 0),
+        .passZS = std::vector<bool>(params_.num_channels_per_erx, false),
+        .passZSm1 = std::vector<bool>(params_.num_channels_per_erx, false),
         .meta = std::vector<uint32_t>{}};
     evt[id] = dummy_data;
   }

@@ -11,8 +11,10 @@ namespace hgcal {
     ///   - normal mode : size and fields depend on the TcTp flags
     /// \note based on Fig. 20 of ECON-D specifications
     /// \return a vector of new words
-    std::vector<uint32_t> produceERxData(
-        const ERxChannelEnable&, const ERxData&, bool passZS, bool passZSm1, bool hasToA, bool char_mode);
+    std::vector<uint32_t> produceERxData(const ERxChannelEnable&,
+                                         const ERxData&,
+                                         /*bool passZS, bool passZSm1, bool hasToA,*/ bool char_mode,
+                                         bool passThrough);
 
     /// returns the words for a new eRx header
     /// \note based on Fig. 33 of ECON-D specifications
@@ -50,7 +52,8 @@ namespace hgcal {
   }  // namespace econd
 
   namespace backend {
-    /// builds the capture block header (see page 16 of "HGCAL BE DAQ firmware description")
+    /// builds the capture block header (see page 16 of "HGCAL BE DAQ firmware
+    /// description")
     /// \return a vector of size 2 with the 2 32b words of the capture block header
     std::vector<uint32_t> buildCaptureBlockHeader(uint32_t bunch_crossing,
                                                   uint32_t event_counter,
