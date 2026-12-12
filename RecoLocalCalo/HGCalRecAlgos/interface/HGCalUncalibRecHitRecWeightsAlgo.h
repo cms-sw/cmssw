@@ -74,7 +74,7 @@ public:
         // LG (11/04/2016):
         // offset the TDC upwards to reflect the bin center
         if (dataFrame.id().det() == DetId::HGCalHSc)
-          amplitude_ = (double(sample.data()) + 0.5) * tdcLSB_;
+          amplitude_ = double(sample.data()) * tdcLSB_;
         else
           amplitude_ = (std::floor(tdcOnsetfC_ / adcLSB_) + 1.0) * adcLSB_ + (double(sample.data()) + 0.5) * tdcLSB_;
       } else {
@@ -102,6 +102,7 @@ public:
       HGCScintillatorDetId scId(dataFrame.id().rawId());
       double edge = pow(geom_->getArea(scId), 0.5);
       double ly(HGCalSciNoiseMap::lyVsize(scId.type(), 0, edge, 9, overVoltage));
+      assert(amplitude_ / gain < nTotalPx);
       amplitude_ = -nTotalPx * log(1 - ((amplitude_ / gain) / nTotalPx)) / ly;
     } else {
       amplitude_ = amplitude_ / fCPerMIP_[thickness];
