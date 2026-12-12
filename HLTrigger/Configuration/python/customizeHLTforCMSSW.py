@@ -444,6 +444,11 @@ def customizeHLTforL1P2GTv0p0_2026(process):
 
     return process
 
+def customizeHLTfor52685(process):
+    """HLTMhtFilter is replaced by HLTHtMhtFilter, which does not require any HT parameter if htLabels is not set"""
+    for old in list(filters_by_type(process, 'HLTMhtFilter')):
+        replace_with(old, cms.EDFilter('HLTHtMhtFilter', **{name: getattr(old, name) for name in old.parameterNames_()}))
+    return process
 
 def customizeHLTfor52289(process):
     """The ClusterShapeHitFilter limits are read from SiPixelClusterShapeLimitsRcd instead of ASCII files"""
@@ -451,12 +456,6 @@ def customizeHLTfor52289(process):
         for par in ['PixelShapeFile', 'PixelShapeFileL1']:
             if hasattr(prod, par):
                 delattr(prod, par)
-    return process
-
-def customizeHLTfor52685(process):
-    """HLTMhtFilter is replaced by HLTHtMhtFilter, which does not require any HT parameter if htLabels is not set"""
-    for old in list(filters_by_type(process, 'HLTMhtFilter')):
-        replace_with(old, cms.EDFilter('HLTHtMhtFilter', **{name: getattr(old, name) for name in old.parameterNames_()}))
     return process
 
 def customizeHLTfor52688(process):
@@ -474,6 +473,14 @@ def customizeHLTfor52688(process):
             jetsLabel = old.towersLabel,
             pfCandidatesLabel = cms.InputTag('')
         ))
+    return process
+
+def customizeHLTfor52689(process):
+    """The HLTHtMhtProducer does not take the pfCandidatesLabel parameter anymore:
+       the PF muons are taken from the constituents of the jets"""
+    for prod in producers_by_type(process, 'HLTHtMhtProducer'):
+        if hasattr(prod, 'pfCandidatesLabel'):
+            delattr(prod, 'pfCandidatesLabel')
     return process
 
 def customizeHLTfor52733(process):
@@ -498,6 +505,7 @@ def customizeHLTforCMSSW(process, menuType="GRun"):
     process = customizeHLTfor52289(process)
     process = customizeHLTfor52685(process)
     process = customizeHLTfor52688(process)
+    process = customizeHLTfor52689(process)
     process = customizeHLTfor52733(process)
 
     return process
