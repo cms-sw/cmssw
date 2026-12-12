@@ -19,7 +19,7 @@ public:
   void analyze(const edm::Event& iEvent, const edm::EventSetup& c) override;
 
 private:
-  typedef std::vector<edm::Handle<edm::ValueMap<reco::IsoDeposit> > > IsoDepositMaps;
+  typedef std::vector<edm::Handle<edm::ValueMap<reco::IsoDeposit>>> IsoDepositMaps;
   void printIsoDeposits(const IsoDepositMaps& depmap, const reco::PFCandidatePtr& ptr) const;
 
   const edm::InputTag inputTagGsfElectrons_;
@@ -35,10 +35,10 @@ private:
   const edm::EDGetTokenT<reco::PFCandidateCollection> pfCandToken_;
   const edm::EDGetTokenT<reco::GsfElectronCollection> elecToken_;
   const edm::EDGetTokenT<reco::PhotonCollection> photonToken_;
-  const edm::EDGetTokenT<edm::ValueMap<reco::PFCandidatePtr> > elecMapToken_;
-  const edm::EDGetTokenT<edm::ValueMap<reco::PFCandidatePtr> > photonMapToken_;
-  const edm::EDGetTokenT<edm::ValueMap<reco::PFCandidatePtr> > mergeMapToken_;
-  std::vector<edm::EDGetTokenT<edm::Handle<edm::ValueMap<reco::IsoDeposit> > > > isoElecToken_;
-  std::vector<edm::EDGetTokenT<edm::Handle<edm::ValueMap<reco::IsoDeposit> > > > isoPhotToken_;
+  const edm::EDGetTokenT<edm::ValueMap<reco::PFCandidatePtr>> elecMapToken_;
+  const edm::EDGetTokenT<edm::ValueMap<reco::PFCandidatePtr>> photonMapToken_;
+  const edm::EDGetTokenT<edm::ValueMap<reco::PFCandidatePtr>> mergeMapToken_;
+  std::vector<edm::EDGetTokenT<edm::ValueMap<reco::IsoDeposit>>> isoElecToken_;
+  std::vector<edm::EDGetTokenT<edm::ValueMap<reco::IsoDeposit>>> isoPhotToken_;
 };
 #endif

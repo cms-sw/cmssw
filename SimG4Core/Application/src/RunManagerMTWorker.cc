@@ -719,11 +719,11 @@ G4Event* RunManagerMTWorker::generateEvent(const edm::Event& inpevt) {
 
     if (!m_nonBeam) {
       m_generator3.HepMC2G4(&genevt3, evt);
-      if (m_LHCTransport) {
+      /*if (m_LHCTransport) {
         edm::Handle<edm::HepMC3Product> LHCMCEvt;
         inpevt.getByToken(m_LHCToken, LHCMCEvt);
         //m_generator3.nonCentralEvent2G4(LHCMCEvt->GetEvent(), evt);
-      }
+      } */
     } else {
       //m_generator3.nonCentralEvent2G4(HepMCEvt->GetEvent(), evt);
     }

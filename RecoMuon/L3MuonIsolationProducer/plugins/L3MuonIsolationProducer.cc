@@ -40,7 +40,7 @@ L3MuonIsolationProducer::L3MuonIsolationProducer(const ParameterSet& par)
       theTrackPt_Min(-1) {
   LogDebug("RecoMuon|L3MuonIsolationProducer") << " L3MuonIsolationProducer CTOR";
 
-  theMuonCollectionToken = consumes<RecoChargedCandidateCollection>(theMuonCollectionLabel);
+  theMuonCollectionToken = consumes(theMuonCollectionLabel);
 
   if (optOutputIsoDeposits)
     produces<reco::IsoDepositMap>();

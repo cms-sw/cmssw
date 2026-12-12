@@ -67,7 +67,7 @@ private:
   TFile* rootFile_;
 
   std::string outputFile_;  // output file
-  edm::EDGetTokenT<reco::TrackCollection> token_tracks;
+  edm::EDGetTokenT<edm::View<reco::Track>> token_tracks;
   //   edm::EDGetTokenT<TrackingParticleCollection> token_TrackTruth;
   edm::EDGetTokenT<TrackingVertexCollection> token_VertexTruth;
 };
@@ -78,7 +78,7 @@ using namespace std;
 
 GsfTest::GsfTest(const edm::ParameterSet& iConfig)
     : estoken_ttk(esConsumes(edm::ESInputTag("", "TransientTrackBuilder"))), estoken_mf(esConsumes()) {
-  token_tracks = consumes<TrackCollection>(iConfig.getParameter<string>("TrackLabel"));
+  token_tracks = consumes(iConfig.getParameter<string>("TrackLabel"));
   outputFile_ = iConfig.getUntrackedParameter<std::string>("outputFile");
   gsfPSet = iConfig.getParameter<edm::ParameterSet>("GsfParameters");
   rootFile_ = TFile::Open(outputFile_.c_str(), "RECREATE");
@@ -104,7 +104,7 @@ void GsfTest::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) {
 
     // get RECO tracks from the event
     // `tks` can be used as a ptr to a reco::TrackCollection
-    edm::Handle<edm::View<reco::Track> > tks;
+    edm::Handle<edm::View<reco::Track>> tks;
     iEvent.getByToken(token_tracks, tks);
 
     edm::LogInfo("RecoVertex/GsfTest") << "Found: " << (*tks).size() << " reconstructed tracks"

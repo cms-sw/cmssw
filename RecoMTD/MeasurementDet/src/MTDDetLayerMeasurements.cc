@@ -20,10 +20,7 @@ typedef std::vector<GenericTransientTrackingRecHit::RecHitPointer> MTDRecHitCont
 typedef MTDDetLayerMeasurements::MeasurementContainer MeasurementContainer;
 
 MTDDetLayerMeasurements::MTDDetLayerMeasurements(const edm::InputTag& mtdlabel, edm::ConsumesCollector& iC)
-    : theMTDToken(iC.consumes<MTDTrackingRecHit>(mtdlabel)),
-      theMTDRecHits(),
-      theMTDEventCacheID(0),
-      theEvent(nullptr) {}
+    : theMTDToken(iC.consumes(mtdlabel)), theMTDRecHits(), theMTDEventCacheID(0), theEvent(nullptr) {}
 
 MTDDetLayerMeasurements::~MTDDetLayerMeasurements() {}
 

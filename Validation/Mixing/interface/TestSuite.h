@@ -62,7 +62,7 @@ private:
   DQMStore *dbe_;
 
   edm::EDGetTokenT<CrossingFrame<SimTrack>> cfTrackToken_;
-  edm::EDGetTokenT<CrossingFrame<SimTrack>> cfVertexToken_;
+  edm::EDGetTokenT<CrossingFrame<SimVertex>> cfVertexToken_;
   edm::EDGetTokenT<CrossingFrame<PSimHit>> g4SimHits_Token_;
   edm::EDGetTokenT<CrossingFrame<PCaloHit>> g4SimHits_Ecal_Token_;
   edm::EDGetTokenT<CrossingFrame<PCaloHit>> g4SimHits_HCal_Token_;

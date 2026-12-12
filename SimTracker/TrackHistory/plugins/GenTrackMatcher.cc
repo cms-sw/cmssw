@@ -51,7 +51,7 @@ void GenTrackMatcher::produce(Event &evt, const EventSetup &es) {
   Handle<View<Track>> tracks;
   evt.getByToken(tracks_, tracks);
   Handle<vector<int>> barCodes;
-  evt.getByToken(genParticles_, barCodes);
+  evt.getByToken(genParticleInts_, barCodes);
   Handle<GenParticleCollection> genParticles;
   evt.getByToken(genParticles_, genParticles);
   unique_ptr<GenParticleMatch> match(new GenParticleMatch(GenParticleRefProd(genParticles)));

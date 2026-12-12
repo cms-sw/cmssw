@@ -8,6 +8,7 @@
 
 CutBasedElectronID::CutBasedElectronID(const edm::ParameterSet& conf, edm::ConsumesCollector& iC) {
   verticesCollection_ = iC.consumes<std::vector<reco::Vertex>>(conf.getParameter<edm::InputTag>("verticesCollection"));
+  beamSpot_ = iC.consumes(conf.getParameter<edm::InputTag>("verticesCollection"));
 }
 
 void CutBasedElectronID::setup(const edm::ParameterSet& conf) {
@@ -508,7 +509,7 @@ double CutBasedElectronID::robustSelection(const reco::GsfElectron* electron,
   if (version_ == "V03" or version_ == "V04") {
     edm::Handle<reco::BeamSpot> pBeamSpot;
     // uses the same name for the vertex collection to avoid adding more new names
-    e.getByToken(verticesCollection_, pBeamSpot);
+    e.getByToken(beamSpot_, pBeamSpot);
     if (pBeamSpot.isValid()) {
       const reco::BeamSpot* bspot = pBeamSpot.product();
       const math::XYZPoint& bspotPosition = bspot->position();

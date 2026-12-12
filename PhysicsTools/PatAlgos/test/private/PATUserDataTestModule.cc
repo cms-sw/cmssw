@@ -161,7 +161,7 @@ void PATUserDataTestModule::produce(edm::Event& iEvent, const edm::EventSetup& i
     iEvent.put(std::move(output));
   } else {
     using namespace std;
-    Handle<View<reco::Muon>> recoMuons;
+    Handle<View<pat::Muon>> recoMuons;
     iEvent.getByToken(muonsToken_, recoMuons);
     std::cout << "Got " << recoMuons->size() << " muons" << std::endl;
 
