@@ -458,7 +458,7 @@ TICLTauValidator::TICLTauValidator(const edm::ParameterSet& iConfig)
     hltFilterTokens_.reserve(hltTauFilterLabels_.size());
     for (const auto& label : hltTauFilterLabels_) {
       hltFilterTokens_.push_back(
-          mayConsume<trigger::TriggerFilterObjectWithRefs>(edm::InputTag(label, "", hltProcessName_)));
+          consumes<trigger::TriggerFilterObjectWithRefs>(edm::InputTag(label, "", hltProcessName_)));
     }
   }
 }
