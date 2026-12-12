@@ -1,0 +1,6 @@
+<bin name="testPFClusterTruthGraphUtils" file="PFClusterTruthGraphUtils_t.cpp">
+  <use name="Validation/RecoParticleFlow"/>
+  <use name="Validation/TruthInfo"/>
+  <use name="SimDataFormats/TruthInfo"/>
+  <use name="catch2"/>
+</bin>

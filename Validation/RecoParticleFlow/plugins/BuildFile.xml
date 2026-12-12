@@ -12,6 +12,13 @@
   <use name="RecoParticleFlow/Benchmark"/>
   <use name="RecoParticleFlow/PFProducer"/>
   <use name="CommonTools/UtilAlgos"/>
+  <use name="Geometry/HcalTowerAlgo"/>
+  <use name="MagneticField/Records"/>
+  <use name="SimDataFormats/CaloAnalysis"/>
+  <use name="SimDataFormats/Associations"/>
+  <use name="SimDataFormats/TruthInfo"/>
+  <use name="PhysicsTools/TruthInfo"/>
+  <use name="Validation/TruthInfo"/>
   <flags EDM_PLUGIN="1"/>
 </library>
 
