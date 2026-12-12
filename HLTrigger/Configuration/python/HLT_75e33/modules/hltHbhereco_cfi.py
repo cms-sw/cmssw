@@ -1,4 +1,6 @@
 import FWCore.ParameterSet.Config as cms
+from Configuration.ProcessModifiers.alpaka_cff import alpaka
+from Configuration.ProcessModifiers.alpakaValidationHLT_cff import alpakaValidationHLT
 
 hltHbhereco = cms.EDProducer("HBHEPhase1Reconstructor",
     algoConfigClass = cms.string(''),
@@ -138,3 +140,9 @@ hltHbhereco = cms.EDProducer("HBHEPhase1Reconstructor",
     tsFromDB = cms.bool(False),
     use8ts = cms.bool(True)
 )
+
+# Heterogeneous version: convert the SoA rechits produced by hltHbheRecoSoA into legacy rechits
+_hltHbhereco_alpaka = cms.EDProducer("HcalRecHitSoAToLegacy",
+    src = cms.InputTag("hltHbheRecoSoA")
+)
+(alpaka | alpakaValidationHLT).toReplaceWith(hltHbhereco, _hltHbhereco_alpaka)

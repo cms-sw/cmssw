@@ -1,4 +1,6 @@
 import FWCore.ParameterSet.Config as cms
+from Configuration.ProcessModifiers.alpaka_cff import alpaka
+from Configuration.ProcessModifiers.alpakaValidationHLT_cff import alpakaValidationHLT
 
 hltParticleFlowClusterHBHE = cms.EDProducer("PFClusterProducer",
     energyCorrector = cms.PSet(
@@ -163,4 +165,20 @@ hltParticleFlowClusterHBHE = cms.EDProducer("PFClusterProducer",
         )
     ),
     usePFThresholdsFromDB = cms.bool(True)
+)
+
+# The legacy cluster configuration (pfClusterBuilder, ...) is kept: only the clustering itself is done on the device
+_hltParticleFlowClusterHBHE_alpaka = cms.EDProducer("LegacyPFClusterProducer",
+    src = cms.InputTag("hltParticleFlowClusterHBHESoA"),
+    PFRecHitsLabelIn = cms.InputTag("hltParticleFlowRecHitHBHESoA"),
+    recHitsSource = cms.InputTag("hltParticleFlowRecHitHBHE"),
+    usePFThresholdsFromDB = cms.bool(True),
+    pfClusterBuilder = hltParticleFlowClusterHBHE.pfClusterBuilder.clone(),
+)
+(alpaka | alpakaValidationHLT).toReplaceWith(hltParticleFlowClusterHBHE, _hltParticleFlowClusterHBHE_alpaka)
+
+hltParticleFlowClusterHBHESerialSync = _hltParticleFlowClusterHBHE_alpaka.clone(
+    src = "hltParticleFlowClusterHBHESoASerialSync",
+    PFRecHitsLabelIn = "hltParticleFlowRecHitHBHESoASerialSync",
+    recHitsSource = "hltParticleFlowRecHitHBHESerialSync",
 )
