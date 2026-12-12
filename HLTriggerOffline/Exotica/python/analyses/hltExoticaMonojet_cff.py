@@ -29,8 +29,8 @@ MonojetPSet = cms.PSet(
     recCaloJetLabel    = cms.InputTag("ak4CaloJets"),
     recPFJetLabel      = cms.InputTag("ak4PFJets"),
     #GenJetLabel     = cms.InputTag("ak4GenJets"),
-    recPFMETLabel      = cms.InputTag("recoExoticaValidationMETNoMu"),
-    recPFMHTLabel      = cms.InputTag("recoExoticaValidationMHTNoMu"),
+    recPFMETLabel      = cms.InputTag("pfMet"),
+    recPFMHTLabel      = cms.InputTag("recoExoticaValidationHT"),
     #PFMETLabel      = cms.InputTag("pfMet"),
     #PFMHTLabel      = cms.InputTag("recoExoticaValidationHT"),
 
