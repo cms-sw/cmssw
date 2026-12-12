@@ -39,6 +39,8 @@
 
 //general
 #include <ap_int.h>
+#include <algorithm>
+#include <cmath>
 
 #include <memory>
 
@@ -116,7 +118,8 @@ private:
     unsigned int Index;
   };
 
-  //    L1TTTrackType track;
+  void toL1track(L1track &dst, const L1TTTrackType &src, int eventTrackIndex);
+
   bool TrackSelector(L1track &, double, double, double, double, double, int);
   double FloatPtFromBits(const L1TTTrackType &);
   double FloatEtaFromBits(const L1TTTrackType &);
@@ -191,6 +194,35 @@ L1TrackTripletEmulatorProducer::L1TrackTripletEmulatorProducer(const ParameterSe
   }
 }
 
+// Update triplet with a higher-pT track
+void L1TrackTripletEmulatorProducer::toL1track(L1track &dst, const L1TTTrackType &src, int eventTrackIndex) {
+  // fixed-point (firmware) fields
+  dst.f_Pt = (l1ttripletemu::pt_t)FloatPtFromBits(src);
+  dst.f_Eta = (l1ttripletemu::eta_t)FloatEtaFromBits(src);
+  dst.globalPhi = l1ttripletemu::localToGlobalPhi(src.getPhiWord(), phiShifts_[src.phiSector()]);
+  dst.localPhi = (TTTrack_TrackWord::phi_t)src.getPhiWord();
+  dst.phiSector = src.phiSector();
+
+  // floating-point (software) fields
+  if (use_float_track_precision_) {
+    dst.Pt = src.momentum().perp();
+    dst.Eta = src.eta();
+    dst.Phi = src.phi();
+    dst.Z0 = src.z0();
+  } else {
+    dst.Pt = FloatPtFromBits(src);
+    dst.Eta = FloatEtaFromBits(src);
+    dst.Phi = FloatPhiFromBits(src);
+    dst.Z0 = FloatZ0FromBits(src);
+  }
+
+  // shared metadata
+  dst.Charge = (int)(src.rInv() / std::fabs(src.rInv()));
+  dst.MVA = src.trkMVA1();
+  dst.Nstubs = src.getStubRefs().size();
+  dst.Index = eventTrackIndex;
+}
+
 void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iSetup) {
   unique_ptr<l1t::TkTripletCollection> L1TrackTripletContainer = std::make_unique<l1t::TkTripletCollection>();
   unique_ptr<l1t::TkTripletWordCollection> L1TrackTripletWordContainer =
@@ -221,239 +253,178 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
   L1track trk3{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
 
   l1ttripletemu::tktriplet_mass_sq_t f_tktriplet_mass_sq = 0;
-  int current_track_idx = -1;
+  int current_track_idx = 0;
+
+  // Order tracks as in firmware: pT, then |eta|, then global phi (fixed-point values)
+  auto isTripletTrack = [](const L1track &a, const L1track &b) {
+    if (a.f_Pt != b.f_Pt)
+      return a.f_Pt > b.f_Pt;
+    const double aAbsEta = std::abs(a.f_Eta.to_double());
+    const double bAbsEta = std::abs(b.f_Eta.to_double());
+    if (aAbsEta != bAbsEta)
+      return aAbsEta > bAbsEta;
+    if (a.globalPhi != b.globalPhi)
+      return a.globalPhi > b.globalPhi;
+    return a.Index > b.Index;
+  };
 
   // Loop over L1 tracks in event
-  for (auto current_track : *TTTrackHandle) {
-    double current_track_pt = FloatPtFromBits(*current_track);
-    current_track_idx += 1;
+  for (const auto &current_track : *TTTrackHandle) {
+    // Current track converted to L1track struct
+    L1track cand{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
+    toL1track(cand, *current_track, current_track_idx);
 
     // Select three highest-pT tracks and store relevant quantities
-    if (current_track_pt > (double)trk1.Pt) {
+    if (isTripletTrack(cand, trk1)) {
       trk3 = trk2;
       trk2 = trk1;
-      trk1.f_Pt = (l1ttripletemu::pt_t)FloatPtFromBits(*current_track);
-      trk1.f_Eta = (l1ttripletemu::eta_t)FloatEtaFromBits(*current_track);
-      trk1.globalPhi =
-          l1ttripletemu::localToGlobalPhi(current_track->getPhiWord(), phiShifts_[current_track->phiSector()]);
-      trk1.phiSector = current_track->phiSector();
-      trk1.localPhi = (TTTrack_TrackWord::phi_t)current_track->getPhiWord();
-      if (use_float_track_precision_) {
-        trk1.Pt = current_track->momentum().perp();
-        trk1.Eta = current_track->eta();
-        trk1.Phi = current_track->phi();
-        trk1.Charge = (int)(current_track->rInv() / fabs(current_track->rInv()));
-        trk1.MVA = current_track->trkMVA1();
-        trk1.Nstubs = current_track->getStubRefs().size();
-        trk1.Z0 = current_track->z0();
-        trk1.Index = current_track_idx;
-      } else {
-        trk1.Pt = FloatPtFromBits(*current_track);
-        trk1.Eta = FloatEtaFromBits(*current_track);
-        trk1.Phi = FloatPhiFromBits(*current_track);
-        trk1.Charge = (int)(current_track->rInv() / fabs(current_track->rInv()));
-        trk1.MVA = current_track->trkMVA1();
-        trk1.Nstubs = current_track->getStubRefs().size();
-        trk1.Z0 = FloatZ0FromBits(*current_track);
-        trk1.Index = current_track_idx;
-      }
-    } else if (current_track_pt > (double)trk2.Pt) {
+      trk1 = cand;
+    } else if (isTripletTrack(cand, trk2)) {
       trk3 = trk2;
-      trk2.f_Pt = (l1ttripletemu::pt_t)FloatPtFromBits(*current_track);
-      trk2.f_Eta = (l1ttripletemu::eta_t)FloatEtaFromBits(*current_track);
-      trk2.globalPhi =
-          l1ttripletemu::localToGlobalPhi(current_track->getPhiWord(), phiShifts_[current_track->phiSector()]);
-      trk2.localPhi = (TTTrack_TrackWord::phi_t)current_track->getPhiWord();
-      trk2.phiSector = current_track->phiSector();
-      if (use_float_track_precision_) {
-        trk2.Pt = current_track->momentum().perp();
-        trk2.Eta = current_track->eta();
-        trk2.Phi = current_track->phi();
-        trk2.Charge = (int)(current_track->rInv() / fabs(current_track->rInv()));
-        trk2.MVA = current_track->trkMVA1();
-        trk2.Nstubs = current_track->getStubRefs().size();
-        trk2.Z0 = current_track->z0();
-        trk2.Index = current_track_idx;
-      } else {
-        trk2.Pt = FloatPtFromBits(*current_track);
-        trk2.Eta = FloatEtaFromBits(*current_track);
-        trk2.Phi = FloatPhiFromBits(*current_track);
-        trk2.Charge = (int)(current_track->rInv() / fabs(current_track->rInv()));
-        trk2.MVA = current_track->trkMVA1();
-        trk2.Nstubs = current_track->getStubRefs().size();
-        trk2.Z0 = FloatZ0FromBits(*current_track);
-        trk2.Index = current_track_idx;
-      }
-    } else if (current_track_pt > (double)trk3.Pt) {
-      trk3.f_Pt = (l1ttripletemu::pt_t)FloatPtFromBits(*current_track);
-      trk3.f_Eta = (l1ttripletemu::eta_t)FloatEtaFromBits(*current_track);
-      trk3.globalPhi =
-          l1ttripletemu::localToGlobalPhi(current_track->getPhiWord(), phiShifts_[current_track->phiSector()]);
-      trk3.localPhi = (TTTrack_TrackWord::phi_t)current_track->getPhiWord();
-      trk3.phiSector = current_track->phiSector();
-      if (use_float_track_precision_) {
-        trk3.Pt = current_track->momentum().perp();
-        trk3.Eta = current_track->eta();
-        trk3.Phi = current_track->phi();
-        trk3.Charge = (int)(current_track->rInv() / fabs(current_track->rInv()));
-        trk3.MVA = current_track->trkMVA1();
-        trk3.Nstubs = current_track->getStubRefs().size();
-        trk3.Z0 = current_track->z0();
-        trk3.Index = current_track_idx;
-      } else {
-        trk3.Pt = FloatPtFromBits(*current_track);
-        trk3.Eta = FloatEtaFromBits(*current_track);
-        trk3.Phi = FloatPhiFromBits(*current_track);
-        trk3.Charge = (int)(current_track->rInv() / fabs(current_track->rInv()));
-        trk3.MVA = current_track->trkMVA1();
-        trk3.Nstubs = current_track->getStubRefs().size();
-        trk3.Z0 = FloatZ0FromBits(*current_track);
-        trk3.Index = current_track_idx;
-      }
-    }
-  }
-
-  // Triplet invariant mass calculation (moved OUTSIDE the track loop)
-  // Check that all triplet tracks are valid
-  if (trk1.f_Pt == 0 || trk2.f_Pt == 0 || trk3.f_Pt == 0) {
-    iEvent.put(std::move(L1TrackTripletContainer), OutputDigisName);
-    iEvent.put(std::move(L1TrackTripletWordContainer), OutputWordName);
-    return;
-  }
-
-  // Define sinh LUT indices
-  const l1ttripletemu::sinh_lut_index_t sinhIndex1 =
-      (l1ttripletemu::sinh_lut_index_t)((std::abs((float)trk1.f_Eta)) /
-                                            (2.5 / (1 << l1ttripletemu::kSinhLUTTableSize)) +
-                                        1);
-  const l1ttripletemu::sinh_lut_index_t sinhIndex2 =
-      (l1ttripletemu::sinh_lut_index_t)((std::abs((float)trk2.f_Eta)) /
-                                            (2.5 / (1 << l1ttripletemu::kSinhLUTTableSize)) +
-                                        1);
-  const l1ttripletemu::sinh_lut_index_t sinhIndex3 =
-      (l1ttripletemu::sinh_lut_index_t)((std::abs((float)trk3.f_Eta)) /
-                                            (2.5 / (1 << l1ttripletemu::kSinhLUTTableSize)) +
-                                        1);
-
-  // Define cosh LUT indices
-  const l1ttripletemu::cosh_lut_index_t coshIndex1 =
-      (l1ttripletemu::cosh_lut_index_t)((std::abs((float)trk1.f_Eta)) /
-                                            (2.5 / (1 << l1ttripletemu::kCoshLUTTableSize)) +
-                                        1);
-  const l1ttripletemu::cosh_lut_index_t coshIndex2 =
-      (l1ttripletemu::cosh_lut_index_t)((std::abs((float)trk2.f_Eta)) /
-                                            (2.5 / (1 << l1ttripletemu::kCoshLUTTableSize)) +
-                                        1);
-  const l1ttripletemu::cosh_lut_index_t coshIndex3 =
-      (l1ttripletemu::cosh_lut_index_t)((std::abs((float)trk3.f_Eta)) /
-                                            (2.5 / (1 << l1ttripletemu::kCoshLUTTableSize)) +
-                                        1);
-
-  // Total track momenta
-  l1ttripletemu::pxyz_t p1 = (l1ttripletemu::pxyz_t)trk1.f_Pt * coshLUT_[coshIndex1];
-  l1ttripletemu::pxyz_t p2 = (l1ttripletemu::pxyz_t)trk2.f_Pt * coshLUT_[coshIndex2];
-  l1ttripletemu::pxyz_t p3 = (l1ttripletemu::pxyz_t)trk3.f_Pt * coshLUT_[coshIndex3];
-
-  // Z-component track momenta
-  l1ttripletemu::pxyz_t pz1 = (l1ttripletemu::pxyz_t)trk1.f_Pt * sinhLUT_[sinhIndex1];
-  l1ttripletemu::pxyz_t pz2 = (l1ttripletemu::pxyz_t)trk2.f_Pt * sinhLUT_[sinhIndex2];
-  l1ttripletemu::pxyz_t pz3 = (l1ttripletemu::pxyz_t)trk3.f_Pt * sinhLUT_[sinhIndex3];
-
-  // Correct pz sign if eta is negative
-  if (trk1.f_Eta < 0) {
-    pz1 = -1 * pz1;
-  }
-  if (trk2.f_Eta < 0) {
-    pz2 = -1 * pz2;
-  }
-  if (trk3.f_Eta < 0) {
-    pz3 = -1 * pz3;
-  }
-
-  // Momentum x,y component definitions
-  l1ttripletemu::pxyz_t px1 = 0, py1 = 0;
-  l1ttripletemu::pxyz_t px2 = 0, py2 = 0;
-  l1ttripletemu::pxyz_t px3 = 0, py3 = 0;
-  L1track tmp_trk{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
-
-  // W mass calculation using LUTs (as in firmware)
-  for (int tk = 0; tk < 3; tk++) {
-    if (tk == 0) {
-      tmp_trk = trk1;
-    } else if (tk == 1) {
-      tmp_trk = trk2;
-    } else if (tk == 2) {
-      tmp_trk = trk3;
+      trk2 = cand;
+    } else if (isTripletTrack(cand, trk3)) {
+      trk3 = cand;
     }
 
-    // Compute px, py for triplet tracks
-    if (tmp_trk.globalPhi >= phiQuadrants_[0] && tmp_trk.globalPhi < phiQuadrants_[1]) {
-      const l1ttripletemu::cos_lut_index_t cosIndex = (tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
-      const l1ttripletemu::cos_lut_index_t sinIndex =
-          (phiQuadrants_[1] - 1 - tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
-      if (tk == 0) {
-        px1 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
-        py1 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
-      } else if (tk == 1) {
-        px2 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
-        py2 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
-      } else if (tk == 2) {
-        px3 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
-        py3 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
-      }
-    } else if (tmp_trk.globalPhi >= phiQuadrants_[1] && tmp_trk.globalPhi < phiQuadrants_[2]) {
-      const l1ttripletemu::cos_lut_index_t cosIndex =
-          (phiQuadrants_[2] - 1 - tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
-      const l1ttripletemu::cos_lut_index_t sinIndex =
-          (tmp_trk.globalPhi - phiQuadrants_[1]) >> l1ttripletemu::kCosLUTShift;
-      if (tk == 0) {
-        px1 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
-        py1 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
-      } else if (tk == 1) {
-        px2 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
-        py2 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
-      } else if (tk == 2) {
-        px3 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
-        py3 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
-      }
-    } else if (tmp_trk.globalPhi >= phiQuadrants_[2] && tmp_trk.globalPhi < phiQuadrants_[3]) {
-      const l1ttripletemu::cos_lut_index_t cosIndex =
-          (tmp_trk.globalPhi - phiQuadrants_[2]) >> l1ttripletemu::kCosLUTShift;
-      const l1ttripletemu::cos_lut_index_t sinIndex =
-          (phiQuadrants_[3] - 1 - tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
-      if (tk == 0) {
-        px1 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
-        py1 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
-      } else if (tk == 1) {
-        px2 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
-        py2 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
-      } else if (tk == 2) {
-        px3 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
-        py3 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
-      }
-    } else if (tmp_trk.globalPhi >= phiQuadrants_[3] && tmp_trk.globalPhi < phiQuadrants_[4]) {
-      const l1ttripletemu::cos_lut_index_t cosIndex =
-          (phiQuadrants_[4] - 1 - tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
-      const l1ttripletemu::cos_lut_index_t sinIndex =
-          (tmp_trk.globalPhi - phiQuadrants_[3]) >> l1ttripletemu::kCosLUTShift;
-      if (tk == 0) {
-        px1 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
-        py1 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
-      } else if (tk == 1) {
-        px2 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
-        py2 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
-      } else if (tk == 2) {
-        px3 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
-        py3 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
-      }
-    }
+    ++current_track_idx;
   }
 
-  // W mass calculation
-  f_tktriplet_mass_sq =
-      (l1ttripletemu::tktriplet_mass_sq_t)((p1 + p2 + p3) * (p1 + p2 + p3) - (px1 + px2 + px3) * (px1 + px2 + px3) -
-                                           (py1 + py2 + py3) * (py1 + py2 + py3) -
-                                           (pz1 + pz2 + pz3) * (pz1 + pz2 + pz3));
+  // Triplet invariant mass calculation
+  if (trk1.f_Pt != 0 && trk2.f_Pt != 0 && trk3.f_Pt != 0) {
+    // Define sinh LUT indices
+    const l1ttripletemu::sinh_lut_index_t sinhIndex1 =
+        (l1ttripletemu::sinh_lut_index_t)((std::abs((float)trk1.f_Eta)) /
+                                              (2.5 / (1 << l1ttripletemu::kSinhLUTTableSize)) +
+                                          1);
+    const l1ttripletemu::sinh_lut_index_t sinhIndex2 =
+        (l1ttripletemu::sinh_lut_index_t)((std::abs((float)trk2.f_Eta)) /
+                                              (2.5 / (1 << l1ttripletemu::kSinhLUTTableSize)) +
+                                          1);
+    const l1ttripletemu::sinh_lut_index_t sinhIndex3 =
+        (l1ttripletemu::sinh_lut_index_t)((std::abs((float)trk3.f_Eta)) /
+                                              (2.5 / (1 << l1ttripletemu::kSinhLUTTableSize)) +
+                                          1);
+
+    // Define cosh LUT indices
+    const l1ttripletemu::cosh_lut_index_t coshIndex1 =
+        (l1ttripletemu::cosh_lut_index_t)((std::abs((float)trk1.f_Eta)) /
+                                              (2.5 / (1 << l1ttripletemu::kCoshLUTTableSize)) +
+                                          1);
+    const l1ttripletemu::cosh_lut_index_t coshIndex2 =
+        (l1ttripletemu::cosh_lut_index_t)((std::abs((float)trk2.f_Eta)) /
+                                              (2.5 / (1 << l1ttripletemu::kCoshLUTTableSize)) +
+                                          1);
+    const l1ttripletemu::cosh_lut_index_t coshIndex3 =
+        (l1ttripletemu::cosh_lut_index_t)((std::abs((float)trk3.f_Eta)) /
+                                              (2.5 / (1 << l1ttripletemu::kCoshLUTTableSize)) +
+                                          1);
+
+    // Total track momenta
+    l1ttripletemu::pxyz_t p1 = (l1ttripletemu::pxyz_t)trk1.f_Pt * coshLUT_[coshIndex1];
+    l1ttripletemu::pxyz_t p2 = (l1ttripletemu::pxyz_t)trk2.f_Pt * coshLUT_[coshIndex2];
+    l1ttripletemu::pxyz_t p3 = (l1ttripletemu::pxyz_t)trk3.f_Pt * coshLUT_[coshIndex3];
+
+    // Z-component track momenta
+    l1ttripletemu::pxyz_t pz1 = (l1ttripletemu::pxyz_t)trk1.f_Pt * sinhLUT_[sinhIndex1];
+    l1ttripletemu::pxyz_t pz2 = (l1ttripletemu::pxyz_t)trk2.f_Pt * sinhLUT_[sinhIndex2];
+    l1ttripletemu::pxyz_t pz3 = (l1ttripletemu::pxyz_t)trk3.f_Pt * sinhLUT_[sinhIndex3];
+
+    // Correct pz sign if eta is negative
+    if (trk1.f_Eta < 0) {
+      pz1 = -1 * pz1;
+    }
+    if (trk2.f_Eta < 0) {
+      pz2 = -1 * pz2;
+    }
+    if (trk3.f_Eta < 0) {
+      pz3 = -1 * pz3;
+    }
+
+    // Momentum x,y component definitions
+    l1ttripletemu::pxyz_t px1 = 0, py1 = 0;
+    l1ttripletemu::pxyz_t px2 = 0, py2 = 0;
+    l1ttripletemu::pxyz_t px3 = 0, py3 = 0;
+    L1track tmp_trk{0, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, -99, 0};
+
+    // W mass calculation using LUTs (as in firmware)
+    for (int tk = 0; tk < 3; tk++) {
+      if (tk == 0) {
+        tmp_trk = trk1;
+      } else if (tk == 1) {
+        tmp_trk = trk2;
+      } else if (tk == 2) {
+        tmp_trk = trk3;
+      }
+
+      // Compute px, py for triplet tracks
+      if (tmp_trk.globalPhi >= phiQuadrants_[0] && tmp_trk.globalPhi < phiQuadrants_[1]) {
+        const l1ttripletemu::cos_lut_index_t cosIndex = (tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
+        const l1ttripletemu::cos_lut_index_t sinIndex =
+            (phiQuadrants_[1] - 1 - tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
+        if (tk == 0) {
+          px1 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
+          py1 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
+        } else if (tk == 1) {
+          px2 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
+          py2 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
+        } else if (tk == 2) {
+          px3 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
+          py3 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
+        }
+      } else if (tmp_trk.globalPhi >= phiQuadrants_[1] && tmp_trk.globalPhi < phiQuadrants_[2]) {
+        const l1ttripletemu::cos_lut_index_t cosIndex =
+            (phiQuadrants_[2] - 1 - tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
+        const l1ttripletemu::cos_lut_index_t sinIndex =
+            (tmp_trk.globalPhi - phiQuadrants_[1]) >> l1ttripletemu::kCosLUTShift;
+        if (tk == 0) {
+          px1 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
+          py1 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
+        } else if (tk == 1) {
+          px2 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
+          py2 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
+        } else if (tk == 2) {
+          px3 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
+          py3 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex];
+        }
+      } else if (tmp_trk.globalPhi >= phiQuadrants_[2] && tmp_trk.globalPhi < phiQuadrants_[3]) {
+        const l1ttripletemu::cos_lut_index_t cosIndex =
+            (tmp_trk.globalPhi - phiQuadrants_[2]) >> l1ttripletemu::kCosLUTShift;
+        const l1ttripletemu::cos_lut_index_t sinIndex =
+            (phiQuadrants_[3] - 1 - tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
+        if (tk == 0) {
+          px1 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
+          py1 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
+        } else if (tk == 1) {
+          px2 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
+          py2 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
+        } else if (tk == 2) {
+          px3 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex]);
+          py3 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
+        }
+      } else if (tmp_trk.globalPhi >= phiQuadrants_[3] && tmp_trk.globalPhi < phiQuadrants_[4]) {
+        const l1ttripletemu::cos_lut_index_t cosIndex =
+            (phiQuadrants_[4] - 1 - tmp_trk.globalPhi) >> l1ttripletemu::kCosLUTShift;
+        const l1ttripletemu::cos_lut_index_t sinIndex =
+            (tmp_trk.globalPhi - phiQuadrants_[3]) >> l1ttripletemu::kCosLUTShift;
+        if (tk == 0) {
+          px1 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
+          py1 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
+        } else if (tk == 1) {
+          px2 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
+          py2 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
+        } else if (tk == 2) {
+          px3 = (l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[cosIndex];
+          py3 = -((l1ttripletemu::pxyz_t)tmp_trk.f_Pt * cosLUT_[sinIndex]);
+        }
+      }
+    }
+
+    // W mass calculation
+    f_tktriplet_mass_sq =
+        (l1ttripletemu::tktriplet_mass_sq_t)((p1 + p2 + p3) * (p1 + p2 + p3) - (px1 + px2 + px3) * (px1 + px2 + px3) -
+                                             (py1 + py2 + py3) * (py1 + py2 + py3) -
+                                             (pz1 + pz2 + pz3) * (pz1 + pz2 + pz3));
+  }
 
   // track selection
   bool track1_pass = TrackSelector(trk1, PVz, trk1_pt_, trk1_eta_, trk1_mva_, trk1_dz_, trk1_nstub_);
@@ -470,22 +441,23 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
   math::PtEtaPhiMLorentzVectorD pion2(trk2.Pt, trk2.Eta, trk2.Phi, trk2_mass_);
   math::PtEtaPhiMLorentzVectorD pion3(trk3.Pt, trk3.Eta, trk3.Phi, trk3_mass_);
 
-  double triplet_eta = (pion1 + pion2 + pion3).Eta();
-  bool event_pass = true;
-
   // create triplets
   double triplet_mass = (pion1 + pion2 + pion3).M();
   if (triplet_mass > triplet_massOver_)
     triplet_mass = triplet_massOver_;
 
+  double triplet_eta = (pion1 + pion2 + pion3).Eta();
   double triplet_pt = (pion1 + pion2 + pion3).Pt();
   int triplet_charge = trk1.Charge + trk2.Charge + trk3.Charge;
+
   std::vector<double> pair_masses{(pion1 + pion2).M(), (pion2 + pion3).M(), (pion1 + pion3).M()};
   std::sort(pair_masses.begin(), pair_masses.end(), [](auto &a, auto &b) { return a > b; });
   std::vector<double> pair_dzs{fabs(trk1.Z0 - trk2.Z0), fabs(trk2.Z0 - trk3.Z0), fabs(trk1.Z0 - trk3.Z0)};
   std::sort(pair_dzs.begin(), pair_dzs.end(), [](auto &a, auto &b) { return a > b; });
 
-  //triplet selection
+  // Triplet selection: applied to the TkTriplet collection only.
+  // The firmware applies no triplet cuts, so the triplet word is always written.
+  bool event_pass = true;
   if (triplet_mass < triplet_massMin_ || triplet_mass > triplet_massMax_)
     event_pass = false;
   if (fabs(triplet_eta) < triplet_etaMin_ || fabs(triplet_eta) > triplet_etaMax_)
@@ -503,27 +475,24 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
   if (pair_dzs[0] < pair1_dzMin_ || pair_dzs[0] > pair1_dzMax_)
     event_pass = false;
 
-  if (!event_pass) {
-    iEvent.put(std::move(L1TrackTripletContainer), OutputDigisName);
-    iEvent.put(std::move(L1TrackTripletWordContainer), OutputWordName);
-    return;
-  }
-  float tripletPx = (pion1 + pion2 + pion3).Pt() * cos((pion1 + pion2 + pion3).Phi());
-  float tripletPy = (pion1 + pion2 + pion3).Pt() * sin((pion1 + pion2 + pion3).Phi());
-  float tripletPz = (pion1 + pion2 + pion3).Pt() * sinh((pion1 + pion2 + pion3).Eta());
+  if (event_pass) {
+    float tripletPx = (pion1 + pion2 + pion3).Pt() * cos((pion1 + pion2 + pion3).Phi());
+    float tripletPy = (pion1 + pion2 + pion3).Pt() * sin((pion1 + pion2 + pion3).Phi());
+    float tripletPz = (pion1 + pion2 + pion3).Pt() * sinh((pion1 + pion2 + pion3).Eta());
 
-  float tripletE =
-      sqrt(tripletPx * tripletPx + tripletPy * tripletPy + tripletPz * tripletPz + triplet_mass * triplet_mass);
-  TkTriplet trkTriplet(math::XYZTLorentzVector(tripletPx, tripletPy, tripletPz, tripletE),
-                       triplet_charge,
-                       pair_masses[0],
-                       pair_masses[2],
-                       pair_dzs[0],
-                       pair_dzs[2],
-                       {edm::Ptr<L1TTTrackType>(TTTrackHandle, trk1.Index),
-                        edm::Ptr<L1TTTrackType>(TTTrackHandle, trk2.Index),
-                        edm::Ptr<L1TTTrackType>(TTTrackHandle, trk3.Index)});
-  L1TrackTripletContainer->push_back(trkTriplet);
+    float tripletE =
+        sqrt(tripletPx * tripletPx + tripletPy * tripletPy + tripletPz * tripletPz + triplet_mass * triplet_mass);
+    TkTriplet trkTriplet(math::XYZTLorentzVector(tripletPx, tripletPy, tripletPz, tripletE),
+                         triplet_charge,
+                         pair_masses[0],
+                         pair_masses[2],
+                         pair_dzs[0],
+                         pair_dzs[2],
+                         {edm::Ptr<L1TTTrackType>(TTTrackHandle, trk1.Index),
+                          edm::Ptr<L1TTTrackType>(TTTrackHandle, trk2.Index),
+                          edm::Ptr<L1TTTrackType>(TTTrackHandle, trk3.Index)});
+    L1TrackTripletContainer->push_back(trkTriplet);
+  }
 
   iEvent.put(std::move(L1TrackTripletContainer), OutputDigisName);
 
@@ -552,7 +521,6 @@ void L1TrackTripletEmulatorProducer::produce(Event &iEvent, const EventSetup &iS
                                unassigned);
 
   L1TrackTripletWordContainer->push_back(L1Triplet);
-
   iEvent.put(std::move(L1TrackTripletWordContainer), OutputWordName);
 }
 
