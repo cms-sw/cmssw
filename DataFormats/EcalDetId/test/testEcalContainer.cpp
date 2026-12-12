@@ -19,10 +19,12 @@
 class testEcalContainer : public CppUnit::TestFixture {
   CPPUNIT_TEST_SUITE(testEcalContainer);
   CPPUNIT_TEST(testContainer);
+  CPPUNIT_TEST(testInvalidId);
   CPPUNIT_TEST_SUITE_END();
 
 public:
   void testContainer();
+  void testInvalidId();
 };
 
 ///registration of the test so that the runner can find it
@@ -54,10 +56,10 @@ void testEcalContainer::testContainer() {
             CPPUNIT_ASSERT(*(ec.find(aNegativeId.rawId())) == aNegativeId.hashedIndex());
           }
         }
-      } catch (cms::Exception &e) {
+      } catch (cms::Exception& e) {
         bool cmsExceptionCought = false;
         CPPUNIT_ASSERT(cmsExceptionCought);
-      } catch (std::exception &e) {
+      } catch (std::exception& e) {
         bool stdExceptionCought = false;
         CPPUNIT_ASSERT(stdExceptionCought);
       }
@@ -73,5 +75,24 @@ void testEcalContainer::testContainer() {
   for (EcalContainer<EBDetId, float>::const_iterator citer = ec.begin(); citer != ec.end(); citer++) {
     CPPUNIT_ASSERT((*citer) == i);
     ++i;
+  }
+}
+
+void testEcalContainer::testInvalidId() {
+  EcalContainer<EBDetId, float> ec;
+  const DetId hcalId(DetId::Hcal, 1);
+
+  // writing through a non-ECAL DetId must not be silently accepted
+  CPPUNIT_ASSERT_THROW(ec[hcalId.rawId()] = 1.f, cms::Exception);
+  CPPUNIT_ASSERT_THROW(ec[0] = 1.f, cms::Exception);
+  CPPUNIT_ASSERT_THROW(ec.insert(std::make_pair(hcalId.rawId(), 1.f)), cms::Exception);
+
+  // the const accessor keeps returning a default value
+  const auto& cec = ec;
+  CPPUNIT_ASSERT(cec[hcalId.rawId()] == 0.f);
+
+  // the container is unchanged
+  for (auto const& item : ec.items()) {
+    CPPUNIT_ASSERT(item == 0.f);
   }
 }
