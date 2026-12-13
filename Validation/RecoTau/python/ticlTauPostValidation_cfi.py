@@ -1,11 +1,25 @@
 import FWCore.ParameterSet.Config as cms
 from DQMServices.Core.DQMEDHarvester import DQMEDHarvester
 
+# Harvest the numerator and denominator histograms booked by TICLTauValidator
+# Per-leg efficiencies use truth CaloParticle pT and eta
+# Tau-level efficiencies use the selected truth tau as the denominator
+# Fake-rate plots use reconstructed tau pT and eta
+
+# Hadronic tau decay modes: 0/1/2 = 1 prong + 0/1/2 pi0; 10/11 = 3 prongs + 0/1 pi0.
 dm_list = [0, 1, 2, 10, 11]
 effs = []
 
+# Harvested stage indices for the calorimeter, tracking, and combined chains.
+# Which per-leg efficiency plots to produce
+# Calo (charged hadrons and photons):
+# sim trackster -> reco trackster -> TICL candidate -> PF -> jet -> tau
 steps_to_keep = [0, 1, 2, 3, 4, 5]
+# Tracking (charged hadrons):
+# sim TICL candidate -> reco track -> PF -> jet -> tau
 track_steps = [0, 1, 2, 3, 4]
+# Combined (charged hadrons):
+# require both chains at PF, jet, and the selected tau
 combi_steps = [0, 1, 2]
 
 # per-DM leg caps, matching what ticlTauValidator books
@@ -280,12 +294,8 @@ hltTiclTauHarvester = DQMEDHarvester(
     outputFileName=cms.untracked.string(""),
 )
 
+# The default sequence harvests the HLT histograms.
+# Schedule the RECO harvester in workflows that also run recoTiclTauValidator.
 ticlTauHarvesting = cms.Sequence(
     hltTiclTauHarvester
 )
-
-
-#ticlTauHarvesting = cms.Sequence(
-#    hltTiclTauHarvester +
-#    recoTiclTauHarvester
-#)
