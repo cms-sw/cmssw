@@ -11,7 +11,6 @@ from SimCalorimetry.HGCalAssociatorProducers.hitToSimClusterCaloParticleAssociat
 from SimCalorimetry.HGCalAssociatorProducers.SimTauProducer_cfi import *
 
 from Validation.HGCalValidation.HLT_TICLIterLabels_cff import hltTiclIterLabelsPSet as _hltTiclIterLabelsPSet
-
 from Validation.RecoTau.ticlTauValidation_cfi import hltTiclTauValidator
 
 from RecoLocalCalo.HGCalRecProducers.recHitMapProducer_cff import recHitMapProducer as _recHitMapProducer
