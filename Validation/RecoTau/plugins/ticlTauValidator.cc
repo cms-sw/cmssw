@@ -25,9 +25,13 @@
      4: PFJet - PFTau usage
 
    Confusion matrices:
-     - dm_reco_vs_gen_jet : DM inferred from leg counts (in jets)
-     - dm_reco_vs_gen_tau : DM inferred from leg counts (in taus)
-     - dm_reco_vs_gen_hps : DM reconstructed by HPS (PFTau::decayMode())
+     Generator-level hadronic tau decay modes used in the matrices:
+     - DM 0, 1, 2: one charged hadron and zero, one, or two pi0s, respectively.
+     - DM 10, 11: three charged hadrons and zero or one pi0, respectively.
+     Decay-mode migration matrices:
+       - dm_reco_vs_gen_jet : DM inferred from leg counts (in jets)
+       - dm_reco_vs_gen_tau : DM inferred from leg counts (in taus)
+       - dm_reco_vs_gen_hps : DM reconstructed by HPS (PFTau::decayMode())
 */
 //
 // Original Author:  Andreas Gruber
