@@ -32,8 +32,11 @@ from Validation.RecoParticleFlow.PFJetValidation_cff import pfJetValidation1 as 
 from Validation.HGCalValidation.ticlPFValidation_cfi import ticlPFValidation
 hgcalTiclPFValidation = cms.Sequence(ticlPFValidation)
 
-from Validation.RecoTau.ticlTauValidation_cfi import recoTiclTauValidator as _ticlTauValidation
-ticlTauValidation = cms.Sequence(_ticlTauValidation)
+from Validation.RecoTau.ticlTauValidation_cfi import (
+    ticlGenVisTaus,
+    recoTiclTauValidator as _ticlTauValidation,
+)
+ticlTauValidation = cms.Sequence(ticlGenVisTaus + _ticlTauValidation)
 
 from Validation.HGCalValidation.ticlTrackstersEdgesValidation_cfi import ticlTrackstersEdgesValidation
 hgcalTiclTrackstersEdgesValidationSequence = cms.Sequence(ticlTrackstersEdgesValidation)
