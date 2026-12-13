@@ -253,16 +253,16 @@ for prefix, tag in base_fake_sets + filtered_fake_sets:
 effs += fake_effs
 hlt_effs = effs + filtered_fake_effs
 
-recoTiclTauHarvester = DQMEDHarvester(
+
+# harvester template
+ticlTauHarvester = DQMEDHarvester(
     "DQMGenericClient",
     verbose=cms.untracked.uint32(1),
     runOnEndLumi=cms.untracked.bool(False),
     runOnEndJob=cms.untracked.bool(True),
     makeGlobalEffienciesPlot=cms.untracked.bool(False),
-
     # matches recoTiclTauValidator.folder
     subDirs=cms.untracked.vstring("Tau/ticlTauValidator/*"),
-
     efficiency=cms.vstring(*effs),
     resolution=cms.vstring(),
     efficiencyProfile=cms.untracked.vstring(),
@@ -273,29 +273,4 @@ recoTiclTauHarvester = DQMEDHarvester(
     noFlowDists=cms.untracked.vstring(),
     resolutionLimitedFit=cms.untracked.bool(False),
     outputFileName=cms.untracked.string(""),
-)
-
-hltTiclTauHarvester = DQMEDHarvester(
-    "DQMGenericClient",
-    verbose=cms.untracked.uint32(5),
-    runOnEndLumi=cms.untracked.bool(False),
-    runOnEndJob=cms.untracked.bool(True),
-    makeGlobalEffienciesPlot=cms.untracked.bool(False),
-    subDirs=cms.untracked.vstring("HLT/Tau/ticlTauValidator/*"),
-    efficiency=cms.vstring(*hlt_effs),
-    resolution=cms.vstring(),
-    efficiencyProfile=cms.untracked.vstring(),
-    resolutionProfile=cms.untracked.vstring(),
-    profile=cms.untracked.vstring(),
-    normalization=cms.untracked.vstring(),
-    cumulativeDists=cms.untracked.vstring(),
-    noFlowDists=cms.untracked.vstring(),
-    resolutionLimitedFit=cms.untracked.bool(False),
-    outputFileName=cms.untracked.string(""),
-)
-
-# The default sequence harvests the HLT histograms.
-# Schedule the RECO harvester in workflows that also run recoTiclTauValidator.
-ticlTauHarvesting = cms.Sequence(
-    hltTiclTauHarvester
 )

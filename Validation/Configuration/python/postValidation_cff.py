@@ -24,7 +24,7 @@ from Validation.L1T.postProcessorL1Gen_cff import *
 from Validation.SiPixelPhase1ConfigV.SiPixelPhase1OfflineDQM_harvestingV_cff import *
 from DQMOffline.RecoB.dqmCollector_cff import *
 from Validation.SiTrackerPhase2V.Phase2TrackerMCHarvesting_cff import *
-from Validation.RecoTau.ticlTauPostValidation_cfi import *
+from Validation.RecoTau.ticlTauPostValidation_cff import *
 
 postValidationTracking = cms.Sequence(
       postProcessorTrackSequence
