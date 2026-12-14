@@ -33,7 +33,7 @@ void LCToSCAssociatorByEnergyScoreProducerT<HIT, CLUSTER>::produce(edm::StreamID
           << "Hit RefProdVector not available. Producing empty associator.";
     }
 
-    const std::unordered_map<DetId, const unsigned int> hitMap;  // empty map
+    static const std::unordered_map<DetId, const unsigned int> hitMap;  // empty, outlives the associator
     const multiCollectionT hits;
     auto impl = std::make_unique<LCToSCAssociatorByEnergyScoreImplT<HIT, CLUSTER>>(
         iEvent.productGetter(), hardScatterOnly_, rhtools_, &hitMap, hits);
