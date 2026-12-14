@@ -6,7 +6,7 @@
 #include "FWCore/Utilities/interface/ThreadHandoff.h"
 #include "FWCore/Framework/interface/ModuleContextSentry.h"
 #include "FWCore/ServiceRegistry/interface/CurrentModuleOnThread.h"
-#include <stdexcept>
+#include "FWCore/Utilities/interface/Exception.h"
 
 #include "Pythia6Hadronizer.h"
 
@@ -48,7 +48,7 @@ namespace gen {
       auto const* context = edm::CurrentModuleOnThread::getCurrentModuleOnThread();
 
       if (context == nullptr) {
-        throw std::runtime_error("Pythia6 ThreadHandoff: missing ModuleCallingContext");
+        throw cms::Exception("LogicError") << "Pythia6 ThreadHandoff: missing ModuleCallingContext";
       }
 
       auto const* description = context->moduleDescription();
