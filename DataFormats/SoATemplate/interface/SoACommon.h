@@ -1062,7 +1062,7 @@ namespace cms::soa::detail {
   }
 
   // Helper function for extracting the number of blocks of a layout.
-  // Falls back to 1 if the layout does not define a static member blocksNumber.
+  // Falls back to 1 if the layout does not define a static member blocksNumberFlat
   template <typename T>
   constexpr size_type nBlocks() {
     if constexpr (requires { T::blocksNumberFlat; })
@@ -1071,7 +1071,7 @@ namespace cms::soa::detail {
       return static_cast<size_type>(1);
   }
 
-  // Case 1: type has blocksNumber → returns a sub-array
+  // Case 1: type has blocksNumberFlat → returns a sub-array
   template <typename T, size_type N>
     requires requires { T::blocksNumberFlat; }
   [[nodiscard]] constexpr std::array<size_type, T::blocksNumberFlat> extractSegment(

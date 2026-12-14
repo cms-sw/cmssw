@@ -222,8 +222,8 @@
 /*
  * Computate number of blocks
  */
-#define _COUNT_SOA_BLOCKS_IMPL(LAYOUT_NAME)                                         \
-  soa_blocks_count_unrolled += cms::soa::detail::nBlocks<LayoutFor<LAYOUT_NAME>>(); \
+#define _COUNT_SOA_BLOCKS_IMPL(LAYOUT_NAME)                                     \
+  soa_blocks_count_flat += cms::soa::detail::nBlocks<LayoutFor<LAYOUT_NAME>>(); \
   soa_blocks_count += 1;
 
 #define _COUNT_SOA_BLOCKS(R, DATA, SPEC) _EXEC_IF_BLOCK(SPEC, _COUNT_SOA_BLOCKS_IMPL, (_BLOCK_GET_LAYOUT(SPEC)))
@@ -330,10 +330,10 @@
                                                                                                                        \
     /* Helper function to compute the total number of blocks */                                                        \
     static constexpr std::pair<size_type, size_type> computeBlocksNumber() {                                           \
-      size_type soa_blocks_count_unrolled = 0;                                                                         \
+      size_type soa_blocks_count_flat = 0;                                                                             \
       size_type soa_blocks_count = 0;                                                                                  \
       _ITERATE_ON_ALL(_COUNT_SOA_BLOCKS, ~, __VA_ARGS__)                                                               \
-      return {soa_blocks_count_unrolled, soa_blocks_count};                                                            \
+      return {soa_blocks_count_flat, soa_blocks_count};                                                                \
     }                                                                                                                  \
                                                                                                                        \
     static constexpr size_type blocksNumberFlat = computeBlocksNumber().first;                                         \
