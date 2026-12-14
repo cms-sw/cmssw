@@ -12,53 +12,36 @@
 
 namespace gen {
 
-  class Pythia6HadronizerFilter final
-      : public edm::HadronizerFilter<Pythia6Hadronizer, ExternalDecayDriver> {
+  class Pythia6HadronizerFilter final : public edm::HadronizerFilter<Pythia6Hadronizer, ExternalDecayDriver> {
   public:
     using Base = edm::HadronizerFilter<Pythia6Hadronizer, ExternalDecayDriver>;
 
-    explicit Pythia6HadronizerFilter(edm::ParameterSet const& ps)
-        : Base(ps), threadHandoff_(16 * 1024 * 1024) {}
+    explicit Pythia6HadronizerFilter(edm::ParameterSet const& ps) : Base(ps), threadHandoff_(16 * 1024 * 1024) {}
 
-    void beginRun(
-        edm::Run const& run,
-        edm::EventSetup const& es) override {
+    void beginRun(edm::Run const& run, edm::EventSetup const& es) override {
       runOnGeneratorThread([&] { Base::beginRun(run, es); });
     }
 
-    void beginLuminosityBlockProduce(
-        edm::LuminosityBlock& lumi,
-        edm::EventSetup const& es) override {
-      runOnGeneratorThread(
-          [&] { Base::beginLuminosityBlockProduce(lumi, es); });
+    void beginLuminosityBlockProduce(edm::LuminosityBlock& lumi, edm::EventSetup const& es) override {
+      runOnGeneratorThread([&] { Base::beginLuminosityBlockProduce(lumi, es); });
     }
 
     bool filter(edm::Event& ev, edm::EventSetup const& es) override {
       bool accepted = false;
-      runOnGeneratorThread(
-          [&] { accepted = Base::filter(ev, es); });
+      runOnGeneratorThread([&] { accepted = Base::filter(ev, es); });
       return accepted;
     }
 
-    void endLuminosityBlock(
-        edm::LuminosityBlock const& lumi,
-        edm::EventSetup const& es) override {
-      runOnGeneratorThread(
-          [&] { Base::endLuminosityBlock(lumi, es); });
+    void endLuminosityBlock(edm::LuminosityBlock const& lumi, edm::EventSetup const& es) override {
+      runOnGeneratorThread([&] { Base::endLuminosityBlock(lumi, es); });
     }
 
-    void endLuminosityBlockProduce(
-        edm::LuminosityBlock& lumi,
-        edm::EventSetup const& es) override {
-      runOnGeneratorThread(
-          [&] { Base::endLuminosityBlockProduce(lumi, es); });
+    void endLuminosityBlockProduce(edm::LuminosityBlock& lumi, edm::EventSetup const& es) override {
+      runOnGeneratorThread([&] { Base::endLuminosityBlockProduce(lumi, es); });
     }
 
-    void endRunProduce(
-        edm::Run& run,
-        edm::EventSetup const& es) override {
-      runOnGeneratorThread(
-          [&] { Base::endRunProduce(run, es); });
+    void endRunProduce(edm::Run& run, edm::EventSetup const& es) override {
+      runOnGeneratorThread([&] { Base::endRunProduce(run, es); });
     }
 
   private:
@@ -66,12 +49,10 @@ namespace gen {
     void runOnGeneratorThread(F&& fn) {
       auto token = edm::ServiceRegistry::instance().presentToken();
 
-      auto const* context =
-          edm::CurrentModuleOnThread::getCurrentModuleOnThread();
+      auto const* context = edm::CurrentModuleOnThread::getCurrentModuleOnThread();
 
       if (context == nullptr) {
-        throw std::runtime_error(
-            "Pythia6 ThreadHandoff: missing ModuleCallingContext");
+        throw std::runtime_error("Pythia6 ThreadHandoff: missing ModuleCallingContext");
       }
 
       auto const* description = context->moduleDescription();
