@@ -14,7 +14,7 @@ namespace hgcaldigi {
   // Stage-1 per-TC energy matrix per ECON-T: 1 row (BX0 only, provided by the unpacker) x 48 columns (TC0..TC47)
   using Mtrxu16t148 = Eigen::Matrix<uint16_t, 1, 48>;
   namespace ECONTUnpackingFlags {
-    constexpr uint8_t NormalUnpacking = 0, Stage1IOConversionError = 1, WrongSubpacketHeader = 2, tdaqIdxOutRange = 3;
+    constexpr uint8_t NormalUnpacking = 0, Stage1IOConversionError = 1, WrongSubpacketHeader = 2, tdaqIdxOutRange = 3, EtxExcess = 4;
   } // namespace ECONTUnpackingFlags
 
   inline constexpr bool isNotNormalECONT(uint16_t econtUnpackingFlag) {
@@ -29,6 +29,9 @@ namespace hgcaldigi {
   inline constexpr bool hastdaqIdxOutRange(uint16_t econtUnpackingFlag) {
     return ((econtUnpackingFlag >> ECONTUnpackingFlags::tdaqIdxOutRange) & 0x1);
   }
+  inline constexpr bool hasEtxExcess(uint16_t econtUnpackingFlag) {
+    return ((econtUnpackingFlag >> ECONTUnpackingFlags::EtxExcess) & 0x1);
+  }
 
   // generate structure of arrays (SoA) layout with Digi dataformat
   GENERATE_SOA_LAYOUT(HGCalECONTPacketInfoSoALayout,
@@ -39,7 +42,8 @@ namespace hgcaldigi {
                       // This will be saved to the first ECON-T in the block
                       // bit 3: TDaq index out of range
                       // This will be saved to the first ECON-T in the block
-                      // bit 4: ... to be added
+                      // bit 4: configured number of active etx exceeds the total number of TCs
+                      // bit 5: ... to be added
                       SOA_COLUMN(uint8_t, exception),
                       // Location
                       // If exception found before ECON-T, this would be 0

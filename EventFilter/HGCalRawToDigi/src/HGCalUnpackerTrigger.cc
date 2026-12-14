@@ -270,7 +270,7 @@ bool HGCalUnpackerTrigger::parseFEDData(unsigned fedId,
               << " ----------------- Start of unpacking, BX " << bx << " ---------------------------" << std::endl;
           const uint64_t* el64packed((const uint64_t*)(tsh + 1 + bx * tsh->numberOfWordsPerBx()));
           const uint32_t econTLocation =
-              static_cast<uint32_t>(el64packed - header);  // should be changed, not clear how
+              static_cast<uint32_t>(el64packed - header);  // to be double-checked
           std::unique_ptr<uint32_t[]> elinks(
               new uint32_t[unsigned(tsh->numberOfWordsPerBx()) * 2 *
                            2]);  // allocate 16 in case of tpairs, supposing every packet has same number of words
@@ -393,6 +393,17 @@ bool HGCalUnpackerTrigger::parseFEDData(unsigned fedId,
             const uint8_t algo = uint8_t(econt_conf.getOutType());
             const uint8_t nTCs = uint8_t(econt_conf.getNofTCs());
             const uint8_t sumType = uint8_t(econt_conf.sumType);
+            const uint32_t maxTCsForModule = moduleIndexer.getNumChannels(fedId, econTId);
+
+            if (nTCs > maxTCsForModule && bx == 0) {
+              LogDebug("[HGCalTriggerUnpacker]") << " Active neTx = " << uint32_t(neTx) 
+                        << ", nTCs transmitted = " << uint32_t(nTCs)  
+                        << " exceeding maximum number of TCs = " <<  maxTCsForModule;
+              econtPacketInfo.view()[econtDenseIdx].exception() =
+                  (1 << hgcaldigi::ECONTUnpackingFlags::EtxExcess);
+              econtPacketInfo.view()[econtDenseIdx].location() = econTLocation;
+              econtPacketInfo.view()[econtDenseIdx].payloadLength() = static_cast<uint16_t>(neTx);
+            }
 
             //// How much of below will be **CONFIGURE** ed
             for (unsigned itc(0); itc < rdp.size(); itc++) {
@@ -406,7 +417,6 @@ bool HGCalUnpackerTrigger::parseFEDData(unsigned fedId,
                 continue;
               }
 
-              uint32_t maxTCsForModule = moduleIndexer.getNumChannels(fedId, econTId);
               if (econt_conf.tcMux[tcidx] >= maxTCsForModule) {
                 LogDebug("TrigUnpackTcOOB") << "fed=" << fedId << " econTId=" << econTId
                                             << " TCmux=" << econt_conf.tcMux[tcidx] << " maxTC=" << maxTCsForModule;

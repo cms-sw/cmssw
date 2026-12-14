@@ -58,18 +58,18 @@ namespace TPGFEModuleEmulation{
           isTcTp3 = 1;
           isTot = 1;
         }
-
+        
         // chdata.print();
         if(!isSim){ //if not simulation, assumed beamtest data
           uint8_t ped =  hrocCfg.ped[rocpin];  //FIXME
 
-          if(!isTot){ // if the signal is ADC, perform pedestal subtraction and threshold cut, and accumulate the ADC if the channel is not masked and pedestal is valid. If the channel is masked or pedestal is invalid, set the ADC to 0.
+          if(chdata.tctp!=3){ // if the signal is ADC, perform pedestal subtraction and threshold cut, and accumulate the ADC if the channel is not masked and pedestal is valid. If the channel is masked or pedestal is invalid, set the ADC to 0.
             uint8_t thr =  hrocCfg.adc_th;
             uint32_t adc = chdata.adc;
 
             adc = (adc>(ped+thr) and !(hrocCfg.isChMasked(rocpin)) and (ped<0xFF)) ? adc-ped : 0 ;
             totadc += adc; // accumulate the ADC of the channels corresponding to the TC
-            LogDebug("[HGCalTriggerEmulator]")<<"\t TPGFEModuleEmulation::HGCROCTPGEmulation::Emulate: ped: " << ped << ", thr: " << thr <<", adc : "<<adc<<", hrocCfg.isChMasked(rocpin): "<< hrocCfg.isChMasked(rocpin) <<std::endl; //print the pedestal, threshold, ADC after pedestal subtraction and threshold cut, and masking information for the reference event
+            LogDebug("[HGCalTriggerEmulator]") <<"\t TPGFEModuleEmulation::HGCROCTPGEmulation::Emulate: ped: " << uint32_t(ped) << ", thr: " << uint32_t(thr) <<", adc : "<<adc<<", hrocCfg.isChMasked(rocpin): "<< hrocCfg.isChMasked(rocpin) << ", tctp "<< uint32_t(chdata.tctp) << std::endl; //print the pedestal, threshold, ADC after pedestal subtraction and threshold cut, and masking information for the reference event
           }
           else{ // if the signal is TOT, perform threshold cut and pedestal correction.
             uint32_t tot1 = (chdata.tot>=hrocCfg.getTotTH(rocpin)) ? (chdata.tot-hrocCfg.getTotP(rocpin)) : (hrocCfg.getTotTH(rocpin)-hrocCfg.getTotP(rocpin)) ;
@@ -77,15 +77,16 @@ namespace TPGFEModuleEmulation{
             uint32_t totlin = (!(hrocCfg.isChMasked(rocpin)) and (ped<0xFF))?tot1*hrocCfg.MultFactor:0;  // perform pedestal correction and linearization for TOT signal, and set the TOT to 0 if the channel is masked or pedestal is invalid.
             totadc += totlin;
             //isTot = true;
-            LogDebug("[HGCalTriggerEmulator]")<<"\t TPGFEModuleEmulation::HGCROCTPGEmulation::Emulate: tot1: " << tot1 << ", tot: " << chdata.tot <<", thr : "<< hrocCfg.getTotTH(rocpin) <<", ped: "<< hrocCfg.getTotP(rocpin) << ", totlin : "<< totlin <<std::endl;
+            LogDebug("[HGCalTriggerEmulator]")<<"\t TPGFEModuleEmulation::HGCROCTPGEmulation::Emulate: tot1: " << tot1 << ", tot: " << chdata.tot <<", thr : "<< uint32_t(hrocCfg.getTotTH(rocpin)) <<", ped: "<< uint32_t(hrocCfg.getTotP(rocpin)) << ", totlin : "<< totlin << ", tctp "<< uint32_t(chdata.tctp) << std::endl;
           }//istot or adc
         }
         else{ // if simulation, directly accumulate ADC or TOT depending on the signal type without pedestal subtraction, threshold cut, and linearization, as the input simulation data is assumed to be already prepared with ideal detector response and perfectly calibrated.
           //check CMSSW for details should be
-          if(!isTot)
+          if(chdata.tctp!=3)
             totadc += chdata.adc;
-          else
+          else 
             totadc += chdata.tot;
+
         } //isCMSSW simulation of beam-test analysis
       } //loop of sensor channels
 
