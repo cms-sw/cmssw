@@ -211,11 +211,11 @@ private:
       ttTrackMCTruthExtendedToken_;  // MC truth association map for extended tracks
   edm::EDGetTokenT<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> ttTrackToken_;          // L1 track collection
   edm::EDGetTokenT<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> ttTrackExtendedToken_;  // extended L1 tracks
-  int L1Tk_minNStub;       // require L1 tracks to have >= minNStub
-  double L1Tk_maxChi2dof;  // require L1 tracks to have chi2/dof <= maxChi2dof
-  int TP_minNStub;         // require TPs to have >= minNStub (defining efficiency denominator)
-  int TP_minNLayersStub;  // require TPs to have stubs in >= minNLayersStub layers/disks (defining efficiency denominator)
-  double TP_minPt;        // TPs with pt > minPt (all plots except pT efficiency)
+  int L1Tk_minNStub;          // require L1 tracks to have >= minNStub
+  double L1Tk_maxChi2dof;     // require L1 tracks to have chi2/dof <= maxChi2dof
+  int TP_minNStub;            // require TPs to have >= minNStub (defining efficiency denominator)
+  int TP_minNLayersStub;      // require TPs to have stubs in >= minNLayersStub layers/disks (defining efficiency denominator)
+  double TP_minPt;            // TPs with pt > minPt (all plots except pT efficiency)
   double TP_minPtTurnOn;      // TPs with pt > minPtTurnOn (pT efficiency, to show the turn-on)
   double TP_maxEta;           // TPs with |eta| < maxEta
   double TP_maxZ0;            // TPs with |z0| < maxZ0
@@ -636,6 +636,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
   for (const auto &iterTP : *trackingParticleHandle) {
     edm::Ptr<TrackingParticle> tp_ptr(trackingParticleHandle, this_tp);
     this_tp++;
+
 
     // neutral TPs leave no hits, and computeZ0LxyD0 divides by the charge
     if (iterTP.charge() == 0)
@@ -1203,7 +1204,7 @@ void Phase2OTValidateTracks::fillDescriptions(edm::ConfigurationDescriptions &de
   desc.add<edm::InputTag>("L1TrackExtendedInputTag",
                           edm::InputTag("l1tTTTracksFromExtendedTrackletEmulation", "Level1TTTracks"));
   desc.add<int>("L1Tk_minNStub", 4);
-  desc.add<double>("L1Tk_maxChi2dof", 25.0);
+  desc.add<double>("L1Tk_maxChi2dof", 999999.);  // no chi2/dof cut, as L1TrackNtuplePlot.C
   desc.add<int>("TP_minNStub", 4);
   desc.add<int>("TP_minNLayersStub", 4);
   desc.add<double>("TP_minPt", 2.0);        // as L1TrackNtuplePlot.C
