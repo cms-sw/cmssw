@@ -8,7 +8,7 @@
 #include "DataFormats/EcalDetId/interface/EcalElectronicsId.h"
 #include "DataFormats/EcalDetId/interface/EcalTriggerElectronicsId.h"
 
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include <iostream>
 #include <memory>
 

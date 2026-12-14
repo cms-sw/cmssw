@@ -33,7 +33,7 @@ and does not do managing mergeable run products.
 
 #include "DataFormats/Provenance/interface/MergeableRunProductMetadataBase.h"
 #include "FWCore/Framework/interface/MergeableRunProductProcesses.h"
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 
 #include "oneapi/tbb/concurrent_vector.h"
 

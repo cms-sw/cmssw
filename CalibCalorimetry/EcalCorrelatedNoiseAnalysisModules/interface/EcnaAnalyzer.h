@@ -59,9 +59,9 @@
 #include "DataFormats/EcalDigi/interface/EcalDigiCollections.h"
 #include "DataFormats/EcalDigi/interface/EcalMGPASample.h"
 #include "DataFormats/EcalRecHit/interface/EcalRecHitCollections.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 #include "DataFormats/EcalRawData/interface/EcalRawDataCollections.h"
 #include "DataFormats/FEDRawData/interface/FEDRawDataCollection.h"

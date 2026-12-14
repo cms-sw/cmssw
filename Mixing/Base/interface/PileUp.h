@@ -10,7 +10,7 @@
 #include "FWCore/Sources/interface/SciTagCategoryForEmbeddedSources.h"
 #include "FWCore/Sources/interface/VectorInputSource.h"
 #include "FWCore/Utilities/interface/ESGetToken.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "FWCore/Framework/interface/EventPrincipal.h"
 #include "FWCore/Framework/interface/SignallingProductRegistryFiller.h"
 #include "FWCore/ServiceRegistry/interface/ServiceToken.h"

@@ -7,7 +7,7 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "DataFormats/Provenance/interface/ParameterSetBlob.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 

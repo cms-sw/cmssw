@@ -10,9 +10,9 @@ and how it came into existence, plus the product identifier.
 #include <iosfwd>
 #include <vector>
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/EntryDescriptionID.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 /*
   EventEntryInfo

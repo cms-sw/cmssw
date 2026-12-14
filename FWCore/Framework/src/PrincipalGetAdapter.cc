@@ -9,7 +9,7 @@
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/ProductKindOfType.h"
 #include "FWCore/Utilities/interface/Likely.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "DataFormats/Provenance/interface/ProductResolverIndexHelper.h"
 #include "DataFormats/Common/interface/FunctorHandleExceptionFactory.h"
 #include "FWCore/Framework/interface/EDConsumerBase.h"

@@ -1,7 +1,7 @@
 #ifndef DataFormats_Common_SecondaryEventIDAndFileInfo_h
 #define DataFormats_Common_SecondaryEventIDAndFileInfo_h
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 
 #include <cstddef>
 

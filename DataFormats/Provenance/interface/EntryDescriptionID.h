@@ -1,8 +1,8 @@
 #ifndef DataFormats_Provenance_EntryDescriptionID_h
 #define DataFormats_Provenance_EntryDescriptionID_h
 
-#include "DataFormats/Provenance/interface/HashedTypes.h"
-#include "DataFormats/Provenance/interface/Hash.h"
+#include "DataFormats/Framework/interface/HashedTypes.h"
+#include "DataFormats/Framework/interface/Hash.h"
 
 namespace edm {
   typedef Hash<EntryDescriptionType> EntryDescriptionID;

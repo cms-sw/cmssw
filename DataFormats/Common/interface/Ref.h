@@ -110,7 +110,7 @@ Ref: A template for a interproduct reference to a member of a product_.
 #include "DataFormats/Common/interface/RefCoreWithIndex.h"
 #include "DataFormats/Common/interface/TestHandle.h"
 #include "DataFormats/Common/interface/traits.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 #include "boost/functional.hpp"
 

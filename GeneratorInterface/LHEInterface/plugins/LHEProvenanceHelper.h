@@ -2,7 +2,7 @@
 #define FWCore_Sources_LHEProvenanceHelper_h
 
 #include "DataFormats/Provenance/interface/ProductDescription.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 #include "DataFormats/Provenance/interface/ProductProvenance.h"
 #include "DataFormats/Provenance/interface/BranchListIndex.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"

@@ -2,7 +2,7 @@
 
 #include "DataFormats/Provenance/interface/MergeableRunProductMetadataBase.h"
 #include "DataFormats/Provenance/interface/ProductProvenanceLookup.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 
 #include <algorithm>
 #include <cassert>

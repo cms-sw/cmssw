@@ -21,7 +21,7 @@
 // system include files
 #include <vector>
 #include "SimDataFormats/PileupSummaryInfo/interface/PileupMixingContent.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 
 // user include files
 

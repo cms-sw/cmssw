@@ -1,7 +1,7 @@
 
 #include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/Common/interface/TriggerResults.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "FWCore/Common/interface/Provenance.h"
 #include "FWCore/Common/interface/TriggerNames.h"
 #include "FWCore/Common/interface/TriggerResultsByName.h"

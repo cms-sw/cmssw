@@ -3,7 +3,7 @@
 
 #include "DataFormats/Provenance/interface/BranchListIndex.h"
 #include "DataFormats/Provenance/interface/BranchIDList.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Provenance/interface/ProvenanceFwd.h"
 
 #include <map>

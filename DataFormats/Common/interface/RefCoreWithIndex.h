@@ -8,7 +8,7 @@ RefCoreWithIndex: The component of edm::Ref containing the product ID and produc
     implementation to RefCore.
 
 ----------------------------------------------------------------------*/
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Common/interface/traits.h"
 #include "DataFormats/Common/interface/refcore_implementation.h"
 #include "DataFormats/Common/interface/RefCore.h"

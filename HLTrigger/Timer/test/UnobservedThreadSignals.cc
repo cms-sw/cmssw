@@ -5,7 +5,7 @@
 #include <string>
 #include <thread>
 
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"

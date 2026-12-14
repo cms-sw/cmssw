@@ -14,9 +14,9 @@
 
 #include <vector>
 #include "DataFormats/Provenance/interface/ProductDescription.h"
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/EventAuxiliary.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "DataFormats/Provenance/interface/ParameterSetBlob.h"
 #include "DataFormats/Provenance/interface/EventSelectionID.h"
 #include "DataFormats/Provenance/interface/BranchListIndex.h"

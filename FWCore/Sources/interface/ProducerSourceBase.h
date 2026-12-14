@@ -8,11 +8,11 @@
 #include "FWCore/Sources/interface/IDGeneratorSourceBase.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "DataFormats/Provenance/interface/EventAuxiliary.h"
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
-#include "DataFormats/Provenance/interface/RunID.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/RunID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 
 #include <memory>
 #include <vector>

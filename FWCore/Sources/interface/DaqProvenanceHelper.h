@@ -8,11 +8,11 @@
 
 #include "DataFormats/Provenance/interface/ProductDescription.h"
 #include "DataFormats/Provenance/interface/ProductDependenciesFwd.h"
-#include "DataFormats/Provenance/interface/ParentageID.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ParentageID.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 #include "DataFormats/Provenance/interface/ProductProvenance.h"
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/BranchIDList.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 

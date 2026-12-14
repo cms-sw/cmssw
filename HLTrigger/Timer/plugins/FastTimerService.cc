@@ -21,8 +21,8 @@ using json = nlohmann::json;
 // CMSSW headers
 #include "DQMServices/Core/interface/DQMStore.h"
 #include "DataFormats/Common/interface/HLTPathStatus.h"
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "DataFormats/Scalers/interface/LumiScalers.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"

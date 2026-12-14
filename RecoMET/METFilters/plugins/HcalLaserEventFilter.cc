@@ -40,7 +40,7 @@ It also allows users to remove events in which the number of HBHE rechits exceed
 
 #include "DataFormats/METReco/interface/HcalNoiseSummary.h"
 
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 //
 // class declaration
 //

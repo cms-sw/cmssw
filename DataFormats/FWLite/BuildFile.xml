@@ -1,5 +1,7 @@
 <use name="DataFormats/Common"/>
 <use name="DataFormats/Provenance"/>
+<use name="DataFormats/DataModel"/>
+<use name="DataFormats/Framework"/>
 <use name="FWCore/Common"/>
 <use name="FWCore/FWLite"/>
 <use name="FWCore/ParameterSet"/>

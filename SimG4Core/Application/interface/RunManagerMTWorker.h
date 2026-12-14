@@ -3,7 +3,7 @@
 
 #include "FWCore/Utilities/interface/EDGetToken.h"
 
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 #include "SimDataFormats/Forward/interface/LHCTransportLinkContainer.h"
 
 #include "SimG4Core/Generators/interface/Generator.h"

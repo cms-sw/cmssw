@@ -19,7 +19,7 @@
 #include <vector>
 
 #include "DataFormats/Common/interface/Handle.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "DataFormats/TrackerCommon/interface/TrackerTopology.h"
 #include "FWCore/Framework/interface/ProducesCollector.h"
 #include "FWCore/Framework/interface/FrameworkfwdMostUsed.h"

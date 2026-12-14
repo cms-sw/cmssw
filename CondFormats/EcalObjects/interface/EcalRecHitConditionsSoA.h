@@ -3,7 +3,7 @@
 
 #include "DataFormats/SoATemplate/interface/SoACommon.h"
 #include "DataFormats/SoATemplate/interface/SoALayout.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 GENERATE_SOA_LAYOUT(EcalRecHitConditionsSoALayout,
                     SOA_COLUMN(uint32_t, rawid),

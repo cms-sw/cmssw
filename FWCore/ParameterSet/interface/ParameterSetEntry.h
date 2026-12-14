@@ -9,7 +9,7 @@
 
 #include "FWCore/Utilities/interface/atomic_value_ptr.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 
 namespace cms {
   class Digest;

@@ -1,5 +1,5 @@
 #include "DataFormats/Common/interface/CommonExceptions.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 namespace edm {
   void checkForWrongProduct(ProductID const& keyID, ProductID const& refID) {

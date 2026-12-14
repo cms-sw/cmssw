@@ -2,7 +2,7 @@
 #ifndef DataFormats_SiPixelCluster_SiPixelClusterShapeData_h
 #define DataFormats_SiPixelCluster_SiPixelClusterShapeData_h
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Common/interface/HandleBase.h"
 #include "DataFormats/Common/interface/Ref.h"
 #include "DataFormats/Common/interface/DetSetVectorNew.h"

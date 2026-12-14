@@ -6,7 +6,7 @@
 #include "DataFormats/Common/interface/setIsMergeable.h"
 #include "FWCore/Framework/interface/SignallingProductRegistryFiller.h"
 #include "DataFormats/Provenance/interface/ProductDescription.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/Reflection/interface/DictionaryTools.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Reflection/interface/TypeWithDict.h"

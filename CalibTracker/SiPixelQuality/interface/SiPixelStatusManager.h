@@ -10,7 +10,7 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 #include <string>
 #include <map>
 #include <utility>

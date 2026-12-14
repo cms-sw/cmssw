@@ -10,7 +10,7 @@
 #include "CondCore/DBOutputService/interface/PoolDBOutputService.h"
 #include "CondCore/CondDB/interface/Session.h"
 
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 
 // L1T includes
 #include "CondFormats/L1TObjects/interface/L1TriggerKeyListExt.h"

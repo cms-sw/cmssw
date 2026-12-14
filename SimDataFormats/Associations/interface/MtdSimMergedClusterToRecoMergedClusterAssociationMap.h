@@ -1,7 +1,7 @@
 #ifndef SimDataFormats_Associations_MtdSimMergedClusterToRecoMergedClusterAssociationMap_h
 #define SimDataFormats_Associations_MtdSimMergedClusterToRecoMergedClusterAssociationMap_h
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Common/interface/HandleBase.h"
 #include "DataFormats/FTLRecHit/interface/FTLMergedClusterCollections.h"
 #include "SimDataFormats/CaloAnalysis/interface/MtdSimMergedClusterFwd.h"

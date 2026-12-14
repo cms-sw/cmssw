@@ -1,5 +1,6 @@
 <use name="FWCore/Utilities"/>
-<use name="DataFormats/Provenance"/>
+<use name="DataFormats/DataModel"/>
+<use name="DataFormats/Framework"/>
 <use name="boost"/>
 <use name="tinyxml2"/>
 <use name="tbb"/>

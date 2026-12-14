@@ -30,7 +30,7 @@ unreliable if such duplicate entries are made.
 #include "DataFormats/Common/interface/FillView.h"
 #include "DataFormats/Common/interface/setPtr.h"
 #include "DataFormats/Common/interface/traits.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 
 #include <algorithm>

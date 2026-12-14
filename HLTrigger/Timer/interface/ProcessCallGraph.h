@@ -14,7 +14,7 @@
 #include <boost/graph/subgraph.hpp>
 #pragma GCC diagnostic pop
 
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/ServiceRegistry/interface/ServiceRegistryfwd.h"
 #include "HLTrigger/Timer/interface/EDMModuleType.h"
 

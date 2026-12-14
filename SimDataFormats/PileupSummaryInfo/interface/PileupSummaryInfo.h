@@ -15,7 +15,7 @@ Usage: purely descriptive
 //         Created:  July 1, 2010
 //
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include <vector>
 #include <string>
 

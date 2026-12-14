@@ -38,7 +38,7 @@
  *
  */
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Common/interface/EDProductGetter.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 

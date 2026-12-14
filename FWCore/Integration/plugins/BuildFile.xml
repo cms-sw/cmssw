@@ -2,6 +2,8 @@
   <library file="TestPSetAnalyzer.cc,ProducerWithPSetDesc.cc,TestDescriptionComments.cc" name="FWCoreIntegrationTestPSet">
     <flags EDM_PLUGIN="1"/>
     <use name="DataFormats/Provenance"/>
+    <use name="DataFormats/DataModel"/>
+    <use name="DataFormats/Framework"/>
     <use name="FWCore/ParameterSet"/>
     <use name="FWCore/Framework"/>
     <use name="FWCore/Utilities"/>
@@ -29,6 +31,8 @@
     <use name="FWCore/ServiceRegistry"/>
     <use name="FWCore/Sources"/>
     <use name="DataFormats/Provenance"/>
+    <use name="DataFormats/DataModel"/>
+    <use name="DataFormats/Framework"/>
     <use name="FWCore/MessageLogger"/>
     <use name="DataFormats/TestObjects"/>
   </library>
@@ -94,6 +98,8 @@
   <library file="PathsAndConsumesOfModulesTestService.cc" name="FWCoreIntegrationPathsAndConsumesOfModulesTestService">
     <flags EDM_PLUGIN="1"/>
     <use name="DataFormats/Provenance"/>
+    <use name="DataFormats/DataModel"/>
+    <use name="DataFormats/Framework"/>
     <use name="FWCore/ParameterSet"/>
     <use name="FWCore/ServiceRegistry"/>
   </library>
@@ -107,6 +113,8 @@
   <library file="ESTestProducers.cc,ESTestAnalyzers.cc" name="ESTestModules">
     <flags EDM_PLUGIN="1"/>
     <use name="DataFormats/Provenance"/>
+    <use name="DataFormats/DataModel"/>
+    <use name="DataFormats/Framework"/>
     <use name="FWCore/Framework"/>
     <use name="FWCore/Integration"/>
     <use name="FWCore/MessageLogger"/>

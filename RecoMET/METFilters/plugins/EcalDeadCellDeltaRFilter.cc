@@ -81,7 +81,7 @@
 
 #include "DataFormats/Math/interface/deltaR.h"
 
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 
 class EcalDeadCellDeltaRFilter : public edm::stream::EDFilter<edm::stream::WatchRuns> {
 public:

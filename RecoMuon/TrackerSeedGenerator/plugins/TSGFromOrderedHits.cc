@@ -9,7 +9,7 @@
 #include "RecoTracker/TkSeedGenerator/interface/SeedCreatorFactory.h"
 
 #include "FWCore/Framework/interface/Event.h"
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 
 TSGFromOrderedHits::TSGFromOrderedHits(const edm::ParameterSet &pset, edm::ConsumesCollector &iC) : theLastRun(0) {
   edm::ParameterSet hitsfactoryPSet = pset.getParameter<edm::ParameterSet>("OrderedHitsFactoryPSet");

@@ -33,7 +33,7 @@ namespace cond {
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Framework/interface/IOVSyncValue.h"
-//#include "DataFormats/Provenance/interface/EventID.h"
+//#include "DataFormats/DataModel/interface/EventID.h"
 
 namespace cond {
   //allowed parameters: firstRun, firstTime, lastRun, lastTime,

@@ -7,11 +7,11 @@
 
 #include "FWCore/Utilities/interface/InputTag.h"
 #include "FWCore/Utilities/interface/ESInputTag.h"
-#include "DataFormats/Provenance/interface/EventRange.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockRange.h"
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/EventRange.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockRange.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 
 #include <string>
 #include <vector>

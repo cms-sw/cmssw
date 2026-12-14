@@ -14,7 +14,7 @@
 
 // user include files
 #include "FWCore/Framework/interface/IOVSyncValue.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 #include "FWCore/Utilities/interface/Exception.h"
 #include <ostream>
 

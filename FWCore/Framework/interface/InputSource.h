@@ -15,11 +15,11 @@ Some examples of InputSource subclasses are:
 ----------------------------------------------------------------------*/
 
 #include "DataFormats/Provenance/interface/LuminosityBlockAuxiliary.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "DataFormats/Provenance/interface/RunAuxiliary.h"
-#include "DataFormats/Provenance/interface/RunID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/RunID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "DataFormats/Provenance/interface/ProductRegistry.h"
 #include "FWCore/Common/interface/FWCoreCommonFwd.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"

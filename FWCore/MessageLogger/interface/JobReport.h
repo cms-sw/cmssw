@@ -81,9 +81,9 @@ Changes Log 1: 2009/01/14 10:29:00, Natalia Garcia Nebot
         and /proc/meminfo files and Memory statistics
 */
 
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
-#include "DataFormats/Provenance/interface/ProcessConfigurationID.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ProcessConfigurationID.h"
 #include "FWCore/Utilities/interface/InputType.h"
 #include "FWCore/Utilities/interface/get_underlying_safe.h"
 

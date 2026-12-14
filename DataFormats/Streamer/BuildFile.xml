@@ -1,5 +1,6 @@
 <use name="rootcling"/>
 <use name="DataFormats/Provenance"/>
+<use name="DataFormats/Framework"/>
 <use name="DataFormats/Common"/>
 <use name="FWCore/Utilities"/>
 <export>

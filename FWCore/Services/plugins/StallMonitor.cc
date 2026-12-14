@@ -8,7 +8,7 @@
 // Original Author:  Kyle Knoepfel
 //
 
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/Concurrency/interface/ThreadSafeOutputFileStream.h"
 #include "FWCore/Framework/interface/ComponentDescription.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"

@@ -20,7 +20,7 @@
 
 #include "CondCore/CondDB/interface/ConnectionPool.h"
 
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "DataFormats/MuonDetId/interface/DTWireId.h"
 #include "RelationalAccess/ISchema.h"
 #include "RelationalAccess/ITable.h"

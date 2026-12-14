@@ -37,7 +37,7 @@
 
 #include "CommonTools/UtilAlgos/interface/TFileService.h"
 
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 
 #define init_param(type, varname) varname(ps.getParameter<type>(#varname))
 

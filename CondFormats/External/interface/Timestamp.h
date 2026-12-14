@@ -10,7 +10,7 @@
 #include <boost/serialization/string.hpp>
 #include <boost/serialization/map.hpp>
 
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 namespace boost {
   namespace serialization {
@@ -24,7 +24,7 @@ namespace boost {
  * by Boost Serialization.
  */
 
-    // DataFormats/Provenance/interface/Timestamp.h
+    // DataFormats/DataModel/interface/Timestamp.h
     template <class Archive>
     void save(Archive& ar, const edm::Timestamp& obj, const unsigned int) {
       auto time_ = obj.value();

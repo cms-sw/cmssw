@@ -1,7 +1,7 @@
 #ifndef RecoTracker_MkFit_plugins_convertHits_h
 #define RecoTracker_MkFit_plugins_convertHits_h
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 #include "FWCore/Utilities/interface/Likely.h"
 

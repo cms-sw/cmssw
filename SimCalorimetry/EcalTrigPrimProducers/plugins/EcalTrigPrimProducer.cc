@@ -25,8 +25,8 @@
 #include "FWCore/Utilities/interface/InputTag.h"
 
 #include "DataFormats/EcalDigi/interface/EcalDigiCollections.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Provenance/interface/Provenance.h"
 
 #include "CondFormats/DataRecord/interface/EcalTPGCrystalStatusRcd.h"

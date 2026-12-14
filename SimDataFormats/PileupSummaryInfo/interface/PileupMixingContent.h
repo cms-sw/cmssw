@@ -19,7 +19,7 @@ Usage: purely descriptive
 #include <vector>
 #include <string>
 #include <iostream>
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 
 class PileupMixingContent {
 public:

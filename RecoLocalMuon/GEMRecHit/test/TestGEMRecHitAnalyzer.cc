@@ -58,7 +58,7 @@
 #include <Geometry/Records/interface/MuonGeometryRecord.h>
 
 #include <Geometry/CommonTopologies/interface/GeomDet.h>
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 #include <Geometry/GEMGeometry/interface/GEMGeometry.h>
 #include <Geometry/DTGeometry/interface/DTGeometry.h>

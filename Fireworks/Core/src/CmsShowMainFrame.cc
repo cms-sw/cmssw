@@ -31,7 +31,7 @@
 #include <TEnv.h>
 #include <TVirtualX.h>
 // user include files
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "Fireworks/Core/interface/CSGAction.h"
 #include "Fireworks/Core/interface/CSGContinuousAction.h"
 #include "Fireworks/Core/interface/CmsShowMainFrame.h"

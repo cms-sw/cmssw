@@ -1,7 +1,7 @@
 #ifndef HLTrigger_Timer_interface_EDMModuleType_h
 #define HLTrigger_Timer_interface_EDMModuleType_h
 
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 
 namespace edm {
 

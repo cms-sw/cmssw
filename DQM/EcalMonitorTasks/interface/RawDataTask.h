@@ -6,7 +6,7 @@
 #include "DataFormats/FEDRawData/interface/FEDRawDataCollection.h"
 #include "DataFormats/EcalRawData/interface/EcalRawDataCollections.h"
 
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 
 namespace ecaldqm {
   class RawDataTask : public DQWorkerTask {

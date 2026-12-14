@@ -2,7 +2,7 @@
 ----------------------------------------------------------------------*/
 #include "DataFormats/Common/interface/ProductData.h"
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Common/interface/WrapperBase.h"
 #include "FWCore/Utilities/interface/do_nothing_deleter.h"
 

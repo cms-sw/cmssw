@@ -11,7 +11,7 @@
 // Original Author:  W. David Dagenhart
 //         Created:  15 August 2019
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "FWCore/Framework/interface/DataKey.h"
 #include "FWCore/Framework/interface/ESSourceProductResolverNonConcurrentBase.h"
 #include "FWCore/Framework/interface/ESProductResolverProvider.h"

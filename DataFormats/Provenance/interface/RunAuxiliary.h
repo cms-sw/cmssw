@@ -4,9 +4,9 @@
 #include <iosfwd>
 #include <set>
 
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
-#include "DataFormats/Provenance/interface/RunID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 // Auxiliary run data that is persistent
 

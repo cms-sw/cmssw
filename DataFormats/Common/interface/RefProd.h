@@ -40,7 +40,7 @@ Ref: A template for an interproduct reference to a product.
 #include "DataFormats/Common/interface/OrphanHandle.h"
 #include "DataFormats/Common/interface/RefCore.h"
 #include "DataFormats/Common/interface/TestHandle.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 // Not really needed but things depend on it being here ...
 #include "DataFormats/Common/interface/Ref.h"

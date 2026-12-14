@@ -3,7 +3,7 @@
 #include "RootFile.h"
 #include "RootInputFileSequence.h"
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/IndexIntoFile.h"
 #include "DataFormats/Provenance/interface/ProductRegistry.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"

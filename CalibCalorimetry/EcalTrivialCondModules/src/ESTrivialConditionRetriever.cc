@@ -8,7 +8,7 @@
 
 #include "DataFormats/EcalDetId/interface/ESDetId.h"
 
-//#include "DataFormats/Provenance/interface/Timestamp.h"
+//#include "DataFormats/DataModel/interface/Timestamp.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 

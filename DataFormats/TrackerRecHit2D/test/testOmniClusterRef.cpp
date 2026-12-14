@@ -1,6 +1,6 @@
 #include "DataFormats/Common/interface/Ref.h"
 #include "DataFormats/Common/interface/TestHandle.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/TrackerRecHit2D/interface/OmniClusterRef.h"
 #include <cassert>
 

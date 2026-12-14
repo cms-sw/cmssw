@@ -31,7 +31,7 @@
 #include "OnlineDB/EcalCondDB/interface/EcalCondDBInterface.h"
 #include "DataFormats/EcalDetId/interface/EEDetId.h"
 #include "DataFormats/EcalDetId/interface/EBDetId.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 #include "CondTools/Ecal/interface/EcalCondHeader.h"
 #include <string>

@@ -26,8 +26,8 @@
 #include "DataFormats/Provenance/interface/ProductResolverIndexHelper.h"
 #include "DataFormats/TestObjects/interface/ToyProducts.h"
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 #include "DataFormats/Common/interface/View.h"
 

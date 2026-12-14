@@ -34,8 +34,8 @@
 
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockRange.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockRange.h"
 #include "DataFormats/Provenance/interface/ProcessHistoryRegistry.h"
 
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"

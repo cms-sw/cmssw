@@ -8,8 +8,8 @@ FileIndex.h
 
 ----------------------------------------------------------------------*/
 
-#include "DataFormats/Provenance/interface/RunID.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 
 #include <cassert>

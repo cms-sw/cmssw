@@ -11,7 +11,7 @@
 #include <cstdlib>
 #include <unistd.h>  // For getpid
 #include <fmt/format.h>
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 
 namespace hgcalUtils {
 

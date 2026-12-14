@@ -216,7 +216,7 @@
 
   <library file="PrintProcessInformation.cc" name="MLPrintProcessInformation">
     <flags EDM_PLUGIN="1"/>
-    <use name="DataFormats/Provenance"/>
+    <use name="DataFormats/Framework"/>
     <use name="FWCore/Framework"/>
     <use name="FWCore/MessageLogger"/>
     <use name="FWCore/ServiceRegistry"/>

@@ -3,8 +3,8 @@
 
 #include <iosfwd>
 
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 
 // Auxiliary run information that is persistent.
 // Obsolete format, used for backward compatibility only.

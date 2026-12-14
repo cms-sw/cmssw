@@ -4,8 +4,8 @@
 
 #include "catch2/catch_all.hpp"
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 #include "FWCore/ParameterSet/interface/AllowedLabelsDescription.h"
 #include "FWCore/ParameterSet/interface/IfExistsDescription.h"
 #include "FWCore/Utilities/interface/FileInPath.h"

@@ -12,8 +12,8 @@
 // plugin system and ModuleFactory to add the modules. This works OK
 // in tests but in a normal cmsRun job this is done through the controller.
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "FWCore/Framework/interface/ComponentDescription.h"
 #include "FWCore/Framework/interface/ESProductResolverProvider.h"
 #include "FWCore/Framework/interface/EDConsumerBase.h"

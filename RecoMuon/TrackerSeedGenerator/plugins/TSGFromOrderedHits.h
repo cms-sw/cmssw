@@ -3,7 +3,7 @@
 
 #include "RecoMuon/TrackerSeedGenerator/interface/TrackerSeedGenerator.h"
 #include "FWCore/Framework/interface/FrameworkfwdMostUsed.h"
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 
 class SeedGeneratorFromRegionHits;
 class TrackingRegion;

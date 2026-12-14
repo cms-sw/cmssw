@@ -11,7 +11,7 @@
 #include "DataFormats/HGCalReco/interface/Trackster.h"
 #include "DataFormats/CaloRecHit/interface/CaloCluster.h"
 #include "SimDataFormats/Associations/interface/TICLAssociationMap.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "LCToTSAssociatorProducer.h"
 
 LCToTSAssociatorProducer::LCToTSAssociatorProducer(const edm::ParameterSet &pset)

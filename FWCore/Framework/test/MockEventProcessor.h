@@ -30,7 +30,7 @@ It might never happen.
 Original Authors: W. David Dagenhart, Marc Paterno
 */
 
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 #include "FWCore/Framework/interface/InputSource.h"
 #include "FWCore/Framework/interface/SourceStatus.h"
 

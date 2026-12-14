@@ -14,7 +14,7 @@
 
 #include "L1Trigger/L1TCalorimeter/interface/L1GObject.h"
 #include "DataFormats/Candidate/interface/Candidate.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 
 class L1RecoMatch {
 public:

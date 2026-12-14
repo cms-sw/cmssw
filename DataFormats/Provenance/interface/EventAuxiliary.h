@@ -3,9 +3,9 @@
 
 #include <iosfwd>
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 // Auxiliary event data that is persistent
 

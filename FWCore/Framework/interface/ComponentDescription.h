@@ -19,7 +19,7 @@
 //
 
 // user include files
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 
 // system include files
 #include <string>

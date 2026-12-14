@@ -7,7 +7,8 @@
 <use name="tinyxml2"/>
 <use name="tbb"/>
 <use name="DataFormats/Common"/>
-<use name="DataFormats/Provenance"/>
+<use name="DataFormats/DataModel"/>
+<use name="DataFormats/Framework"/>
 <use name="FWCore/AbstractServices"/>
 <use name="FWCore/Concurrency"/>
 <use name="FWCore/Framework"/>

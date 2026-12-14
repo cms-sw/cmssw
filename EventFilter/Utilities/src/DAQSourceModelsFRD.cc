@@ -26,8 +26,8 @@
 #include "EventFilter/Utilities/interface/AuxiliaryMakers.h"
 
 #include "DataFormats/Provenance/interface/EventAuxiliary.h"
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "EventFilter/Utilities/interface/crc32c.h"
 
 using namespace edm::streamer;

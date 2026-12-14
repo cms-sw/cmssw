@@ -10,7 +10,7 @@ RootSecondaryFileSequence: This is an InputSource
 #include "RootInputFileSequence.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/ProductSelectorRules.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 
 #include <memory>
 #include <set>

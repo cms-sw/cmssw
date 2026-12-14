@@ -40,7 +40,7 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/FileInPath.h"
 
-#include "DataFormats/Provenance/interface/LuminosityBlockRange.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockRange.h"
 
 // ordering function to sort LuminosityBlockRange based on the starting run number
 bool orderLuminosityBlockRange(edm::LuminosityBlockRange u, edm::LuminosityBlockRange v) {

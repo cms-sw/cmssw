@@ -2,7 +2,7 @@
   <use name="catch2"/>
   <use name="FWCore/ParameterSet"/>
   <use name="FWCore/Utilities"/>
-  <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
   <use name="boost"/>
 </bin>
 

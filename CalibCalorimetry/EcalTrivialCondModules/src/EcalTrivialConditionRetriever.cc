@@ -20,7 +20,7 @@
 #include "DataFormats/EcalDetId/interface/EcalTriggerElectronicsId.h"
 #include "DataFormats/EcalDetId/interface/EcalSubdetector.h"
 
-//#include "DataFormats/Provenance/interface/Timestamp.h"
+//#include "DataFormats/DataModel/interface/Timestamp.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "CondTools/Ecal/interface/EcalIntercalibConstantsXMLTranslator.h"

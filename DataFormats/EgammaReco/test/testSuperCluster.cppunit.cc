@@ -8,7 +8,7 @@
 #include "DataFormats/Math/interface/Point3D.h"
 #include "DataFormats/CaloRecHit/interface/CaloID.h"
 #include "DataFormats/Common/interface/OrphanHandle.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include <iostream>
 
 class testSuperCluster : public CppUnit::TestFixture {

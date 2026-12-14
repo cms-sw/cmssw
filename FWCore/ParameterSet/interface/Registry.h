@@ -16,7 +16,7 @@
 #include <map>
 #include "oneapi/tbb/concurrent_unordered_map.h"
 
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "DataFormats/Provenance/interface/ParameterSetBlob.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 

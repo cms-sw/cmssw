@@ -25,10 +25,10 @@ For its usage, see "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "DataFormats/Common/interface/FillViewHelperVector.h"
 #include "DataFormats/Common/interface/FunctorHandleExceptionFactory.h"
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "DataFormats/Provenance/interface/EventSelectionID.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 #include "DataFormats/Provenance/interface/ProductDescriptionFwd.h"
 
 #include "FWCore/Common/interface/EventBase.h"

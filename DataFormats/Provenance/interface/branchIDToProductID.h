@@ -1,9 +1,9 @@
 #ifndef DataFormats_Provenance_branchIDToProductID_h
 #define DataFormats_Provenance_branchIDToProductID_h
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/BranchIDListHelper.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 #include <vector>
 

@@ -23,7 +23,7 @@
 #include <atomic>
 
 // user include files
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 // forward declarations
 namespace edm {
   class EventPrincipal;

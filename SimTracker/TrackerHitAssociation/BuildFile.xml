@@ -9,7 +9,7 @@
 <use name="TrackingTools/TransientTrackingRecHit"/>
 <use name="DataFormats/SiPixelDetId"/>
 <use name="DataFormats/DetId"/>
-<use name="DataFormats/Provenance" source_only="1"/>
+<use name="DataFormats/Framework" source_only="1"/>
 <use name="DataFormats/SiPixelDigi"/>
 <use name="DataFormats/SiStripDetId"/>
 <use name="DataFormats/TrackingRecHit"/>

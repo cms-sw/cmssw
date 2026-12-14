@@ -21,7 +21,7 @@
 
 #include "FWCore/Concurrency/interface/WaitingTaskHolder.h"
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 
 using namespace edm::stream;
 //

@@ -9,7 +9,7 @@
 #include <vector>
 
 #include "DataFormats/Provenance/interface/ProcessHistory.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 
 namespace edm {
   typedef std::map<ProcessHistoryID, ProcessHistory> ProcessHistoryMap;

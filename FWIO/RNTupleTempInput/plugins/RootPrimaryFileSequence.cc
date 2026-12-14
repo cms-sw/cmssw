@@ -7,7 +7,7 @@
 #include "RootPrimaryFileSequence.h"
 #include "RootRNTuple.h"
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/ProductRegistry.h"
 #include "DataFormats/Provenance/interface/ProcessHistoryRegistry.h"
 #include "FWCore/Framework/interface/FileBlock.h"

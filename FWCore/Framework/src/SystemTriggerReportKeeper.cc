@@ -19,7 +19,7 @@
 #include "FWCore/ServiceRegistry/interface/PathContext.h"
 #include "FWCore/ServiceRegistry/interface/PlaceInPathContext.h"
 #include "FWCore/ServiceRegistry/interface/ModuleCallingContext.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "DataFormats/Common/interface/HLTPathStatus.h"
 #include "FWCore/Framework/src/TriggerReport.h"
 #include "FWCore/Framework/interface/TriggerNamesService.h"

@@ -3,7 +3,7 @@
 ----------------------------------------------------------------------*/
 
 #include "DataFormats/Common/interface/WrapperBase.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include <cassert>
 
 namespace edm {

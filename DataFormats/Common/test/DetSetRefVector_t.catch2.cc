@@ -1,5 +1,5 @@
 #include <catch2/catch_all.hpp>
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Common/interface/DetSetRefVector.h"
 #include "DataFormats/Common/interface/TestHandle.h"
 

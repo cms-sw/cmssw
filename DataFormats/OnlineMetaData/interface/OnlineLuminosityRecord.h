@@ -12,7 +12,7 @@
 #include <ostream>
 
 #include "DataFormats/OnlineMetaData/interface/OnlineMetaDataRaw.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 namespace io_v1 {
   class OnlineLuminosityRecord {

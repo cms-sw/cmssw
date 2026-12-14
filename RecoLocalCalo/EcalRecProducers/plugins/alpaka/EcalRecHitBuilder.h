@@ -9,7 +9,7 @@
 #include "CondFormats/EcalObjects/interface/alpaka/EcalRecHitConditionsDevice.h"
 #include "DataFormats/EcalRecHit/interface/alpaka/EcalRecHitDeviceCollection.h"
 #include "DataFormats/EcalRecHit/interface/alpaka/EcalUncalibratedRecHitDeviceCollection.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "HeterogeneousCore/AlpakaInterface/interface/config.h"
 
 #include "DeclsForKernels.h"

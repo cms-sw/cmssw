@@ -4,7 +4,7 @@
 #include "FWCore/ParameterSet/interface/Registry.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
 
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "DataFormats/Provenance/interface/ParameterSetBlob.h"
 
 class ParameterSetBlobProducer : public edm::global::EDProducer<edm::BeginRunProducer> {

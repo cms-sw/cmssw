@@ -3,7 +3,7 @@
 ----------------------------------------------------------------------*/
 
 #include "FWCore/Framework/interface/ProducerBase.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/Framework/interface/SignallingProductRegistryFiller.h"
 
 #include "FWCore/Framework/interface/ProducesCollector.h"

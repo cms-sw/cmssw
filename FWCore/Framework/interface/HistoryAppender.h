@@ -2,7 +2,7 @@
 #define FWCore_Framework_HistoryAppender_h
 
 #include "DataFormats/Provenance/interface/ProcessHistory.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 
 #include <memory>
 

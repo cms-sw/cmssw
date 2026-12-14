@@ -29,7 +29,7 @@
 //         Created:  2018-05-02
 //
 //
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
 
 #include <cstdint>

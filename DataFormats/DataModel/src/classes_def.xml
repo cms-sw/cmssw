@@ -1,0 +1,25 @@
+<lcgdict>
+ <class name="edm::EventID" ClassVersion="12">
+  <version ClassVersion="12" checksum="1501865997"/>
+  <version ClassVersion="11" checksum="341254076"/>
+  <version ClassVersion="10" checksum="1903450811"/>
+ </class>
+ <class name="edm::LuminosityBlockID" ClassVersion="10">
+  <version ClassVersion="10" checksum="918278812"/>
+ </class>
+ <class name="edm::LuminosityBlockRange" ClassVersion="10">
+  <version ClassVersion="10" checksum="3048716462"/>
+ </class>
+ <class name="edm::EventRange" ClassVersion="10">
+  <version ClassVersion="10" checksum="3006383254"/>
+ </class>
+ <class name="edm::RunID" ClassVersion="10">
+  <version ClassVersion="10" checksum="1831898368"/>
+ </class>
+ <class name="edm::Timestamp" ClassVersion="10">
+  <version ClassVersion="10" checksum="959162848"/>
+ </class>
+ <class name="std::vector<edm::EventID>"/>
+ <class name="std::vector<std::vector<edm::EventID> >"/>
+ <class name="std::vector<std::vector<std::vector<edm::EventID> > >"/> 
+</lcgdict>

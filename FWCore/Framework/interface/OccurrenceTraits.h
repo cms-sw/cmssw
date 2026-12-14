@@ -7,8 +7,8 @@ OccurrenceTraits:
 
 ----------------------------------------------------------------------*/
 
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/Framework/interface/TransitionActionType.h"
 #include "FWCore/Framework/interface/TransitionEdge.h"
 #include "FWCore/Framework/interface/EventPrincipal.h"

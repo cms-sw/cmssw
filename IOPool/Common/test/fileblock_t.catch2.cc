@@ -2,7 +2,7 @@
 
 #include "FWCore/Framework/interface/FileBlock.h"
 #include "IOPool/Common/interface/TTreeFileBlock.h"
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 
 #include "TTree.h"
 

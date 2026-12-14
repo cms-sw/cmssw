@@ -13,8 +13,8 @@ files or does not check for duplicates at all.
 
 ----------------------------------------------------------------------*/
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 #include "DataFormats/Provenance/interface/IndexIntoFile.h"
 
 #include <memory>

@@ -13,7 +13,7 @@
 #include <string>
 #include <vector>
 
-#include "DataFormats/Provenance/interface/HardwareResourcesDescription.h"
+#include "DataFormats/Framework/interface/HardwareResourcesDescription.h"
 
 namespace edm {
 

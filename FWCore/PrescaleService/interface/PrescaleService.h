@@ -1,7 +1,7 @@
 #ifndef FWCore_PrescaleService_PrescaleService_h
 #define FWCore_PrescaleService_PrescaleService_h
 
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ServiceRegistry/interface/SaveConfiguration.h"
 

@@ -17,7 +17,7 @@
 #include "CoralBase/TimeStamp.h"
 #include "CondFormats/Common/interface/Time.h"
 #include "CondFormats/Common/interface/TimeConversions.h"
-//#include "DataFormats/Provenance/interface/Timestamp.h"
+//#include "DataFormats/DataModel/interface/Timestamp.h"
 
 #include <fstream>
 #include <iostream>

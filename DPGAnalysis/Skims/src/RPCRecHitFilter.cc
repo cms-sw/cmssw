@@ -24,7 +24,7 @@
 #include "DataFormats/MuonDetId/interface/MuonSubdetId.h"
 
 #include <FWCore/Utilities/interface/Exception.h>
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 /////Trigger
 

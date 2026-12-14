@@ -19,7 +19,7 @@
 #include <vector>
 
 #include "DataFormats/L1GlobalTrigger/interface/L1GtLogicParser.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 
 class L1GlobalTriggerObjectMaps {
 public:

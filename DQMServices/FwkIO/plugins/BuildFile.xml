@@ -3,6 +3,8 @@
 <use name="DQMServices/Core"/>
 <use name="DataFormats/Histograms"/>
 <use name="DataFormats/Provenance"/>
+<use name="DataFormats/DataModel"/>
+<use name="DataFormats/Framework"/>
 <use name="FWCore/Framework"/>
 <use name="FWCore/ParameterSet"/>
 <use name="FWCore/ServiceRegistry"/>

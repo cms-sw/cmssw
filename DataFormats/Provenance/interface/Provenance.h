@@ -8,7 +8,7 @@ existence.
 
 ----------------------------------------------------------------------*/
 
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "DataFormats/Provenance/interface/Parentage.h"
 #include "DataFormats/Provenance/interface/StableProvenance.h"
 

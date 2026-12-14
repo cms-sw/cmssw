@@ -1,0 +1,4 @@
+<bin name="testDataFormatsDataModel" file="eventid_t.catch2.cc,timestamp_t.catch2.cc,lumirange_t.catch2.cc,eventrange_t.catch2.cc">
+<use name="catch2"/>
+<use name="DataFormats/DataModel"/>
+</bin>

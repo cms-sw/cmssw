@@ -22,7 +22,7 @@
 #include <utility>
 
 // user include files
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 // forward declarations
 

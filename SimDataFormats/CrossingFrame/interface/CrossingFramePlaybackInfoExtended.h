@@ -13,7 +13,7 @@
  *
  ************************************************************/
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include <vector>
 #include <utility>
 

@@ -6,7 +6,7 @@
 #include "RootEmbeddedFileSequence.h"
 #include "RootRNTuple.h"
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/BranchIDListHelper.h"
 
 #include "FWCore/Framework/interface/InputSource.h"

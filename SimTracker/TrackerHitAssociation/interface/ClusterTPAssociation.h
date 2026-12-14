@@ -1,7 +1,7 @@
 #ifndef SimTracker_TrackerHitAssociation_ClusterTPAssociation_h
 #define SimTracker_TrackerHitAssociation_ClusterTPAssociation_h
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Common/interface/HandleBase.h"
 #include "DataFormats/TrackerRecHit2D/interface/OmniClusterRef.h"
 #include "SimDataFormats/TrackingAnalysis/interface/TrackingParticle.h"

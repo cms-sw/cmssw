@@ -1,4 +1,4 @@
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 #include "CondCore/CondDB/interface/Exception.h"
 
 #include "CondCore/Utilities/interface/Utilities.h"

@@ -42,7 +42,7 @@ in the offline code to prevent this and it probably makes sense to check
 for names changing more often than by run even in real data.
 */
 
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 
 #include <string>
 #include <utility>
