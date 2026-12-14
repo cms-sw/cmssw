@@ -90,6 +90,7 @@ namespace edm {
 
   void TestOutputWithGetterOfProducts::writeLuminosityBlock(LuminosityBlockForOutput const& lumi) {
     std::vector<Handle<edmtest::ThingCollection>> handles;
+    // Run and lumi writes use the same call IDs as their end transitions.
     getterOfProductsEndLumi_.fillHandles(lumi, handles);
     sum_ += sumThings(handles);
   }
