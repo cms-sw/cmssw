@@ -6,7 +6,7 @@
  * This class is part of the Phase 2 Tracker validation framework. It validates
  * the performance of L1 tracks reconstruction by comparing them with tracking
  * particles. It generates histograms to assess tracking efficiency, resolution,
- * and vertex reconstruction performance.
+ * and fake and duplicate track rates.
  *
  * Usage:
  * To generate histograms from this code, run the test configuration files
@@ -19,9 +19,10 @@
 // Updated by: Brandi Skipworth, 2026
 
 // system include files
-#include <fstream>
+#include <cmath>
+#include <limits>
 #include <memory>
-#include <numeric>
+#include <tuple>
 #include <vector>
 
 #include "DQMServices/Core/interface/DQMEDAnalyzer.h"
@@ -75,8 +76,7 @@ public:
                               float tmp_tp_pt,
                               float tmp_tp_eta,
                               float tmp_tp_phi,
-                              float tmp_tp_z0,
-                              const edm::Event &iEvent);
+                              float tmp_tp_z0);
   void processTrackRates(const edm::Handle<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> &trackHandle,
                          const edm::Handle<TTTrackAssociationMap<Ref_Phase2TrackerDigi_>> &mcTruthHandle,
                          MonitorElement *allVsPt,
@@ -92,7 +92,7 @@ public:
   MonitorElement *trackParts_Num = nullptr;
   unsigned int nTrackParts = 0;
 
-  // pT and eta for efficiency plots
+  // nominal efficiency plots
   MonitorElement *tp_pt = nullptr;             // denominator
   MonitorElement *tp_pt_zoom = nullptr;        // denominator
   MonitorElement *tp_eta = nullptr;            // denominator
@@ -106,58 +106,57 @@ public:
   MonitorElement *match_tp_Lxy = nullptr;      // numerator (also known as vxy)
   MonitorElement *match_tp_z0 = nullptr;       // numerator
 
-  // extended displaced plots for denom with no Lxy cut
-  MonitorElement *tp_pt_for_dis = nullptr;       // denominator
-  MonitorElement *tp_pt_zoom_for_dis = nullptr;  // denominator
-  MonitorElement *tp_eta_for_dis = nullptr;      // denominator
-  MonitorElement *tp_d0_for_dis = nullptr;       // denominator
-  MonitorElement *tp_z0_for_dis = nullptr;       // denominator
-  MonitorElement *tp_Lxy_for_dis = nullptr;      // denominator
+  // extended L1TF, displaced TPs: efficiency denominators (no Lxy cut)
+  MonitorElement *tp_pt_for_dis = nullptr;
+  MonitorElement *tp_pt_zoom_for_dis = nullptr;
+  MonitorElement *tp_eta_for_dis = nullptr;
+  MonitorElement *tp_d0_for_dis = nullptr;
+  MonitorElement *tp_z0_for_dis = nullptr;
+  MonitorElement *tp_Lxy_for_dis = nullptr;
 
-  // extended prompt plots for denom
-  MonitorElement *tp_pt_for_prompt = nullptr;       // denominator
-  MonitorElement *tp_pt_zoom_for_prompt = nullptr;  // denominator
-  MonitorElement *tp_eta_for_prompt = nullptr;      // denominator
-  MonitorElement *tp_d0_for_prompt = nullptr;       // denominator
-  MonitorElement *tp_z0_for_prompt = nullptr;       // denominator
-  MonitorElement *tp_Lxy_for_prompt = nullptr;      // denominator
+  // extended L1TF, prompt TPs: efficiency denominators
+  MonitorElement *tp_pt_for_prompt = nullptr;
+  MonitorElement *tp_pt_zoom_for_prompt = nullptr;
+  MonitorElement *tp_eta_for_prompt = nullptr;
+  MonitorElement *tp_d0_for_prompt = nullptr;
+  MonitorElement *tp_z0_for_prompt = nullptr;
+  MonitorElement *tp_Lxy_for_prompt = nullptr;
 
-  // extended tracks pT and eta for efficiency plots
-  MonitorElement *match_prompt_tp_pt = nullptr;          // numerator
-  MonitorElement *match_prompt_tp_pt_zoom = nullptr;     // numerator
-  MonitorElement *match_prompt_tp_eta = nullptr;         // numerator
-  MonitorElement *match_prompt_tp_d0 = nullptr;          // numerator
-  MonitorElement *match_prompt_tp_Lxy = nullptr;         // numerator (also known as vxy)
-  MonitorElement *match_prompt_tp_z0 = nullptr;          // numerator
-  MonitorElement *match_displaced_tp_pt = nullptr;       // numerator
-  MonitorElement *match_displaced_tp_pt_zoom = nullptr;  // numerator
-  MonitorElement *match_displaced_tp_eta = nullptr;      // numerator
-  MonitorElement *match_displaced_tp_d0 = nullptr;       // numerator
-  MonitorElement *match_displaced_tp_Lxy = nullptr;      // numerator (also known as vxy)
-  MonitorElement *match_displaced_tp_z0 = nullptr;       // numerator
+  // extended L1TF: efficiency numerators (prompt and displaced TPs)
+  MonitorElement *match_prompt_tp_pt = nullptr;
+  MonitorElement *match_prompt_tp_pt_zoom = nullptr;
+  MonitorElement *match_prompt_tp_eta = nullptr;
+  MonitorElement *match_prompt_tp_d0 = nullptr;
+  MonitorElement *match_prompt_tp_Lxy = nullptr;
+  MonitorElement *match_prompt_tp_z0 = nullptr;
+  MonitorElement *match_displaced_tp_pt = nullptr;
+  MonitorElement *match_displaced_tp_pt_zoom = nullptr;
+  MonitorElement *match_displaced_tp_eta = nullptr;
+  MonitorElement *match_displaced_tp_d0 = nullptr;
+  MonitorElement *match_displaced_tp_Lxy = nullptr;
+  MonitorElement *match_displaced_tp_z0 = nullptr;
 
-  MonitorElement *res_displaced_d0 = nullptr;
-  MonitorElement *res_prompt_d0 = nullptr;
-
-  // 1D intermediate resolution plots (pT and eta)
-  MonitorElement *res_eta = nullptr;    // for all eta and pT
-  MonitorElement *res_pt = nullptr;     // for all eta and pT
-  MonitorElement *res_ptRel = nullptr;  // for all eta and pT (delta(pT)/pT)
+  // nominal L1TF: residual distributions
+  MonitorElement *res_eta = nullptr;
+  MonitorElement *res_pt = nullptr;
+  MonitorElement *res_ptRel = nullptr;
   MonitorElement *res_z0 = nullptr;
 
-  // 1D intermediate resolution plots for extended (pT and eta)
-  // prompt TPs: |tp d0| < TP_maxD0
+  // extended L1TF, prompt TPs (|d0| < TP_maxD0): residual distributions
   MonitorElement *res_prompt_eta = nullptr;
   MonitorElement *res_prompt_pt = nullptr;
   MonitorElement *res_prompt_ptRel = nullptr;
   MonitorElement *res_prompt_z0 = nullptr;
-  // displaced TPs: |tp d0| >= TP_maxD0
-  MonitorElement *res_displaced_eta = nullptr;    // for all eta and pT
-  MonitorElement *res_displaced_pt = nullptr;     // for all eta and pT
-  MonitorElement *res_displaced_ptRel = nullptr;  // for all eta and pT (delta(pT)/pT)
-  MonitorElement *res_displaced_z0 = nullptr;
+  MonitorElement *res_prompt_d0 = nullptr;
 
-  // Regular L1 track histograms
+  // extended L1TF, displaced TPs (|d0| >= TP_maxD0): residual distributions
+  MonitorElement *res_displaced_eta = nullptr;
+  MonitorElement *res_displaced_pt = nullptr;
+  MonitorElement *res_displaced_ptRel = nullptr;
+  MonitorElement *res_displaced_z0 = nullptr;
+  MonitorElement *res_displaced_d0 = nullptr;
+
+  // nominal L1TF: residuals in |eta| (and pT) bins, input to the resolution plots
   std::vector<MonitorElement *> respt_pt2to3;
   std::vector<MonitorElement *> respt_pt3to8;
   std::vector<MonitorElement *> respt_pt8toInf;
@@ -165,7 +164,7 @@ public:
   std::vector<MonitorElement *> resphi_vect;
   std::vector<MonitorElement *> resz0_vect;
 
-  // Extended track histograms
+  // extended L1TF: residuals in |eta| (and pT) bins, input to the resolution plots
   std::vector<MonitorElement *> reseta_prompt_vect;
   std::vector<MonitorElement *> resphi_prompt_vect;
   std::vector<MonitorElement *> resz0_prompt_vect;
@@ -209,21 +208,19 @@ private:
       ttTrackMCTruthToken_;  // MC truth association map for tracks
   edm::EDGetTokenT<TTTrackAssociationMap<Ref_Phase2TrackerDigi_>>
       ttTrackMCTruthExtendedToken_;  // MC truth association map for extended tracks
-  edm::EDGetTokenT<edmNew::DetSetVector<TTStub<Ref_Phase2TrackerDigi_>>> ttStubToken_;   // L1 Stub token
   edm::EDGetTokenT<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> ttTrackToken_;          // L1 track collection
   edm::EDGetTokenT<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> ttTrackExtendedToken_;  // extended L1 tracks
-  edm::ESGetToken<TrackerGeometry, TrackerDigiGeometryRecord> getTokenTrackerGeom_;      // Tracker geometry token
-  int L1Tk_minNStub;
-  double L1Tk_maxChi2dof;
-  int TP_minNStub;
-  int TP_minNLayersStub;
-  double TP_minPt;
-  double TP_minPtTurnOn;
-  double TP_maxEta;
-  double TP_maxZ0;
-  double TP_maxLxy;
-  double TP_maxD0;
-  bool TP_selectPrimaryOnly;
+  int L1Tk_minNStub;          // require L1 tracks to have >= minNStub
+  double L1Tk_maxChi2dof;     // require L1 tracks to have chi2/dof <= maxChi2dof
+  int TP_minNStub;            // require TPs to have >= minNStub (defining efficiency denominator)
+  int TP_minNLayersStub;      // require TPs to have stubs in >= minNLayersStub layers/disks (defining efficiency denominator)
+  double TP_minPt;            // TPs with pt > minPt (all plots except pT efficiency)
+  double TP_minPtTurnOn;      // TPs with pt > minPtTurnOn (pT efficiency, to show the turn-on)
+  double TP_maxEta;           // TPs with |eta| < maxEta
+  double TP_maxZ0;            // TPs with |z0| < maxZ0
+  double TP_maxLxy;           // nominal and prompt TPs with Lxy < maxLxy
+  double TP_maxD0;            // |d0| boundary between prompt and displaced TPs (extended only)
+  bool TP_selectPrimaryOnly;  // only TPs from the primary interaction
   std::string topFolderName_;
 };
 
@@ -243,33 +240,27 @@ Phase2OTValidateTracks::Phase2OTValidateTracks(const edm::ParameterSet &iConfig)
       conf_.getParameter<edm::InputTag>("MCTruthTrackInputTag"));
   ttTrackMCTruthExtendedToken_ = consumes<TTTrackAssociationMap<Ref_Phase2TrackerDigi_>>(
       conf_.getParameter<edm::InputTag>("MCTruthTrackExtendedInputTag"));
-  ttStubToken_ = consumes<edmNew::DetSetVector<TTStub<Ref_Phase2TrackerDigi_>>>(
-      edm::InputTag("TTStubsFromPhase2TrackerDigis", "StubAccepted"));
   ttTrackToken_ =
       consumes<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>>(conf_.getParameter<edm::InputTag>("L1TrackInputTag"));
   ttTrackExtendedToken_ = consumes<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>>(
       conf_.getParameter<edm::InputTag>("L1TrackExtendedInputTag"));
-  getTokenTrackerGeom_ = esConsumes<TrackerGeometry, TrackerDigiGeometryRecord>();
-  L1Tk_minNStub = conf_.getParameter<int>("L1Tk_minNStub");         // min number of stubs in the track
-  L1Tk_maxChi2dof = conf_.getParameter<double>("L1Tk_maxChi2dof");  // maximum chi2/dof of the track
-  TP_minNStub = conf_.getParameter<int>("TP_minNStub");  // Minimum number of stubs associated to the tracking
-                                                         // particle
-  TP_minNLayersStub = conf_.getParameter<int>("TP_minNLayersStub");  // Minimum number of layers with stubs for the
-                                                                     // tracking particle to be considered for matching
-  TP_minPt = conf_.getParameter<double>("TP_minPt");                 // min pT to consider matching
-  TP_minPtTurnOn =
-      conf_.getParameter<double>("TP_minPtTurnOn");     // lower pT threshold, used only for the pT-efficiency plots
-  TP_maxEta = conf_.getParameter<double>("TP_maxEta");  // max eta to consider matching
-  TP_maxZ0 = conf_.getParameter<double>("TP_maxZ0");    // max vertZ (or z0) to consider matching
-  TP_maxLxy = conf_.getParameter<double>("TP_maxLxy");  // max Lxy to consider prompt matching
-  TP_maxD0 = conf_.getParameter<double>("TP_maxD0");    // max d0 to consider prompt matching
-  TP_selectPrimaryOnly = conf_.getParameter<bool>("TP_selectPrimaryOnly");  // only TPs from the primary interaction
+  L1Tk_minNStub = conf_.getParameter<int>("L1Tk_minNStub");
+  L1Tk_maxChi2dof = conf_.getParameter<double>("L1Tk_maxChi2dof");
+  TP_minNStub = conf_.getParameter<int>("TP_minNStub");
+  TP_minNLayersStub = conf_.getParameter<int>("TP_minNLayersStub");
+  TP_minPt = conf_.getParameter<double>("TP_minPt");
+  TP_minPtTurnOn = conf_.getParameter<double>("TP_minPtTurnOn");
+  TP_maxEta = conf_.getParameter<double>("TP_maxEta");
+  TP_maxZ0 = conf_.getParameter<double>("TP_maxZ0");
+  TP_maxLxy = conf_.getParameter<double>("TP_maxLxy");
+  TP_maxD0 = conf_.getParameter<double>("TP_maxD0");
+  TP_selectPrimaryOnly = conf_.getParameter<bool>("TP_selectPrimaryOnly");
 }
 
 Phase2OTValidateTracks::~Phase2OTValidateTracks() = default;
 
 void Phase2OTValidateTracks::dqmBeginRun(const edm::Run &iRun, const edm::EventSetup &iSetup) {
-  // Clear existing histograms
+  // one ME per |eta| bin, booked in bookHistograms()
   respt_pt2to3.clear();
   respt_pt3to8.clear();
   respt_pt8toInf.clear();
@@ -293,7 +284,6 @@ void Phase2OTValidateTracks::dqmBeginRun(const edm::Run &iRun, const edm::EventS
   resz0_displaced_vect.clear();
   resd0_displaced_vect.clear();
 
-  // Resize vectors and set elements to nullptr
   respt_pt2to3.resize(6, nullptr);
   respt_pt3to8.resize(6, nullptr);
   respt_pt8toInf.resize(6, nullptr);
@@ -317,7 +307,6 @@ void Phase2OTValidateTracks::dqmBeginRun(const edm::Run &iRun, const edm::EventS
   resz0_displaced_vect.resize(6, nullptr);
   resd0_displaced_vect.resize(6, nullptr);
 }
-// member functions
 
 // ---------------------------------------------------------------------
 // Helper function to process a track collection (nominal or extended)
@@ -332,8 +321,7 @@ void Phase2OTValidateTracks::processTrackCollection(
     float tmp_tp_pt,
     float tmp_tp_eta,
     float tmp_tp_phi,
-    float tmp_tp_z0,
-    const edm::Event &iEvent) {
+    float tmp_tp_z0) {
   std::vector<MonitorElement *> *reseta_vect_ptr = nullptr;
   std::vector<MonitorElement *> *resphi_vect_ptr = nullptr;
   std::vector<MonitorElement *> *resz0_vect_ptr = nullptr;
@@ -389,7 +377,7 @@ void Phase2OTValidateTracks::processTrackCollection(
         bestChi2dof = chi2dof;
       }
     }
-  }  // end loop over matched tracks
+  }  // end loop over matched L1 tracks
 
   if (tp_nMatch < 1)
     return;
@@ -404,10 +392,8 @@ void Phase2OTValidateTracks::processTrackCollection(
   if (nStubs < L1Tk_minNStub || chi2dof > L1Tk_maxChi2dof)
     return;
 
-  // Duplicate-rate numerator: every genuine match beyond the first is a duplicate.
-  // Same counting as the tp_nmatch > 1 block in
-  // L1Trigger/TrackFindingTracklet/test/L1TrackNtuplePlot.C; cuts on the best
-  // track mirror the trk_all_vs_pt denominator selection in processTrackRates().
+  // duplicate rate: each genuine match beyond the first is a duplicate (as in L1TrackNtuplePlot.C);
+  // cuts on the best track match the trk_all_vs_pt denominator in processTrackRates()
   float bestTrack_pt = bestTrack->momentum().perp();
   if (tp_nMatch > 1 && bestTrack_pt > 2.0 && std::fabs(bestTrack->momentum().eta()) < TP_maxEta) {
     MonitorElement *trk_duplicate_ptr = isExtended ? trk_duplicate_vs_pt_extended : trk_duplicate_vs_pt;
@@ -415,10 +401,10 @@ void Phase2OTValidateTracks::processTrackCollection(
       trk_duplicate_ptr->Fill(bestTrack_pt);
     }
   }
-  // Prompt/displaced is a property of the TP, so numerator and denominator use the same definition
+  // prompt/displaced is decided by the TP d0, as for the denominators
   const bool isDisplacedTP = isExtended && std::fabs(tmp_tp_d0) >= TP_maxD0;
   if (isExtended) {
-    // if extended, if "prompt"
+    // extended, prompt TP
     if (std::fabs(tmp_tp_d0) < TP_maxD0) {
       reseta_vect_ptr = &reseta_prompt_vect;
       resphi_vect_ptr = &resphi_prompt_vect;
@@ -441,8 +427,8 @@ void Phase2OTValidateTracks::processTrackCollection(
       match_tp_d0_ptr = match_prompt_tp_d0;
       match_tp_z0_ptr = match_prompt_tp_z0;
 
-      // if extended, if "displaced"
     } else {
+      // extended, displaced TP
       reseta_vect_ptr = &reseta_displaced_vect;
       resphi_vect_ptr = &resphi_displaced_vect;
       resz0_vect_ptr = &resz0_displaced_vect;
@@ -466,7 +452,7 @@ void Phase2OTValidateTracks::processTrackCollection(
     }
 
   } else {
-    // Nominal (non‐extended)
+    // nominal
     reseta_vect_ptr = &reseta_vect;
     resphi_vect_ptr = &resphi_vect;
     resz0_vect_ptr = &resz0_vect;
@@ -500,7 +486,7 @@ void Phase2OTValidateTracks::processTrackCollection(
   if (tmp_tp_pt < TP_minPt)
     return;
 
-  // Compute residuals & fill them
+  // residuals
   float eta_res = bestTrack->momentum().eta() - tmp_tp_eta;
   float phi_res = bestTrack->momentum().phi() - tmp_tp_phi;
   float z0_res = bestTrack->z0() - tmp_tp_z0;
@@ -516,17 +502,17 @@ void Phase2OTValidateTracks::processTrackCollection(
   if (isExtended)
     res_d0_hist_ptr->Fill(d0_res);
 
-  // Lxy efficiency (NO Lxy cut)
+  // Lxy efficiency (no Lxy cut)
   match_tp_Lxy_ptr->Fill(tmp_tp_Lxy);
 
-  // Eta, d0, z0 efficiencies
+  // eta, d0, z0 efficiencies
   if (isDisplacedTP) {
-    // Displaced TP: fill unconditionally (no Lxy cut for displaced)
+    // displaced TPs have no Lxy cut
     match_tp_eta_ptr->Fill(tmp_tp_eta);
     match_tp_d0_ptr->Fill(tmp_tp_d0);
     match_tp_z0_ptr->Fill(tmp_tp_z0);
   } else {
-    // Prompt or nominal TP: must pass Lxy cut
+    // prompt and nominal TPs need Lxy < TP_maxLxy
     if (tmp_tp_Lxy < TP_maxLxy) {
       match_tp_eta_ptr->Fill(tmp_tp_eta);
       match_tp_d0_ptr->Fill(tmp_tp_d0);
@@ -534,11 +520,10 @@ void Phase2OTValidateTracks::processTrackCollection(
     }
   }
 
-  // Fill resolution plots for different abs(eta) bins:
+  // residuals in |eta| bins, for the resolution plots
   float bins[7] = {0.f, 0.7f, 1.0f, 1.2f, 1.6f, 2.0f, 2.4f};
   for (int i = 0; i < 6; i++) {
     if (std::fabs(tmp_tp_eta) >= bins[i] && std::fabs(tmp_tp_eta) < bins[i + 1]) {
-      // Use pointer dereferences to fill
       (*reseta_vect_ptr)[i]->Fill(eta_res);
       (*resphi_vect_ptr)[i]->Fill(phi_res);
       (*resz0_vect_ptr)[i]->Fill(z0_res);
@@ -623,8 +608,6 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
   iEvent.getByToken(ttClusterMCTruthToken_, MCTruthTTClusterHandle);
   edm::Handle<TTStubAssociationMap<Ref_Phase2TrackerDigi_>> MCTruthTTStubHandle;
   iEvent.getByToken(ttStubMCTruthToken_, MCTruthTTStubHandle);
-  edm::Handle<edmNew::DetSetVector<TTStub<Ref_Phase2TrackerDigi_>>> TTStubHandle;
-  iEvent.getByToken(ttStubToken_, TTStubHandle);
 
   // L1 track collections (for rate / fake / duplicate monitoring)
   edm::Handle<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> TTTrackHandle;
@@ -632,7 +615,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
   edm::Handle<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> TTTrackExtendedHandle;
   iEvent.getByToken(ttTrackExtendedToken_, TTTrackExtendedHandle);
 
-  // Geometries
+  // Tracker topology
   const TrackerTopology *const tTopo = &iSetup.getData(m_topoToken);
 
   // Track rate and fake rate, computed by looping over reconstructed tracks
@@ -660,7 +643,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
     if (TP_selectPrimaryOnly && iterTP.eventId().event() != 0)
       continue;
 
-    // neutral particles leave no hits; z0/d0 from computeZ0LxyD0 divide by the charge (as in L1TrackNtupleMaker.cc)
+    // neutral TPs leave no hits, and computeZ0LxyD0 divides by the charge
     if (iterTP.charge() == 0)
       continue;
 
@@ -668,7 +651,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
     float tmp_tp_phi = iterTP.phi();
     float tmp_tp_eta = iterTP.eta();
 
-    // Calculate nLayers variable
+    // how many layers/disks have stubs? (same wording as L1TK)
     std::vector<edm::Ref<edmNew::DetSetVector<TTStub<Ref_Phase2TrackerDigi_>>, TTStub<Ref_Phase2TrackerDigi_>>>
         theStubRefs = MCTruthTTStubHandle->findTTStubRefs(tp_ptr);
 
@@ -710,12 +693,16 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
     if (std::fabs(tmp_tp_z0) > TP_maxZ0)
       continue;
 
-    // Efficiency denominator: the TP needs >= TP_minNStub stubs AND stubs in >= TP_minNLayersStub layers/disks,
-    // as in L1TrackNtupleMaker.cc. A TP failing this cannot be tracked, so it is not counted at all.
+    // only consider TPs with >= TP_minNStub stubs and stubs in >= TP_minNLayersStub layers/disks (as L1TrackNtupleMaker.cc)
     if (nStubTP < TP_minNStub || nStubLayerTP < TP_minNLayersStub)
       continue;
 
-    // pT Denominators (No minPt cut yet, strict Lxy cut)
+    // pT efficiency starts at TP_minPtTurnOn to show the turn-on, all other plots use TP_minPt (as L1TrackNtuplePlot.C);
+    // applied before any denominator is filled so numerators and denominators match
+    if (tmp_tp_pt < TP_minPtTurnOn)
+      continue;
+
+    // pT denominators (Lxy cut, except for displaced TPs)
     if (tmp_tp_Lxy < TP_maxLxy) {
       tp_pt->Fill(tmp_tp_pt);
       if (tmp_tp_pt <= 10.f) {
@@ -734,7 +721,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
         }
       }
     } else {
-      // Displaced has no Lxy cut, fill unconditionally for Lxy
+      // displaced TPs have no Lxy cut
       if (std::fabs(tmp_tp_d0) >= TP_maxD0) {
         tp_pt_for_dis->Fill(tmp_tp_pt);
         if (tmp_tp_pt <= 10.f) {
@@ -743,21 +730,17 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
       }
     }
 
-    // pT-efficiency plots go down to TP_minPtTurnOn so the turn-on is visible;
-    // every other plot uses TP_minPt, as in L1TrackNtuplePlot.C
-    if (tmp_tp_pt < TP_minPtTurnOn)
-      continue;
     const bool passMinPt = tmp_tp_pt >= TP_minPt;
 
     if (passMinPt) {
-      // Lxy Denominators (minPt applied, NO Lxy cut)
+      // Lxy denominators (no Lxy cut)
       tp_Lxy->Fill(tmp_tp_Lxy);
       if (std::fabs(tmp_tp_d0) < TP_maxD0) {
         tp_Lxy_for_prompt->Fill(tmp_tp_Lxy);
       } else {
         tp_Lxy_for_dis->Fill(tmp_tp_Lxy);
 
-        // Displaced has NO Lxy cut at all, fill its eta, d0, z0 here
+        // displaced TPs have no Lxy cut, so their eta, d0, z0 denominators are filled here
         tp_eta_for_dis->Fill(tmp_tp_eta);
         tp_d0_for_dis->Fill(tmp_tp_d0);
         tp_z0_for_dis->Fill(tmp_tp_z0);
@@ -774,8 +757,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
                              tmp_tp_pt,
                              tmp_tp_eta,
                              tmp_tp_phi,
-                             tmp_tp_z0,
-                             iEvent);  // Extended Tracks
+                             tmp_tp_z0);  // extended L1 tracks
     }
 
     if (tmp_tp_Lxy > TP_maxLxy)
@@ -809,16 +791,14 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
                              tmp_tp_pt,
                              tmp_tp_eta,
                              tmp_tp_phi,
-                             tmp_tp_z0,
-                             iEvent);  // Regular L1 Tracks
+                             tmp_tp_z0);  // nominal L1 tracks
     }
   }  // end loop over tracking particles
   trackParts_Num->Fill(nTrackParts);
   nTrackParts = 0;
 }  // end of method
 
-// ------------ method called once each job just before starting event loop
-// ------------
+// ------------ method called at the start of each run to book histograms ------------
 void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
                                             edm::Run const &run,
                                             edm::EventSetup const &es) {
@@ -1008,7 +988,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
         iBooker, "respt_displaced_" + ranges[i] + "_pt8toInf", psRes_pt, "p_{T}(trk)-p_{T}(tp)", "# tracking particles");
   }
 
-  // Extended L1TF (PromptParticles): efficiency ingredients (matched prompt TPs)
+  // Extended L1TF (PromptParticles): efficiency ingredients
   iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/FinalEfficiency/Ingredients");
 
   // Denominator: prompt TP selection
@@ -1149,7 +1129,6 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 void Phase2OTValidateTracks::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {
-  // OuterTrackerMonitorTrackingParticles
   edm::ParameterSetDescription desc;
   auto addHist = [&desc](const std::string &name, int bins, double xmin, double xmax) {
     edm::ParameterSetDescription psd;
@@ -1167,7 +1146,7 @@ void Phase2OTValidateTracks::fillDescriptions(edm::ConfigurationDescriptions &de
 
   // Efficiency plots
   addHist("TH1Effic_pt", 50, 0.0, 100.0);
-  addHist("TH1Effic_pt_zoom", 50, 0.0, 10.0);
+  addHist("TH1Effic_pt_zoom", 34, 1.5, 10.0);
   addHist("TH1Effic_eta", 50, -2.5, 2.5);
   addHist("TH1Effic_d0", 101, -0.25, 0.25);
   addHist("TH1DisEffic_d0", 101, -10.0, 10.0);
@@ -1213,8 +1192,6 @@ void Phase2OTValidateTracks::fillDescriptions(edm::ConfigurationDescriptions &de
   desc.add<double>("TP_maxD0", 0.2);  // |d0| [cm] boundary between prompt and displaced TPs (extended only)
   desc.add<bool>("TP_selectPrimaryOnly", true);
   descriptions.add("Phase2OTValidateTracks", desc);
-  // or use the following to generate the label from the module's C++ type
-  // descriptions.addWithDefaultLabel(desc);
 }
 
 DEFINE_FWK_MODULE(Phase2OTValidateTracks);
