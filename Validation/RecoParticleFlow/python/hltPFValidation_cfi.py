@@ -15,11 +15,25 @@ phase2_common.toModify(hltPFValTiclGeomESProducer, detectors = ['ECAL', 'HCAL', 
 # @alpaka: only reaches processes that schedule the validation sequence
 _hltPFValTiclGeomTask = cms.Task(hltPFValTiclGeomESProducer)
 
+# Run-3: own PF rechit map, as hltprevalidation (hltRecHitMapProducer) is not scheduled
+from RecoLocalCalo.HGCalRecProducers.recHitMapProducer_cfi import recHitMapProducer as _recHitMapProducer
+hltPFValRecHitMapProducer = _recHitMapProducer.clone(
+    hits = ["hltParticleFlowRecHitECALUnseeded", "hltParticleFlowRecHitHBHE"],
+    doHgcalHits = False,
+    doPFHits = True,
+)
+_hltPFValRun3Task = cms.Task(hltPFValTiclGeomESProducer, hltPFValRecHitMapProducer)
+(~phase2_common).toReplaceWith(_hltPFValTiclGeomTask, _hltPFValRun3Task)
+
 hltPFScAssocByEnergyScoreProducer = cms.EDProducer("BarrelPCToSCAssociatorByEnergyScoreProducer",
     hardScatterOnly = cms.bool(True),
     hitMapTag = cms.InputTag("hltRecHitMapProducer:pfRecHitMap"),
     hits = cms.InputTag("hltRecHitMapProducer", "RefProdVectorPFRecHitCollection"),
     ticlGeom = cms.ESInputTag("", "hltPFVal"),
+)
+(~phase2_common).toModify(hltPFScAssocByEnergyScoreProducer,
+    hitMapTag = cms.InputTag("hltPFValRecHitMapProducer", "pfRecHitMap"),
+    hits = cms.InputTag("hltPFValRecHitMapProducer", "RefProdVectorPFRecHitCollection"),
 )
 
 hltPFClusterSimClusterAssociationProducerECAL = cms.EDProducer("PCToSCAssociatorEDProducer",
@@ -38,6 +52,10 @@ hltPFCpAssocByEnergyScoreProducer = cms.EDProducer("BarrelPCToCPAssociatorByEner
     hitMapTag = cms.InputTag("hltRecHitMapProducer:pfRecHitMap"),
     hits = cms.InputTag("hltRecHitMapProducer", "RefProdVectorPFRecHitCollection"),
     ticlGeom = cms.ESInputTag("", "hltPFVal"),
+)
+(~phase2_common).toModify(hltPFCpAssocByEnergyScoreProducer,
+    hitMapTag = cms.InputTag("hltPFValRecHitMapProducer", "pfRecHitMap"),
+    hits = cms.InputTag("hltPFValRecHitMapProducer", "RefProdVectorPFRecHitCollection"),
 )
 
 hltPFClusterCaloParticleAssociationProducerECAL = cms.EDProducer("PCToCPAssociatorEDProducer",
