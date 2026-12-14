@@ -620,7 +620,7 @@ void TritonClient::updateServer(const std::string& serverName) {
   //get appropriate server for this model
   auto ts = service();
 
-  const auto& serverMap = ts->resolveServer(options_[0].model_name_, serverName);
+  const auto serverMap = ts->resolveServer(options_[0].model_name_, serverName);
 
   const auto& server = serverMap.second;
 

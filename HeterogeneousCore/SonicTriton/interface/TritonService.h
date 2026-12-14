@@ -126,8 +126,7 @@ public:
   void addModel(const std::string& modelName, const std::string& path);
 
   std::optional<std::string> resolveServerName(const std::string& model, const std::string& preferred = "") const;
-  const std::pair<const std::string, Server>& resolveServer(const std::string& model,
-                                                            const std::string& preferred = "") const;
+  std::pair<std::string, Server> resolveServer(const std::string& model, const std::string& preferred = "") const;
   std::vector<std::string> unassignedModels() const;
 
   // return the best server for retry, ignore the current server
@@ -158,9 +157,11 @@ private:
   //helper
   template <typename LOG>
   void printFallbackServerLog() const;
-  // Internal helpers that operate on Model directly (caller holds lock)
+  // Internal helpers that operate on Model directly (caller holds modelMutex_ exclusively)
   bool loadModel(const std::string& modelName, Model& model);
   bool unloadModel(const std::string& modelName, Model& model);
+  // Same as resolveServerName(), but does not lock: the caller must already hold modelMutex_ (shared or exclusive)
+  std::optional<std::string> resolveServerNameNoLock(const std::string& model, const std::string& preferred) const;
   // Query current health of every (non-fallback) server that serves modelName, measured for that model
   // only, computed on the fly and returned by value
   std::vector<std::pair<std::string, ServerHealth>> getServerHealth(const std::string& modelName) const;
@@ -182,13 +183,11 @@ private:
   int numberOfThreads_;
 
   //Dynamic model loading and unloading (fallback server only)
-  // modelLoadMutex_ serializes loadModel()/unloadModel() against each other, including the slow gRPC call,
-  // and so protects Model::refCount.
-  std::mutex modelLoadMutex_;
-  // modelStateMutex_ protects what the const accessors read while loadModel()/unloadModel() may run concurrently:
-  // Model::servers and Server::models. Writers hold it only to commit the change, never during gRPC calls.
-  // The structure of servers_ and models_ is fixed once preBeginJob() has finished.
-  mutable std::shared_mutex modelStateMutex_;
+  // modelMutex_ protects Model::servers, Model::refCount and Server::models, which loadModel()/unloadModel() change
+  // during the parallel section. loadModel()/unloadModel() hold it exclusively for the whole operation, including
+  // the gRPC (un)load call, so a model is never listed on the fallback server unless it is loaded there.
+  // The const accessors hold it shared. The structure of servers_ and models_ is fixed once preBeginJob() has finished.
+  mutable std::shared_mutex modelMutex_;
 };
 
 #endif

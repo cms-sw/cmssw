@@ -227,7 +227,12 @@ void TritonService::preModuleDestruction(edm::ModuleDescription const& desc) {
 // so no reference into it may outlive the lock.
 std::optional<std::string> TritonService::resolveServerName(const std::string& model,
                                                             const std::string& preferred) const {
-  std::shared_lock lock(modelStateMutex_);
+  std::shared_lock lock(modelMutex_);
+  return resolveServerNameNoLock(model, preferred);
+}
+
+std::optional<std::string> TritonService::resolveServerNameNoLock(const std::string& model,
+                                                                  const std::string& preferred) const {
   auto mit = models_.find(model);
   if (mit == models_.end() || mit->second.servers.empty())
     return std::nullopt;  // no server assigned - caller decides what to do
@@ -266,9 +271,11 @@ std::optional<std::string> TritonService::resolveServerName(const std::string& m
 // Returns the full server info for the server assigned to serve the given model.
 // Throws MissingModel if no server is currently assigned.
 // Wraps resolveServerName; use that directly if nullopt should be handled by the caller
-const std::pair<const std::string, TritonService::Server>& TritonService::resolveServer(
-    const std::string& model, const std::string& preferred) const {
-  const auto name = resolveServerName(model, preferred);
+// The server info is copied under the lock, since Server::models can change once the parallel section starts.
+std::pair<std::string, TritonService::Server> TritonService::resolveServer(const std::string& model,
+                                                                           const std::string& preferred) const {
+  std::shared_lock lock(modelMutex_);
+  const auto name = resolveServerNameNoLock(model, preferred);
   if (!name)
     throw cms::Exception("MissingModel") << "TritonService: There are no servers that provide model " << model;
   // resolveServerName has already checked that *name is in servers_; keep the check rather than
@@ -282,7 +289,7 @@ const std::pair<const std::string, TritonService::Server>& TritonService::resolv
 
 // Returns the list of model names that are not currently assigned to any server.
 std::vector<std::string> TritonService::unassignedModels() const {
-  std::shared_lock lock(modelStateMutex_);
+  std::shared_lock lock(modelMutex_);
   std::vector<std::string> result;
   for (const auto& [name, info] : models_) {
     if (info.servers.empty())
@@ -302,7 +309,7 @@ std::vector<std::pair<std::string, TritonService::ServerHealth>> TritonService::
   //Copy the names under the lock, so that the slow gRPC queries below run without holding it.
   std::vector<std::string> candidates;
   {
-    std::shared_lock lock(modelStateMutex_);
+    std::shared_lock lock(modelMutex_);
     auto mit = models_.find(modelName);
     if (mit == models_.end()) {
       edm::LogInfo("TritonService") << "No server provides model " << modelName;
@@ -629,7 +636,7 @@ void TritonService::fillDescriptions(edm::ConfigurationDescriptions& description
 }
 
 bool TritonService::loadModel(const std::string& modelName) {
-  std::lock_guard<std::mutex> lock(modelLoadMutex_);
+  std::unique_lock lock(modelMutex_);
 
   // Get model from models_ map (should exist from addModel during module construction)
   auto mit = models_.find(modelName);
@@ -668,13 +675,10 @@ bool TritonService::loadModel(const std::string& modelName, Model& model) {
   TRITON_THROW_IF_ERROR(client->LoadModel(modelName),
                         "loadModel: failed to load model " + modelName + " on fallback server");
 
-  // Update state and tracking; readers see Model::servers and Server::models, so publish under the write lock
+  // Update state and tracking
   model.refCount = 1;
-  {
-    std::unique_lock stateLock(modelStateMutex_);
-    model.servers.insert(Server::fallbackName);
-    sit->second.models.insert(modelName);
-  }
+  model.servers.insert(Server::fallbackName);
+  sit->second.models.insert(modelName);
 
   if (verbose_)
     edm::LogInfo("TritonService") << "Successfully loaded model " << modelName << " on fallback server";
@@ -682,7 +686,7 @@ bool TritonService::loadModel(const std::string& modelName, Model& model) {
 }
 
 bool TritonService::unloadModel(const std::string& modelName) {
-  std::lock_guard<std::mutex> lock(modelLoadMutex_);
+  std::unique_lock lock(modelMutex_);
 
   // Get model from models_ map
   auto mit = models_.find(modelName);
@@ -725,11 +729,8 @@ bool TritonService::unloadModel(const std::string& modelName, Model& model) {
                         "unloadModel: failed to unload model " + modelName + " from fallback server");
 
   model.refCount = 0;
-  {
-    std::unique_lock stateLock(modelStateMutex_);
-    model.servers.erase(Server::fallbackName);
-    sit->second.models.erase(modelName);
-  }
+  model.servers.erase(Server::fallbackName);
+  sit->second.models.erase(modelName);
 
   if (verbose_)
     edm::LogInfo("TritonService") << "Successfully unloaded model " << modelName << " from fallback server";
