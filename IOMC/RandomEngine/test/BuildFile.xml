@@ -6,7 +6,7 @@
 <use name="IOMC/RandomEngine"/>
 <use name="clhep"/>
 
-<bin file="test_catch2_main.cc,test_catch2_Philox.cc" name="testIOMCRandomEnginePhilox">
+<bin file="test_catch2_main.cc,test_catch2_Philox.cc,test_catch2_PhiloxEngine.cc" name="testIOMCRandomEnginePhilox">
   <use name="catch2"/>
   <use name="clhep"/>
   <use name="IOMC/RandomEngine"/>
