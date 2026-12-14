@@ -22,7 +22,7 @@ namespace {
   constexpr std::uint32_t kBlocks = 4;
   constexpr std::uint32_t kWordsPerBlock = 4;
   constexpr std::uint32_t kWords = kElements * kBlocks * kWordsPerBlock;
-  // The output does not depend on the block size.
+  // The output does not depend on the number of threads in an alpaka block.
   constexpr std::uint32_t kThreadsPerBlock = 256;
 
   struct PhiloxKernel {

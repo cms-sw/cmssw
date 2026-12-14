@@ -4,7 +4,9 @@
 #include "IOMC/RandomEngine/interface/PhiloxEngine.h"
 
 #include <cmath>
+#include <cstdio>
 #include <sstream>
+#include <string>
 #include <vector>
 
 namespace {
@@ -115,11 +117,70 @@ TEST_CASE("PhiloxEngine keeps its state for an invalid input", "[PhiloxEngine]")
   CHECK(draw(engine, 5) == expected);
 }
 
+TEST_CASE("PhiloxEngine rejects a state word above 32 bits", "[PhiloxEngine]") {
+  edm::PhiloxEngine engine(3);
+  auto const state = engine.put();
+  auto const expected = draw(engine, 5);
+  REQUIRE(engine.get(state));
+  for (std::size_t i = 1; i < state.size(); ++i) {
+    auto invalid = state;
+    invalid[i] += 1UL << 32;
+    CHECK_FALSE(engine.get(invalid));
+  }
+  CHECK(draw(engine, 5) == expected);
+}
+
+TEST_CASE("PhiloxEngine rejects a wrong position or state size", "[PhiloxEngine]") {
+  edm::PhiloxEngine engine(3);
+  auto const state = engine.put();
+  auto invalid = state;
+  invalid[7] = 5;
+  CHECK_FALSE(engine.get(invalid));
+  auto shorter = state;
+  shorter.pop_back();
+  CHECK_FALSE(engine.get(shorter));
+  auto longer = state;
+  longer.push_back(0);
+  CHECK_FALSE(engine.get(longer));
+}
+
+TEST_CASE("PhiloxEngine restores a block index above 2^32", "[PhiloxEngine]") {
+  edm::PhiloxEngine engine(1);
+  auto state = engine.put();
+  // Next block 2^32 + 3, position 2: the buffer holds block 2^32 + 2.
+  state[5] = 3;
+  state[6] = 1;
+  state[7] = 2;
+  REQUIRE(engine.get(state));
+  auto const block = edm::philox::Generator(edm::philox::Seed{{1, 0, 0, 0}}).bits(1, 2);
+  CHECK(static_cast<unsigned int>(engine) == block[2]);
+  CHECK(static_cast<unsigned int>(engine) == block[3]);
+}
+
+TEST_CASE("PhiloxEngine setSeeds with seedNum < 1 ends at the first 0", "[PhiloxEngine]") {
+  long const seeds[4] = {9, 8, 0, 7};
+  edm::PhiloxEngine engine;
+  engine.setSeeds(seeds, 0);
+  auto const block = edm::philox::Generator(edm::philox::Seed{{9, 8, 0, 0}}).bits(0, 0);
+  CHECK(static_cast<unsigned int>(engine) == block[0]);
+}
+
+TEST_CASE("PhiloxEngine saveStatus and restoreStatus", "[PhiloxEngine]") {
+  std::string const file = "testPhiloxEngineStatus.conf";
+  edm::PhiloxEngine engine(11);
+  static_cast<void>(static_cast<unsigned int>(engine));
+  engine.saveStatus(file.c_str());
+  auto const expected = draw(engine, 9);
+  edm::PhiloxEngine restored;
+  restored.restoreStatus(file.c_str());
+  CHECK(draw(restored, 9) == expected);
+  std::remove(file.c_str());
+  CHECK_THROWS(restored.restoreStatus("testPhiloxEngineNoSuchFile.conf"));
+}
+
 TEST_CASE("PhiloxEngine moments", "[PhiloxEngine]") {
-  // Mean 1/2, variance 1/12 and lag-1 correlation 0, each within 5 standard deviations.
-  // For N uniform values, the standard deviation is sqrt(1/12/N) for the mean, sqrt((1/80 - 1/144)/N)
-  // for the variance (1/80 is the fourth central moment) and 1/sqrt(N) for the correlation.
-  // The correlation is the lag-1 covariance divided by the variance 1/12.
+  // Mean 1/2, variance 1/12 and lag-1 correlation 0, each within 5 standard deviations
+  // (the standard deviations are in test_catch2_Philox.cc).
   constexpr int kCount = 1 << 20;
   edm::PhiloxEngine engine(7);
   auto const values = draw(engine, kCount);

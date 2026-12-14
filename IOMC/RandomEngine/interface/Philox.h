@@ -3,14 +3,13 @@
 
 // Counter-based random numbers from the stateless Philox4x32-10 of alpaka
 // (Salmon et al., "Parallel random numbers: as easy as 1, 2, 3", SC 2011).
-// The functions have no state and are ALPAKA_FN_HOST_ACC, so host code and
-// Alpaka kernels give the same bits.
+// The functions have no state. Host code and Alpaka kernels call them and get the same bits.
 
 #include <array>
 #include <cstdint>
 
-#include "alpaka/core/Common.hpp"
-#include "alpaka/rand/Philox/PhiloxStateless.hpp"
+#include <alpaka/core/Common.hpp>
+#include <alpaka/rand/RandPhiloxStateless.hpp>
 
 namespace edm::philox {
 
@@ -19,16 +18,24 @@ namespace edm::philox {
   // The two words of the key and the two high words of the counter.
   using Seed = std::array<std::uint32_t, 4>;
 
+  namespace detail {
+    using Engine = alpaka::rand::PhiloxStateless4x32x10Vector;
+    // An alpaka with other multipliers does not give the Random123 values.
+    static_assert(Engine::MULTIPLITER_4x32_0() == 0xD2511F53 and Engine::MULTIPLITER_4x32_1() == 0xCD9E8D57,
+                  "This alpaka version does not give the Random123 Philox4x32-10 values");
+  }  // namespace detail
+
   // Philox4x32-10: a bijection of the counter for each key.
   ALPAKA_FN_HOST_ACC inline Counter philox4x32(Counter const& ctr, Key const& key) {
-    using Engine = alpaka::rand::engine::PhiloxStateless<alpaka::rand::engine::PhiloxParams<4, 32, 10>>;
+    using detail::Engine;
     auto const out = Engine::generate(Engine::Counter{ctr[0], ctr[1], ctr[2], ctr[3]}, Engine::Key{key[0], key[1]});
     return Counter{{out[0], out[1], out[2], out[3]}};
   }
 
   // The random words of one 128-bit seed, addressed by (element, block).
-  // Different (element, block) pairs give different counters, so the words do not repeat.
-  // The object is trivially copyable: pass it to a kernel by value.
+  // Different (element, block) pairs give different counters, so each pair gives a different group of four words.
+  // A single word can occur again.
+  // The object is trivially copyable. Pass it to a kernel by value.
   class Generator {
   public:
     ALPAKA_FN_HOST_ACC constexpr explicit Generator(Seed const& seed)

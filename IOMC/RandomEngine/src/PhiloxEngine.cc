@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <string>
 
 namespace {
@@ -100,6 +101,12 @@ namespace edm {
     if (v.size() != kStateSize) {
       return false;
     }
+    // Each word after the engine id is a 32-bit word.
+    if (std::any_of(v.begin() + kSeedIndex, v.end(), [](unsigned long word) {
+          return word > std::numeric_limits<std::uint32_t>::max();
+        })) {
+      return false;
+    }
     std::uint64_t const nextBlock =
         (static_cast<std::uint64_t>(v[kNextBlockHighIndex]) << 32) | static_cast<std::uint32_t>(v[kNextBlockLowIndex]);
     unsigned long const position = v[kPositionIndex];
@@ -112,7 +119,7 @@ namespace edm {
                                   static_cast<std::uint32_t>(v[kSeedIndex + 2]),
                                   static_cast<std::uint32_t>(v[kSeedIndex + 3])}});
     nextBlock_ = nextBlock;
-    position_ = position;
+    position_ = static_cast<unsigned int>(position);
     if (position_ < kWordsPerBlock) {
       buffer_ = blockBits(nextBlock_ - 1);
     }

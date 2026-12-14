@@ -2,8 +2,9 @@
 #define IOMC_RandomEngine_PhiloxEngine_h
 
 // A CLHEP engine on the counter-based Philox4x32-10 generator.
-// setSeeds with four 32-bit words sets the 128-bit seed; the engine then returns the
-// blocks of that seed in order. A reseed has a constant, small cost and no warm-up.
+// setSeeds with four 32-bit words sets the 128-bit seed. The engine then returns the
+// blocks of that seed in order. A reseed computes no block, so it has no warm-up.
+// Block n of the engine is Generator::bits(n >> 32, n mod 2^32) of the same seed.
 
 #include "CLHEP/Random/RandomEngine.h"
 #include "IOMC/RandomEngine/interface/Philox.h"
@@ -26,7 +27,8 @@ namespace edm {
 
     // The seed {low 32 bits of seed, high 32 bits of seed, 0, 0}.
     void setSeed(long seed, int) override;
-    // Up to four 32-bit words set the seed. With seedNum < 1 the list ends at the first 0.
+    // Up to four values set the seed. The engine uses the low 32 bits of each value.
+    // With seedNum < 1 the list ends at the first 0.
     void setSeeds(long const* seeds, int seedNum) override;
 
     void saveStatus(char const filename[] = "PhiloxEngine.conf") const override;
@@ -60,7 +62,7 @@ namespace edm {
 
     edm::philox::Seed seed_;
     edm::philox::Generator generator_;
-    // Index of the next block to compute; the buffer holds block nextBlock_ - 1.
+    // Index of the next block to compute. When position_ < kWordsPerBlock, buffer_ holds block nextBlock_ - 1.
     std::uint64_t nextBlock_ = 0;
     edm::philox::Counter buffer_{};
     unsigned int position_ = kWordsPerBlock;
