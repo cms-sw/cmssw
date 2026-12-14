@@ -67,6 +67,7 @@ def _setHltTiclGeom(process):
                 if isinstance(tag, cms.ESInputTag) and tag.getDataLabel() in _hltToOfflineTiclGeomLabel:
                     setattr(module, par, cms.ESInputTag('', _hltToOfflineTiclGeomLabel[tag.getDataLabel()]))
         return
+    process.load('HeterogeneousCore.AlpakaCore.ProcessAcceleratorAlpaka_cfi')
     process.hltTiclGeomESProducer = _hltTiclGeomESProducer.clone()
 
 setHltTiclGeomForHLTValidation = _phase2_common.makeProcessModifier(_setHltTiclGeom)
