@@ -24,12 +24,14 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "FWCore/ParameterSet/interface/ParameterWildcard.h"
+#include "FWCore/ParameterSet/interface/allowedValues.h"
 #include "FWCore/ServiceRegistry/interface/CurrentModuleOnThread.h"
 #include "FWCore/ServiceRegistry/interface/ActivityRegistry.h"
 #include "FWCore/ServiceRegistry/interface/ModuleCallingContext.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
 #include "FWCore/ServiceRegistry/interface/StreamContext.h"
 #include "FWCore/ServiceRegistry/interface/SystemBounds.h"
+#include "FWCore/Utilities/interface/Digest.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/Utilities/interface/LuminosityBlockIndex.h"
@@ -45,6 +47,7 @@
 #include "CLHEP/Random/MixMaxRng.h"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <ostream>
 #include <sstream>
@@ -67,7 +70,14 @@ namespace edm {
           restoreFileName_(pset.getUntrackedParameter<std::string>("restoreFileName")),
           enableChecking_(pset.getUntrackedParameter<bool>("enableChecking")),
           eventSeedOffset_(pset.getUntrackedParameter<unsigned>("eventSeedOffset")),
+          seedingMode_(pset.getUntrackedParameter<std::string>("seedingMode") == "event" ? SeedingMode::kEvent
+                                                                                         : SeedingMode::kStream),
           verbose_(pset.getUntrackedParameter<bool>("verbose")) {
+      if (seedingMode_ == SeedingMode::kEvent and !restoreFileName_.empty()) {
+        throw Exception(errors::Configuration)
+            << "The RandomNumberGeneratorService cannot use seedingMode \"event\" together with\n"
+            << "restoreFileName. In event mode the seeds of each event come from the EventID.\n";
+      }
       if (pset.exists("restoreStateTag")) {
         restoreStateTag_ = pset.getUntrackedParameter<edm::InputTag>("restoreStateTag");
         if (restoreStateTag_.process().empty()) {
@@ -353,6 +363,18 @@ namespace edm {
       desc.addUntracked<std::string>("restoreFileName", emptyString);
       desc.addUntracked<bool>("enableChecking", false);
       desc.addUntracked<unsigned>("eventSeedOffset", 0U);
+      desc.ifValue(edm::ParameterDescription<std::string>("seedingMode", "stream", false),
+                   edm::allowedValues<std::string>("stream", "event"))
+          ->setComment(
+              "\"stream\": the engine of a module in one framework stream continues from one event to the next. "
+              "\"event\": before each event, the service seeds the engine of each module from the MD5 digest of "
+              "the configured seeds, eventSeedOffset and the EventID. The numbers of a module in an event then do "
+              "not depend on the number of streams or on the event order. Two modules with the same engine and "
+              "the same seeds get the same numbers, as in \"stream\" mode. The engines of luminosity blocks get "
+              "the configured seeds, the same for every luminosity block and every number of streams. For N events, "
+              "the probability that two events get the same "
+              "seed is about N*N/2^65 for MixMaxRng, N*N/2^63 for RanecuEngine, N*N/2^33 for TRandom3 and "
+              "N*N/1.8e9 for HepJamesRandom.");
       desc.addUntracked<bool>("verbose", false);
 
       ParameterSetDescription val;
@@ -412,7 +434,8 @@ namespace edm {
         }
       }
       for (unsigned int iLumi = 0; iLumi < nConcurrentLumis; ++iLumi) {
-        unsigned int seedOffset = nStreams_;
+        // In event mode the stream engines do not use the configured seeds, so the lumi engines need no offset.
+        unsigned int seedOffset = seedingMode_ == SeedingMode::kEvent ? 0 : nStreams_;
         createEnginesInVector(lumiEngines_[iLumi], seedOffset, 0, lumiModuleIDToEngine_[iLumi]);
         snapShot(lumiEngines_[iLumi], lumiCache_[iLumi]);
         if (!restoreFileName_.empty()) {
@@ -449,6 +472,10 @@ namespace edm {
     }
 
     void RandomNumberGeneratorService::postEventRead(Event const& event) {
+      if (seedingMode_ == SeedingMode::kEvent) {
+        // A replay then replaces the states of the engines that have a stored state.
+        seedEnginesFromEventID(streamEngines_[event.streamID()], event.id());
+      }
       if (!restoreStateTag_.label().empty()) {
         // This initializes the cache before readFromEvent
         snapShot(streamEngines_[event.streamID()], eventCache_[event.streamID()]);
@@ -569,6 +596,7 @@ namespace edm {
       os << "    restoreFileName_ = " << restoreFileName_ << "\n";
       os << "    enableChecking_ = " << enableChecking_ << "\n";
       os << "    eventSeedOffset_ = " << eventSeedOffset_ << "\n";
+      os << "    seedingMode_ = " << (seedingMode_ == SeedingMode::kEvent ? "event" : "stream") << "\n";
       os << "    verbose_ = " << verbose_ << "\n";
       os << "    restoreStateTag_ = " << restoreStateTag_ << "\n";
       os << "    restoreStateBeginLumiTag_ = " << restoreStateBeginLumiTag_ << "\n";
@@ -1131,6 +1159,53 @@ namespace edm {
         }  // if moduleID valid
       }  // loop over seedsAndMap
       std::sort(moduleIDVector.begin(), moduleIDVector.end());
+    }
+
+    void RandomNumberGeneratorService::seedEnginesFromEventID(std::vector<LabelAndEngine>& engines,
+                                                              EventID const& eventID) {
+      for (auto& labelAndEngine : engines) {
+        // The digest input is a fixed little-endian byte layout, so it does not depend on the platform.
+        cms::Digest md5;
+        auto appendWord = [&md5](std::uint64_t value, unsigned int bytes) {
+          std::array<char, 8> buffer{};
+          for (unsigned int i = 0; i < bytes; ++i) {
+            buffer[i] = static_cast<char>((value >> (8 * i)) & 0xff);
+          }
+          md5.append(buffer.data(), bytes);
+        };
+        for (std::uint32_t seed : labelAndEngine.initialSeeds()) {
+          appendWord(seed, 4);
+        }
+        appendWord(eventSeedOffset_, 4);
+        appendWord(eventID.run(), 4);
+        appendWord(eventID.luminosityBlock(), 4);
+        appendWord(eventID.event(), 8);
+        auto const digest = md5.digest();
+        std::array<std::uint32_t, 4> words{};
+        for (unsigned int i = 0; i < digest.bytes.size(); ++i) {
+          words[i / 4] |= static_cast<std::uint32_t>(digest.bytes[i]) << (8 * (i % 4));
+        }
+
+        // Each engine takes as many bits of the digest as its seeds accept.
+        CLHEP::HepRandomEngine& engine = *labelAndEngine.engine();
+        std::string const name = engine.name();
+        if (name == "MixMaxRng") {
+          // setSeed takes 64 bits. setSeeds with four words takes 128 bits but costs about 80 us.
+          // MixMaxRng refuses the seed 0.
+          std::uint64_t const seed = (static_cast<std::uint64_t>(words[1]) << 32) | words[0];
+          engine.setSeed(static_cast<long>(seed != 0 ? seed : 1), 0);
+        } else if (name == "HepJamesRandom") {
+          engine.setSeed(words[0] % (maxSeedHepJames + 1U), 0);
+        } else if (name == "RanecuEngine") {
+          // A seed of 0 can make the RanecuEngine sequence constant.
+          long const seeds[2] = {words[0] % maxSeedRanecu + 1, words[1] % maxSeedRanecu + 1};
+          engine.setSeeds(seeds, 0);
+        } else {
+          assert(name == "TRandom3");
+          // TRandom3 replaces the seed 0 with a seed that changes from job to job.
+          engine.setSeed(words[0] != 0 ? words[0] : 1, 0);
+        }
+      }
     }
 
     void RandomNumberGeneratorService::resetEngineSeeds(LabelAndEngine& labelAndEngine,
