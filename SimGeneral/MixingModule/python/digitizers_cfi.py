@@ -119,6 +119,10 @@ premix_stage2.toModify(theDigitizers, _rmCaloTruthIfPresent)
 from Configuration.Eras.Modifier_phase2_tracker_cff import phase2_tracker
 (phase2_tracker | fastSim).toModify(theDigitizers, strip = None)
     
+# FastSim pileup events have no g4SimHits to build calo truth from
+from Configuration.ProcessModifiers.fastSimPU_cff import fastSimPU
+fastSimPU.toModify(theDigitizers, calotruth = None)
+
 theDigitizersValid = cms.PSet(theDigitizers)
 theDigitizers.mergedtruth.select.signalOnlyTP = True
 
