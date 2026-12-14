@@ -128,7 +128,6 @@ HLTHeterogeneousMonitoringSequence = cms.Sequence(
 )
 
 _phase2_HLTHeterogeneousMonitoringSequence = HLTHeterogeneousMonitoringSequence.copyAndExclude([
-    hltPfHcalGPUComparisonTask,
     hltSiPixelPhase1CompareDigiErrors,
     hltSiPixelPhase1CompareRecHits,
     hltSiPixelPhase1CompareTracks,
