@@ -5,10 +5,21 @@ _filter_sim_hits = cms.vstring("Ecal",)
 _calo_truth = cms.InputTag("mix", "MergedCaloTruth")
 _calo_truth_premix = cms.InputTag("mixData", "MergedCaloTruth")
 
+# TICL geometry for the barrel associators; ECAL includes EE in Run-3, plus HGCal in Phase-2
+hltPFValTiclGeomESProducer = cms.ESProducer('TICLGeomESProducer@alpaka',
+    detectors = cms.vstring('ECAL', 'HCAL'),
+    appendToDataLabel = cms.string('hltPFVal'),
+)
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(hltPFValTiclGeomESProducer, detectors = ['ECAL', 'HCAL', 'HGCal'])
+# @alpaka: only reaches processes that schedule the validation sequence
+_hltPFValTiclGeomTask = cms.Task(hltPFValTiclGeomESProducer)
+
 hltPFScAssocByEnergyScoreProducer = cms.EDProducer("BarrelPCToSCAssociatorByEnergyScoreProducer",
     hardScatterOnly = cms.bool(True),
     hitMapTag = cms.InputTag("hltRecHitMapProducer:pfRecHitMap"),
     hits = cms.InputTag("hltRecHitMapProducer", "RefProdVectorPFRecHitCollection"),
+    ticlGeom = cms.ESInputTag("", "hltPFVal"),
 )
 
 hltPFClusterSimClusterAssociationProducerECAL = cms.EDProducer("PCToSCAssociatorEDProducer",
@@ -26,6 +37,7 @@ hltPFCpAssocByEnergyScoreProducer = cms.EDProducer("BarrelPCToCPAssociatorByEner
     hardScatterOnly = cms.bool(True),
     hitMapTag = cms.InputTag("hltRecHitMapProducer:pfRecHitMap"),
     hits = cms.InputTag("hltRecHitMapProducer", "RefProdVectorPFRecHitCollection"),
+    ticlGeom = cms.ESInputTag("", "hltPFVal"),
 )
 
 hltPFClusterCaloParticleAssociationProducerECAL = cms.EDProducer("PCToCPAssociatorEDProducer",
@@ -56,7 +68,6 @@ hltPFClusterTesterECAL = cms.EDProducer("PFClusterTester",
     responseMax = cms.double(3.0),
     responseBins = cms.uint32(300),
 )
-from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
 phase2_common.toModify(hltPFClusterTesterECAL, PFCand = cms.InputTag("hltParticleFlowTmp"), etaCut = cms.double(1.48))
 premix_stage2.toModify(hltPFClusterTesterECAL,
     SimCluster = _calo_truth_premix,
@@ -162,7 +173,8 @@ PFValSeq = cms.Sequence(
     +hltPFClusterTesterECALWithCut
     +hltPFClusterTesterECALShEnFWithCut
     +hltDigisTesterECAL
-    +hltRecHitTesterECAL
+    +hltRecHitTesterECAL,
+    _hltPFValTiclGeomTask
 )
 
 # Phase-2 with the truth graph: truth-graph cluster testers replace the legacy ones
@@ -188,7 +200,8 @@ def addLegacyPFClusterTesters(process):
         +process.hltPFCpAssocByEnergyScoreProducer
         +process.hltPFClusterCaloParticleAssociationProducerECAL
         +process.hltPFClusterTesterECALWithCut
-        +process.hltPFClusterTesterECALShEnFWithCut
+        +process.hltPFClusterTesterECALShEnFWithCut,
+        cms.Task(process.hltPFValTiclGeomESProducer)
     )
     process.hltPFLegacyClusterValidation_step = cms.EndPath(process.hltPFLegacyClusterValSeq)
     if process.schedule_() is not None:
