@@ -91,8 +91,11 @@ void SonicClientBase::finish(bool success, std::exception_ptr eptr) {
     eptr = make_exception_ptr(ex);
   }
   if (holder_) {
-    holder_->doneWaiting(eptr);
+    //take the holder out of the member before releasing it: once doneWaiting() is called,
+    //this stream's next event may call start() and set holder_ again
+    auto holder = std::move(*holder_);
     holder_.reset();
+    holder.doneWaiting(eptr);
   } else if (eptr)
     std::rethrow_exception(eptr);
 
