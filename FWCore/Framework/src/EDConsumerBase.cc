@@ -290,11 +290,11 @@ EDGetToken EDConsumerBase::getRegisteredToken(TypeID const& typeID,
       const char* moduleLabel = &(m_tokenLabels[labelStart]);
       if (label == moduleLabel && instance == (moduleLabel + labels.m_deltaToProductInstance) &&
           (skipCurrentProcess or (processName == (moduleLabel + labels.m_deltaToProcessName)))) {
-        return EDGetToken{static_cast<unsigned int>(index)};
+        return EDGetToken{static_cast<unsigned int>(index), static_cast<unsigned int>(it->m_transition)};
       }
     }
   }
-  return EDGetToken{EDGetToken::s_uninitializedValue};
+  return EDGetToken{};
 }
 
 void EDConsumerBase::calculateItemsToGet(BranchType iBranch) {

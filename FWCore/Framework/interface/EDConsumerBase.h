@@ -174,14 +174,17 @@ namespace edm {
       requires(not std::is_same_v<TR, BranchType> and (BranchTypeForTransition_v<TR> == InEvent))
     EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
       TypeToGet tid = TypeToGet::make<ProductType>();
-      return EDGetTokenT<ProductType, TR>{recordConsumes(BranchTypeForTransition_v<TR>, TransitionAction::Event, tid, checkIfEmpty(tag))};
+      return EDGetTokenT<ProductType, TR>{
+          recordConsumes(BranchTypeForTransition_v<TR>, TransitionAction::Event, tid, checkIfEmpty(tag)),
+          static_cast<unsigned int>(TransitionAction::Event)};
     }
 
     template <typename ProductType, typename TR, TransitionAction TA>
       requires(not std::is_same_v<TR, BranchType> and BranchTypeForTransition_v<TR> < NumBranchTypes)
     EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
       TypeToGet tid = TypeToGet::make<ProductType>();
-      return EDGetTokenT<ProductType, TR>{recordConsumes(BranchTypeForTransition_v<TR>, TA, tid, checkIfEmpty(tag))};
+      return EDGetTokenT<ProductType, TR>{recordConsumes(BranchTypeForTransition_v<TR>, TA, tid, checkIfEmpty(tag)),
+                                          static_cast<unsigned int>(TA)};
     }
 
     template <TransitionAction TA = TransitionAction::Event>
@@ -192,13 +195,15 @@ namespace edm {
     template <typename TR = gettoken::DefaultTransition>
       requires(not std::is_same_v<TR, BranchType> and (BranchTypeForTransition_v<TR> == InEvent))
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) {
-      return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, TransitionAction::Event, id, checkIfEmpty(tag))};
+      return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, TransitionAction::Event, id, checkIfEmpty(tag)),
+                        static_cast<unsigned int>(TransitionAction::Event)};
     }
 
     template <typename TR, TransitionAction TA>
       requires(not std::is_same_v<TR, BranchType> and BranchTypeForTransition_v<TR> < NumBranchTypes)
     EDGetToken consumes(TypeToGet const& id, edm::InputTag const& tag) {
-      return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, TA, id, checkIfEmpty(tag))};
+      return EDGetToken{recordConsumes(BranchTypeForTransition_v<TR>, TA, id, checkIfEmpty(tag)),
+                        static_cast<unsigned int>(TA)};
     }
 
     // For consuming event-setup products
