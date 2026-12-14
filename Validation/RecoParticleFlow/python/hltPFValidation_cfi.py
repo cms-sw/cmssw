@@ -130,12 +130,14 @@ hltPFTruthAssociatorCaloBoundary = _truthBranchPFClusterEcalAssociators.clone(
     pfRecHits = cms.VInputTag(_pf_rechit),
     targetsSrc = _cb_targets,
     assignableTargetsSrc = _cb_targets,
+    skipMissingInputs = cms.bool(True),
 )
 hltPFTruthAssociatorAll = _truthBranchPFClusterEcalAssociators.clone(
     recoCollections = cms.VInputTag(_pf_cluster),
     pfRecHits = cms.VInputTag(_pf_rechit),
     targetsSrc = cms.InputTag("hltPFTruthTargetsAll", "selectedRoots"),
     assignableTargetsSrc = cms.InputTag("hltPFTruthTargetsAll", "assignableRoots"),
+    skipMissingInputs = cms.bool(True),
 )
 
 hltPFClusterTruthGraphTesterECAL = cms.EDProducer("PFClusterTruthGraphTester",
