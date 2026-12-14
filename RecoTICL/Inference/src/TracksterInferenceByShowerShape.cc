@@ -11,6 +11,7 @@
 #include <tuple>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "FWCore/ParameterSet/interface/allowedValues.h"
@@ -116,20 +117,30 @@ namespace ticl {
     const auto n = static_cast<int64_t>(indices.size());
     const auto nFeatures = static_cast<int64_t>(mixture_ ? kNMixtureFeatures : kNFeatures);
     const std::size_t nOut = mixture_ ? kNTypes : 1;
-    const auto output = onnxSession_->run(inputNames_, input, {{n, nFeatures}}, outputNames_, n);
-    if (output.empty() || output[0].size() != nOut * indices.size())
-      throw cms::Exception("LogicError") << "TracksterInferenceByShowerShape: the model gives "
-                                         << (output.empty() ? 0 : output[0].size()) << " values for " << indices.size()
-                                         << " tracksters, expected " << nOut << " per trackster";
+    // The model runs on chunks of at most kChunkRows rows.
+    constexpr int64_t kChunkRows = 512;
+    std::vector<float> output;
+    output.reserve(nOut * indices.size());
+    cms::Ort::FloatArrays chunk(1);
+    for (int64_t first = 0; first < n; first += kChunkRows) {
+      const int64_t rows = std::min(kChunkRows, n - first);
+      chunk[0].assign(input[0].begin() + first * nFeatures, input[0].begin() + (first + rows) * nFeatures);
+      const auto part = onnxSession_->run(inputNames_, chunk, {{rows, nFeatures}}, outputNames_, rows);
+      if (part.empty() || part[0].size() != nOut * static_cast<std::size_t>(rows))
+        throw cms::Exception("LogicError")
+            << "TracksterInferenceByShowerShape: the model gives " << (part.empty() ? 0 : part[0].size())
+            << " values for " << rows << " tracksters, expected " << nOut << " per trackster";
+      output.insert(output.end(), part[0].begin(), part[0].end());
+    }
     for (size_t k = 0; k < indices.size(); ++k) {
       auto& trackster = tracksters[indices[k]];
       trackster.zeroProbabilities();
       if (mixture_) {
         for (std::size_t c = 0; c < nOut; ++c)
           trackster.setIdProbability(static_cast<Trackster::ParticleType>(c),
-                                     std::clamp(output[0][nOut * k + c], 0.f, 1.f));
+                                     std::clamp(output[nOut * k + c], 0.f, 1.f));
       } else {
-        const float s = std::clamp(output[0][k], 0.f, 1.f);
+        const float s = std::clamp(output[k], 0.f, 1.f);
         trackster.setIdProbability(Trackster::ParticleType::photon, s);
         trackster.setIdProbability(Trackster::ParticleType::charged_hadron, 1.f - s);
       }
