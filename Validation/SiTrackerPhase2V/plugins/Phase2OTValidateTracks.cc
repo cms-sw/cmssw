@@ -70,6 +70,7 @@ public:
   void processTrackCollection(const edm::Handle<TTTrackAssociationMap<Ref_Phase2TrackerDigi_>> &trackHandle,
                               edm::Ptr<TrackingParticle> tp_ptr,
                               bool isExtended,
+                              bool isPrimary,
                               int tmp_tp_pdgid,
                               float tmp_tp_d0,
                               float tmp_tp_Lxy,
@@ -315,6 +316,7 @@ void Phase2OTValidateTracks::processTrackCollection(
     const edm::Handle<TTTrackAssociationMap<Ref_Phase2TrackerDigi_>> &trackHandle,
     edm::Ptr<TrackingParticle> tp_ptr,
     bool isExtended,
+    bool isPrimary,
     int tmp_tp_pdgid,
     float tmp_tp_d0,
     float tmp_tp_Lxy,
@@ -401,6 +403,9 @@ void Phase2OTValidateTracks::processTrackCollection(
       trk_duplicate_ptr->Fill(bestTrack_pt);
     }
   }
+  // pileup TPs only enter the duplicate rate (as L1TrackNtuplePlot.C)
+  if (!isPrimary)
+    return;
   // nominal: duplicates are counted before the Lxy cut (as L1TrackNtuplePlot.C)
   if (!isExtended && tmp_tp_Lxy > TP_maxLxy)
     return;
@@ -505,22 +510,12 @@ void Phase2OTValidateTracks::processTrackCollection(
   if (isExtended)
     res_d0_hist_ptr->Fill(d0_res);
 
-  // Lxy efficiency (no Lxy cut)
-  match_tp_Lxy_ptr->Fill(tmp_tp_Lxy);
-
-  // eta, d0, z0 efficiencies
-  if (isDisplacedTP) {
-    // displaced TPs have no Lxy cut
+  // eta, d0, z0, Lxy efficiencies: displaced TPs have no Lxy cut, prompt and nominal TPs need Lxy < TP_maxLxy
+  if (isDisplacedTP || tmp_tp_Lxy < TP_maxLxy) {
     match_tp_eta_ptr->Fill(tmp_tp_eta);
     match_tp_d0_ptr->Fill(tmp_tp_d0);
     match_tp_z0_ptr->Fill(tmp_tp_z0);
-  } else {
-    // prompt and nominal TPs need Lxy < TP_maxLxy
-    if (tmp_tp_Lxy < TP_maxLxy) {
-      match_tp_eta_ptr->Fill(tmp_tp_eta);
-      match_tp_d0_ptr->Fill(tmp_tp_d0);
-      match_tp_z0_ptr->Fill(tmp_tp_z0);
-    }
+    match_tp_Lxy_ptr->Fill(tmp_tp_Lxy);
   }
 
   // residuals in |eta| bins, for the resolution plots
@@ -642,10 +637,6 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
     edm::Ptr<TrackingParticle> tp_ptr(trackingParticleHandle, this_tp);
     this_tp++;
 
-    // only TPs from the primary interaction, as in L1TrackNtuplePlot.C (TP_select_eventid = 0)
-    if (TP_selectPrimaryOnly && iterTP.eventId().event() != 0)
-      continue;
-
     // neutral TPs leave no hits, and computeZ0LxyD0 divides by the charge
     if (iterTP.charge() == 0)
       continue;
@@ -705,6 +696,36 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
     if (tmp_tp_pt < TP_minPtTurnOn)
       continue;
 
+    // pileup TPs enter only the duplicate rate; the efficiency plots use TPs from the primary interaction
+    // (as L1TrackNtuplePlot.C, where duplicates are counted before the TP_select_eventid cut)
+    if (TP_selectPrimaryOnly && iterTP.eventId().event() != 0) {
+      if (MCTruthTTTrackExtendedHandle.isValid())
+        processTrackCollection(MCTruthTTTrackExtendedHandle,
+                               tp_ptr,
+                               true,
+                               false,
+                               tmp_tp_pdgid,
+                               tmp_tp_d0,
+                               tmp_tp_Lxy,
+                               tmp_tp_pt,
+                               tmp_tp_eta,
+                               tmp_tp_phi,
+                               tmp_tp_z0);
+      if (MCTruthTTTrackHandle.isValid())
+        processTrackCollection(MCTruthTTTrackHandle,
+                               tp_ptr,
+                               false,
+                               false,
+                               tmp_tp_pdgid,
+                               tmp_tp_d0,
+                               tmp_tp_Lxy,
+                               tmp_tp_pt,
+                               tmp_tp_eta,
+                               tmp_tp_phi,
+                               tmp_tp_z0);
+      continue;
+    }
+
     // pT denominators (Lxy cut, except for displaced TPs)
     if (tmp_tp_Lxy < TP_maxLxy) {
       tp_pt->Fill(tmp_tp_pt);
@@ -735,24 +756,18 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
 
     const bool passMinPt = tmp_tp_pt >= TP_minPt;
 
-    if (passMinPt) {
-      // Lxy denominators (no Lxy cut)
-      tp_Lxy->Fill(tmp_tp_Lxy);
-      if (std::fabs(tmp_tp_d0) < TP_maxD0) {
-        tp_Lxy_for_prompt->Fill(tmp_tp_Lxy);
-      } else {
-        tp_Lxy_for_dis->Fill(tmp_tp_Lxy);
-
-        // displaced TPs have no Lxy cut, so their eta, d0, z0 denominators are filled here
-        tp_eta_for_dis->Fill(tmp_tp_eta);
-        tp_d0_for_dis->Fill(tmp_tp_d0);
-        tp_z0_for_dis->Fill(tmp_tp_z0);
-      }
+    // displaced TPs have no Lxy cut, so their eta, d0, z0, Lxy denominators are filled here
+    if (passMinPt && std::fabs(tmp_tp_d0) >= TP_maxD0) {
+      tp_eta_for_dis->Fill(tmp_tp_eta);
+      tp_d0_for_dis->Fill(tmp_tp_d0);
+      tp_z0_for_dis->Fill(tmp_tp_z0);
+      tp_Lxy_for_dis->Fill(tmp_tp_Lxy);
     }
 
     if (MCTruthTTTrackExtendedHandle.isValid()) {
       processTrackCollection(MCTruthTTTrackExtendedHandle,
                              tp_ptr,
+                             true,
                              true,
                              tmp_tp_pdgid,
                              tmp_tp_d0,
@@ -768,6 +783,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
       processTrackCollection(MCTruthTTTrackHandle,
                              tp_ptr,
                              false,
+                             true,
                              tmp_tp_pdgid,
                              tmp_tp_d0,
                              tmp_tp_Lxy,
@@ -784,6 +800,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
       tp_eta->Fill(tmp_tp_eta);
       tp_d0->Fill(tmp_tp_d0);
       tp_z0->Fill(tmp_tp_z0);
+      tp_Lxy->Fill(tmp_tp_Lxy);
 
       // trackParticles folder: exactly the TPs in the nominal efficiency denominator
       trackParts_Pt->Fill(tmp_tp_pt);
@@ -795,6 +812,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
         tp_eta_for_prompt->Fill(tmp_tp_eta);
         tp_d0_for_prompt->Fill(tmp_tp_d0);
         tp_z0_for_prompt->Fill(tmp_tp_z0);
+        tp_Lxy_for_prompt->Fill(tmp_tp_Lxy);
       }
     }
   }  // end loop over tracking particles
