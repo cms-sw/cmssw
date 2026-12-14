@@ -27,16 +27,6 @@ namespace {
        {{0xa4093822, 0x299f31d0}},
        {{0xd16cfe09, 0x94fdcceb, 0x5001e420, 0x24126ea1}}},
   };
-
-  constexpr bool knownAnswersPass() {
-    for (auto const& answer : kKnownAnswers) {
-      if (edm::philox::philox4x32(answer.counter, answer.key) != answer.expected) {
-        return false;
-      }
-    }
-    return true;
-  }
-  static_assert(knownAnswersPass(), "Philox4x32-10 must reproduce the Random123 known-answer vectors");
 }  // namespace
 
 TEST_CASE("Philox4x32-10 known answers", "[Philox]") {
