@@ -21,6 +21,7 @@
 #include "FWCore/Framework/interface/one/OutputModuleBase.h"
 #include "FWCore/Framework/interface/limited/OutputModuleBase.h"
 #include "FWCore/Utilities/interface/SignalSentry.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 
 namespace {
@@ -90,6 +91,9 @@ namespace edm {
         ServiceRegistry::Operate op(token);
         ParentContext parentContext(&globalContext);
         ModuleCallingContext mcc(desc);
+        mcc.setCallID(static_cast<std::uintptr_t>(processBlockType == PrincipalCache::ProcessBlockType::Input
+                                                      ? TransitionAction::BeginProcessBlock
+                                                      : TransitionAction::EndProcessBlock));
         ModuleContextSentry moduleContextSentry(&mcc, parentContext);
         auto sentry = signalslot::make_sentry([activityRegistry, &globalContext, &mcc]() {
           activityRegistry->postModuleWriteProcessBlockSignal_.emit(globalContext, mcc);
