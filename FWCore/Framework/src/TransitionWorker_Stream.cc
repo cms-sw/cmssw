@@ -344,6 +344,7 @@ namespace edm {
 
     waitingTasks_.add(task);
     if (workStarted) {
+      moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionTrait<TI, E>::value));
       auto toDo = [this, info = transitionInfo, streamID, parentContext, context, serviceToken]() {
         std::exception_ptr exceptionPtr;
         // Caught exception is propagated via WaitingTaskList

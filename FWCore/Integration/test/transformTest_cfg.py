@@ -16,6 +16,7 @@ parser.add_argument("--addTracer", help="add Tracer service", action="store_true
 parser.add_argument("--async_", help="use asynchronous module", action="store_true")
 parser.add_argument("--untyped", help="use the untyped (and asynchronous) registerTransformAsync", action="store_true")
 parser.add_argument("--exception", help="Make module consumed by transformer to throw an exception", action="store_true")
+parser.add_argument("--testCallIDs", help="test multiple transformer call IDs", action="store_true")
 
 args = parser.parse_args()
 
@@ -61,10 +62,18 @@ if args.noTransform:
 
 process.nonConsumed = process.t.clone()
 
+if args.testCallIDs:
+    process.t.secondTransform = cms.bool(True)
+    process.tester2 = process.tester.clone(moduleLabel = cms.untracked.InputTag("t", "transform2"), valueMustMatch = cms.untracked.int32(4))
+
 if args.onPath:
     process.p = cms.Path(process.t+process.tester, cms.Task(process.start, process.nonConsumed))
 else:
     process.p = cms.Path(process.tester, cms.Task(process.start, process.t, process.nonConsumed))
+
+if args.testCallIDs:
+    process.p += process.tester2
+    process.add_(cms.Service("Tracer", fileName = cms.untracked.string("transformCallIDs.log")))
 
 if args.addTracer:
     process.add_(cms.Service("Tracer"))

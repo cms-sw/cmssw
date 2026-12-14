@@ -126,7 +126,7 @@ namespace edm {
   }
   void TransitionWorkerBase::resetModuleDescription(ModuleDescription const* iDesc) {
     ModuleCallingContext temp(iDesc,
-                              0,
+                              moduleCallingContext_.callID(),
                               moduleCallingContext_.state(),
                               moduleCallingContext_.parent(),
                               moduleCallingContext_.previousModuleOnThread());

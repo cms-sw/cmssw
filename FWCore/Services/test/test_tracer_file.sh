@@ -3,6 +3,7 @@
 function die { echo Failure $1: status $2 ; exit $2 ; }
 
 cmsRun ${SCRAM_TEST_PATH}/tracer_cfg.py &> test_tracer.log || die "cmsRun tracer_cfg.py" $?
+python3 ${SCRAM_TEST_PATH}/test_tracer_call_id.py tracer.log || die "Check module transition call IDs" $?
 edmTracerCompactLogViewer.py -j tracer.log &> tracer.json || die "edmTracerCompactLogViewer.py" $?
 grep -q '"type": 24,' tracer.json || die "Check for processPython transition in JSON" $?
 grep -q '"type": 23,' tracer.json || die "Check for startServices transition in JSON" $?

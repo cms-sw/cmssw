@@ -55,12 +55,17 @@ namespace edm {
 
     void setState(State state) noexcept { state_ = state; }
 
+    void setCallID(std::uintptr_t id) noexcept { id_ = id; }
+
     ModuleDescription const* moduleDescription() const noexcept { return moduleDescription_; }
     State state() const noexcept { return state_; }
     Type type() const noexcept { return parent_.type(); }
     /** Returns a unique id for this module to differentiate possibly concurrent calls to the module.
         The value returned may be large so not appropriate for an index lookup.
-        A value of 0 denotes a call to produce, analyze or filter. Other values denote a transform.
+        For ordinary transition calls, the value is the corresponding edm::TransitionAction.
+        For event transforms, it is edm::TransitionAction::NumberOfTransitions plus the transform index.
+        Lifecycle calls without a transition action normally use 0; looper EventSetup callbacks use
+        their lookup action.
     */
     std::uintptr_t callID() const noexcept { return id_; }
     ParentContext const& parent() const noexcept { return parent_; }

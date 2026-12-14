@@ -182,17 +182,14 @@ namespace edm {
     waitingTasks_.add(task);
 
     if (workStarted) {
+      constexpr auto transition =
+          E == TransitionEdge::kBegin ? TransitionAction::BeginProcessBlock : TransitionAction::EndProcessBlock;
+      moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(transition));
       moduleCallingContext_.setContext(ModuleCallingContext::State::kPrefetching, parentContext, nullptr);
 
       WaitingTask* moduleTask =
           new RunModuleTask<E>(this, transitionInfo, token, streamID, parentContext, context, task.group());
       auto group = task.group();
-      TransitionAction transition;
-      if constexpr (E == TransitionEdge::kBegin) {
-        transition = TransitionAction::BeginProcessBlock;
-      } else {
-        transition = TransitionAction::EndProcessBlock;
-      }
       prefetchAsync(WaitingTaskHolder(*group, moduleTask), token, parentContext, transitionInfo, transition);
     }
   }
