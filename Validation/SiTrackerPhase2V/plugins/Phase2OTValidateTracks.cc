@@ -210,11 +210,11 @@ private:
       ttTrackMCTruthExtendedToken_;  // MC truth association map for extended tracks
   edm::EDGetTokenT<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> ttTrackToken_;          // L1 track collection
   edm::EDGetTokenT<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> ttTrackExtendedToken_;  // extended L1 tracks
-  int L1Tk_minNStub;          // require L1 tracks to have >= minNStub
-  double L1Tk_maxChi2dof;     // require L1 tracks to have chi2/dof <= maxChi2dof
-  int TP_minNStub;            // require TPs to have >= minNStub (defining efficiency denominator)
-  int TP_minNLayersStub;      // require TPs to have stubs in >= minNLayersStub layers/disks (defining efficiency denominator)
-  double TP_minPt;            // TPs with pt > minPt (all plots except pT efficiency)
+  int L1Tk_minNStub;       // require L1 tracks to have >= minNStub
+  double L1Tk_maxChi2dof;  // require L1 tracks to have chi2/dof <= maxChi2dof
+  int TP_minNStub;         // require TPs to have >= minNStub (defining efficiency denominator)
+  int TP_minNLayersStub;  // require TPs to have stubs in >= minNLayersStub layers/disks (defining efficiency denominator)
+  double TP_minPt;        // TPs with pt > minPt (all plots except pT efficiency)
   double TP_minPtTurnOn;      // TPs with pt > minPtTurnOn (pT efficiency, to show the turn-on)
   double TP_maxEta;           // TPs with |eta| < maxEta
   double TP_maxZ0;            // TPs with |z0| < maxZ0
@@ -401,6 +401,9 @@ void Phase2OTValidateTracks::processTrackCollection(
       trk_duplicate_ptr->Fill(bestTrack_pt);
     }
   }
+  // nominal: duplicates are counted before the Lxy cut (as L1TrackNtuplePlot.C)
+  if (!isExtended && tmp_tp_Lxy > TP_maxLxy)
+    return;
   // prompt/displaced is decided by the TP d0, as for the denominators
   const bool isDisplacedTP = isExtended && std::fabs(tmp_tp_d0) >= TP_maxD0;
   if (isExtended) {
@@ -760,6 +763,20 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
                              tmp_tp_z0);  // extended L1 tracks
     }
 
+    // nominal duplicates are counted before the Lxy cut (as L1TrackNtuplePlot.C)
+    if (MCTruthTTTrackHandle.isValid()) {
+      processTrackCollection(MCTruthTTTrackHandle,
+                             tp_ptr,
+                             false,
+                             tmp_tp_pdgid,
+                             tmp_tp_d0,
+                             tmp_tp_Lxy,
+                             tmp_tp_pt,
+                             tmp_tp_eta,
+                             tmp_tp_phi,
+                             tmp_tp_z0);  // nominal L1 tracks
+    }
+
     if (tmp_tp_Lxy > TP_maxLxy)
       continue;
 
@@ -779,19 +796,6 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
         tp_d0_for_prompt->Fill(tmp_tp_d0);
         tp_z0_for_prompt->Fill(tmp_tp_z0);
       }
-    }
-
-    if (MCTruthTTTrackHandle.isValid()) {
-      processTrackCollection(MCTruthTTTrackHandle,
-                             tp_ptr,
-                             false,
-                             tmp_tp_pdgid,
-                             tmp_tp_d0,
-                             tmp_tp_Lxy,
-                             tmp_tp_pt,
-                             tmp_tp_eta,
-                             tmp_tp_phi,
-                             tmp_tp_z0);  // nominal L1 tracks
     }
   }  // end loop over tracking particles
   trackParts_Num->Fill(nTrackParts);
