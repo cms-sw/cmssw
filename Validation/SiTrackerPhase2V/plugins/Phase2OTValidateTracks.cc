@@ -833,6 +833,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
   edm::ParameterSet psEffic_eta = conf_.getParameter<edm::ParameterSet>("TH1Effic_eta");
   edm::ParameterSet psEffic_d0 = conf_.getParameter<edm::ParameterSet>("TH1Effic_d0");
   edm::ParameterSet psDisEffic_d0 = conf_.getParameter<edm::ParameterSet>("TH1DisEffic_d0");
+  edm::ParameterSet psNomEffic_d0 = conf_.getParameter<edm::ParameterSet>("TH1NomEffic_d0");
   edm::ParameterSet psEffic_Lxy = conf_.getParameter<edm::ParameterSet>("TH1Effic_Lxy");
   edm::ParameterSet psEffic_displaced_Lxy = conf_.getParameter<edm::ParameterSet>("TH1displacedEffic_Lxy");
   edm::ParameterSet psEffic_z0 = conf_.getParameter<edm::ParameterSet>("TH1Effic_z0");
@@ -871,7 +872,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
   tp_pt = book1DFromPS(iBooker, "tp_pt", psEffic_pt, "p_{T} [GeV]", "# tracking particles");
   tp_pt_zoom = book1DFromPS(iBooker, "tp_pt_zoom", psEffic_pt_zoom, "p_{T} [GeV]", "# tracking particles");
   tp_eta = book1DFromPS(iBooker, "tp_eta", psEffic_eta, "#eta", "# tracking particles");
-  tp_d0 = book1DFromPS(iBooker, "tp_d0", psEffic_d0, "d_{0} [cm]", "# tracking particles");
+  tp_d0 = book1DFromPS(iBooker, "tp_d0", psNomEffic_d0, "d_{0} [cm]", "# tracking particles");
   tp_Lxy = book1DFromPS(iBooker, "tp_Lxy", psEffic_Lxy, "L_{xy} [cm]", "# tracking particles");
   tp_z0 = book1DFromPS(iBooker, "tp_z0", psEffic_z0, "z_{0} [cm]", "# tracking particles");
 
@@ -880,7 +881,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
   match_tp_pt_zoom =
       book1DFromPS(iBooker, "match_tp_pt_zoom", psEffic_pt_zoom, "p_{T} [GeV]", "# matched tracking particles");
   match_tp_eta = book1DFromPS(iBooker, "match_tp_eta", psEffic_eta, "#eta", "# matched tracking particles");
-  match_tp_d0 = book1DFromPS(iBooker, "match_tp_d0", psEffic_d0, "d_{0} [cm]", "# matched tracking particles");
+  match_tp_d0 = book1DFromPS(iBooker, "match_tp_d0", psNomEffic_d0, "d_{0} [cm]", "# matched tracking particles");
   match_tp_Lxy = book1DFromPS(iBooker, "match_tp_Lxy", psEffic_Lxy, "L_{xy} [cm]", "# matched tracking particles");
   match_tp_z0 = book1DFromPS(iBooker, "match_tp_z0", psEffic_z0, "z_{0} [cm]", "# matched tracking particles");
 
@@ -1172,6 +1173,7 @@ void Phase2OTValidateTracks::fillDescriptions(edm::ConfigurationDescriptions &de
   addHist("TH1Effic_pt_zoom", 34, 1.5, 10.0);
   addHist("TH1Effic_eta", 50, -2.5, 2.5);
   addHist("TH1Effic_d0", 101, -0.25, 0.25);
+  addHist("TH1NomEffic_d0", 50, -1.0, 1.0);  // as L1TrackNtuplePlot.C
   addHist("TH1DisEffic_d0", 101, -10.0, 10.0);
   addHist("TH1Effic_Lxy", 25, 0.0, 1.0);
   addHist("TH1displacedEffic_Lxy", 50, 0.0, 10.0);
