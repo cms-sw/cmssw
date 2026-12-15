@@ -9,6 +9,7 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventSetup.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/InputTagMatch.h"
 #include "FWCore/Framework/interface/GetterOfProducts.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
@@ -57,9 +58,9 @@ public:
 
 protected:
   DQMStore *dqmstore_;
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndProcessBlock> jobmegetter_;
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun> runmegetter_;
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock> lumimegetter_;
+  edm::GetterOfProducts<DQMToken, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock> jobmegetter_;
+  edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun> runmegetter_;
+  edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock> lumimegetter_;
   edm::EDPutTokenT<DQMToken> lumiToken_;
   edm::EDPutTokenT<DQMToken> runToken_;
   edm::EDPutTokenT<DQMToken> jobToken_;
@@ -95,11 +96,11 @@ public:
       inputtags.push_back(edm::InputTag("", inputgeneration + "Run"));
       inputtags.push_back(edm::InputTag("", inputgeneration + "Lumi"));
     }
-    jobmegetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndProcessBlock>(
+    jobmegetter_ = edm::GetterOfProducts<DQMToken, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(
         edm::VInputTagMatch(inputtags), this, edm::InProcess);
-    runmegetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun>(
+    runmegetter_ = edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun>(
         edm::VInputTagMatch(inputtags), this, edm::InRun);
-    lumimegetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock>(
+    lumimegetter_ = edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
         edm::VInputTagMatch(inputtags), this, edm::InLumi);
     callWhenNewProductsRegistered([this](edm::ProductDescription const &bd) {
       jobmegetter_(bd);

@@ -18,7 +18,7 @@ namespace edm::streamer {
         one::OutputModule<one::WatchRuns, one::WatchLuminosityBlocks>(ps),
         StreamerOutputModuleCommon(ps, &keptProducts()[InEvent], description().moduleLabel()),
         trToken_(consumes<edm::TriggerResults>(edm::InputTag("TriggerResults"))),
-        psetToken_(consumes<SendJobHeader::ParameterSetMap, edm::InRun, edm::TransitionAction::BeginRun>(
+        psetToken_(consumes<SendJobHeader::ParameterSetMap, edm::Run, edm::TransitionAction::BeginRun>(
             ps.getUntrackedParameter<edm::InputTag>("psetMap"))) {}
 
   StreamerOutputModuleBase::~StreamerOutputModuleBase() {}

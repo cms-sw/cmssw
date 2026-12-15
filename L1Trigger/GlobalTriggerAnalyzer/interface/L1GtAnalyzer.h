@@ -140,12 +140,12 @@ private:
 
   /// input tag for L1GtTriggerMenuLite
   edm::InputTag m_l1GtTmLInputTag;
-  edm::EDGetTokenT<L1GtTriggerMenuLite> m_l1GtTmLToken;
+  edm::EDGetTokenT<L1GtTriggerMenuLite, edm::Run> m_l1GtTmLToken;
 
   /// input tag for ConditionInEdm products
   edm::InputTag m_condInEdmInputTag;
-  edm::EDGetTokenT<edm::ConditionsInRunBlock> m_condInRunToken;
-  edm::EDGetTokenT<edm::ConditionsInLumiBlock> m_condInLumiToken;
+  edm::EDGetTokenT<edm::ConditionsInRunBlock, edm::Run> m_condInRunToken;
+  edm::EDGetTokenT<edm::ConditionsInLumiBlock, edm::LuminosityBlock> m_condInLumiToken;
   edm::EDGetTokenT<edm::ConditionsInEventBlock> m_condInEventToken;
 
   /// an algorithm trigger (name or alias) or a technical trigger name

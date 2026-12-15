@@ -61,8 +61,9 @@ private:
 
 LumiCalculator::LumiCalculator(edm::ParameterSet const& pset) : log_(new edm::LogInfo("LumiReport")), currentlumi_(0) {
   showTrgInfo_ = pset.getUntrackedParameter<bool>("showTriggerInfo", false);
-  consumes<LumiSummary, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(edm::InputTag("lumiProducer", ""));
-  consumes<LumiSummaryRunHeader, edm::InRun, edm::TransitionAction::EndLuminosityBlock>(
+  consumes<LumiSummary, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+      edm::InputTag("lumiProducer", ""));
+  consumes<LumiSummaryRunHeader, edm::Run, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("lumiProducer", ""));
 }
 

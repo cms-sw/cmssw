@@ -97,8 +97,8 @@ private:
 
   // private statistics information
   std::map<int, int> iCount;
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock> lumigetter_;
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun> rungetter_;
+  edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock> lumigetter_;
+  edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun> rungetter_;
 
 };  // end class declaration
 
@@ -181,9 +181,10 @@ MEtoEDMConverter::MEtoEDMConverter(const edm::ParameterSet& iPSet) : fName(""), 
   produces<MEtoEDM<long long>, edm::TransitionAction::EndLuminosityBlock>(sName);
   produces<MEtoEDM<TString>, edm::TransitionAction::EndLuminosityBlock>(sName);
 
-  lumigetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock>(
+  lumigetter_ = edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::ProcessMatch("*"), this, edm::InLumi);
-  rungetter_ = edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun>(edm::ProcessMatch("*"), this, edm::InRun);
+  rungetter_ = edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun>(
+      edm::ProcessMatch("*"), this, edm::InRun);
   callWhenNewProductsRegistered([this](edm::ProductDescription const& bd) {
     this->lumigetter_(bd);
     this->rungetter_(bd);

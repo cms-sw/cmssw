@@ -236,7 +236,7 @@ namespace edm {
       edm::InputTag restoreStateBeginLumiTag_;
 
       edm::EDGetTokenT<RandomEngineStates> restoreStateToken_;
-      edm::EDGetTokenT<RandomEngineStates> restoreStateBeginLumiToken_;
+      edm::EDGetTokenT<RandomEngineStates, edm::LuminosityBlock> restoreStateBeginLumiToken_;
 
       std::vector<std::vector<RandomEngineState>> eventCache_;  // streamID, sorted by module label
       std::vector<std::vector<RandomEngineState>> lumiCache_;   // luminosityBlockIndex, sorted by module label

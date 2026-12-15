@@ -34,12 +34,14 @@ a functor passed to the Framework with a call to callWhenNewProductsRegistered.
 
 // forward declarations
 namespace edm {
+  class Event;
+  class ProcessBlock;
   class EDConsumerBase;
   template <TransitionAction TR>
   class ConsumesCollectorESAdaptor;
   template <TransitionAction TR>
   class ConsumesCollectorWithTagESAdaptor;
-  template <BranchType B, TransitionAction TR>
+  template <TransitionAction TA>
   class ConsumesCollectorAdaptor;
 
   class ConsumesCollector {
@@ -51,33 +53,30 @@ namespace edm {
     ConsumesCollector& operator=(ConsumesCollector&&) = default;
 
     // ---------- member functions ---------------------------
-    template <typename ProductType, BranchType B = edm::InEvent>
-      requires(B == edm::InEvent or B == edm::InProcess)
-    EDGetTokenT<ProductType> consumes(edm::InputTag const& tag) {
-      return m_consumer->consumes<ProductType>(tag);
+    template <typename ProductType, typename TR = gettoken::DefaultTransition>
+      requires(not std::is_same_v<TR, BranchType> and
+               (BranchTypeForTransition_v<TR> == InEvent || BranchTypeForTransition_v<TR> == InProcess))
+    EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
+      return m_consumer->consumes<ProductType, TR>(tag);
     }
 
-    template <typename ProductType, BranchType B, TransitionAction Tr>
-    EDGetTokenT<ProductType> consumes(edm::InputTag const& tag) {
-      return m_consumer->consumes<ProductType, B, Tr>(tag);
+    template <typename ProductType, typename TR, TransitionAction TA>
+      requires(not std::is_same_v<TR, BranchType> and BranchTypeForTransition_v<TR> < NumBranchTypes)
+    EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
+      return m_consumer->consumes<ProductType, TR, TA>(tag);
     }
 
-    template <BranchType B = edm::InEvent>
-      requires(B == edm::InEvent or B == edm::InProcess)
-    [[nodiscard]] ConsumesCollectorAdaptor<B, edm::TransitionAction::Event> consumes(edm::InputTag tag) {
-      return ConsumesCollectorAdaptor<B, edm::TransitionAction::Event>(*this, std::move(tag));
-    }
-
-    template <BranchType B, TransitionAction Tr>
-    [[nodiscard]] ConsumesCollectorAdaptor<B, Tr> consumes(edm::InputTag tag) {
-      return ConsumesCollectorAdaptor<B, Tr>(*this, std::move(tag));
+    template <TransitionAction TA = TransitionAction::Event>
+    [[nodiscard]] ConsumesCollectorAdaptor<TA> consumes(edm::InputTag tag) {
+      return ConsumesCollectorAdaptor<TA>(*this, std::move(tag));
     }
 
     EDGetToken consumes(const TypeToGet& id, edm::InputTag const& tag) { return m_consumer->consumes(id, tag); }
 
-    template <BranchType B, TransitionAction Tr>
+    template <typename TR, TransitionAction Tr>
+      requires(not std::is_same_v<TR, BranchType> and BranchTypeForTransition_v<TR> < NumBranchTypes)
     EDGetToken consumes(TypeToGet const& id, edm::InputTag const& tag) {
-      return m_consumer->consumes<B, Tr>(id, tag);
+      return m_consumer->consumes<TR, Tr>(id, tag);
     }
 
     // For consuming event-setup products
@@ -152,12 +151,12 @@ namespace edm {
     ESInputTag const m_tag;
   };
 
-  template <BranchType B, TransitionAction TR>
+  template <TransitionAction TA>
   class ConsumesCollectorAdaptor {
   public:
-    template <typename TYPE>
-    EDGetTokenT<TYPE> consumes() {
-      return m_consumer.template consumes<TYPE, B, TR>(m_tag);
+    template <typename TYPE, typename TR>
+    EDGetTokenT<TYPE, TR> consumes() {
+      return m_consumer.template consumes<TYPE, TR, TA>(m_tag);
     }
 
   private:

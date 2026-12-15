@@ -36,7 +36,7 @@ MillePedeDQMModule::MillePedeDQMModule(const edm::ParameterSet& config)
       outputFolder_(config.getParameter<std::string>("outputFolder")),
       mpReaderConfig_(config.getParameter<edm::ParameterSet>("MillePedeFileReader")),
       isHG_(mpReaderConfig_.getParameter<bool>("isHG")) {
-  consumes<AlignmentToken, edm::InProcess>(config.getParameter<edm::InputTag>("alignmentTokenSrc"));
+  consumes<AlignmentToken, edm::ProcessBlock>(config.getParameter<edm::InputTag>("alignmentTokenSrc"));
 }
 
 //=============================================================================

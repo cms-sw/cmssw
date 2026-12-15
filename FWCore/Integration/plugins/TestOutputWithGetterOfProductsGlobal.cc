@@ -49,10 +49,12 @@ namespace edm {
 
     mutable std::atomic<unsigned int> sum_ = 0;
     unsigned int expectedSum_;
-    GetterOfProducts<edmtest::ThingCollection, edm::TransitionAction::BeginRun> getterOfProductsBeginRun_;
-    GetterOfProducts<edmtest::ThingCollection, edm::TransitionAction::EndRun> getterOfProductsEndRun_;
-    GetterOfProducts<edmtest::ThingCollection, edm::TransitionAction::BeginLuminosityBlock> getterOfProductsBeginLumi_;
-    GetterOfProducts<edmtest::ThingCollection, edm::TransitionAction::EndLuminosityBlock> getterOfProductsEndLumi_;
+    GetterOfProducts<edmtest::ThingCollection, edm::Run, edm::TransitionAction::BeginRun> getterOfProductsBeginRun_;
+    GetterOfProducts<edmtest::ThingCollection, edm::Run, edm::TransitionAction::EndRun> getterOfProductsEndRun_;
+    GetterOfProducts<edmtest::ThingCollection, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>
+        getterOfProductsBeginLumi_;
+    GetterOfProducts<edmtest::ThingCollection, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>
+        getterOfProductsEndLumi_;
     GetterOfProducts<edmtest::ThingCollection> getterOfProductsEvent_;
   };
 
