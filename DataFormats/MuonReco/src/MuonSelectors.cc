@@ -374,8 +374,9 @@ bool muon::isGoodMuon(const reco::Muon& muon,
   switch (type) {
     case TM2DCompatibility:
       // Simplistic first cut in the 2D segment- vs calo-compatibility plane. Will have to be refined!
-      if (muon.isPhase2Muon() && std::abs(muon.eta()) >= 1.52)
-        //only rely on segmentCompatibility since caloCompatibility is not correct in the HGCAL coverage
+      // only rely on segmentCompatibility if caloCompatibility is not correct (HGCAL coverage)
+      // or was not computed (fillCaloCompatibility = False, e.g. at HLT)
+      if ((muon.isPhase2Muon() && std::abs(muon.eta()) >= 1.52) || !muon.isCaloCompatibilityValid())
         return ((2 * segmentCompatibility(muon, arbitrationType)) > minCompatibility);
       else
         return (0.8 * caloCompatibility(muon) + 1.2 * segmentCompatibility(muon, arbitrationType)) > minCompatibility;
