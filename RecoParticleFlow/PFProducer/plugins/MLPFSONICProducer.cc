@@ -39,6 +39,8 @@ private:
   std::vector<std::string> input_names_;
   std::vector<std::string> output_names_;
   std::vector<std::vector<float>> inputs;
+
+  bool skippedInference_ = false;
 };
 
 MLPFSONICProducer::MLPFSONICProducer(const edm::ParameterSet &iConfig)
@@ -75,6 +77,13 @@ void MLPFSONICProducer::acquire(edm::Event const &iEvent, edm::EventSetup const 
   }
 
   const auto tensor_size = selected_elements_.size();
+
+  if (tensor_size > 0) {
+    skippedInference_ = false;
+  } else {
+    skippedInference_ = true;
+    return;
+  }
 
   //Fill the input tensor (batch, elems, features) = (1, tensor_size, NUM_ELEMENT_FEATURES)
   inputs.resize(2);
@@ -118,27 +127,31 @@ void MLPFSONICProducer::acquire(edm::Event const &iEvent, edm::EventSetup const 
 }
 void MLPFSONICProducer::produce(edm::Event &iEvent, const edm::EventSetup &iSetup, Output const &iOutput) {
   using namespace reco::mlpf;
-  const auto &blocks = iEvent.get(inputTagBlocks_);
-  const auto &bid_name = output_names_[0];
-  const auto &id_name = output_names_[1];
-  const auto &momentum_name = output_names_[2];
-  const auto &output1 = iOutput.at(bid_name);
-  const auto &output2 = iOutput.at(id_name);
-  const auto &output3 = iOutput.at(momentum_name);
-  const auto &output_binary = output1.fromServer<float>();
-  const auto &output_pid = output2.fromServer<float>();
-  const auto &output_p4 = output3.fromServer<float>();
-  auto candidates = makeCandidates(inputs,
-                                   output_binary[0],
-                                   output_pid[0],
-                                   output_p4[0],
-                                   blocks,
-                                   additionalTrackFilterNoHCAL_,
-                                   additionalTrackFilterParams_,
-                                   noRegressionEndcap_,
-                                   endcapTk_,
-                                   selected_elements_);
-  iEvent.emplace(pfCandidatesPutToken_, candidates);
+  if (skippedInference_) {
+    iEvent.emplace(pfCandidatesPutToken_, std::vector<reco::PFCandidate>());
+  } else {
+    const auto &blocks = iEvent.get(inputTagBlocks_);
+    const auto &bid_name = output_names_[0];
+    const auto &id_name = output_names_[1];
+    const auto &momentum_name = output_names_[2];
+    const auto &output1 = iOutput.at(bid_name);
+    const auto &output2 = iOutput.at(id_name);
+    const auto &output3 = iOutput.at(momentum_name);
+    const auto &output_binary = output1.fromServer<float>();
+    const auto &output_pid = output2.fromServer<float>();
+    const auto &output_p4 = output3.fromServer<float>();
+    auto candidates = makeCandidates(inputs,
+                                     output_binary[0],
+                                     output_pid[0],
+                                     output_p4[0],
+                                     blocks,
+                                     additionalTrackFilterNoHCAL_,
+                                     additionalTrackFilterParams_,
+                                     noRegressionEndcap_,
+                                     endcapTk_,
+                                     selected_elements_);
+    iEvent.emplace(pfCandidatesPutToken_, candidates);
+  }
 }
 
 void MLPFSONICProducer::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {
