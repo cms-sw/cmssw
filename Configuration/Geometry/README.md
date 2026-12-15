@@ -48,6 +48,7 @@ Muon system:
 * M15: Same as M11 with modified DTShield
 * M16: Same as M15 with modified RPC, corrected for phi staggering and z-position
 * M17: Same as M16 where the shape of GE0 is correctd
+* M18: Same as M17 where the readout sizes, radial positions and housing dimensions of the iRPCs are updated
 
 PPS:
 * P7: 2021 baseline (after removing overlaps and using common materials whenever possible)
