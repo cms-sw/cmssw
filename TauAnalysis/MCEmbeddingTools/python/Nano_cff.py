@@ -13,7 +13,7 @@ cmsDriver.py \
 	--step NANO:@TauEmbedding \
 	--data \
 	--scenario pp \
-	--eventcontent TauEmbeddingNANOAOD \
+	--eventcontent NANOAODSIM \
 	--datatier NANOAODSIM \
     --procModifiers tau_embedding_merging \
 	--era ... \
@@ -21,6 +21,8 @@ cmsDriver.py \
     --filein ... \
     --fileout ...
 ```
+`--eventcontent NANOAODSIM` writes a flat NanoAOD file. For the central production use `--eventcontent NANOEDMAODSIM` instead,
+which writes the NanoAOD in the EDM format, so that the files can be merged (and converted to flat NanoAOD) in the merge step.
 """
 
 import FWCore.ParameterSet.Config as cms
