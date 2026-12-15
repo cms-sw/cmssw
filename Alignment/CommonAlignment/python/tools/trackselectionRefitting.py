@@ -406,10 +406,12 @@ def getSequence(process, collection,
 
     # Phase-2: the Inner Tracker covers |eta| < 4. The Run-3 track selection (|eta| < 3 and
     # p > 8 GeV) would drop all the tracks beyond |eta| = 3 and bias the forward ones to high p.
-    from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
-    for module in modules:
-        if module.type_() == "AlignmentTrackSelectorModule":
-            phase2_common.toModify(module, etaMin = -4.0, etaMax = 4.0, pMin = 0.0)
+    # Cosmics have their own selection (no eta cut, p > 4 GeV), which is kept.
+    if not isCosmics:
+        from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+        for module in modules:
+            if module.type_() == "AlignmentTrackSelectorModule":
+                phase2_common.toModify(module, etaMin = -4.0, etaMax = 4.0, pMin = 0.0)
 
     moduleSum = process.offlineBeamSpot        # first element of the sequence
     if g4Refitting:
