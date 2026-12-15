@@ -78,6 +78,7 @@ public:
                               float tmp_tp_eta,
                               float tmp_tp_phi,
                               float tmp_tp_z0);
+  bool passDisplacedCuts(const TrackingParticle &tp, float tp_Lxy, float tp_d0) const;
   void processTrackRates(const edm::Handle<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> &trackHandle,
                          const edm::Handle<TTTrackAssociationMap<Ref_Phase2TrackerDigi_>> &mcTruthHandle,
                          MonitorElement *allVsPt,
@@ -211,16 +212,19 @@ private:
       ttTrackMCTruthExtendedToken_;  // MC truth association map for extended tracks
   edm::EDGetTokenT<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> ttTrackToken_;          // L1 track collection
   edm::EDGetTokenT<std::vector<TTTrack<Ref_Phase2TrackerDigi_>>> ttTrackExtendedToken_;  // extended L1 tracks
-  int L1Tk_minNStub;          // require L1 tracks to have >= minNStub
-  double L1Tk_maxChi2dof;     // require L1 tracks to have chi2/dof <= maxChi2dof
-  int TP_minNStub;            // require TPs to have >= minNStub (defining efficiency denominator)
-  int TP_minNLayersStub;      // require TPs to have stubs in >= minNLayersStub layers/disks (defining efficiency denominator)
-  double TP_minPt;            // TPs with pt > minPt (all plots except pT efficiency)
+  int L1Tk_minNStub;       // require L1 tracks to have >= minNStub
+  double L1Tk_maxChi2dof;  // require L1 tracks to have chi2/dof <= maxChi2dof
+  int TP_minNStub;         // require TPs to have >= minNStub (defining efficiency denominator)
+  int TP_minNLayersStub;  // require TPs to have stubs in >= minNLayersStub layers/disks (defining efficiency denominator)
+  double TP_minPt;        // TPs with pt > minPt (all plots except pT efficiency)
   double TP_minPtTurnOn;      // TPs with pt > minPtTurnOn (pT efficiency, to show the turn-on)
   double TP_maxEta;           // TPs with |eta| < maxEta
   double TP_maxZ0;            // TPs with |z0| < maxZ0
   double TP_maxLxy;           // nominal and prompt TPs with Lxy < maxLxy
   double TP_maxD0;            // |d0| boundary between prompt and displaced TPs (extended only)
+  double TP_maxLxyDisplaced;  // displaced TPs with Lxy <= maxLxyDisplaced
+  double TP_maxVzDisplaced;   // displaced TPs with |vz| <= maxVzDisplaced
+  double TP_maxD0Displaced;   // displaced TPs with |d0| <= maxD0Displaced
   bool TP_selectPrimaryOnly;  // only TPs from the primary interaction
   std::string topFolderName_;
 };
@@ -255,6 +259,9 @@ Phase2OTValidateTracks::Phase2OTValidateTracks(const edm::ParameterSet &iConfig)
   TP_maxZ0 = conf_.getParameter<double>("TP_maxZ0");
   TP_maxLxy = conf_.getParameter<double>("TP_maxLxy");
   TP_maxD0 = conf_.getParameter<double>("TP_maxD0");
+  TP_maxLxyDisplaced = conf_.getParameter<double>("TP_maxLxyDisplaced");
+  TP_maxVzDisplaced = conf_.getParameter<double>("TP_maxVzDisplaced");
+  TP_maxD0Displaced = conf_.getParameter<double>("TP_maxD0Displaced");
   TP_selectPrimaryOnly = conf_.getParameter<bool>("TP_selectPrimaryOnly");
 }
 
@@ -307,6 +314,13 @@ void Phase2OTValidateTracks::dqmBeginRun(const edm::Run &iRun, const edm::EventS
   resphi_displaced_vect.resize(6, nullptr);
   resz0_displaced_vect.resize(6, nullptr);
   resd0_displaced_vect.resize(6, nullptr);
+}
+
+// L1TK's displaced TP cuts (L1TrackNtuplePlot.C with useDisplacedTrkCuts), for displaced TPs only;
+// vz is the production vertex z (tp_lz in L1TrackNtupleMaker.cc)
+bool Phase2OTValidateTracks::passDisplacedCuts(const TrackingParticle &tp, float tp_Lxy, float tp_d0) const {
+  return tp_Lxy <= TP_maxLxyDisplaced && std::fabs(tp.vz()) <= TP_maxVzDisplaced &&
+         std::fabs(tp_d0) <= TP_maxD0Displaced;
 }
 
 // ---------------------------------------------------------------------
@@ -411,6 +425,9 @@ void Phase2OTValidateTracks::processTrackCollection(
     return;
   // prompt/displaced is decided by the TP d0, as for the denominators
   const bool isDisplacedTP = isExtended && std::fabs(tmp_tp_d0) >= TP_maxD0;
+  // displaced TPs: duplicates are counted before the displaced cuts (as L1TrackNtuplePlot.C)
+  if (isDisplacedTP && !passDisplacedCuts(*tp_ptr, tmp_tp_Lxy, tmp_tp_d0))
+    return;
   if (isExtended) {
     // extended, prompt TP
     if (std::fabs(tmp_tp_d0) < TP_maxD0) {
@@ -510,7 +527,7 @@ void Phase2OTValidateTracks::processTrackCollection(
   if (isExtended)
     res_d0_hist_ptr->Fill(d0_res);
 
-  // eta, d0, z0, Lxy efficiencies: displaced TPs have no Lxy cut, prompt and nominal TPs need Lxy < TP_maxLxy
+  // eta, d0, z0, Lxy efficiencies: displaced TPs passed the displaced cuts above, prompt and nominal TPs need Lxy < TP_maxLxy
   if (isDisplacedTP || tmp_tp_Lxy < TP_maxLxy) {
     match_tp_eta_ptr->Fill(tmp_tp_eta);
     match_tp_d0_ptr->Fill(tmp_tp_d0);
@@ -637,7 +654,6 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
     edm::Ptr<TrackingParticle> tp_ptr(trackingParticleHandle, this_tp);
     this_tp++;
 
-
     // neutral TPs leave no hits, and computeZ0LxyD0 divides by the charge
     if (iterTP.charge() == 0)
       continue;
@@ -727,7 +743,10 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
       continue;
     }
 
-    // pT denominators (Lxy cut, except for displaced TPs)
+    // displaced TPs (extended only) use L1TK's displaced cuts instead of the nominal Lxy cut
+    const bool passDisplaced = std::fabs(tmp_tp_d0) >= TP_maxD0 && passDisplacedCuts(iterTP, tmp_tp_Lxy, tmp_tp_d0);
+
+    // pT denominators (nominal Lxy cut, except for displaced TPs)
     if (tmp_tp_Lxy < TP_maxLxy) {
       tp_pt->Fill(tmp_tp_pt);
       if (tmp_tp_pt <= 10.f) {
@@ -739,15 +758,15 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
         if (tmp_tp_pt <= 10.f) {
           tp_pt_zoom_for_prompt->Fill(tmp_tp_pt);
         }
-      } else {
+      } else if (passDisplaced) {
         tp_pt_for_dis->Fill(tmp_tp_pt);
         if (tmp_tp_pt <= 10.f) {
           tp_pt_zoom_for_dis->Fill(tmp_tp_pt);
         }
       }
     } else {
-      // displaced TPs have no Lxy cut
-      if (std::fabs(tmp_tp_d0) >= TP_maxD0) {
+      // displaced TPs with Lxy >= TP_maxLxy
+      if (passDisplaced) {
         tp_pt_for_dis->Fill(tmp_tp_pt);
         if (tmp_tp_pt <= 10.f) {
           tp_pt_zoom_for_dis->Fill(tmp_tp_pt);
@@ -757,8 +776,8 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
 
     const bool passMinPt = tmp_tp_pt >= TP_minPt;
 
-    // displaced TPs have no Lxy cut, so their eta, d0, z0, Lxy denominators are filled here
-    if (passMinPt && std::fabs(tmp_tp_d0) >= TP_maxD0) {
+    // displaced TPs are not subject to the nominal Lxy cut below, so their eta, d0, z0, Lxy denominators are filled here
+    if (passMinPt && passDisplaced) {
       tp_eta_for_dis->Fill(tmp_tp_eta);
       tp_d0_for_dis->Fill(tmp_tp_d0);
       tp_z0_for_dis->Fill(tmp_tp_z0);
@@ -1215,6 +1234,10 @@ void Phase2OTValidateTracks::fillDescriptions(edm::ConfigurationDescriptions &de
   desc.add<double>("TP_maxZ0", 30.0);
   desc.add<double>("TP_maxLxy", 1.0);
   desc.add<double>("TP_maxD0", 0.2);  // |d0| [cm] boundary between prompt and displaced TPs (extended only)
+  // displaced TPs only, as L1TrackNtuplePlot.C with useDisplacedTrkCuts
+  desc.add<double>("TP_maxLxyDisplaced", 10.0);  // Lxy [cm]
+  desc.add<double>("TP_maxVzDisplaced", 60.0);   // |vz| [cm]
+  desc.add<double>("TP_maxD0Displaced", 10.0);   // |d0| [cm]
   desc.add<bool>("TP_selectPrimaryOnly", true);
   descriptions.add("Phase2OTValidateTracks", desc);
 }
