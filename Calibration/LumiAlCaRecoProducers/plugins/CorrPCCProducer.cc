@@ -67,7 +67,7 @@ private:
   void calculateCorrections(std::vector<float>, std::vector<float>&, float&);
   void resetBlock();
 
-  edm::EDGetTokenT<LumiInfo> lumiInfoToken;
+  edm::EDGetTokenT<LumiInfo, edm::LuminosityBlock> lumiInfoToken;
   std::string pccSrc_;    //input file EDproducer module label
   std::string prodInst_;  //input file product instance
 
@@ -153,7 +153,7 @@ CorrPCCProducer::CorrPCCProducer(const edm::ParameterSet& iConfig) {
 
   edm::InputTag inputPCCTag_(pccSrc_, prodInst_);
 
-  lumiInfoToken = consumes<LumiInfo, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(inputPCCTag_);
+  lumiInfoToken = consumes<LumiInfo, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(inputPCCTag_);
 
   histoFile = new TFile("CorrectionHisto.root", "RECREATE");
 

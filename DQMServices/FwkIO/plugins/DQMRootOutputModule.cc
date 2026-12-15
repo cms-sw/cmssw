@@ -32,7 +32,9 @@
 // user include files
 #include "FWCore/Framework/interface/GetterOfProducts.h"
 #include "FWCore/Framework/interface/one/OutputModule.h"
+#include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/TypeMatch.h"
 #include "DQMServices/Core/interface/DQMStore.h"
@@ -239,8 +241,9 @@ private:
   edm::ProcessHistoryRegistry m_processHistoryRegistry;
   edm::JobReport::Token m_jrToken;
 
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndLuminosityBlock> m_getterOfProductsLumi;
-  edm::GetterOfProducts<DQMToken, edm::TransitionAction::EndRun> m_getterOfProductsRun;
+  edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>
+      m_getterOfProductsLumi;
+  edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun> m_getterOfProductsRun;
 };
 
 //

@@ -48,7 +48,7 @@ private:
   const std::string outputFileName_;
 
   edm::InputTag fileBlobInputTag_;
-  edm::EDGetTokenT<FileBlobCollection> fileBlobToken_;
+  edm::EDGetTokenT<FileBlobCollection, edm::LuminosityBlock> fileBlobToken_;
 
   const int maxNumberOfBinaries_;
   int nBinaries_{0};

@@ -52,7 +52,7 @@ private:
   std::string moduleName_;
   std::string folderName_;
   edm::EDGetTokenT<edmNew::DetSetVector<SiPixelCluster> > pixelClusterInputTag_;
-  edm::EDGetTokenT<LumiSummary> lumiRecordName_;
+  edm::EDGetTokenT<LumiSummary, edm::LuminosityBlock> lumiRecordName_;
 
   DQMStore* dbe_;
 
@@ -75,7 +75,7 @@ DQMLumiMonitor::DQMLumiMonitor(const edm::ParameterSet& ps) : parameters_(ps) {
   folderName_ = parameters_.getParameter<std::string>("FolderName");
   pixelClusterInputTag_ =
       consumes<edmNew::DetSetVector<SiPixelCluster> >(parameters_.getParameter<edm::InputTag>("PixelClusterInputTag"));
-  lumiRecordName_ = consumes<LumiSummary, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+  lumiRecordName_ = consumes<LumiSummary, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       parameters_.getParameter<std::string>("LumiRecordName"));
 
   nClusME_ = nullptr;

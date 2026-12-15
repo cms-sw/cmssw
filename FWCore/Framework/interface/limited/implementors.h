@@ -123,13 +123,13 @@ namespace edm {
         }
 
         template <std::size_t ICacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType> const& token, Func&& func) {
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
           cacheImpl_.template registerProcessBlockCacheFiller<ICacheType, DataType, Func>(token,
                                                                                           std::forward<Func>(func));
         }
 
         template <typename CacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType> const& token, Func&& func) {
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
           cacheImpl_.template registerProcessBlockCacheFiller<CacheType, DataType, Func>(token,
                                                                                          std::forward<Func>(func));
         }

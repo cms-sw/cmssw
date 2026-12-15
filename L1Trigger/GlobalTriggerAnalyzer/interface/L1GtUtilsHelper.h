@@ -23,6 +23,7 @@
 #include "DataFormats/Provenance/interface/ProductDescriptionFwd.h"
 
 #include "FWCore/Framework/interface/ConsumesCollector.h"
+#include "FWCore/Framework/interface/Run.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/InputTag.h"
@@ -74,11 +75,11 @@ public:
     return m_l1GtReadoutRecordToken;
   }
   //token to use during BeginRun calls
-  edm::EDGetTokenT<L1GtTriggerMenuLite> const& l1GtTriggerMenuLiteTokenDuringRun() const {
+  edm::EDGetTokenT<L1GtTriggerMenuLite, edm::Run> const& l1GtTriggerMenuLiteTokenDuringRun() const {
     return m_l1GtTriggerMenuLiteTokenDuringRun;
   }
   //token to use during Event calls
-  edm::EDGetTokenT<L1GtTriggerMenuLite> const& l1GtTriggerMenuLiteTokenDuringEvent() const {
+  edm::EDGetTokenT<L1GtTriggerMenuLite, edm::Run> const& l1GtTriggerMenuLiteTokenDuringEvent() const {
     return m_l1GtTriggerMenuLiteTokenDuringEvent;
   }
 
@@ -98,8 +99,8 @@ private:
 
   edm::EDGetTokenT<L1GlobalTriggerRecord> m_l1GtRecordToken;
   edm::EDGetTokenT<L1GlobalTriggerReadoutRecord> m_l1GtReadoutRecordToken;
-  edm::EDGetTokenT<L1GtTriggerMenuLite> m_l1GtTriggerMenuLiteTokenDuringRun;
-  edm::EDGetTokenT<L1GtTriggerMenuLite> m_l1GtTriggerMenuLiteTokenDuringEvent;
+  edm::EDGetTokenT<L1GtTriggerMenuLite, edm::Run> m_l1GtTriggerMenuLiteTokenDuringRun;
+  edm::EDGetTokenT<L1GtTriggerMenuLite, edm::Run> m_l1GtTriggerMenuLiteTokenDuringEvent;
 };
 
 template <typename T>
@@ -143,9 +144,9 @@ L1GtUtilsHelper::L1GtUtilsHelper(edm::ParameterSet const& pset,
   }
   if (useL1GtTriggerMenuLite && !m_l1GtTriggerMenuLiteInputTag.label().empty()) {
     m_l1GtTriggerMenuLiteTokenDuringRun =
-        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::BeginRun>(m_l1GtTriggerMenuLiteInputTag);
+        iC.consumes<L1GtTriggerMenuLite, edm::Run, edm::TransitionAction::BeginRun>(m_l1GtTriggerMenuLiteInputTag);
     m_l1GtTriggerMenuLiteTokenDuringEvent =
-        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::Event>(m_l1GtTriggerMenuLiteInputTag);
+        iC.consumes<L1GtTriggerMenuLite, edm::Run, edm::TransitionAction::Event>(m_l1GtTriggerMenuLiteInputTag);
   }
 
   // Do we still need to search for each InputTag?

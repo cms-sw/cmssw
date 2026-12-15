@@ -10,6 +10,7 @@
 namespace edm {
   class ParameterSet;
   class Event;
+  class LuminosityBlock;
   class Run;
 }  // namespace edm
 class TH2F;
@@ -32,7 +33,7 @@ public:
   void fill(const edm::Event& iEvent, const std::map<unsigned int, int>& ndigi);
 
 private:
-  edm::EDGetTokenT<LumiDetails> m_lumiProducerToken;
+  edm::EDGetTokenT<LumiDetails, edm::LuminosityBlock> m_lumiProducerToken;
   std::map<unsigned int, RunHistogramManager*> m_fhm;
   bool m_runHisto;
   std::string m_hitname;
