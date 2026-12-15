@@ -47,6 +47,14 @@ namespace portablecollection {
     return static_cast<int>(input);
   }
 
+  // A SoABlocks layout is identified by the presence of blocksNumberFlat
+  template <typename T>
+  concept IsSoABlocksLayout = requires { T::blocksNumberFlat; };
+
+  // A SoABlocks layout with exactly N blocks (flattened)
+  template <typename T, std::size_t N>
+  concept HasNBlocks = IsSoABlocksLayout<T> && (static_cast<std::size_t>(T::blocksNumberFlat) == N);
+
 }  // namespace portablecollection
 
 #endif  // DataFormats_Portable_interface_PortableCollectionCommon_h

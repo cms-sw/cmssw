@@ -100,7 +100,7 @@ void HLTVertexTableProducer::produce(edm::Event& iEvent, const edm::EventSetup& 
   std::vector<float> v_pv_yError(nPVs, default_value);
   std::vector<float> v_pv_zError(nPVs, default_value);
   std::vector<uint8_t> v_pv_is_good(nPVs, 0u);
-  std::vector<uint8_t> v_pv_nTracks(nPVs, 0u);
+  std::vector<int16_t> v_pv_nTracks(nPVs, 0);
   std::vector<float> v_pv_score(nPVs, default_value);
   std::vector<float> v_pv_sumpt2(nPVs, default_value);
   std::vector<float> v_pv_sumpx(nPVs, default_value);
@@ -268,7 +268,7 @@ void HLTVertexTableProducer::produce(edm::Event& iEvent, const edm::EventSetup& 
   pvTable->addColumn<float>("zError", v_pv_zError, "primary vertex error in z coordinate", 16);
   pvTable->addColumn<uint8_t>(
       "isGood", v_pv_is_good, "whether the primary vertex passes selection: " + goodPvCutString_ + ")");
-  pvTable->addColumn<uint8_t>("nTracks", v_pv_nTracks, "primary vertex number of associated tracks");
+  pvTable->addColumn<int16_t>("nTracks", v_pv_nTracks, "primary vertex number of associated tracks");
   pvTable->addColumn<float>("score", v_pv_score, "primary vertex score, i.e. sum pt2 of clustered objects", 8);
   pvTable->addColumn<float>(
       "sumpt2", v_pv_sumpt2, "sum pt2 of pf charged candidates within dz=0.2 for the main primary vertex", 10);

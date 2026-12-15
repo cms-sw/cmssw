@@ -205,7 +205,7 @@ process.add_(cms.Service('{}'))
       auto guard = imb->startMonitoring("Realloc");
       auto [rawPtr, size] = testRealloc();
       for (int i = 0; i < size; ++i) {
-        sum += rawPtr[size];
+        sum += rawPtr[i];
       }
       free(rawPtr);
     }
