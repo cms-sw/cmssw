@@ -87,12 +87,6 @@ public:
                          MonitorElement *nTrkPt3,
                          MonitorElement *nTrkPt10);
   static void fillDescriptions(edm::ConfigurationDescriptions &descriptions);
-  // Tracking particle distributions
-  MonitorElement *trackParts_Eta = nullptr;
-  MonitorElement *trackParts_Phi = nullptr;
-  MonitorElement *trackParts_Pt = nullptr;
-  MonitorElement *trackParts_Num = nullptr;
-  unsigned int nTrackParts = 0;
 
   // nominal efficiency plots
   MonitorElement *tp_pt = nullptr;             // denominator
@@ -822,12 +816,6 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
       tp_z0->Fill(tmp_tp_z0);
       tp_Lxy->Fill(tmp_tp_Lxy);
 
-      // trackParticles folder: exactly the TPs in the nominal efficiency denominator
-      trackParts_Pt->Fill(tmp_tp_pt);
-      trackParts_Eta->Fill(tmp_tp_eta);
-      trackParts_Phi->Fill(tmp_tp_phi);
-      nTrackParts++;
-
       if (std::fabs(tmp_tp_d0) < TP_maxD0) {
         tp_eta_for_prompt->Fill(tmp_tp_eta);
         tp_d0_for_prompt->Fill(tmp_tp_d0);
@@ -836,17 +824,12 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
       }
     }
   }  // end loop over tracking particles
-  trackParts_Num->Fill(nTrackParts);
-  nTrackParts = 0;
 }  // end of method
 
 // ------------ method called at the start of each run to book histograms ------------
 void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
                                             edm::Run const &run,
                                             edm::EventSetup const &es) {
-  edm::ParameterSet psTrackParts_Pt = conf_.getParameter<edm::ParameterSet>("TH1TrackParts_Pt");
-  edm::ParameterSet psTrackParts_Eta = conf_.getParameter<edm::ParameterSet>("TH1TrackParts_Eta");
-  edm::ParameterSet psTrackParts_Phi = conf_.getParameter<edm::ParameterSet>("TH1TrackParts_Phi");
   edm::ParameterSet psEffic_pt = conf_.getParameter<edm::ParameterSet>("TH1Effic_pt");
   edm::ParameterSet psEffic_pt_zoom = conf_.getParameter<edm::ParameterSet>("TH1Effic_pt_zoom");
   edm::ParameterSet psEffic_eta = conf_.getParameter<edm::ParameterSet>("TH1Effic_eta");
@@ -863,30 +846,14 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
   edm::ParameterSet psRes_z0 = conf_.getParameter<edm::ParameterSet>("TH1Res_z0");
   edm::ParameterSet psRes_d0 = conf_.getParameter<edm::ParameterSet>("TH1Res_d0");
   edm::ParameterSet psRes_displaced_d0 = conf_.getParameter<edm::ParameterSet>("TH1Resdisplaced_d0");
-  edm::ParameterSet n_trackParticles = conf_.getParameter<edm::ParameterSet>("n_trackParticles");
 
   using phase2tkutil::book1DFromPS;
 
   // |eta| bin labels for resolution ingredients
   std::string ranges[6] = {"eta0to0p7", "eta0p7to1", "eta1to1p2", "eta1p2to1p6", "eta1p6to2", "eta2to2p4"};
 
-  // Tracking particle kinematics
-  iBooker.setCurrentFolder(topFolderName_ + "/trackParticles");
-  trackParts_Pt = book1DFromPS(
-      iBooker, "trackParts_Pt", psTrackParts_Pt, "p_{T} [GeV]", "# tracking particles", "Tracking particle p_{T}");
-  trackParts_Eta = book1DFromPS(
-      iBooker, "trackParts_Eta", psTrackParts_Eta, "#eta", "# tracking particles", "Tracking particle #eta");
-  trackParts_Phi = book1DFromPS(
-      iBooker, "trackParts_Phi", psTrackParts_Phi, "#phi", "# tracking particles", "Tracking particle #phi");
-  trackParts_Num = book1DFromPS(iBooker,
-                                "trackParts_Num",
-                                n_trackParticles,
-                                "# tracking particles per event",
-                                "# events",
-                                "Tracking particles per event");
-
   // Nominal L1TF: efficiency ingredients (denominator + matched numerator)
-  iBooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/FinalEfficiency/Ingredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/Efficiency/Ingredients");
   // Denominator: all selected TPs
   tp_pt = book1DFromPS(iBooker, "tp_pt", psEffic_pt, "p_{T} [GeV]", "# tracking particles");
   tp_pt_zoom = book1DFromPS(iBooker, "tp_pt_zoom", psEffic_pt_zoom, "p_{T} [GeV]", "# tracking particles");
@@ -928,7 +895,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
                         "Nominal L1 tracks z_{0} residual");
 
   // Nominal L1TF: resolution vs eta and pT slices
-  iBooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/FinalResolution/Ingredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/Resolution/Ingredients");
   for (int i = 0; i < 6; i++) {
     reseta_vect[i] =
         book1DFromPS(iBooker, "reseta_" + ranges[i], psRes_eta, "#eta_{trk} - #eta_{tp}", "# tracking particles");
@@ -954,7 +921,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
   }
 
   // Extended L1TF (DisplacedParticles): efficiency ingredients
-  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/DisplacedParticles/FinalEfficiency/Ingredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/DisplacedParticles/Efficiency/Ingredients");
   // Denominator: displaced TP selection
   tp_pt_for_dis = book1DFromPS(iBooker, "tp_pt_for_dis", psEffic_pt, "p_{T} [GeV]", "# tracking particles");
   tp_pt_zoom_for_dis =
@@ -1013,7 +980,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
                                   "Displaced particles z_{0} residual");
 
   // Extended L1TF (DisplacedParticles): resolution vs eta and pT slices
-  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/DisplacedParticles/FinalResolution/Ingredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/DisplacedParticles/Resolution/Ingredients");
   for (int i = 0; i < 6; i++) {
     reseta_displaced_vect[i] = book1DFromPS(
         iBooker, "reseta_displaced_" + ranges[i], psRes_eta, "#eta_{trk} - #eta_{tp}", "# tracking particles");
@@ -1032,7 +999,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
   }
 
   // Extended L1TF (PromptParticles): efficiency ingredients
-  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/FinalEfficiency/Ingredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/Efficiency/Ingredients");
 
   // Denominator: prompt TP selection
   tp_pt_for_prompt = book1DFromPS(iBooker, "tp_pt_for_prompt", psEffic_pt, "p_{T} [GeV]", "# tracking particles");
@@ -1091,7 +1058,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
                                "Prompt particles z_{0} residual");
 
   // Extended L1TF (PromptParticles): resolution vs eta and pT slices
-  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/FinalResolution/Ingredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/Resolution/Ingredients");
   for (int i = 0; i < 6; i++) {
     reseta_prompt_vect[i] = book1DFromPS(
         iBooker, "reseta_prompt_" + ranges[i], psRes_eta, "#eta_{trk} - #eta_{tp}", "# tracking particles");
@@ -1116,7 +1083,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
   edm::ParameterSet psTrack_N_pt3 = conf_.getParameter<edm::ParameterSet>("TH1NTracks_pt3");
   edm::ParameterSet psTrack_N_pt10 = conf_.getParameter<edm::ParameterSet>("TH1NTracks_pt10");
 
-  iBooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/TrackRateIngredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/Rates/Ingredients");
   trk_all_vs_pt = book1DFromPS(iBooker, "trk_all_vs_pt", psTrack_pt, "track p_{T} [GeV]", "# L1 tracks");
   trk_fake_vs_pt =
       book1DFromPS(iBooker, "trk_fake_vs_pt", psTrack_pt, "track p_{T} [GeV]", "# fake (not genuine) L1 tracks");
@@ -1141,7 +1108,7 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
                            "# events",
                            "Nominal L1 tracks per event (p_{T} > 10 GeV)");
 
-  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/TrackRateIngredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/Rates/Ingredients");
   trk_all_vs_pt_extended =
       book1DFromPS(iBooker, "trk_all_vs_pt_extended", psTrack_pt, "track p_{T} [GeV]", "# L1 tracks");
   trk_fake_vs_pt_extended = book1DFromPS(
@@ -1180,12 +1147,6 @@ void Phase2OTValidateTracks::fillDescriptions(edm::ConfigurationDescriptions &de
     psd.add<double>("xmax", xmax);
     desc.add<edm::ParameterSetDescription>(name, psd);
   };
-
-  // Tracking particle kinematics
-  addHist("TH1TrackParts_Eta", 50, -2.5, 2.5);
-  addHist("TH1TrackParts_Phi", 60, -3.141592653589793, 3.141592653589793);
-  addHist("TH1TrackParts_Pt", 50, 0.0, 100.0);
-  addHist("n_trackParticles", 100, 0.0, 600.0);
 
   // Efficiency plots
   addHist("TH1Effic_pt", 50, 0.0, 100.0);

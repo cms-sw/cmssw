@@ -76,7 +76,7 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
       displaced_meresz0_vect(6, nullptr), displaced_meresd0_vect(6, nullptr);
 
   for (int i = 0; i < 6; i++) {
-    std::string resIng = topFolderName_ + "/Nominal_L1TF/FinalResolution/Ingredients/";
+    std::string resIng = topFolderName_ + "/Nominal_L1TF/Resolution/Ingredients/";
     respt_pt2to3[i] = igetter.get(resIng + "respt_" + eta_ranges[i] + "_pt2to3");
     respt_pt3to8[i] = igetter.get(resIng + "respt_" + eta_ranges[i] + "_pt3to8");
     respt_pt8toInf[i] = igetter.get(resIng + "respt_" + eta_ranges[i] + "_pt8toInf");
@@ -84,7 +84,7 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
     meresphi_vect[i] = igetter.get(resIng + "resphi_" + eta_ranges[i]);
     meresz0_vect[i] = igetter.get(resIng + "resz0_" + eta_ranges[i]);
 
-    std::string promptIng = topFolderName_ + "/Extended_L1TF/PromptParticles/FinalResolution/Ingredients/";
+    std::string promptIng = topFolderName_ + "/Extended_L1TF/PromptParticles/Resolution/Ingredients/";
     prompt_respt_pt2to3[i] = igetter.get(promptIng + "respt_prompt_" + eta_ranges[i] + "_pt2to3");
     prompt_respt_pt3to8[i] = igetter.get(promptIng + "respt_prompt_" + eta_ranges[i] + "_pt3to8");
     prompt_respt_pt8toInf[i] = igetter.get(promptIng + "respt_prompt_" + eta_ranges[i] + "_pt8toInf");
@@ -93,7 +93,7 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
     prompt_meresz0_vect[i] = igetter.get(promptIng + "resz0_prompt_" + eta_ranges[i]);
     prompt_meresd0_vect[i] = igetter.get(promptIng + "resd0_prompt_" + eta_ranges[i]);
 
-    std::string dispIng = topFolderName_ + "/Extended_L1TF/DisplacedParticles/FinalResolution/Ingredients/";
+    std::string dispIng = topFolderName_ + "/Extended_L1TF/DisplacedParticles/Resolution/Ingredients/";
     displaced_respt_pt2to3[i] = igetter.get(dispIng + "respt_displaced_" + eta_ranges[i] + "_pt2to3");
     displaced_respt_pt3to8[i] = igetter.get(dispIng + "respt_displaced_" + eta_ranges[i] + "_pt3to8");
     displaced_respt_pt8toInf[i] = igetter.get(dispIng + "respt_displaced_" + eta_ranges[i] + "_pt8toInf");
@@ -103,8 +103,8 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
     displaced_meresd0_vect[i] = igetter.get(dispIng + "resd0_displaced_" + eta_ranges[i]);
   }
 
-  // Final Resolutions - Nominal
-  ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/FinalResolution");
+  //  Resolutions - Nominal
+  ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/Resolution");
   phase2tkutil::fillResolutionFromVec(
       respt_pt2to3,
       ibooker.book1D("pTResVsEta_2-3",
@@ -148,8 +148,8 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
                      eta_bins),
       "");
 
-  // Final Resolutions - PromptParticles
-  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/FinalResolution");
+  //  Resolutions - PromptParticles
+  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/Resolution");
   phase2tkutil::fillResolutionFromVec(
       prompt_respt_pt2to3,
       ibooker.book1D("pTResVsEta_2-3_prompt",
@@ -200,8 +200,8 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
                      eta_bins),
       "");
 
-  // Final Resolutions - DisplacedParticles
-  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/DisplacedParticles/FinalResolution");
+  //  Resolutions - DisplacedParticles
+  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/DisplacedParticles/Resolution");
   phase2tkutil::fillResolutionFromVec(
       displaced_respt_pt2to3,
       ibooker.book1D("pTResVsEta_2-3_displaced",
@@ -257,13 +257,13 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
   // (ingredients filled in Phase2OTValidateTracks; definitions follow
   //  L1Trigger/TrackFindingTracklet/test/L1TrackNtuplePlot.C)
 
-  // number of processed events, from the once-per-event TP multiplicity histogram
+  // number of processed events: ntrk_pt2 is filled once per event
   double nEvents = 0;
-  if (MonitorElement *meNevt = igetter.get(topFolderName_ + "/trackParticles/trackParts_Num"))
+  if (MonitorElement *meNevt = igetter.get(topFolderName_ + "/Nominal_L1TF/Rates/Ingredients/ntrk_pt2"))
     nEvents = meNevt->getTH1F()->GetEntries();
 
-  std::string ratesNom = topFolderName_ + "/Nominal_L1TF/TrackRateIngredients/";
-  ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/FinalRates");
+  std::string ratesNom = topFolderName_ + "/Nominal_L1TF/Rates/Ingredients/";
+  ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/Rates");
   phase2tkutil::bookFraction(ibooker,
                              igetter,
                              ratesNom + "trk_fake_vs_pt",
@@ -283,8 +283,8 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
                                  "Nominal L1 tracks per event;track p_{T} [GeV];tracks / event",
                                  nEvents);
 
-  std::string ratesExt = topFolderName_ + "/Extended_L1TF/TrackRateIngredients/";
-  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/FinalRates");
+  std::string ratesExt = topFolderName_ + "/Extended_L1TF/Rates/Ingredients/";
+  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/Rates");
   phase2tkutil::bookFraction(ibooker,
                              igetter,
                              ratesExt + "trk_fake_vs_pt_extended",
