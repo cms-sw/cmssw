@@ -1,12 +1,12 @@
 // -*- C++ -*-
-// Package:    Validation/SiTrackerPhase2V
+// Package:    DQM/SiTrackerPhase2
 // Class:      TrackerPhase2PlotUtil
 // Description: Renders the MonitorElements of one DQM folder to image files
 //
 // Author: Lacey Dishman, Sihyun Jeon (Boston University)
 // Written: August 2026
 
-#include "Validation/SiTrackerPhase2V/interface/TrackerPhase2PlotUtil.h"
+#include "DQM/SiTrackerPhase2/interface/TrackerPhase2PlotUtil.h"
 
 #include <algorithm>
 #include <filesystem>

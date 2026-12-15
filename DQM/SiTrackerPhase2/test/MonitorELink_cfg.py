@@ -33,7 +33,7 @@ options.parseArguments()
 # Default input: the 110-file D112 RelVal TTbar PU200 list next to this cfg
 files = list(options.inputFiles)
 if not files:
-    for line in open(os.path.join(_src, 'Validation/SiTrackerPhase2V/test/filelist.txt')):
+    for line in open(os.path.join(_src, 'DQM/SiTrackerPhase2/test/filelist.txt')):
         line = line.strip()
         if line and not line.startswith('#'):
             files.append(line if '://' in line or line.startswith('file:') else 'root://cms-xrd-global.cern.ch/' + line)
@@ -74,14 +74,14 @@ process.BitStreamToAuroraProducer = cms.EDProducer('BitStreamToAuroraProducer',
     serviceBlockInterval=cms.uint32(50),
 )
 
-process.itElinkDQM = cms.EDProducer('Phase2ITValidateELink',
+process.itElinkDQM = cms.EDProducer('Phase2ITMonitorELink',
     auroraBitStream=cms.InputTag('BitStreamToAuroraProducer'),
     scaleTBPX=cms.untracked.double(1.07),
     scaleTFPX=cms.untracked.double(1.07),
     scaleTEPX=cms.untracked.double(1.17),
     trigger_rate=cms.untracked.double(750.0e3),
     elink_bandwidth=cms.untracked.double(1.28e9),
-    TopFolderName=cms.string('InnerTrackerV/ELink'),
+    TopFolderName=cms.string('InnerTracker/ELink'),
 )
 
 process.dqmout = cms.OutputModule('DQMRootOutputModule',

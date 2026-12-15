@@ -1,6 +1,9 @@
 <flags CXXFLAGS="-Wno-error=array-bounds" />
 <use name="DataFormats/TrackerCommon"/>
 <use name="DQMServices/Core"/>
+<use name="FWCore/MessageLogger"/>
+<use name="rootgpad"/>
+<use name="rootgraphics"/>
 <export>
   <lib name="1"/>
 </export>

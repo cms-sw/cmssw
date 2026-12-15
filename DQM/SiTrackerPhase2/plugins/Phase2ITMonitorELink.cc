@@ -1,7 +1,7 @@
 // -*- C++ -*-
-// Package:    Validation/SiTrackerPhase2V
-// Class:      Phase2ITValidateELink
-// Description: Validate the per-elink occupancy DQM
+// Package:    DQM/SiTrackerPhase2
+// Class:      Phase2ITMonitorELink
+// Description: Monitor the per-elink occupancy
 //
 // Author: Lacey Dishman, Sihyun Jeon (Boston University)
 // Written: August 2026
@@ -79,10 +79,10 @@ namespace {
   }
 }  // namespace
 
-class Phase2ITValidateELink : public DQMEDAnalyzer {
+class Phase2ITMonitorELink : public DQMEDAnalyzer {
 public:
-  explicit Phase2ITValidateELink(const edm::ParameterSet& iConfig);
-  ~Phase2ITValidateELink() override = default;
+  explicit Phase2ITMonitorELink(const edm::ParameterSet& iConfig);
+  ~Phase2ITMonitorELink() override = default;
   void dqmBeginRun(const edm::Run& iRun, const edm::EventSetup& iSetup) override;
   void analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) override;
   void bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun, edm::EventSetup const& iSetup) override;
@@ -151,7 +151,7 @@ private:
   std::vector<MonitorElement*> mes_elinkOccupancyPerSubType_;
 };
 
-Phase2ITValidateELink::Phase2ITValidateELink(const edm::ParameterSet& iConfig)
+Phase2ITMonitorELink::Phase2ITMonitorELink(const edm::ParameterSet& iConfig)
     : config_(iConfig),
       auroraToken_(consumes<edmNew::DetSetVector<Phase2ITAuroraBitStream>>(
           iConfig.getParameter<edm::InputTag>("auroraBitStream"))),
@@ -166,10 +166,10 @@ Phase2ITValidateELink::Phase2ITValidateELink(const edm::ParameterSet& iConfig)
       trigger_rate_(iConfig.getUntrackedParameter<double>("trigger_rate", 750.0e3)),
       elink_bandwidth_(iConfig.getUntrackedParameter<double>("elink_bandwidth", 1.28e9)),
       topFolder_(iConfig.getParameter<std::string>("TopFolderName")) {
-  edm::LogInfo("Phase2ITValidateELink") << ">>> Construct Phase2ITValidateELink";
+  edm::LogInfo("Phase2ITMonitorELink") << ">>> Construct Phase2ITMonitorELink";
 }
 
-void Phase2ITValidateELink::dqmBeginRun(const edm::Run&, const edm::EventSetup& iSetup) {
+void Phase2ITMonitorELink::dqmBeginRun(const edm::Run&, const edm::EventSetup& iSetup) {
   cablingMap_ = &iSetup.getData(cablingMapToken_);
   tkGeom_ = &iSetup.getData(geomToken_);
   tTopo_ = &iSetup.getData(topoToken_);
@@ -217,7 +217,7 @@ void Phase2ITValidateELink::dqmBeginRun(const edm::Run&, const edm::EventSetup& 
   }
 }
 
-void Phase2ITValidateELink::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const&, edm::EventSetup const&) {
+void Phase2ITMonitorELink::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const&, edm::EventSetup const&) {
   ibooker.cd();
   ibooker.setCurrentFolder(topFolder_);
 
@@ -287,7 +287,7 @@ void Phase2ITValidateELink::bookHistograms(DQMStore::IBooker& ibooker, edm::Run 
     }
   }
 
-  edm::LogInfo("Phase2ITValidateELink") << "subtypes found: " << subTypes_.size();
+  edm::LogInfo("Phase2ITMonitorELink") << "subtypes found: " << subTypes_.size();
   edm::ParameterSet subTypeParams = config_.getParameter<edm::ParameterSet>("eLinkOccupancyPerSubType");
   mes_elinkOccupancyPerSubType_.assign(subTypes_.size(), nullptr);
   for (size_t i = 0; i < subTypes_.size(); ++i) {
@@ -303,7 +303,7 @@ void Phase2ITValidateELink::bookHistograms(DQMStore::IBooker& ibooker, edm::Run 
     bookLayerHistos(ibooker, detId, slot);
 }
 
-void Phase2ITValidateELink::bookLayerHistos(DQMStore::IBooker& ibooker, uint32_t det_id, ModuleSlot& slot) {
+void Phase2ITMonitorELink::bookLayerHistos(DQMStore::IBooker& ibooker, uint32_t det_id, ModuleSlot& slot) {
   const float phi = tkGeom_->idToDet(det_id)->surface().toGlobal(Local2DPoint(0, 0)).phi();
   const bool isBarrel = DetId(det_id).subdetId() == PixelSubdetector::PixelBarrel;
 
@@ -363,7 +363,7 @@ void Phase2ITValidateELink::bookLayerHistos(DQMStore::IBooker& ibooker, uint32_t
   slot.regionMEs.push_back(&it->second);
 }
 
-void Phase2ITValidateELink::analyze(const edm::Event& iEvent, const edm::EventSetup&) {
+void Phase2ITMonitorELink::analyze(const edm::Event& iEvent, const edm::EventSetup&) {
   edm::Handle<edmNew::DetSetVector<Phase2ITAuroraBitStream>> handle;
   iEvent.getByToken(auroraToken_, handle);
   if (!handle.isValid() || handle->empty())
@@ -420,7 +420,7 @@ void Phase2ITValidateELink::analyze(const edm::Event& iEvent, const edm::EventSe
   }
 }
 
-void Phase2ITValidateELink::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
+void Phase2ITMonitorELink::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
   desc.add<edm::InputTag>("auroraBitStream", edm::InputTag("BitStreamToAuroraProducer"));
   desc.addUntracked<double>("scaleTBPX", 1);
@@ -428,7 +428,7 @@ void Phase2ITValidateELink::fillDescriptions(edm::ConfigurationDescriptions& des
   desc.addUntracked<double>("scaleTEPX", 1);
   desc.addUntracked<double>("trigger_rate", 750.0e3);
   desc.addUntracked<double>("elink_bandwidth", 1.28e9);
-  desc.add<std::string>("TopFolderName", "InnerTrackerV/ELink");
+  desc.add<std::string>("TopFolderName", "InnerTracker/ELink");
   phase2tkutil::add1DDesc(
       desc, "nStreamGroups", "nStreamGroups", "Processed NE stream groups", "", "Stream groups", 1, 0., 1.);
 
@@ -527,7 +527,7 @@ void Phase2ITValidateELink::fillDescriptions(edm::ConfigurationDescriptions& des
                           0,
                           0.,
                           0.);
-  descriptions.add("Phase2ITValidateELink", desc);
+  descriptions.add("Phase2ITMonitorELink", desc);
 }
 
-DEFINE_FWK_MODULE(Phase2ITValidateELink);
+DEFINE_FWK_MODULE(Phase2ITMonitorELink);

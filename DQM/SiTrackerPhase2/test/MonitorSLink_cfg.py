@@ -24,7 +24,7 @@ options.parseArguments()
 
 files = list(options.inputFiles)
 if not files:
-    for line in open(os.path.join(_src, 'Validation/SiTrackerPhase2V/test/filelist.txt')):
+    for line in open(os.path.join(_src, 'DQM/SiTrackerPhase2/test/filelist.txt')):
         line = line.strip()
         if line and not line.startswith('#'):
             files.append(line if '://' in line or line.startswith('file:') else 'root://cms-xrd-global.cern.ch/' + line)
@@ -61,11 +61,11 @@ process.BitStreamToRawProducer = cms.EDProducer('BitStreamToRawProducer',
     Phase2ITChipBitStream=cms.InputTag('PixelToBitStreamProducer'),
 )
 
-process.itSlinkDQM = cms.EDProducer('Phase2ITValidateSLink',
+process.itSlinkDQM = cms.EDProducer('Phase2ITMonitorSLink',
     src=cms.InputTag('BitStreamToRawProducer'),
     trigger_rate=cms.untracked.double(750.0e3),
     slink_bandwidth=cms.untracked.double(25.0e9),
-    TopFolderName=cms.string('InnerTrackerV/SLink'),
+    TopFolderName=cms.string('InnerTracker/SLink'),
 )
 
 process.dqmout = cms.OutputModule('DQMRootOutputModule',

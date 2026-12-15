@@ -1,5 +1,5 @@
 // -*- C++ -*-
-// Package:    Validation/SiTrackerPhase2V
+// Package:    DQM/SiTrackerPhase2
 // Class:      ElinkOccupancyHarvester
 // Description: Harvest the per-elink occupancy DQM
 //
@@ -20,7 +20,7 @@
 #include "DQMServices/Core/interface/DQMEDHarvester.h"
 #include "DQMServices/Core/interface/DQMStore.h"
 #include "DQM/SiTrackerPhase2/interface/TrackerPhase2HarvestingUtil.h"
-#include "Validation/SiTrackerPhase2V/interface/TrackerPhase2PlotUtil.h"
+#include "DQM/SiTrackerPhase2/interface/TrackerPhase2PlotUtil.h"
 
 #include "TColor.h"
 #include "TFile.h"
@@ -262,7 +262,7 @@ void ElinkOccupancyHarvester::dqmEndJob(DQMStore::IBooker& ibooker, DQMStore::IG
 
 void ElinkOccupancyHarvester::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
-  desc.add<std::string>("TopFolder", "InnerTrackerV/ELink");
+  desc.add<std::string>("TopFolder", "InnerTracker/ELink");
   desc.add<std::string>("OccupancyMapName", "eLinkOccupancyMap");
   desc.addUntracked<bool>("savePlots", false);
   desc.addUntracked<std::string>("plotDir", ".");

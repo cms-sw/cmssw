@@ -7,7 +7,7 @@ options = VarParsing.VarParsing('analysis')
 options.register('inputDQM', 'file:elink_all.root',
                  VarParsing.VarParsing.multiplicity.singleton,
                  VarParsing.VarParsing.varType.string,
-                 'DQMIO file produced by ValidateELink_cfg.py')
+                 'DQMIO file produced by MonitorELink_cfg.py')
 options.register('plotDir', 'pdf_elink_all',
                  VarParsing.VarParsing.multiplicity.singleton,
                  VarParsing.VarParsing.varType.string,
@@ -27,7 +27,7 @@ process.maxEvents = cms.untracked.PSet(input=cms.untracked.int32(-1))
 process.source = cms.Source('DQMRootSource', fileNames=cms.untracked.vstring(options.inputDQM))
 
 process.elinkOccupancyHarvester = cms.EDProducer('ElinkOccupancyHarvester',
-    TopFolder        = cms.string('InnerTrackerV/ELink'),
+    TopFolder        = cms.string('InnerTracker/ELink'),
     OccupancyMapName = cms.string('eLinkOccupancyMap'),
     savePlots     = cms.untracked.bool(True),
     plotDir       = cms.untracked.string(options.plotDir),

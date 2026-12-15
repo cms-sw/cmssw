@@ -1,7 +1,7 @@
 // -*- C++ -*-
-// Package:    Validation/SiTrackerPhase2V
-// Class:      Phase2ITValidateSLink
-// Description: Validate the per-slink occupancy DQM
+// Package:    DQM/SiTrackerPhase2
+// Class:      Phase2ITMonitorSLink
+// Description: Monitor the per-slink occupancy
 //
 // Author: Lacey Dishman, Sihyun Jeon (Boston University)
 // Written: August 2026
@@ -28,10 +28,10 @@
 #include "FWCore/Utilities/interface/InputTag.h"
 #include "FWCore/Utilities/interface/TransitionAction.h"
 
-class Phase2ITValidateSLink : public DQMEDAnalyzer {
+class Phase2ITMonitorSLink : public DQMEDAnalyzer {
 public:
-  explicit Phase2ITValidateSLink(const edm::ParameterSet& iConfig);
-  ~Phase2ITValidateSLink() override = default;
+  explicit Phase2ITMonitorSLink(const edm::ParameterSet& iConfig);
+  ~Phase2ITMonitorSLink() override = default;
   void dqmBeginRun(const edm::Run& iRun, const edm::EventSetup& iSetup) override;
   void analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) override;
   void bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun, edm::EventSetup const& iSetup) override;
@@ -74,7 +74,7 @@ private:
   std::vector<DTCMEs> dtcMEs_;
 };
 
-Phase2ITValidateSLink::Phase2ITValidateSLink(const edm::ParameterSet& iConfig)
+Phase2ITMonitorSLink::Phase2ITMonitorSLink(const edm::ParameterSet& iConfig)
     : config_(iConfig),
       rawDataToken_(consumes<RawDataBuffer>(iConfig.getParameter<edm::InputTag>("src"))),
       cablingMapToken_(esConsumes<TrackerDetToDTCELinkCablingMap,
@@ -83,10 +83,10 @@ Phase2ITValidateSLink::Phase2ITValidateSLink(const edm::ParameterSet& iConfig)
       trigger_rate_(iConfig.getUntrackedParameter<double>("trigger_rate", 750.0e3)),
       slink_bandwidth_(iConfig.getUntrackedParameter<double>("slink_bandwidth", 25.0e9)),
       topFolder_(iConfig.getParameter<std::string>("TopFolderName")) {
-  edm::LogInfo("Phase2ITValidateSLink") << ">>> Construct Phase2ITValidateSLink";
+  edm::LogInfo("Phase2ITMonitorSLink") << ">>> Construct Phase2ITMonitorSLink";
 }
 
-void Phase2ITValidateSLink::dqmBeginRun(const edm::Run&, const edm::EventSetup& iSetup) {
+void Phase2ITMonitorSLink::dqmBeginRun(const edm::Run&, const edm::EventSetup& iSetup) {
   cablingMap_ = &iSetup.getData(cablingMapToken_);
 
   auto known = cablingMap_->getKnownDTCIdsWithIndex();
@@ -96,7 +96,7 @@ void Phase2ITValidateSLink::dqmBeginRun(const edm::Run&, const edm::EventSetup& 
   nDTCs_ = dtcIds_.size();
 }
 
-void Phase2ITValidateSLink::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const&, edm::EventSetup const&) {
+void Phase2ITMonitorSLink::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const&, edm::EventSetup const&) {
   ibooker.cd();
   ibooker.setCurrentFolder(topFolder_);
 
@@ -142,7 +142,7 @@ void Phase2ITValidateSLink::bookHistograms(DQMStore::IBooker& ibooker, edm::Run 
   bookDTCHistos(ibooker, occMax);
 }
 
-void Phase2ITValidateSLink::bookDTCHistos(DQMStore::IBooker& ibooker, double occMax) {
+void Phase2ITMonitorSLink::bookDTCHistos(DQMStore::IBooker& ibooker, double occMax) {
   edm::ParameterSet occupancyParams = config_.getParameter<edm::ParameterSet>("slinkOccupancyPerDTC");
   edm::ParameterSet spectrumParams = config_.getParameter<edm::ParameterSet>("slinkSpectrumOccupancyPerDTC");
   edm::ParameterSet dataSizeParams = config_.getParameter<edm::ParameterSet>("dataSizePerDTC");
@@ -166,7 +166,7 @@ void Phase2ITValidateSLink::bookDTCHistos(DQMStore::IBooker& ibooker, double occ
   }
 }
 
-void Phase2ITValidateSLink::analyze(const edm::Event& iEvent, const edm::EventSetup&) {
+void Phase2ITMonitorSLink::analyze(const edm::Event& iEvent, const edm::EventSetup&) {
   edm::Handle<RawDataBuffer> raw;
   iEvent.getByToken(rawDataToken_, raw);
   if (!raw.isValid())
@@ -212,12 +212,12 @@ void Phase2ITValidateSLink::analyze(const edm::Event& iEvent, const edm::EventSe
   }
 }
 
-void Phase2ITValidateSLink::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
+void Phase2ITMonitorSLink::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
   desc.add<edm::InputTag>("src", edm::InputTag("BitStreamToRawProducer"));
   desc.addUntracked<double>("trigger_rate", 750.0e3);
   desc.addUntracked<double>("slink_bandwidth", 25.0e9);
-  desc.add<std::string>("TopFolderName", "InnerTrackerV/SLink");
+  desc.add<std::string>("TopFolderName", "InnerTracker/SLink");
   phase2tkutil::add1DDesc(desc, "nEvents", "nEvents", "Processed events", "", "Events", 1, 0., 1.);
   phase2tkutil::add1DDesc(desc,
                           "slinkOccupancy",
@@ -298,7 +298,7 @@ void Phase2ITValidateSLink::fillDescriptions(edm::ConfigurationDescriptions& des
                           0,
                           0.,
                           1.6);
-  descriptions.add("Phase2ITValidateSLink", desc);
+  descriptions.add("Phase2ITMonitorSLink", desc);
 }
 
-DEFINE_FWK_MODULE(Phase2ITValidateSLink);
+DEFINE_FWK_MODULE(Phase2ITMonitorSLink);
