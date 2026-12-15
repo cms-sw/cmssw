@@ -129,13 +129,19 @@ The input of the first step must be RAW, and the inputs of the other samples are
 6. **NanoAOD**
 
    If you want to create a NanoAOD file you can use the following command, so that a special table with information about the initial muons and event is included.
+   The standard NanoAOD event content is used, as it already keeps all tables and the trigger results of all processes.
+
+   - `--eventcontent NANOAODSIM` writes a flat NanoAOD file, which can be used directly in an analysis. This is used in the tests in the `test` folder.
+   - `--eventcontent NANOEDMAODSIM` writes the NanoAOD in the EDM format. This is needed for the central production, where the EDM files are merged and converted to flat NanoAOD files in the merge step. This is used in the RelVal workflows.
+
+   In both cases the `--datatier` has to be `NANOAODSIM`.
 
    ```bash
    cmsDriver.py \
       --step NANO:@TauEmbedding \
       --data \
       --scenario pp \
-      --eventcontent TauEmbeddingNANOAOD \
+      --eventcontent NANOAODSIM \
       --datatier NANOAODSIM \
       --procModifiers tau_embedding_merging \
       --conditions ... \
