@@ -14,12 +14,22 @@
 <use name="CommonTools/UtilAlgos"/>
 <use name="DataFormats/Common"/>
 <use name="DataFormats/Phase2TrackerCluster"/>
+<use name="DataFormats/Phase2TrackerDigi"/>
+<use name="CondFormats/DataRecord"/>
+<use name="CondFormats/SiStripObjects"/>
+<use name="FWCore/MessageLogger"/>
+<use name="FWCore/Utilities"/>
 <library file="ClustersValidation.cc" name="Phase2TrackerClusterizerValidation">
   <flags EDM_PLUGIN="1"/>
 </library>
-<!-- <library file="ClusterMergerComparison.cc" name="Phase2TrackerClusterMergerComparison">
+<library file="Phase2TrackerDigiBadStripMasker.cc" name="Phase2TrackerDigiBadStripMasker">
   <flags EDM_PLUGIN="1"/>
-</library> -->
-<!-- <bin name="testPhase2TrackerClusterMergerCatch2" file="test_catch2_*.cpp">
+</library>
+<library file="ClusterMergerComparison.cc" name="Phase2TrackerClusterMergerComparison">
+  <use name="SimDataFormats/Track"/>
+  <use name="DataFormats/TrackerCommon"/>
+  <flags EDM_PLUGIN="1"/>
+</library>
+<bin name="testPhase2TrackerClusterMergerCatch2" file="test_catch2_*.cpp">
   <use name="catch2"/>
-</bin> -->
+</bin>
