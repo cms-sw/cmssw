@@ -46,8 +46,19 @@ void Phase2TrackerClusterMergerAlgorithm::mergeDetUnit(const edmNew::DetSet<Phas
   unsigned int HIPbit = ci->threshold();
   ++ci;
 
-  SiStripBadStrip::Range badStripObjects = badStripPayload_->getRange(input.detId());
-  std::vector<unsigned int>::const_iterator badStripObject = badStripObjects.first;
+  // Bad strip blocks of this module, decoded and ordered by first (packed) channel: the
+  // loop below only walks forward through them, and a DB payload need not be ordered.
+  std::vector<SiStripBadStrip::data> badStripBlocks;
+  if (handleBadStrips_) {
+    const SiStripBadStrip::Range badStripObjects = badStripPayload_->getRange(input.detId());
+    badStripBlocks.reserve(badStripObjects.second - badStripObjects.first);
+    for (auto it = badStripObjects.first; it != badStripObjects.second; ++it)
+      badStripBlocks.push_back(badStripPayload_->decodePhase2(*it));
+    std::sort(badStripBlocks.begin(), badStripBlocks.end(), [](const auto& one, const auto& other) {
+      return one.firstStrip < other.firstStrip;
+    });
+  }
+  auto badStripBlock = badStripBlocks.cbegin();
 
   for (; ci != ordered.end(); ++ci) {
     Phase2TrackerDigi nextClusterDigi = ci->firstDigi();
@@ -66,11 +77,10 @@ void Phase2TrackerClusterMergerAlgorithm::mergeDetUnit(const edmNew::DetSet<Phas
 
         // iterate over bad strips to find if there's a bad strip block
         // between the two clusters
-        for (; badStripObject != badStripObjects.second; ++badStripObject) {
-          const auto badStripObjectDecoded = badStripPayload_->decodePhase2(*badStripObject);
+        for (; badStripBlock != badStripBlocks.cend(); ++badStripBlock) {
           // decoded to packed channel (same as digi)
-          const auto badStripChannel = badStripObjectDecoded.firstStrip;
-          const auto badStripBlockSize = badStripObjectDecoded.range;
+          const int badStripChannel = badStripBlock->firstStrip;
+          const int badStripBlockSize = badStripBlock->range;
           const auto badStripEdge = badStripChannel + badStripBlockSize;
 
           if (badStripEdge <= firstClusterEdge)
@@ -82,10 +92,6 @@ void Phase2TrackerClusterMergerAlgorithm::mergeDetUnit(const edmNew::DetSet<Phas
             mergeWithBadStrips = true;
             sizeCluster = sizeCluster + badStripBlockSize + ci->size();
             HIPbit |= ci->threshold();
-
-            std::cout << "Merging cluster with edge " << firstClusterEdge << " to cluster with first strip "
-                      << nextClusterFirst << " separated by bad strip block with channel " << badStripChannel
-                      << " and size " << badStripBlockSize << std::endl;
           }
 
           break;
