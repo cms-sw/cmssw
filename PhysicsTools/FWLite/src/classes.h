@@ -5,7 +5,6 @@
 #include "CommonTools/Utils/interface/parser/SelectorPtr.h"
 #include "CommonTools/Utils/interface/parser/SelectorBase.h"
 #include <vector>
-#include "PhysicsTools/FWLite/interface/ScannerHelpers.h"
 
 // typedefs are useful, sometimes Root has problems with default template arguments (e.g. the allocator)
 namespace reco {
