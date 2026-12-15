@@ -11,7 +11,7 @@ hltTriggerObjP4Table = cms.EDProducer(
     "TrigObjP4FlatTableProducer",
 
     # TriggerEvent summary from HLT (process name must match your HLT menu).
-    #triggerEvent=cms.InputTag("hltTriggerSummaryAOD", "", "@currentProcess"),
+    # hltNanoCustomize replaces "HLT" with "@currentProcess" when the HLT runs in the same process.
     triggerEvent=cms.InputTag("hltTriggerSummaryAOD", "", "HLT"),
 
     # Name of the output branch group in the nanoAOD file.

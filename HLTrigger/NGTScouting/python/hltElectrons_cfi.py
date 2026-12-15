@@ -27,6 +27,6 @@ hltElectronTable = cms.EDProducer("HLTElectronTableProducer",
          r9 = Var('r9', 'float', precision=10, doc='ELectron SC r9 as defined in https://twiki.cern.ch/twiki/bin/view/CMSPublic/SWGuideEgammaShowerShape'),
          sMin = Var('sMin', 'float', precision=10, doc='minor moment of the SC shower shape'),
          sMaj = Var('sMaj', 'float', precision=10, doc='major moment of the SC shower shape'),
-         seedId = Var('seedId', 'int', doc='ECAL ID of the SC seed'),
+         seedId = Var('seedId', 'uint', doc='detector ID of the SC seed'),
      )
 )
