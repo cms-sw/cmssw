@@ -820,7 +820,7 @@ embedding_cleaning = {'-s': 'RAW2DIGI,L1Reco,RECO','--processName': 'CLEAN','--d
 embedding_lhe = {'-s': 'USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask','--processName': 'LHEembedding','--data': '','--eventcontent': 'TauEmbeddingCleaning','--datatier': 'RAWRECO','--procModifiers': 'tau_embedding_mutauh'}
 embedding_sim = {'cfg': 'TauAnalysis/MCEmbeddingTools/python/Simulation_GEN_cfi.py', '-s': 'GEN,SIM,DIGI,L1,DIGI2RAW,HLT:Fake2+TauAnalysis/MCEmbeddingTools/Simulation_HLT_customiser_cff.embeddingHLTCustomiser,RAW2DIGI,L1Reco,RECO,RECOSIM', '--processName': 'SIMembedding', '--mc': '', '--eventcontent': 'TauEmbeddingSimReco', '--datatier': 'RAW-RECO-SIM', '--geometry': 'DB:Extended', '--procModifiers': 'tau_embedding_sim,tau_embedding_mutauh'}
 embedding_merge = {'-s': 'USER:TauAnalysis/MCEmbeddingTools/Merging_USER_cff.merge_step,PAT', '--processName': 'MERGE', '--data': '', '--eventcontent': 'TauEmbeddingMergeMINIAOD', '--datatier': 'USER', '--procModifiers': 'tau_embedding_merging'}
-embedding_nano = {'-s': 'NANO:@TauEmbedding','--data': '','--eventcontent': 'TauEmbeddingNANOAOD','--datatier': 'NANOAODSIM','--procModifiers': 'tau_embedding_merging'}
+embedding_nano = {'-s': 'NANO:@TauEmbedding','--data': '','--eventcontent': 'NANOEDMAODSIM','--datatier': 'NANOAODSIM','--procModifiers': 'tau_embedding_merging'}
 ### Tau Embedding 2016 HIPM ###
 steps['TauEmbedding_Selection_2016_HIPM'] = merge([{'--customise':'Configuration/DataProcessing/RecoTLR.customisePostEra_Run2_2016'}, dataTE_2016_HIPM, embedding_selection])
 steps['TauEmbedding_Cleaning_2016_HIPM'] = merge([{'--customise': 'Configuration/DataProcessing/RecoTLR.customisePostEra_Run2_2016'}, dataTE_2016_HIPM, embedding_cleaning])
