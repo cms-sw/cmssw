@@ -50,7 +50,7 @@ namespace btlrechit {
           flagsPlus_(flagsPlus),
           time1Minus_(time1Minus),
           time2Minus_(time2Minus),
-          ampMinus_(ampPlus),
+          ampMinus_(ampMinus),
           idleTimeMinus_(idleTimeMinus),
           flagsMinus_(flagsMinus) {}
 
