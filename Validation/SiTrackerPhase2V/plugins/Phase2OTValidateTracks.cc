@@ -102,7 +102,7 @@ public:
   MonitorElement *match_tp_Lxy = nullptr;      // numerator (also known as vxy)
   MonitorElement *match_tp_z0 = nullptr;       // numerator
 
-  // extended L1TF, displaced TPs: efficiency denominators (no Lxy cut)
+  // extended L1TF, displaced TPs: efficiency denominators (displaced cuts)
   MonitorElement *tp_pt_for_dis = nullptr;
   MonitorElement *tp_pt_zoom_for_dis = nullptr;
   MonitorElement *tp_eta_for_dis = nullptr;
@@ -219,7 +219,7 @@ private:
   double TP_maxLxyDisplaced;  // displaced TPs with Lxy <= maxLxyDisplaced
   double TP_maxVzDisplaced;   // displaced TPs with |vz| <= maxVzDisplaced
   double TP_maxD0Displaced;   // displaced TPs with |d0| <= maxD0Displaced
-  bool TP_selectPrimaryOnly;  // only TPs from the primary interaction
+  bool TP_selectPrimaryOnly;  // only TPs from the primary interaction (all plots except the duplicate rate)
   std::string topFolderName_;
 };
 
@@ -414,11 +414,11 @@ void Phase2OTValidateTracks::processTrackCollection(
   // pileup TPs only enter the duplicate rate (as L1TrackNtuplePlot.C)
   if (!isPrimary)
     return;
-  // nominal: duplicates are counted before the Lxy cut (as L1TrackNtuplePlot.C)
-  if (!isExtended && tmp_tp_Lxy > TP_maxLxy)
-    return;
   // prompt/displaced is decided by the TP d0, as for the denominators
   const bool isDisplacedTP = isExtended && std::fabs(tmp_tp_d0) >= TP_maxD0;
+  // nominal and prompt TPs: duplicates are counted before the Lxy cut (as L1TrackNtuplePlot.C)
+  if (!isDisplacedTP && tmp_tp_Lxy > TP_maxLxy)
+    return;
   // displaced TPs: duplicates are counted before the displaced cuts (as L1TrackNtuplePlot.C)
   if (isDisplacedTP && !passDisplacedCuts(*tp_ptr, tmp_tp_Lxy, tmp_tp_d0))
     return;
@@ -656,7 +656,7 @@ void Phase2OTValidateTracks::analyze(const edm::Event &iEvent, const edm::EventS
     float tmp_tp_phi = iterTP.phi();
     float tmp_tp_eta = iterTP.eta();
 
-    // how many layers/disks have stubs? (same wording as L1TK)
+    // how many layers/disks have stubs? (as L1TrackNtupleMaker.cc)
     std::vector<edm::Ref<edmNew::DetSetVector<TTStub<Ref_Phase2TrackerDigi_>>, TTStub<Ref_Phase2TrackerDigi_>>>
         theStubRefs = MCTruthTTStubHandle->findTTStubRefs(tp_ptr);
 
@@ -990,12 +990,21 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
         iBooker, "resd0_displaced_" + ranges[i], psRes_displaced_d0, "d0_{trk} - d0_{tp} [cm]", "# tracking particles");
     resz0_displaced_vect[i] = book1DFromPS(
         iBooker, "resz0_displaced_" + ranges[i], psRes_z0, "z0_{trk} - z0_{tp} [cm]", "# tracking particles");
-    respt_displaced_pt2to3[i] = book1DFromPS(
-        iBooker, "respt_displaced_" + ranges[i] + "_pt2to3", psRes_pt, "p_{T}(trk)-p_{T}(tp)", "# tracking particles");
-    respt_displaced_pt3to8[i] = book1DFromPS(
-        iBooker, "respt_displaced_" + ranges[i] + "_pt3to8", psRes_pt, "p_{T}(trk)-p_{T}(tp)", "# tracking particles");
-    respt_displaced_pt8toInf[i] = book1DFromPS(
-        iBooker, "respt_displaced_" + ranges[i] + "_pt8toInf", psRes_pt, "p_{T}(trk)-p_{T}(tp)", "# tracking particles");
+    respt_displaced_pt2to3[i] = book1DFromPS(iBooker,
+                                             "respt_displaced_" + ranges[i] + "_pt2to3",
+                                             psRes_pt,
+                                             "(p_{T}(trk) - p_{T}(tp))/p_{T}(tp)",
+                                             "# tracking particles");
+    respt_displaced_pt3to8[i] = book1DFromPS(iBooker,
+                                             "respt_displaced_" + ranges[i] + "_pt3to8",
+                                             psRes_pt,
+                                             "(p_{T}(trk) - p_{T}(tp))/p_{T}(tp)",
+                                             "# tracking particles");
+    respt_displaced_pt8toInf[i] = book1DFromPS(iBooker,
+                                               "respt_displaced_" + ranges[i] + "_pt8toInf",
+                                               psRes_pt,
+                                               "(p_{T}(trk) - p_{T}(tp))/p_{T}(tp)",
+                                               "# tracking particles");
   }
 
   // Extended L1TF (PromptParticles): efficiency ingredients
@@ -1068,15 +1077,24 @@ void Phase2OTValidateTracks::bookHistograms(DQMStore::IBooker &iBooker,
         book1DFromPS(iBooker, "resd0_prompt_" + ranges[i], psRes_d0, "d0_{trk} - d0_{tp} [cm]", "# tracking particles");
     resz0_prompt_vect[i] =
         book1DFromPS(iBooker, "resz0_prompt_" + ranges[i], psRes_z0, "z0_{trk} - z0_{tp} [cm]", "# tracking particles");
-    respt_prompt_pt2to3[i] = book1DFromPS(
-        iBooker, "respt_prompt_" + ranges[i] + "_pt2to3", psRes_pt, "p_{T}(trk)-p_{T}(tp)", "# tracking particles");
-    respt_prompt_pt3to8[i] = book1DFromPS(
-        iBooker, "respt_prompt_" + ranges[i] + "_pt3to8", psRes_pt, "p_{T}(trk)-p_{T}(tp)", "# tracking particles");
-    respt_prompt_pt8toInf[i] = book1DFromPS(
-        iBooker, "respt_prompt_" + ranges[i] + "_pt8toInf", psRes_pt, "p_{T}(trk)-p_{T}(tp)", "# tracking particles");
+    respt_prompt_pt2to3[i] = book1DFromPS(iBooker,
+                                          "respt_prompt_" + ranges[i] + "_pt2to3",
+                                          psRes_pt,
+                                          "(p_{T}(trk) - p_{T}(tp))/p_{T}(tp)",
+                                          "# tracking particles");
+    respt_prompt_pt3to8[i] = book1DFromPS(iBooker,
+                                          "respt_prompt_" + ranges[i] + "_pt3to8",
+                                          psRes_pt,
+                                          "(p_{T}(trk) - p_{T}(tp))/p_{T}(tp)",
+                                          "# tracking particles");
+    respt_prompt_pt8toInf[i] = book1DFromPS(iBooker,
+                                            "respt_prompt_" + ranges[i] + "_pt8toInf",
+                                            psRes_pt,
+                                            "(p_{T}(trk) - p_{T}(tp))/p_{T}(tp)",
+                                            "# tracking particles");
   }
 
-  // Track rate / fake rate / duplicate rate ingredients, filled from the loop over reconstructed tracks,
+  // Track rate / fake rate / duplicate rate ingredients,
   // following L1Trigger/TrackFindingTracklet/test/L1TrackNtuplePlot.C
   edm::ParameterSet psTrack_pt = conf_.getParameter<edm::ParameterSet>("TH1Track_pt");
   edm::ParameterSet psTrack_N_pt2 = conf_.getParameter<edm::ParameterSet>("TH1NTracks_pt2");

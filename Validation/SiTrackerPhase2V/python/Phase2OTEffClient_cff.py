@@ -1,7 +1,7 @@
 # ==============================================================================
 # Phase-2 Outer Tracker DQM Efficiency Client Configuration
 #
-# This configuration defines DQMGenericClient modules to calculate 
+# This configuration defines DQMGenericClient modules to calculate
 # tracking and stub efficiencies for the Phase-2 Outer Tracker. It computes
 # ratios for Nominal L1 tracks and Extended L1 tracks (prompt and displaced tracking particles),
 # along with Barrel and Endcap stubs, reading from EfficiencyIngredients and

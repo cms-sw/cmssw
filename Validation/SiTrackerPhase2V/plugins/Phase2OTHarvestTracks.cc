@@ -103,7 +103,7 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
     displaced_meresd0_vect[i] = igetter.get(dispIng + "resd0_displaced_" + eta_ranges[i]);
   }
 
-  //  Resolutions - Nominal
+  // Resolutions - Nominal
   ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/Resolution");
   phase2tkutil::fillResolutionFromVec(
       respt_pt2to3,
@@ -148,7 +148,7 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
                      eta_bins),
       "");
 
-  //  Resolutions - PromptParticles
+  // Resolutions - PromptParticles
   ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/Resolution");
   phase2tkutil::fillResolutionFromVec(
       prompt_respt_pt2to3,
@@ -200,7 +200,7 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
                      eta_bins),
       "");
 
-  //  Resolutions - DisplacedParticles
+  // Resolutions - DisplacedParticles
   ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/DisplacedParticles/Resolution");
   phase2tkutil::fillResolutionFromVec(
       displaced_respt_pt2to3,
