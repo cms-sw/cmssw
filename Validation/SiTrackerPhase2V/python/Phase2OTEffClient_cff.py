@@ -4,7 +4,7 @@
 # This configuration defines DQMGenericClient modules to calculate
 # tracking and stub efficiencies for the Phase-2 Outer Tracker. It computes
 # ratios for Nominal L1 tracks and Extended L1 tracks (prompt and displaced tracking particles),
-# along with Barrel and Endcap stubs, reading from EfficiencyIngredients and
+# along with Barrel and Endcap stubs, reading from Efficiency/Ingredients and
 # outputting to Efficiency folders.
 #
 # Author: Brandi Skipworth
@@ -66,12 +66,12 @@ phase2OTStubEffClient = cms.EDProducer(
     subDirs=cms.untracked.vstring(
         f"{_topFolderStubs}",
     ),
-    # Path logic: Efficiency/Name vs EfficiencyIngredients/Name
+    # Path logic: Efficiency/Name vs Efficiency/Ingredients/Name
     efficiency=cms.vstring(
-        "Efficiency/StubEfficiencyBarrel       'Stub Efficiency Barrel;tracking particle p_{T} [GeV];Efficiency'        EfficiencyIngredients/gen_clusters_if_stub_barrel         EfficiencyIngredients/gen_clusters_barrel",
-        "Efficiency/StubEfficiencyZoomBarrel   'Stub Efficiency Zoom Barrel;tracking particle p_{T} [GeV];Efficiency'   EfficiencyIngredients/gen_clusters_if_stub_zoom_barrel    EfficiencyIngredients/gen_clusters_zoom_barrel",
-        "Efficiency/StubEfficiencyEndcaps      'Stub Efficiency Endcaps;tracking particle p_{T} [GeV];Efficiency'       EfficiencyIngredients/gen_clusters_if_stub_endcaps        EfficiencyIngredients/gen_clusters_endcaps",
-        "Efficiency/StubEfficiencyZoomEndcaps  'Stub Efficiency Zoom Endcaps;tracking particle p_{T} [GeV];Efficiency'  EfficiencyIngredients/gen_clusters_if_stub_zoom_endcaps   EfficiencyIngredients/gen_clusters_zoom_endcaps",
+        "Efficiency/StubEfficiencyBarrel       'Stub Efficiency Barrel;tracking particle p_{T} [GeV];Efficiency'        Efficiency/Ingredients/gen_clusters_if_stub_barrel         Efficiency/Ingredients/gen_clusters_barrel",
+        "Efficiency/StubEfficiencyZoomBarrel   'Stub Efficiency Zoom Barrel;tracking particle p_{T} [GeV];Efficiency'   Efficiency/Ingredients/gen_clusters_if_stub_zoom_barrel    Efficiency/Ingredients/gen_clusters_zoom_barrel",
+        "Efficiency/StubEfficiencyEndcaps      'Stub Efficiency Endcaps;tracking particle p_{T} [GeV];Efficiency'       Efficiency/Ingredients/gen_clusters_if_stub_endcaps        Efficiency/Ingredients/gen_clusters_endcaps",
+        "Efficiency/StubEfficiencyZoomEndcaps  'Stub Efficiency Zoom Endcaps;tracking particle p_{T} [GeV];Efficiency'  Efficiency/Ingredients/gen_clusters_if_stub_zoom_endcaps   Efficiency/Ingredients/gen_clusters_zoom_endcaps",
     ),
     resolution=cms.vstring(),
     efficiencyProfile=cms.untracked.vstring(),
