@@ -181,7 +181,7 @@ void Phase2TrackerClusterizer::produce(edm::Event& event, const edm::EventSetup&
 
 void Phase2TrackerClusterizer::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
-  desc.add<unsigned int>("maxClusterSize", 0)
+  desc.add<unsigned int>("maxClusterSize", 8)
       ->setComment("front end limit on the channels per cluster, longer runs are split; 0 disables it");
   desc.add<unsigned int>("maxNumberClusters", 0)
       ->setComment("limit on the clusters per module; only honoured under VERIFY_PH2_TK_CLUS");
