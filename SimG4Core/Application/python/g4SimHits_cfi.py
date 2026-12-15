@@ -47,6 +47,7 @@ g4SimHits = cms.EDProducer("OscarMTProducer",
     G4TrackingManagerVerbosity = cms.untracked.int32(0),
     QuirkTracking = cms.bool(False),  # resume suspended quirk tracks in user actions and SDs
     UseMagneticField = cms.bool(True),
+    ResetG4AllocatorsPerEvent = cms.bool(True),
     StoreRndmSeeds = cms.bool(False),
     RestoreRndmSeeds = cms.bool(False),
     PhysicsTablesDirectory = cms.string('PhysicsTables'),

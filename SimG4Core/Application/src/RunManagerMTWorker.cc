@@ -47,8 +47,12 @@
 #include "SimG4Core/SensitiveDetector/interface/AttachSD.h"
 #include "SimG4Core/SensitiveDetector/interface/SensitiveTkDetector.h"
 #include "SimG4Core/SensitiveDetector/interface/SensitiveCaloDetector.h"
+#include "SimG4Core/Notification/interface/TrackWithHistory.h"
+#include "SimG4Core/Notification/interface/TrackInformation.h"
 
 #include "G4Event.hh"
+#include "G4Track.hh"
+#include "G4DynamicParticle.hh"
 #include "G4Run.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4Threading.hh"
@@ -65,6 +69,13 @@
 
 // from https://hypernews.cern.ch/HyperNews/CMS/get/edmFramework/3302/2.html
 namespace {
+  template <class T>
+  void resetAllocator(G4Allocator<T>* alloc) {
+    if (alloc != nullptr) {
+      alloc->ResetStorage();
+    }
+  }
+
   std::atomic<int> thread_counter{ 0 };
 
   int get_new_thread_index() { 
@@ -154,6 +165,7 @@ RunManagerMTWorker::RunManagerMTWorker(const edm::ParameterSet& iConfig, edm::Co
   m_nonBeam(iConfig.getParameter<bool>("NonBeamEvent")),
   m_pUseMagneticField(iConfig.getParameter<bool>("UseMagneticField")),
   m_EvtMgrVerbosity(iConfig.getUntrackedParameter<int>("G4EventManagerVerbosity",0)),
+  m_resetG4Allocators(iConfig.getParameter<bool>("ResetG4AllocatorsPerEvent")),
   m_pField(iConfig.getParameter<edm::ParameterSet>("MagneticField")),
   m_pRunAction(iConfig.getParameter<edm::ParameterSet>("RunAction")),
   m_pEventAction(iConfig.getParameter<edm::ParameterSet>("EventAction")),
@@ -536,6 +548,15 @@ RunManagerMTWorker::produce(const edm::Event& inpevt, const edm::EventSetup& es,
 
   for(auto& sd: m_tls->sensCaloDets ) {
     sd->reset();
+  }
+  // all objects of these per-thread pools are deleted at the end of the event, so the pools can be
+  // released; otherwise each thread keeps the memory of its largest event (e.g. many delta rays of
+  // highly charged particles); CaloG4Hit is not released, CaloSD reuses those hits across events
+  if (m_resetG4Allocators) {
+    resetAllocator(aTrackAllocator);
+    resetAllocator(pDynamicParticleAllocator);
+    resetAllocator(fpTrackWithHistoryAllocator);
+    resetAllocator(fpTrackInformationAllocator);
   }
 
   m_simEvent=nullptr;
