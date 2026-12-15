@@ -166,11 +166,3 @@ TauEmbMerge = cms.PSet(
         'keep *_genParticles_t0_*'
     )
 )
-
-TauEmbNano = cms.PSet(
-    outputCommands = cms.untracked.vstring(
-        'keep edmTriggerResults_*_*_SIMembedding',
-        'keep edmTriggerResults_*_*_MERGE',
-        'keep edmTriggerResults_*_*_NANO'
-    )
-)
