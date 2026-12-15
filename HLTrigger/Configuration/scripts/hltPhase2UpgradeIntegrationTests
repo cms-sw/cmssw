@@ -19,15 +19,14 @@ _PH2_GEOMETRY = f"Extended{_settings.DEFAULT_VERSION}"
 _PH2_ERA_NAME = _settings.properties['Run4'][_settings.DEFAULT_VERSION]['Era']
 
 # HLT customisations needed to run the HLT menu with a given L1 P2GT menu
+# (the HLT menus are seeded by the default L1 P2GT menu, v0p0_2026)
 _L1_MENU_CUSTOMISATIONS = {
-    "v0p0_2026": "HLTrigger/Configuration/customizeHLTforCMSSW.customizeHLTforL1P2GTv0p0_2026",
+    "step1_2024": "HLTrigger/Configuration/customizeHLTforCMSSW.customizeHLTforL1P2GTstep1_2024",
 }
 
-# L1 P2GT menu used by default for a given HLT menu, when --l1Menu is not given:
-# the development menu has paths seeded by v0p0_2026-only algorithms (e.g. pSingleTkMu_Barrel),
-# as in its relval workflow (HLTDev75e33)
+# L1 P2GT menu used by default for a given HLT menu, when --l1Menu is not given
+# (none: all the HLT menus run on the default L1 P2GT menu of the L1P2GT step)
 _MENU_DEFAULT_L1_MENU = {
-    "75e33_dev": "v0p0_2026",
 }
 
 # Function to run a shell command and handle errors
@@ -69,7 +68,7 @@ from Configuration.HLT.autoHLT import autoHLT
 parser = argparse.ArgumentParser(description="Run HLT Test Configurations")
 parser.add_argument("--menu", default="75e33_timing",
                     choices=[v for k, v in autoHLT.items() if "Run4" in k], help="HLT menu to test")
-parser.add_argument("--l1Menu", default=None, help="L1 P2GT menu to run in the L1P2GT step (e.g. v0p0_2026); default: the one required by the HLT menu, if any (see _MENU_DEFAULT_L1_MENU), otherwise the L1P2GT default menu")
+parser.add_argument("--l1Menu", default=None, help="L1 P2GT menu to run in the L1P2GT step (e.g. step1_2024); default: the one required by the HLT menu, if any (see _MENU_DEFAULT_L1_MENU), otherwise the L1P2GT default menu")
 parser.add_argument("--globaltag", default=_PH2_GLOBAL_TAG, help="GlobalTag for the CMS conditions")
 parser.add_argument("--geometry", default=_PH2_GEOMETRY, help="Geometry setting for the CMS process")  # Auto-generated geometry default
 parser.add_argument("--era", default=_PH2_ERA_NAME, help="Era setting for the CMS process")  # Convert _PH2_ERA to string
