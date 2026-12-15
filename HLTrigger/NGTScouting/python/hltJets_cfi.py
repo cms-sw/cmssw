@@ -11,8 +11,15 @@ hltPFCandidateTable = cms.EDProducer("SimplePFCandidateFlatTableProducer",
     extension = cms.bool(False),
     variables = cms.PSet(
       CandVars,
-      trackIndex = Var("trackRef().key()", "uint8", doc="track index")
     ),
+  )
+
+# index of the general track of each PF candidate, -1 if there is none. Not simply
+# trackRef().key(): for a muon trackRef() can be the muon's own track, in another collection
+hltPFCandidateExtTable = cms.EDProducer("HLTPFCandidateExtraTableProducer",
+    tableName = cms.string("hltPFCandidate"),
+    src = cms.InputTag("hltParticleFlowTmp"),
+    tracks = cms.InputTag("hltGeneralTracks"),
   )
 
 hltJetTable = cms.EDProducer("SimplePFJetFlatTableProducer",
@@ -51,6 +58,6 @@ hltJetTable = cms.EDProducer("SimplePFJetFlatTableProducer",
         nMuons = Var("muonMultiplicity()", int, doc="number of muons in the jet"),
         nElectrons = Var("electronMultiplicity()", int, doc="number of electrons in the jet"),
         nPhotons = Var("photonMultiplicity()", int, doc="number of photons in the jet"),
-        nConstituents = Var("numberOfDaughters()", "uint8", doc="number of particles in the jet")
+        nConstituents = Var("numberOfDaughters()", "int16", doc="number of particles in the jet")
       ),
 )
