@@ -133,7 +133,7 @@ cmsDriver.py \
 	--scenario pp \
 	--conditions auto:run3_data \
 	--era Run3_2024 \
-	--eventcontent TauEmbeddingNANOAOD \
+	--eventcontent NANOAODSIM \
 	--datatier NANOAODSIM \
 	--procModifiers tau_embedding_merging \
 	--filein file:$ROOT_FILES_DIR/merged.root \
