@@ -22,7 +22,7 @@ PrescaleWeightProvider::PrescaleWeightProvider(const edm::ParameterSet& config, 
       triggerResultsToken_(iC.consumes<edm::TriggerResults>(triggerResultsTag_)),
       l1GtTriggerMenuLiteTag_("l1GtTriggerMenuLite"),
       l1GtTriggerMenuLiteToken_(
-          iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::BeginRun>(l1GtTriggerMenuLiteTag_)) {
+          iC.consumes<L1GtTriggerMenuLite, edm::Run, edm::TransitionAction::BeginRun>(l1GtTriggerMenuLiteTag_)) {
   hltPaths_.clear();
   if (config.exists("prescaleWeightVerbosityLevel"))
     verbosity_ = config.getParameter<unsigned>("prescaleWeightVerbosityLevel");
@@ -54,7 +54,7 @@ PrescaleWeightProvider::PrescaleWeightProvider(const edm::ParameterSet& config, 
   if (configured_) {
     triggerResultsToken_ = iC.consumes<edm::TriggerResults>(triggerResultsTag_);
     l1GtTriggerMenuLiteToken_ =
-        iC.consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::BeginRun>(l1GtTriggerMenuLiteTag_);
+        iC.consumes<L1GtTriggerMenuLite, edm::Run, edm::TransitionAction::BeginRun>(l1GtTriggerMenuLiteTag_);
   }
 }
 

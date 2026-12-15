@@ -198,7 +198,6 @@ private:
   edm::EDGetTokenT<reco::TrackCollection> tok_muonsCosmic_;
   edm::EDGetTokenT<edm::View<reco::Muon> > tok_muons_;
   edm::EDGetTokenT<reco::VertexCollection> tok_vertex_;
-  //  edm::EDGetTokenT<LumiDetails> tok_lumi_;
   edm::EDGetTokenT<LumiScalersCollection> tok_lumi_;
   edm::EDGetTokenT<OnlineLuminosityRecord> tok_metaData_;
 
@@ -257,7 +256,6 @@ AlCaHOCalibProducer::AlCaHOCalibProducer(const edm::ParameterSet& iConfig) {
   tok_muonsCosmic_ = consumes<reco::TrackCollection>(muonTags_);
   tok_muons_ = consumes<edm::View<reco::Muon> >(muonTags_);
   tok_vertex_ = consumes<reco::VertexCollection>(iConfig.getParameter<edm::InputTag>("vertexTags"));
-  //  tok_lumi_ = consumes<LumiDetails ,edm::InLumi>(iConfig.getParameter<edm::InputTag>("lumiTags"));
   tok_lumi_ = consumes<LumiScalersCollection>(iConfig.getParameter<edm::InputTag>("lumiTags"));
   tok_metaData_ = consumes<OnlineLuminosityRecord>(iConfig.getParameter<edm::InputTag>("metadata"));
   tok_ho_ = consumes<HORecHitCollection>(iConfig.getParameter<edm::InputTag>("hoInput"));

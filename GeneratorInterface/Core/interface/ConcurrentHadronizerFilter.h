@@ -161,7 +161,7 @@ namespace edm {
     void initLumi(gen::StreamCache<HAD, DEC>* cache, LuminosityBlock const& index, EventSetup const& es) const;
     ParameterSet config_;
     InputTag runInfoProductTag_;
-    EDGetTokenT<LHERunInfoProduct> runInfoProductToken_;
+    EDGetTokenT<LHERunInfoProduct, Run> runInfoProductToken_;
     EDGetTokenT<LHEEventProduct> eventProductToken_;
     unsigned int counterRunInfoProducts_;
     unsigned int nAttempts_;
@@ -201,7 +201,7 @@ namespace edm {
             InputTag((iBD.moduleLabel() == "externalLHEProducer") ? "externalLHEProducer" : "source"));
         ptrThis->runInfoProductTag_ = InputTag(iBD.moduleLabel(), iBD.productInstanceName(), iBD.processName());
         ptrThis->runInfoProductToken_ =
-            ptrThis->template consumes<LHERunInfoProduct, InRun, edm::TransitionAction::BeginLuminosityBlock>(
+            ptrThis->template consumes<LHERunInfoProduct, Run, edm::TransitionAction::BeginLuminosityBlock>(
                 InputTag(iBD.moduleLabel(), iBD.productInstanceName(), iBD.processName()));
       }
     });

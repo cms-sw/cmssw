@@ -24,7 +24,7 @@ public:
   explicit DummyLHEAnalyzer(const ParameterSet& cfg)
       : dumpEvent_(cfg.getUntrackedParameter<bool>("dumpEvent", true)),
         dumpHeader_(cfg.getUntrackedParameter<bool>("dumpHeader", false)),
-        tokenLHERunInfo_(consumes<LHERunInfoProduct, edm::InRun, edm::TransitionAction::EndRun>(
+        tokenLHERunInfo_(consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::EndRun>(
             cfg.getUntrackedParameter<edm::InputTag>("moduleLabel", std::string("source")))),
         tokenLHEEvent_(
             consumes<LHEEventProduct>(cfg.getUntrackedParameter<edm::InputTag>("moduleLabel", std::string("source")))) {
@@ -111,7 +111,7 @@ private:
     }
   }
 
-  edm::EDGetTokenT<LHERunInfoProduct> tokenLHERunInfo_;
+  edm::EDGetTokenT<LHERunInfoProduct, edm::Run> tokenLHERunInfo_;
   edm::EDGetTokenT<LHEEventProduct> tokenLHEEvent_;
 };
 

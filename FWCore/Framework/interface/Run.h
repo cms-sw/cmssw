@@ -20,6 +20,7 @@ For its usage, see "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "DataFormats/Common/interface/Wrapper.h"
 #include "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 #include "FWCore/Common/interface/RunBase.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
@@ -97,13 +98,13 @@ namespace edm {
     bool getByToken(EDGetToken token, Handle<PROD>& result) const;
 
     template <typename PROD>
-    bool getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const;
+    bool getByToken(EDGetTokenT<PROD, edm::Run> token, Handle<PROD>& result) const;
 
     template <typename PROD>
-    Handle<PROD> getHandle(EDGetTokenT<PROD> token) const;
+    Handle<PROD> getHandle(EDGetTokenT<PROD, edm::Run> token) const;
 
     template <typename PROD>
-    PROD const& get(EDGetTokenT<PROD> token) const noexcept(false);
+    PROD const& get(EDGetTokenT<PROD, edm::Run> token) const noexcept(false);
 
     ///Put a new product.
     template <typename PROD>
@@ -328,7 +329,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  bool Run::getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const {
+  bool Run::getByToken(EDGetTokenT<PROD, edm::Run> token, Handle<PROD>& result) const {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Run", TypeID(typeid(PROD)), token);
     }
@@ -342,7 +343,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  Handle<PROD> Run::getHandle(EDGetTokenT<PROD> token) const {
+  Handle<PROD> Run::getHandle(EDGetTokenT<PROD, edm::Run> token) const {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Run", TypeID(typeid(PROD)), token);
     }
@@ -351,7 +352,7 @@ namespace edm {
   }
 
   template <typename PROD>
-  PROD const& Run::get(EDGetTokenT<PROD> token) const noexcept(false) {
+  PROD const& Run::get(EDGetTokenT<PROD, edm::Run> token) const noexcept(false) {
     if (!provRecorder_.checkIfComplete<PROD>()) {
       principal_get_adapter_detail::throwOnPrematureRead("Run", TypeID(typeid(PROD)), token);
     }
@@ -379,7 +380,7 @@ namespace edm {
   }
 
   template <typename T>
-  T const& get(Run const& event, EDGetTokenT<T> const& token) {
+  T const& get(Run const& event, EDGetTokenT<T, edm::Run> const& token) {
     Handle<T> handle;
     event.getByToken(token, handle);
     // throw if the handle is not valid

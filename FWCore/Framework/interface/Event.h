@@ -35,6 +35,7 @@ For its usage, see "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/PrincipalGetAdapter.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 #include "FWCore/Utilities/interface/TypeID.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/EDPutToken.h"
@@ -185,14 +186,17 @@ namespace edm {
     template <typename PROD>
     bool getByToken(EDGetToken token, Handle<PROD>& result) const;
 
-    template <typename PROD>
-    bool getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const;
+    template <typename PROD, typename TR>
+      requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+    bool getByToken(EDGetTokenT<PROD, TR> token, Handle<PROD>& result) const;
 
-    template <typename PROD>
-    Handle<PROD> getHandle(EDGetTokenT<PROD> token) const;
+    template <typename PROD, typename TR>
+      requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+    Handle<PROD> getHandle(EDGetTokenT<PROD, TR> token) const;
 
-    template <typename PROD>
-    PROD const& get(EDGetTokenT<PROD> token) const noexcept(false);
+    template <typename PROD, typename TR>
+      requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+    PROD const& get(EDGetTokenT<PROD, TR> token) const noexcept(false);
 
     // Template member overload to deal with Views.
     template <typename ELEMENT>
@@ -209,14 +213,17 @@ namespace edm {
     template <typename ELEMENT>
     bool getByToken(EDGetToken token, Handle<View<ELEMENT>>& result) const;
 
-    template <typename ELEMENT>
-    bool getByToken(EDGetTokenT<View<ELEMENT>> token, Handle<View<ELEMENT>>& result) const;
+    template <typename ELEMENT, typename TR>
+      requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+    bool getByToken(EDGetTokenT<View<ELEMENT>, TR> token, Handle<View<ELEMENT>>& result) const;
 
-    template <typename ELEMENT>
-    Handle<View<ELEMENT>> getHandle(EDGetTokenT<View<ELEMENT>> token) const;
+    template <typename ELEMENT, typename TR>
+      requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+    Handle<View<ELEMENT>> getHandle(EDGetTokenT<View<ELEMENT>, TR> token) const;
 
-    template <typename ELEMENT>
-    View<ELEMENT> const& get(EDGetTokenT<View<ELEMENT>> token) const noexcept(false);
+    template <typename ELEMENT, typename TR>
+      requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+    View<ELEMENT> const& get(EDGetTokenT<View<ELEMENT>, TR> token) const noexcept(false);
 
     template <typename ELEMENT>
     Handle<View<ELEMENT>> fillView_(BasicHandle& bh) const;
@@ -567,8 +574,9 @@ namespace edm {
     return true;
   }
 
-  template <typename PROD>
-  bool Event::getByToken(EDGetTokenT<PROD> token, Handle<PROD>& result) const {
+  template <typename PROD, typename TR>
+    requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+  bool Event::getByToken(EDGetTokenT<PROD, TR> token, Handle<PROD>& result) const {
     result.clear();
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(PROD)), PRODUCT_TYPE, token, moduleCallingContext_);
     result = convert_handle<PROD>(std::move(bh));
@@ -578,9 +586,9 @@ namespace edm {
     addToGotBranchIDs(*result.provenance());
     return true;
   }
-
-  template <typename PROD>
-  Handle<PROD> Event::getHandle(EDGetTokenT<PROD> token) const {
+  template <typename PROD, typename TR>
+    requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+  Handle<PROD> Event::getHandle(EDGetTokenT<PROD, TR> token) const {
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(PROD)), PRODUCT_TYPE, token, moduleCallingContext_);
     auto result = convert_handle<PROD>(std::move(bh));
     if LIKELY (not result.failedToGet()) {
@@ -589,8 +597,9 @@ namespace edm {
     return result;
   }
 
-  template <typename PROD>
-  PROD const& Event::get(EDGetTokenT<PROD> token) const noexcept(false) {
+  template <typename PROD, typename TR>
+    requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+  PROD const& Event::get(EDGetTokenT<PROD, TR> token) const noexcept(false) {
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(PROD)), PRODUCT_TYPE, token, moduleCallingContext_);
     auto result = convert_handle<PROD>(std::move(bh));
     if LIKELY (not result.failedToGet()) {
@@ -646,8 +655,9 @@ namespace edm {
     return true;
   }
 
-  template <typename ELEMENT>
-  bool Event::getByToken(EDGetTokenT<View<ELEMENT>> token, Handle<View<ELEMENT>>& result) const {
+  template <typename ELEMENT, typename TR>
+    requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+  bool Event::getByToken(EDGetTokenT<View<ELEMENT>, TR> token, Handle<View<ELEMENT>>& result) const {
     result.clear();
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(ELEMENT)), ELEMENT_TYPE, token, moduleCallingContext_);
     if UNLIKELY (bh.failedToGet()) {
@@ -659,8 +669,9 @@ namespace edm {
     return true;
   }
 
-  template <typename ELEMENT>
-  Handle<View<ELEMENT>> Event::getHandle(EDGetTokenT<View<ELEMENT>> token) const {
+  template <typename ELEMENT, typename TR>
+    requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+  Handle<View<ELEMENT>> Event::getHandle(EDGetTokenT<View<ELEMENT>, TR> token) const {
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(ELEMENT)), ELEMENT_TYPE, token, moduleCallingContext_);
     if UNLIKELY (bh.failedToGet()) {
       return Handle<View<ELEMENT>>(std::move(bh.whyFailedFactory()));
@@ -668,8 +679,9 @@ namespace edm {
     return fillView_<ELEMENT>(bh);
   }
 
-  template <typename ELEMENT>
-  View<ELEMENT> const& Event::get(EDGetTokenT<View<ELEMENT>> token) const noexcept(false) {
+  template <typename ELEMENT, typename TR>
+    requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+  View<ELEMENT> const& Event::get(EDGetTokenT<View<ELEMENT>, TR> token) const noexcept(false) {
     BasicHandle bh = provRecorder_.getByToken_(TypeID(typeid(ELEMENT)), ELEMENT_TYPE, token, moduleCallingContext_);
     if UNLIKELY (bh.failedToGet()) {
       bh.whyFailedFactory()->make()->raise();
@@ -711,8 +723,9 @@ namespace edm {
     return *handle.product();
   }
 
-  template <typename T>
-  T const& get(Event const& event, EDGetTokenT<T> const& token) noexcept(false) {
+  template <typename T, typename TR>
+    requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
+  T const& get(Event const& event, EDGetTokenT<T, TR> const& token) noexcept(false) {
     return event.get(token);
   }
 

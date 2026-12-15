@@ -40,7 +40,7 @@ public:
 private:
   edm::EDGetTokenT<reco::CandidateView> genParticlesToken_;
   edm::EDGetTokenT<GenEventInfoProduct> genEventInfoToken_;
-  edm::EDGetTokenT<GenRunInfoProduct> genRunInfoToken_;
+  edm::EDGetTokenT<GenRunInfoProduct, edm::Run> genRunInfoToken_;
   edm::ESGetToken<HepPDT::ParticleDataTable, PDTRecord> pTable_;
 
   const double cmEnergy_;
@@ -66,7 +66,7 @@ GenParticles2HepMCConverter::GenParticles2HepMCConverter(const edm::ParameterSet
       outputFile_(pset.getUntrackedParameter<std::string>("outputFile", "events.hepmc")) {
   genParticlesToken_ = consumes<reco::CandidateView>(pset.getParameter<edm::InputTag>("genParticles"));
   genEventInfoToken_ = consumes<GenEventInfoProduct>(pset.getParameter<edm::InputTag>("genEventInfo"));
-  genRunInfoToken_ = consumes<GenRunInfoProduct, edm::InRun, edm::TransitionAction::BeginRun>(
+  genRunInfoToken_ = consumes<GenRunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(
       pset.getParameter<edm::InputTag>("genEventInfo"));
   pTable_ = esConsumes<HepPDT::ParticleDataTable, PDTRecord>();
 

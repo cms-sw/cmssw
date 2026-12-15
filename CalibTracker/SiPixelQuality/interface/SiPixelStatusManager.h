@@ -56,7 +56,7 @@ private:
   std::string moduleName_;
   std::string label_;
 
-  edm::EDGetTokenT<SiPixelDetectorStatus> siPixelStatusToken_;
+  edm::EDGetTokenT<SiPixelDetectorStatus, edm::LuminosityBlock> siPixelStatusToken_;
 };
 
 #endif

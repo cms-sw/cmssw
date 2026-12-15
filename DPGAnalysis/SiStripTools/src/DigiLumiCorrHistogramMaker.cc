@@ -13,7 +13,7 @@
 
 DigiLumiCorrHistogramMaker::DigiLumiCorrHistogramMaker(edm::ConsumesCollector&& iC)
     : m_lumiProducerToken(
-          iC.consumes<LumiDetails, edm::InLumi, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"))),
+          iC.consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::Event>(edm::InputTag("lumiProducer"))),
       m_fhm(),
       m_runHisto(false),
       m_hitname(),
@@ -27,7 +27,7 @@ DigiLumiCorrHistogramMaker::DigiLumiCorrHistogramMaker(edm::ConsumesCollector&& 
       m_subdirs() {}
 
 DigiLumiCorrHistogramMaker::DigiLumiCorrHistogramMaker(const edm::ParameterSet& iConfig, edm::ConsumesCollector&& iC)
-    : m_lumiProducerToken(iC.consumes<LumiDetails, edm::InLumi, edm::TransitionAction::Event>(
+    : m_lumiProducerToken(iC.consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::Event>(
           iConfig.getParameter<edm::InputTag>("lumiProducer"))),
       m_fhm(),
       m_runHisto(iConfig.getUntrackedParameter<bool>("runHisto", false)),

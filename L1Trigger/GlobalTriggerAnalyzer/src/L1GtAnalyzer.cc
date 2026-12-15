@@ -33,6 +33,7 @@
 
 #include "FWCore/Framework/interface/ESHandle.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/Run.h"
 
 #include "CondFormats/L1TObjects/interface/L1GtTriggerMenu.h"
 #include "CondFormats/DataRecord/interface/L1GtTriggerMenuRcd.h"
@@ -112,11 +113,12 @@ L1GtAnalyzer::L1GtAnalyzer(const edm::ParameterSet& parSet)
   m_l1GtDaqReadoutRecordToken = consumes<L1GlobalTriggerReadoutRecord>(m_l1GtDaqReadoutRecordInputTag);
   m_l1GtObjectMapToken = consumes<L1GlobalTriggerObjectMapRecord>(m_l1GtObjectMapTag);
   m_l1GtObjectMapsToken = consumes<L1GlobalTriggerObjectMaps>(m_l1GtObjectMapsInputTag);
-  m_l1GtTmLToken = consumes<L1GtTriggerMenuLite, edm::InRun, edm::TransitionAction::Event>(m_l1GtTmLInputTag);
+  m_l1GtTmLToken = consumes<L1GtTriggerMenuLite, edm::Run, edm::TransitionAction::Event>(m_l1GtTmLInputTag);
   m_condInRunToken =
-      consumes<edm::ConditionsInRunBlock, edm::InRun, edm::TransitionAction::BeginRun>(m_condInEdmInputTag);
-  m_condInLumiToken = consumes<edm::ConditionsInLumiBlock, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(
-      m_condInEdmInputTag);
+      consumes<edm::ConditionsInRunBlock, edm::Run, edm::TransitionAction::BeginRun>(m_condInEdmInputTag);
+  m_condInLumiToken =
+      consumes<edm::ConditionsInLumiBlock, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+          m_condInEdmInputTag);
   m_condInEventToken = consumes<edm::ConditionsInEventBlock>(m_condInEdmInputTag);
 
   LogDebug("L1GtAnalyzer") << "\n Input parameters for L1 GT test analyzer"

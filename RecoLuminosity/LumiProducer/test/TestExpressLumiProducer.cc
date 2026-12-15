@@ -31,9 +31,9 @@ namespace edmtest {
   // -----------------------------------------------------------------
 
   TestExpressLumiProducer::TestExpressLumiProducer(edm::ParameterSet const& ps) {
-    consumes<LumiSummary, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+    consumes<LumiSummary, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
         edm::InputTag("expressLumiProducer", ""));
-    consumes<LumiDetails, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+    consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
         edm::InputTag("expressLumiProducer", ""));
   }
 

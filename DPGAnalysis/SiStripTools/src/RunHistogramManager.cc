@@ -23,13 +23,13 @@ void BaseHistoParams::beginRun(const edm::Run& iRun, TFileDirectory& subrun) {
 RunHistogramManager::RunHistogramManager(edm::ConsumesCollector& iC, const bool fillHistograms)
     : _fillHistograms(fillHistograms),
       _histograms(),
-      _conditionsInRunToken(iC.consumes<edm::ConditionsInRunBlock, edm::InRun, edm::TransitionAction::BeginRun>(
+      _conditionsInRunToken(iC.consumes<edm::ConditionsInRunBlock, edm::Run, edm::TransitionAction::BeginRun>(
           edm::InputTag("conditionsInEdm"))) {}
 
 RunHistogramManager::RunHistogramManager(edm::ConsumesCollector&& iC, const bool fillHistograms)
     : _fillHistograms(fillHistograms),
       _histograms(),
-      _conditionsInRunToken(iC.consumes<edm::ConditionsInRunBlock, edm::InRun, edm::TransitionAction::BeginRun>(
+      _conditionsInRunToken(iC.consumes<edm::ConditionsInRunBlock, edm::Run, edm::TransitionAction::BeginRun>(
           edm::InputTag("conditionsInEdm"))) {}
 
 TH1F** RunHistogramManager::makeTH1F(
