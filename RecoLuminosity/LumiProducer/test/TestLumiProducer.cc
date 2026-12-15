@@ -32,8 +32,10 @@ namespace edmtest {
   // -----------------------------------------------------------------
 
   TestLumiProducer::TestLumiProducer(edm::ParameterSet const& ps) {
-    consumes<LumiSummary, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(edm::InputTag("lumiProducer", ""));
-    consumes<LumiDetails, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(edm::InputTag("lumiProducer", ""));
+    consumes<LumiSummary, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+        edm::InputTag("lumiProducer", ""));
+    consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+        edm::InputTag("lumiProducer", ""));
   }
 
   // -----------------------------------------------------------------

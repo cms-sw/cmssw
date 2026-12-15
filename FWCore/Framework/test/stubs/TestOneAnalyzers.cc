@@ -101,7 +101,7 @@ namespace edmtest {
         // just to create a data dependence
         auto const& tag = p.getParameter<edm::InputTag>("moduleLabel");
         if (not tag.label().empty()) {
-          consumes<unsigned int, edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<unsigned int, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
         }
       }
       const unsigned int trans_;
@@ -241,13 +241,13 @@ namespace edmtest {
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<unsigned int, edm::InProcess>(tag);
+            getTokenBegin_ = consumes<unsigned int, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<unsigned int, edm::InProcess>(tag);
+            getTokenEnd_ = consumes<unsigned int, edm::ProcessBlock>(tag);
           }
         }
       }
@@ -312,8 +312,8 @@ namespace edmtest {
     private:
       const unsigned int trans_;
       mutable std::atomic<unsigned int> m_count{0};
-      edm::EDGetTokenT<unsigned int> getTokenBegin_;
-      edm::EDGetTokenT<unsigned int> getTokenEnd_;
+      edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenBegin_;
+      edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenEnd_;
     };
 
     class TestInputProcessBlockCache {
@@ -340,61 +340,61 @@ namespace edmtest {
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenBegin_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenEnd_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenBeginM_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenBeginM_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenEndM_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenEndM_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlockNotFound");
           if (not tag.label().empty()) {
-            getTokenBeginNotFound_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenBeginNotFound_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlockNotFound");
           if (not tag.label().empty()) {
-            getTokenEndNotFound_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenEndNotFound_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesProcessBlockNotFound1");
           if (not tag.label().empty()) {
-            getTokenNotFound1_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenNotFound1_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesProcessBlockNotFound2");
           if (not tag.label().empty()) {
-            getTokenNotFound2_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenNotFound2_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesProcessBlockNotFound3");
           if (not tag.label().empty()) {
-            getTokenNotFound3_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenNotFound3_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesProcessBlockNotFound4");
           if (not tag.label().empty()) {
-            getTokenNotFound4_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenNotFound4_ = consumes<IntProduct, edm::ProcessBlock>(tag);
           }
         }
 
@@ -552,16 +552,16 @@ namespace edmtest {
       }
 
     private:
-      edm::EDGetTokenT<IntProduct> getTokenBegin_;
-      edm::EDGetTokenT<IntProduct> getTokenEnd_;
-      edm::EDGetTokenT<IntProduct> getTokenBeginM_;
-      edm::EDGetTokenT<IntProduct> getTokenEndM_;
-      edm::EDGetTokenT<IntProduct> getTokenBeginNotFound_;
-      edm::EDGetTokenT<IntProduct> getTokenEndNotFound_;
-      edm::EDGetTokenT<IntProduct> getTokenNotFound1_;
-      edm::EDGetTokenT<IntProduct> getTokenNotFound2_;
-      edm::EDGetTokenT<IntProduct> getTokenNotFound3_;
-      edm::EDGetTokenT<IntProduct> getTokenNotFound4_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenBegin_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenEnd_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenBeginM_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenEndM_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenBeginNotFound_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenEndNotFound_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenNotFound1_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenNotFound2_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenNotFound3_;
+      edm::EDGetTokenT<IntProduct, edm::ProcessBlock> getTokenNotFound4_;
       mutable std::atomic<unsigned int> transitions_{0};
       int sum_{0};
       unsigned int expectedTransitions_{0};

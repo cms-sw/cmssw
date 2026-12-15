@@ -115,7 +115,7 @@ namespace edm {
         case InLumi:
           for (auto const& label : lumiProducts_)
             if (label.match(branch)) {
-              this->consumes<edm::InLumi, edm::TransitionAction::BeginLuminosityBlock>(
+              this->consumes<edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
                   edm::TypeToGet{branch.unwrappedTypeID(), PRODUCT_TYPE},
                   edm::InputTag{branch.moduleLabel(), branch.productInstanceName(), branch.processName()});
               if (verbose_) {
@@ -131,7 +131,7 @@ namespace edm {
         case InRun:
           for (auto const& label : runProducts_)
             if (label.match(branch)) {
-              this->consumes<edm::InRun, edm::TransitionAction::BeginRun>(
+              this->consumes<edm::Run, edm::TransitionAction::BeginRun>(
                   edm::TypeToGet{branch.unwrappedTypeID(), PRODUCT_TYPE},
                   edm::InputTag{branch.moduleLabel(), branch.productInstanceName(), branch.processName()});
               if (verbose_) {
@@ -148,7 +148,7 @@ namespace edm {
             if (label.match(branch)) {
               auto const& processName = moduleDescription().processName();
               if (processName == branch.processName()) {
-                this->consumes<edm::InProcess, edm::TransitionAction::BeginProcessBlock>(
+                this->consumes<edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(
                     edm::TypeToGet{branch.unwrappedTypeID(), PRODUCT_TYPE},
                     edm::InputTag{branch.moduleLabel(), branch.productInstanceName(), branch.processName()});
               } else {

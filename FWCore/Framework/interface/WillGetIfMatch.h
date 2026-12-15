@@ -15,32 +15,24 @@ See comments in the file GetterOfProducts.h.
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Utilities/interface/InputTag.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
+#include "FWCore/Utilities/interface/BranchType.h"
 
 namespace edm {
 
-  template <typename T, edm::TransitionAction Tr>
+  template <typename T, edm::TransitionAction TA, typename TR = gettoken::DefaultTransition>
   class WillGetIfMatch {
   public:
     template <typename U>
     WillGetIfMatch(U const& match, EDConsumerBase* module) : match_(match), module_(module) {}
 
-    EDGetTokenT<T> operator()(ProductDescription const& productDescription) {
-      if (match_(productDescription)) {
-        auto transition = productDescription.branchType();
+    EDGetTokenT<T, TR> operator()(ProductDescription const& productDescription) {
+      if (match_(productDescription) and edm::BranchTypeForTransition_v<TR> == productDescription.branchType()) {
         edm::InputTag tag{productDescription.moduleLabel(),
                           productDescription.productInstanceName(),
                           productDescription.processName()};
-        if (transition == edm::InEvent) {
-          return module_->template consumes<T, edm::InEvent, Tr>(tag);
-        } else if (transition == edm::InLumi) {
-          return module_->template consumes<T, edm::InLumi, Tr>(tag);
-        } else if (transition == edm::InRun) {
-          return module_->template consumes<T, edm::InRun, Tr>(tag);
-        } else if (transition == edm::InProcess) {
-          return module_->template consumes<T, edm::InProcess, Tr>(tag);
-        }
+        return module_->template consumes<T, TR, TA>(tag);
       }
-      return EDGetTokenT<T>{};
+      return EDGetTokenT<T, TR>{};
     }
 
   private:

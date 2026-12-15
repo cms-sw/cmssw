@@ -75,9 +75,9 @@ SiStripCertificationInfo::SiStripCertificationInfo(edm::ParameterSet const&)
       tTopoToken_(esConsumes<edm::TransitionAction::EndRun>()),
       runInfoToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   usesResource("DQMStore");
-  consumes<DQMToken, edm::InRun, edm::TransitionAction::EndRun>(
+  consumes<DQMToken, edm::Run, edm::TransitionAction::EndRun>(
       edm::InputTag("siStripOfflineAnalyser", "DQMGenerationSiStripAnalyserRun"));
-  consumes<DQMToken, edm::InLumi, edm::TransitionAction::EndLuminosityBlock>(
+  consumes<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
       edm::InputTag("siStripOfflineAnalyser", "DQMGenerationSiStripAnalyserLumi"));
 }
 
