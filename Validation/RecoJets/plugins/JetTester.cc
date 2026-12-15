@@ -298,7 +298,7 @@ void JetTester::bookHistograms(DQMStore::IBooker& ibooker, edm::Run const& iRun,
                              n_PtBins,
                              PtRange.data());
   mJetEnergy = ibooker.book1D("JetEnergy", "Reco Jets;Energy [GeV];# jets", n_PtBins, PtRange.data());
-  mJetMass = ibooker.book1D("JetMass", "Reco Jets;Mass [GeV];# jets", 500,0,1000);
+  mJetMass = ibooker.book1D("JetMass", "Reco Jets;Mass [GeV];# jets", 500, 0, 1000);
   mJetConstituents = ibooker.book1D("JetConstituents", "Reco Jets;# constituents;# jets", 100, 0, 100);
   mJetArea = ibooker.book1D("JetArea", "Reco Jets;Area;# jets", 100, 0, 4);
 
