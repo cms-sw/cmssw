@@ -64,6 +64,7 @@ private:
   const double guardRingOffset_;
   const double sizeOffset_;
   std::ofstream outputFile;
+  std::ofstream cornerFile;
 };
 
 HGCalCellOffsetTester::HGCalCellOffsetTester(const edm::ParameterSet& iC)
@@ -84,13 +85,19 @@ HGCalCellOffsetTester::HGCalCellOffsetTester(const edm::ParameterSet& iC)
   } else {
     outputFile << "x,y,u,v,\n";
   }
+  cornerFile.open("corners.csv");
+  if (!cornerFile.is_open()) {
+    edm::LogError("HGCalGeom") << "Could not open corner output file.";
+  } else {
+    cornerFile << "u,v,cellType,cellPos,corner,x,y\n";
+  }
 }
 
 void HGCalCellOffsetTester::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
   desc.add<double>("waferSize", 167.4408);
-  desc.add<int>("waferType", 0);
-  desc.add<int>("cellPlacementIndex", 11);
+  desc.add<int>("waferType", 1);
+  desc.add<int>("cellPlacementIndex", 0);
   desc.add<int>("cellType", 0);
   desc.add<double>("mouseBiteCut", 5.834);
   desc.add<double>("guardRingOffset", 0.8985);
@@ -123,6 +130,18 @@ void HGCalCellOffsetTester::analyze(const edm::Event&, const edm::EventSetup&) {
           //                               << " placement index " << placeIndex_ << " u " << uv1.first << " v " << uv1.second
           //                               << " x " << xy1.first << " ,y " << xy1.second << " xoff " << xyOffset.first
           //                               << " ,yoff " << xyOffset.second << comment;
+
+          auto corners = offset.cellCorners(ui, vi, placeIndex_, waferType_);
+          for (size_t n = 0; n < corners.size(); ++n) {
+            cornerFile << ui << "," << vi << "," << cellType.second << "," << cellType.first << "," << n << ","
+                       << (xy1.first + corners[n].first) << "," << (xy1.second + corners[n].second) << "\n";
+          }
+          if (!corners.empty()) {
+            std::ostringstream st;
+            for (const auto& c : corners)
+              st << " (" << (xy1.first + c.first) << ", " << (xy1.second + c.second) << ")";
+            edm::LogVerbatim("HGCalGeom") << "u = " << ui << " v = " << vi << " corners:" << st.str();
+          }
 
           std::pair<double, double> xyOffsetLD = offset.cellOffsetUV2XY1(ui, vi, placeIndex_, waferType_, partial_);
           auto area = offset.cellAreaUV(ui, vi, placeIndex_, waferType_, partial_, true);
