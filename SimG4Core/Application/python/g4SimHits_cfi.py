@@ -83,6 +83,7 @@ g4SimHits = cms.EDProducer("OscarMTProducer",
     UseG4EventManager = cms.bool(True),
     QuirkTracking = cms.bool(False),  # resume suspended quirk tracks in user actions and SDs
     UseMagneticField = cms.bool(True),
+    ResetG4AllocatorsPerEvent = cms.bool(True),
     UseCommandBaseScorer = cms.bool(False),
     StoreRndmSeeds = cms.bool(False),
     RestoreRndmSeeds = cms.bool(False),
