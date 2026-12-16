@@ -27,10 +27,16 @@ HGCalCellOffset::HGCalCellOffset(double waferSize,
     // For formulas used please refer to https://indico.cern.ch/event/1297259/contributions/5455745/attachments/2667954/4722855/Cell_centroid.pdf
     for (int j = 0; j < 6; ++j) {  // j refers to type of cell : corner, truncated, extended, truncatedMB, extendedMB
       if (j == HGCalCell::fullCell) {
+        cellArea[k][j] = 3 * sqrt3By2_ * std::pow(cellX_[k], 2);
+
+        const std::vector<double> hexX = {
+            0.5 * cellX_[k], -0.5 * cellX_[k], -cellX_[k], -0.5 * cellX_[k], 0.5 * cellX_[k], cellX_[k]};
+        const std::vector<double> hexY = {cellY_[k], cellY_[k], 0.0, -cellY_[k], -cellY_[k], 0.0};
         for (int i = 0; i < 6; ++i) {
           offsetX[k][j][i] = 0.0;
           offsetY[k][j][i] = 0.0;
-          cellArea[k][j] = 3 * sqrt3By2_ * std::pow(cellX_[k], 2);
+          cornerX[k][j][i] = hexX;
+          cornerY[k][j][i] = hexY;
         }
       } else if (j == HGCalCell::cornerCell) {  // Offset for corner cells
         if (k == 0) {
@@ -78,24 +84,40 @@ HGCalCellOffset::HGCalCellOffset(double waferSize,
             xMag *= 0.1;
             yMag *= 0.1;
           }
-
-          std::array<double, 6> tempOffsetX = {{(sqrt3By2_ * xMag - 0.5 * yMag),
-                                                yMag,
-                                                yMag,
-                                                (sqrt3By2_ * xMag - 0.5 * yMag),
-                                                (-sqrt3By2_ * xMag - 0.5 * yMag),
-                                                (-sqrt3By2_ * xMag - 0.5 * yMag)}};
-          std::array<double, 6> tempOffsetY = {{(0.5 * xMag + sqrt3By2_ * yMag),
-                                                xMag,
-                                                -xMag,
-                                                (-0.5 * xMag - sqrt3By2_ * yMag),
-                                                (0.5 * xMag - sqrt3By2_ * yMag),
-                                                (-0.5 * xMag + sqrt3By2_ * yMag)}};
+          std::vector<std::array<double, 2>> points;
+          points.push_back({xMag, yMag});
+          for (size_t n = 0; n < refCornerX_[k][j].size(); ++n)
+            points.push_back({refCornerX_[k][j][n], refCornerY_[k][j][n]});
 
           for (int i = 0; i < 6; ++i) {
-            offsetX[k][j][i] = tempOffsetX[i];
-            offsetY[k][j][i] = tempOffsetY[i];
+            cornerX[k][j][i].clear();
+            cornerY[k][j][i].clear();
           }
+          for (size_t p = 0; p < points.size(); ++p) {
+            const double x = points[p][0], y = points[p][1];
+            std::array<double, 6> tempOffsetX = {{(sqrt3By2_ * x - 0.5 * y),
+                                                  y,
+                                                  y,
+                                                  (sqrt3By2_ * x - 0.5 * y),
+                                                  (-sqrt3By2_ * x - 0.5 * y),
+                                                  (-sqrt3By2_ * x - 0.5 * y)}};
+            std::array<double, 6> tempOffsetY = {{(0.5 * x + sqrt3By2_ * y),
+                                                  x,
+                                                  -x,
+                                                  (-0.5 * x - sqrt3By2_ * y),
+                                                  (0.5 * x - sqrt3By2_ * y),
+                                                  (-0.5 * x + sqrt3By2_ * y)}};
+            for (int i = 0; i < 6; ++i) {
+              if (p == 0) {
+                offsetX[k][j][i] = tempOffsetX[i];
+                offsetY[k][j][i] = tempOffsetY[i];
+              } else {
+                cornerX[k][j][i].push_back(tempOffsetX[i]);
+                cornerY[k][j][i].push_back(tempOffsetY[i]);
+              }
+            }
+          }
+
         } else if (k == 1) {
           double h = (mouseBiteCut_ - guardRingSizeOffset_) / sqrt3By2_ - cellX_[k] / 2;
           double H = mouseBiteCut_ - (1 / sqrt3By2_ * guardRingSizeOffset_);
@@ -141,22 +163,38 @@ HGCalCellOffset::HGCalCellOffset(double waferSize,
             xMag *= 0.1;
             yMag *= 0.1;
           }
+          std::vector<std::array<double, 2>> points;
+          points.push_back({xMag, yMag});
+          for (size_t n = 0; n < refCornerX_[k][j].size(); ++n)
+            points.push_back({refCornerX_[k][j][n], refCornerY_[k][j][n]});
 
-          std::array<double, 6> tempOffsetX = {{(sqrt3By2_ * xMag - 0.5 * yMag),
-                                                yMag,
-                                                yMag,
-                                                (sqrt3By2_ * xMag - 0.5 * yMag),
-                                                (-sqrt3By2_ * xMag - 0.5 * yMag),
-                                                (-sqrt3By2_ * xMag - 0.5 * yMag)}};
-          std::array<double, 6> tempOffsetY = {{(0.5 * xMag + sqrt3By2_ * yMag),
-                                                xMag,
-                                                -xMag,
-                                                (-0.5 * xMag - sqrt3By2_ * yMag),
-                                                (0.5 * xMag - sqrt3By2_ * yMag),
-                                                (-0.5 * xMag + sqrt3By2_ * yMag)}};
           for (int i = 0; i < 6; ++i) {
-            offsetX[k][j][i] = tempOffsetX[i];
-            offsetY[k][j][i] = tempOffsetY[i];
+            cornerX[k][j][i].clear();
+            cornerY[k][j][i].clear();
+          }
+          for (size_t p = 0; p < points.size(); ++p) {
+            const double x = points[p][0], y = points[p][1];
+            std::array<double, 6> tempOffsetX = {{(sqrt3By2_ * x - 0.5 * y),
+                                                  y,
+                                                  y,
+                                                  (sqrt3By2_ * x - 0.5 * y),
+                                                  (-sqrt3By2_ * x - 0.5 * y),
+                                                  (-sqrt3By2_ * x - 0.5 * y)}};
+            std::array<double, 6> tempOffsetY = {{(0.5 * x + sqrt3By2_ * y),
+                                                  x,
+                                                  -x,
+                                                  (-0.5 * x - sqrt3By2_ * y),
+                                                  (0.5 * x - sqrt3By2_ * y),
+                                                  (-0.5 * x + sqrt3By2_ * y)}};
+            for (int i = 0; i < 6; ++i) {
+              if (p == 0) {
+                offsetX[k][j][i] = tempOffsetX[i];
+                offsetY[k][j][i] = tempOffsetY[i];
+              } else {
+                cornerX[k][j][i].push_back(tempOffsetX[i]);
+                cornerY[k][j][i].push_back(tempOffsetY[i]);
+              }
+            }
           }
         }
       } else if (j == HGCalCell::truncatedCell) {                          // Offset for truncated cells
@@ -170,14 +208,40 @@ HGCalCellOffset::HGCalCellOffset(double waferSize,
         // (x, y) coordinates of offset for 6 sides of wafer starting from bottom left edge in clockwise direction
         // offset_x = -Offset_magnitude * sin(30 + 60*i) i in (0-6)
         // offset_y = -Offset_magnitude * cos(30 + 60*i) i in (0-6)
-        //offMag = (k == 0) ? 1.9044 : 1.61;
-        std::array<double, 6> tempOffsetX = {
-            {-0.5 * offMag, -offMag, -0.5 * offMag, 0.5 * offMag, offMag, 0.5 * offMag}};
-        std::array<double, 6> tempOffsetY = {
-            {-sqrt3By2_ * offMag, 0.0, sqrt3By2_ * offMag, sqrt3By2_ * offMag, 0.0, -sqrt3By2_ * offMag}};
+        std::vector<std::array<double, 2>> points;
+        points.push_back({0.0, offMag});
+        for (size_t n = 0; n < refCornerX_[k][j].size(); ++n) {
+          const double cx = refCornerX_[k][j][n], cy = refCornerY_[k][j][n];
+          points.push_back({cy, -cx});
+        }
+
         for (int i = 0; i < 6; ++i) {
-          offsetX[k][j][i] = tempOffsetX[i];
-          offsetY[k][j][i] = tempOffsetY[i];
+          cornerX[k][j][i].clear();
+          cornerY[k][j][i].clear();
+        }
+        for (size_t p = 0; p < points.size(); ++p) {
+          const double x = points[p][0], y = points[p][1];
+          std::array<double, 6> tempOffsetX = {{(-sqrt3By2_ * x - 0.5 * y),
+                                                -y,
+                                                (sqrt3By2_ * x - 0.5 * y),
+                                                (sqrt3By2_ * x + 0.5 * y),
+                                                y,
+                                                (-sqrt3By2_ * x + 0.5 * y)}};
+          std::array<double, 6> tempOffsetY = {{(0.5 * x - sqrt3By2_ * y),
+                                                x,
+                                                (0.5 * x + sqrt3By2_ * y),
+                                                (-0.5 * x + sqrt3By2_ * y),
+                                                -x,
+                                                (-0.5 * x - sqrt3By2_ * y)}};
+          for (int i = 0; i < 6; ++i) {
+            if (p == 0) {
+              offsetX[k][j][i] = tempOffsetX[i];
+              offsetY[k][j][i] = tempOffsetY[i];
+            } else {
+              cornerX[k][j][i].push_back(tempOffsetX[i]);
+              cornerY[k][j][i].push_back(tempOffsetY[i]);
+            }
+          }
         }
       } else if (j == HGCalCell::extendedCell) {                           //Offset for extended cells
         double totalArea = (7.0 * sqrt3_ / 4.0) * std::pow(cellX_[k], 2);  // Area of cell without any dead zone
@@ -190,13 +254,40 @@ HGCalCellOffset::HGCalCellOffset(double waferSize,
         // (x, y) coordinates of offset for 6 sides of wafer starting from bottom left edge in clockwise direction
         // offset_x = -Offset_magnitude * sin(30 + 60*i) i in (0-6)
         // offset_y = -Offset_magnitude * cos(30 + 60*i) i in (0-6)
-        std::array<double, 6> tempOffsetX = {
-            {-0.5 * offMag, -offMag, -0.5 * offMag, 0.5 * offMag, offMag, 0.5 * offMag}};
-        std::array<double, 6> tempOffsetY = {
-            {-sqrt3By2_ * offMag, 0.0, sqrt3By2_ * offMag, sqrt3By2_ * offMag, 0.0, -sqrt3By2_ * offMag}};
+        std::vector<std::array<double, 2>> points;
+        points.push_back({0.0, offMag});
+        for (size_t n = 0; n < refCornerX_[k][j].size(); ++n) {
+          const double cx = refCornerX_[k][j][n], cy = refCornerY_[k][j][n];
+          points.push_back({(-sqrt3By2_ * cx - 0.5 * cy), (0.5 * cx - sqrt3By2_ * cy)});
+        }
+
         for (int i = 0; i < 6; ++i) {
-          offsetX[k][j][i] = tempOffsetX[i];
-          offsetY[k][j][i] = tempOffsetY[i];
+          cornerX[k][j][i].clear();
+          cornerY[k][j][i].clear();
+        }
+        for (size_t p = 0; p < points.size(); ++p) {
+          const double x = points[p][0], y = points[p][1];
+          std::array<double, 6> tempOffsetX = {{(-sqrt3By2_ * x - 0.5 * y),
+                                                -y,
+                                                (sqrt3By2_ * x - 0.5 * y),
+                                                (sqrt3By2_ * x + 0.5 * y),
+                                                y,
+                                                (-sqrt3By2_ * x + 0.5 * y)}};
+          std::array<double, 6> tempOffsetY = {{(0.5 * x - sqrt3By2_ * y),
+                                                x,
+                                                (0.5 * x + sqrt3By2_ * y),
+                                                (-0.5 * x + sqrt3By2_ * y),
+                                                -x,
+                                                (-0.5 * x - sqrt3By2_ * y)}};
+          for (int i = 0; i < 6; ++i) {
+            if (p == 0) {
+              offsetX[k][j][i] = tempOffsetX[i];
+              offsetY[k][j][i] = tempOffsetY[i];
+            } else {
+              cornerX[k][j][i].push_back(tempOffsetX[i]);
+              cornerY[k][j][i].push_back(tempOffsetY[i]);
+            }
+          }
         }
       } else if (j == HGCalCell::truncatedMBCell) {
         double H = mouseBiteCut_ - (1 / sqrt3By2_ * guardRingSizeOffset_);
@@ -225,39 +316,48 @@ HGCalCellOffset::HGCalCellOffset(double waferSize,
             xMag *= 0.1;
             yMag *= 0.1;
           }
-          std::array<double, 6> tempOffsetX = {{(sqrt3By2_ * xMag - 0.5 * yMag),
-                                                yMag,
-                                                yMag,
-                                                (sqrt3By2_ * xMag - 0.5 * yMag),
-                                                (-sqrt3By2_ * xMag - 0.5 * yMag),
-                                                (-sqrt3By2_ * xMag - 0.5 * yMag)}};
-          std::array<double, 6> tempOffsetY = {{(0.5 * xMag + sqrt3By2_ * yMag),
-                                                xMag,
-                                                -xMag,
-                                                (-0.5 * xMag - sqrt3By2_ * yMag),
-                                                (0.5 * xMag - sqrt3By2_ * yMag),
-                                                (-0.5 * xMag + sqrt3By2_ * yMag)}};
+          std::vector<std::array<double, 2>> points;
+          points.push_back({xMag, yMag});
+          for (size_t n = 0; n < refCornerX_[k][j].size(); ++n)
+            points.push_back({refCornerX_[k][j][n], refCornerY_[k][j][n]});
+
           for (int i = 0; i < 6; ++i) {
-            offsetX[k][j][i] = tempOffsetX[i];
-            offsetY[k][j][i] = tempOffsetY[i];
+            cornerX[k][j][i].clear();
+            cornerY[k][j][i].clear();
+          }
+          for (size_t p = 0; p < points.size(); ++p) {
+            const double x = points[p][0], y = points[p][1];
+            std::array<double, 6> tempOffsetX = {{(sqrt3By2_ * x - 0.5 * y),
+                                                  y,
+                                                  y,
+                                                  (sqrt3By2_ * x - 0.5 * y),
+                                                  (-sqrt3By2_ * x - 0.5 * y),
+                                                  (-sqrt3By2_ * x - 0.5 * y)}};
+            std::array<double, 6> tempOffsetY = {{(0.5 * x + sqrt3By2_ * y),
+                                                  x,
+                                                  -x,
+                                                  (-0.5 * x - sqrt3By2_ * y),
+                                                  (0.5 * x - sqrt3By2_ * y),
+                                                  (-0.5 * x + sqrt3By2_ * y)}};
+            for (int i = 0; i < 6; ++i) {
+              if (p == 0) {
+                offsetX[k][j][i] = tempOffsetX[i];
+                offsetY[k][j][i] = tempOffsetY[i];
+              } else {
+                cornerX[k][j][i].push_back(tempOffsetX[i]);
+                cornerY[k][j][i].push_back(tempOffsetY[i]);
+              }
+            }
           }
         } else {
+          // LD wafer: truncatedMB cell uses the offset and corners of the truncated cell
           cellArea[k][j] = cellArea[k][HGCalCell::truncatedCell];
-          std::array<double, 6> tempOffsetX = {{offsetX[k][HGCalCell::truncatedCell][0],
-                                                offsetX[k][HGCalCell::truncatedCell][0],
-                                                offsetX[k][HGCalCell::truncatedCell][2],
-                                                offsetX[k][HGCalCell::truncatedCell][2],
-                                                offsetX[k][HGCalCell::truncatedCell][4],
-                                                offsetX[k][HGCalCell::truncatedCell][4]}};
-          std::array<double, 6> tempOffsetY = {{offsetY[k][HGCalCell::truncatedCell][0],
-                                                offsetY[k][HGCalCell::truncatedCell][0],
-                                                offsetY[k][HGCalCell::truncatedCell][2],
-                                                offsetY[k][HGCalCell::truncatedCell][2],
-                                                offsetY[k][HGCalCell::truncatedCell][4],
-                                                offsetY[k][HGCalCell::truncatedCell][4]}};
+          const std::array<int, 6> src = {{0, 0, 2, 2, 4, 4}};  // placement of truncated cell to copy
           for (int i = 0; i < 6; ++i) {
-            offsetX[k][j][i] = tempOffsetX[i];
-            offsetY[k][j][i] = tempOffsetY[i];
+            offsetX[k][j][i] = offsetX[k][HGCalCell::truncatedCell][src[i]];
+            offsetY[k][j][i] = offsetY[k][HGCalCell::truncatedCell][src[i]];
+            cornerX[k][j][i] = cornerX[k][HGCalCell::truncatedCell][src[i]];
+            cornerY[k][j][i] = cornerY[k][HGCalCell::truncatedCell][src[i]];
           }
         }
       } else if (j == HGCalCell::extendedMBCell) {
@@ -290,21 +390,38 @@ HGCalCellOffset::HGCalCellOffset(double waferSize,
           xMag *= 0.1;
           yMag *= 0.1;
         }
-        std::array<double, 6> tempOffsetX = {{(sqrt3By2_ * xMag - 0.5 * yMag),
-                                              yMag,
-                                              yMag,
-                                              (sqrt3By2_ * xMag - 0.5 * yMag),
-                                              (-sqrt3By2_ * xMag - 0.5 * yMag),
-                                              (-sqrt3By2_ * xMag - 0.5 * yMag)}};
-        std::array<double, 6> tempOffsetY = {{(0.5 * xMag + sqrt3By2_ * yMag),
-                                              xMag,
-                                              -xMag,
-                                              (-0.5 * xMag - sqrt3By2_ * yMag),
-                                              (0.5 * xMag - sqrt3By2_ * yMag),
-                                              (-0.5 * xMag + sqrt3By2_ * yMag)}};
+        std::vector<std::array<double, 2>> points;
+        points.push_back({xMag, yMag});
+        for (size_t n = 0; n < refCornerX_[k][j].size(); ++n)
+          points.push_back({refCornerX_[k][j][n], refCornerY_[k][j][n]});
+
         for (int i = 0; i < 6; ++i) {
-          offsetX[k][j][i] = tempOffsetX[i];
-          offsetY[k][j][i] = tempOffsetY[i];
+          cornerX[k][j][i].clear();
+          cornerY[k][j][i].clear();
+        }
+        for (size_t p = 0; p < points.size(); ++p) {
+          const double x = points[p][0], y = points[p][1];
+          std::array<double, 6> tempOffsetX = {{(sqrt3By2_ * x - 0.5 * y),
+                                                y,
+                                                y,
+                                                (sqrt3By2_ * x - 0.5 * y),
+                                                (-sqrt3By2_ * x - 0.5 * y),
+                                                (-sqrt3By2_ * x - 0.5 * y)}};
+          std::array<double, 6> tempOffsetY = {{(0.5 * x + sqrt3By2_ * y),
+                                                x,
+                                                -x,
+                                                (-0.5 * x - sqrt3By2_ * y),
+                                                (0.5 * x - sqrt3By2_ * y),
+                                                (-0.5 * x + sqrt3By2_ * y)}};
+          for (int i = 0; i < 6; ++i) {
+            if (p == 0) {
+              offsetX[k][j][i] = tempOffsetX[i];
+              offsetY[k][j][i] = tempOffsetY[i];
+            } else {
+              cornerX[k][j][i].push_back(tempOffsetX[i]);
+              cornerY[k][j][i].push_back(tempOffsetY[i]);
+            }
+          }
         }
       }
     }
@@ -1349,6 +1466,48 @@ std::pair<double, double> HGCalCellOffset::cellOffsetUV2XY1(
     x_off = placementIndex < HGCalCell::cellPlacementExtra ? x_off : -x_off;
   }
   return std::make_pair(x_off, y_off);
+}
+
+std::vector<std::pair<double, double>> HGCalCellOffset::cellCorners(int32_t u,
+                                                                    int32_t v,
+                                                                    int32_t placementIndex,
+                                                                    int32_t type) {
+  if ((type == 0) || (type == 3))
+    type = 0;
+  else
+    type = 1;
+  std::vector<std::pair<double, double>> corners;
+  std::pair<int, int> cell = hgcalcell_->cellType(u, v, ncell_[type], placementIndex);
+  int cellPos = cell.first;
+  int cellType = cell.second;
+  if (cellType == HGCalCell::truncatedCell || cellType == HGCalCell::extendedCell) {
+    const int idx = cellPos - HGCalCell::bottomLeftEdge;
+    const auto& xs = cornerX[type][cellType][idx];
+    const auto& ys = cornerY[type][cellType][idx];
+    for (size_t n = 0; n < xs.size(); ++n)
+      corners.emplace_back(xs[n], ys[n]);
+  } else if ((cellType == HGCalCell::cornerCell) || (cellType == HGCalCell::truncatedMBCell) ||
+             (cellType == HGCalCell::extendedMBCell)) {
+    // Same as for the offsets: corner cells are flipped along the y-axis for 60 degree
+    // rotation of the wafer and from forward to backward wafers
+    const bool flip = (((placementIndex >= HGCalCell::cellPlacementExtra) && (placementIndex % 2 == 0)) ||
+                       ((placementIndex < HGCalCell::cellPlacementExtra) && (placementIndex % 2 == 1)));
+    if (flip) {
+      cellPos = HGCalCell::bottomCorner + (6 + HGCalCell::bottomCorner - cellPos) % 6;
+    }
+    const int idx = cellPos - HGCalCell::bottomCorner;
+    const auto& xs = cornerX[type][cellType][idx];
+    const auto& ys = cornerY[type][cellType][idx];
+    for (size_t n = 0; n < xs.size(); ++n)
+      corners.emplace_back((flip ? -xs[n] : xs[n]), ys[n]);
+  } else {
+    // Full (central) cells: regular hexagon, same for all placements
+    const auto& xs = cornerX[type][HGCalCell::fullCell][0];
+    const auto& ys = cornerY[type][HGCalCell::fullCell][0];
+    for (size_t n = 0; n < xs.size(); ++n)
+      corners.emplace_back(xs[n], ys[n]);
+  }
+  return corners;
 }
 
 double HGCalCellOffset::cellAreaUV(int32_t u, int32_t v, int32_t placementIndex, int32_t type, bool reco) {
