@@ -7,7 +7,6 @@
 
 #include <array>
 #include <cstddef>
-#include <format>
 #include <ostream>
 #include <tuple>
 #include <utility>
@@ -247,16 +246,10 @@
 /*
  * Check the equality of sizes for each block
  */
-#define _CHECK_VIEW_SIZES_IMPL(NAME, CLASS_NAME)                                                    \
-  if (sizes_[index] != view.NAME().metadata().size()) {                                             \
-    cms::soa::detail::throwRuntimeError(std::format("In {}::deepCopy: block '{}' size is unequal. " \
-                                                    "Buffer Size: {}, Input size: {}.",             \
-                                                    #CLASS_NAME,                                    \
-                                                    #NAME,                                          \
-                                                    sizes_[index],                                  \
-                                                    view.NAME().metadata().size())                  \
-                                            .c_str());                                              \
-  }                                                                                                 \
+#define _CHECK_VIEW_SIZES_IMPL(NAME, CLASS_NAME)                                                                      \
+  if (sizes_[index] != view.NAME().metadata().size()) {                                                               \
+    cms::soa::detail::throwRuntimeError("In " #CLASS_NAME "::deepCopy: block '" #NAME "' is larger than the input."); \
+  }                                                                                                                   \
   index++;
 
 #define _CHECK_VIEW_SIZES(R, DATA, SPEC) _EXEC_IF_BLOCK(SPEC, _CHECK_VIEW_SIZES_IMPL, (_BLOCK_GET_NAME(SPEC), DATA))
@@ -264,16 +257,10 @@
 /*
  * Check the equality of sizes for each block
  */
-#define _CHECK_VIEW_SIZES_TRUNCATED_IMPL(NAME, CLASS_NAME)                                                   \
-  if (sizes_[index] > view.NAME().metadata().size()) {                                                       \
-    cms::soa::detail::throwRuntimeError(std::format("In {}::deepCopy: block '{}' is larger than the input. " \
-                                                    "Buffer Size: {}, Input size: {}.",                      \
-                                                    #CLASS_NAME,                                             \
-                                                    #NAME,                                                   \
-                                                    sizes_[index],                                           \
-                                                    view.NAME().metadata().size())                           \
-                                            .c_str());                                                       \
-  }                                                                                                          \
+#define _CHECK_VIEW_SIZES_TRUNCATED_IMPL(NAME, CLASS_NAME)                                                            \
+  if (sizes_[index] > view.NAME().metadata().size()) {                                                                \
+    cms::soa::detail::throwRuntimeError("In " #CLASS_NAME "::deepCopy: block '" #NAME "' is larger than the input."); \
+  }                                                                                                                   \
   index++;
 
 #define _CHECK_VIEW_SIZES_TRUNCATED(R, DATA, SPEC) \
