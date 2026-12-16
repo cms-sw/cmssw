@@ -1169,7 +1169,7 @@ muonDict = {
             'Geometry/MuonCommonData/data/gem11/TDR_BaseLine/gem11.xml',
             'Geometry/MuonCommonData/data/gem21/2030/v1/gem21.xml',
             'Geometry/MuonCommonData/data/mfshield/2030/v6/mfshield.xml',
-            'Geometry/MuonCommonData/data/ge0/TDR_Dev/v6/ge0.xml',
+            'Geometry/MuonCommonData/data/ge0/TDR_Dev/v7/ge0.xml',
             'Geometry/MuonCommonData/data/ge0shield/2030/v1/ge0shield.xml',
          ],
         2 : [
