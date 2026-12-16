@@ -223,6 +223,14 @@ def addLegacyPFClusterTesters(process):
         +process.hltPFClusterTesterECALShEnFWithCut,
         cms.Task(process.hltPFValTiclGeomESProducer)
     )
+    # legacy testers need EB sim hits in the calo truth (if mixing runs in this job)
+    if hasattr(process, 'mix') and hasattr(process.mix.digitizers, 'calotruth'):
+        _hits = process.mix.digitizers.calotruth.simHitCollections
+        _eb = cms.InputTag('g4SimHits', 'EcalHitsEB')
+        if not hasattr(_hits, 'ecal'):
+            _hits.ecal = cms.VInputTag()
+        if _eb not in _hits.ecal:
+            _hits.ecal.append(_eb)
     process.hltPFLegacyClusterValidation_step = cms.EndPath(process.hltPFLegacyClusterValSeq)
     if process.schedule_() is not None:
         process.schedule.append(process.hltPFLegacyClusterValidation_step)
