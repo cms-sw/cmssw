@@ -60,7 +60,7 @@ public:
       // Recalculating the number of rows assuming uniform pitch along X
       if (m_BIG_PIX_PER_ROC_X != 0) {
         int span = int(m_BIG_PIX_PITCH_X/m_pitchx + 0.5);
-        m_ROWS_PER_ROC += m_ROWS_PER_ROC * (span - 1);
+        m_ROWS_PER_ROC += m_BIG_PIX_PER_ROC_X * (span - 1);
         m_nrows = m_ROWS_PER_ROC * m_ROCS_X;
         // Rebuilding the list of big pixels
         m_BIG_PIX_LIST_X = MakeBigPixelList(m_BIG_PIX_PER_ROC_X*span, m_ROWS_PER_ROC, m_ROCS_X, m_BIG_PIX_TWOEDGES_X);
@@ -70,7 +70,7 @@ public:
       // Recalculating the number of columns assuming uniform pitch along Y
       if (m_BIG_PIX_PER_ROC_Y != 0) {
         int span = int(m_BIG_PIX_PITCH_Y/m_pitchy + 0.5);
-        m_COLS_PER_ROC += m_COLS_PER_ROC * (span - 1);
+        m_COLS_PER_ROC += m_BIG_PIX_PER_ROC_Y * (span - 1);
         m_ncols = m_COLS_PER_ROC * m_ROCS_Y;
         // Rebuilding the list of big pixels
         m_BIG_PIX_LIST_Y = MakeBigPixelList(m_BIG_PIX_PER_ROC_Y*span, m_COLS_PER_ROC, m_ROCS_Y, m_BIG_PIX_TWOEDGES_Y);
