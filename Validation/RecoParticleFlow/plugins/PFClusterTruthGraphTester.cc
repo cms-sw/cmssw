@@ -80,55 +80,55 @@ private:
   const std::string outFolder_;
 
   const std::unordered_map<std::string, Range1D> varsTruth_ = {
-      {"En", {250, 0., 250.}},
-      {"Pt", {200, 0., 200.}},
-      {"PtLow", {100, 0., 10.}},
+      {"En", {50, 0., 250.}},
+      {"Pt", {50, 0., 200.}},
+      {"PtLow", {50, 0., 10.}},
       {"Eta", {50, -6.5, 6.5}},
       {"Phi", {50, -3.5, 3.5}},
-      {"Mult", {160, 0., 800.}},
+      {"Mult", {40, 0., 800.}},
   };
   const std::unordered_map<std::string, Range1D> varsReco_ = {
-      {"En", {250, 0., 250.}},
-      {"Pt", {200, 0., 200.}},
-      {"PtLow", {100, 0., 10.}},
+      {"En", {50, 0., 250.}},
+      {"Pt", {50, 0., 200.}},
+      {"PtLow", {50, 0., 10.}},
       {"Eta", {50, -6.5, 6.5}},
       {"Phi", {50, -3.5, 3.5}},
-      {"Mult", {200, 0., 200.}},
+      {"Mult", {40, 0., 200.}},
       {"Time", {60, -60., 60.}},
   };
   const std::unordered_map<std::string, Range2D> vars2dRecoHits_ = {
-      {"En_Eta", {125, 0., 250., 50, -6.5, 6.5}},
-      {"En_Phi", {125, 0., 250., 50, -3.5, 3.5}},
+      {"En_Eta", {50, 0., 250., 50, -6.5, 6.5}},
+      {"En_Phi", {50, 0., 250., 50, -3.5, 3.5}},
       {"Eta_Phi", {50, -6.5, 6.5, 50, -3.5, 3.5}},
-      {"En_Time", {125, 0., 250., 200, -100., 100.}},
-      {"Eta_Time", {50, -6.5, 6.5, 200, -100., 100.}},
-      {"Phi_Time", {50, -3.5, 3.5, 200, -100., 100.}},
+      {"En_Time", {50, 0., 250., 50, -100., 100.}},
+      {"Eta_Time", {50, -6.5, 6.5, 50, -100., 100.}},
+      {"Phi_Time", {50, -3.5, 3.5, 50, -100., 100.}},
   };
   const std::unordered_map<std::string, Range2D> vars2dReco_ = {
-      {"En_Eta", {125, 0., 250., 50, -6.5, 6.5}},
-      {"En_Phi", {125, 0., 250., 50, -3.5, 3.5}},
-      {"En_Mult", {125, 0., 250., 200, 0., 200.}},
+      {"En_Eta", {50, 0., 250., 50, -6.5, 6.5}},
+      {"En_Phi", {50, 0., 250., 50, -3.5, 3.5}},
+      {"En_Mult", {50, 0., 250., 40, 0., 200.}},
       {"Eta_Phi", {50, -6.5, 6.5, 50, -3.5, 3.5}},
-      {"Pt_Eta", {100, 0., 200., 50, -6.5, 6.5}},
-      {"Pt_Phi", {100, 0., 200., 50, -3.5, 3.5}},
-      {"Pt_Mult", {100, 0., 200., 200, 0., 200.}},
-      {"Mult_Eta", {200, 0., 200., 50, -6.5, 6.5}},
-      {"Mult_Phi", {200, 0., 200., 50, -3.5, 3.5}},
-      {"En_Time", {125, 0., 250., 200, -100., 100.}},
-      {"Eta_Time", {50, -6.5, 6.5, 200, -100., 100.}},
-      {"Phi_Time", {50, -3.5, 3.5, 200, -100., 100.}},
-      {"Mult_Time", {200, 0., 200., 200, -100., 100.}},
+      {"Pt_Eta", {50, 0., 200., 50, -6.5, 6.5}},
+      {"Pt_Phi", {50, 0., 200., 50, -3.5, 3.5}},
+      {"Pt_Mult", {50, 0., 200., 40, 0., 200.}},
+      {"Mult_Eta", {40, 0., 200., 50, -6.5, 6.5}},
+      {"Mult_Phi", {40, 0., 200., 50, -3.5, 3.5}},
+      {"En_Time", {50, 0., 250., 50, -100., 100.}},
+      {"Eta_Time", {50, -6.5, 6.5, 50, -100., 100.}},
+      {"Phi_Time", {50, -3.5, 3.5, 50, -100., 100.}},
+      {"Mult_Time", {40, 0., 200., 50, -100., 100.}},
   };
   const std::unordered_map<std::string, Range2D> vars2dTruth_ = {
-      {"En_Eta", {125, 0., 250., 50, -6.5, 6.5}},
-      {"En_Phi", {125, 0., 250., 50, -3.5, 3.5}},
-      {"En_Mult", {125, 0., 250., 160, 0., 800.}},
+      {"En_Eta", {50, 0., 250., 50, -6.5, 6.5}},
+      {"En_Phi", {50, 0., 250., 50, -3.5, 3.5}},
+      {"En_Mult", {50, 0., 250., 40, 0., 800.}},
       {"Eta_Phi", {50, -6.5, 6.5, 50, -3.5, 3.5}},
-      {"Pt_Eta", {100, 0., 200., 50, -6.5, 6.5}},
-      {"Pt_Phi", {100, 0., 200., 50, -3.5, 3.5}},
-      {"Pt_Mult", {100, 0., 200., 160, 0., 800.}},
-      {"Mult_Eta", {160, 0., 800., 50, -6.5, 6.5}},
-      {"Mult_Phi", {160, 0., 800., 50, -3.5, 3.5}},
+      {"Pt_Eta", {50, 0., 200., 50, -6.5, 6.5}},
+      {"Pt_Phi", {50, 0., 200., 50, -3.5, 3.5}},
+      {"Pt_Mult", {50, 0., 200., 40, 0., 800.}},
+      {"Mult_Eta", {40, 0., 800., 50, -6.5, 6.5}},
+      {"Mult_Phi", {40, 0., 800., 50, -3.5, 3.5}},
   };
 
   MonitorElement* h_nTruth_;
@@ -277,7 +277,7 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
                                         51,
                                         0,
                                         1.02,
-                                        125,
+                                        50,
                                         0.,
                                         250.);
   h_truthToRecoShEnF_Mult_ = ibook.book2D("truthToRecoShEnF_Mult",
@@ -286,7 +286,7 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
                                           51,
                                           0,
                                           1.02,
-                                          160,
+                                          40,
                                           0.,
                                           800.);
   h_truthToRecoScore_En_ = ibook.book2D("truthToRecoScore_En",
@@ -294,7 +294,7 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
                                         51,
                                         0,
                                         1.02,
-                                        125,
+                                        50,
                                         0.,
                                         250.);
   h_truthToRecoScore_Mult_ = ibook.book2D("truthToRecoScore_Mult",
@@ -303,7 +303,7 @@ void PFClusterTruthGraphTester::bookHistograms(DQMStore::IBooker& ibook, edm::Ru
                                           51,
                                           0,
                                           1.02,
-                                          160,
+                                          40,
                                           0.,
                                           800.);
 
@@ -578,14 +578,14 @@ void PFClusterTruthGraphTester::fillDescriptions(edm::ConfigurationDescriptions&
   desc.add<edm::InputTag>(
       "RecoToTruthAllMap",
       edm::InputTag("truthBranchPFClusterAll", "hltParticleFlowClusterECALUnseededRecoToTruthFixed"));
-  desc.add<std::vector<double>>("assocScoreThresholds", {0.1});
+  desc.add<std::vector<double>>("assocScoreThresholds", {0.1, 0.4, 0.7});
   desc.add<bool>("doMatchByScore", true);
   desc.add<bool>("requireZeroEligibility", true);
   desc.add<double>("ptCut", 0.1);
   desc.add<double>("etaCut", 1.479);
   desc.add<double>("recoEnergyCut", 1.0);
   desc.add<double>("responseMax", 3.0);
-  desc.add<unsigned>("responseBins", 300);
+  desc.add<unsigned>("responseBins", 150);
   descriptions.addWithDefaultLabel(desc);
 }
 

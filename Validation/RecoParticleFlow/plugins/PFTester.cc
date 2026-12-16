@@ -105,23 +105,23 @@ protected:
   std::string outFolder_;
 
   const std::unordered_map<std::string, std::tuple<unsigned, float, float>> histoVarsReco = {
-      {"En", std::make_tuple(100, 0., 100.)},
-      {"Pt", std::make_tuple(200, 0., 100.)},
-      {"PtLow", std::make_tuple(100, 0., 10.)},
+      {"En", std::make_tuple(50, 0., 100.)},
+      {"Pt", std::make_tuple(50, 0., 100.)},
+      {"PtLow", std::make_tuple(50, 0., 10.)},
       {"Eta", std::make_tuple(50, -6.5, 6.5)},
       {"Phi", std::make_tuple(50, -3.5, 3.5)},
-      {"Mult", std::make_tuple(200, 0., 200.)},
+      {"Mult", std::make_tuple(40, 0., 200.)},
       {"Time", std::make_tuple(60, -60., 60.)},
   };
   const std::unordered_map<std::string, std::tuple<unsigned, float, float>> histoVarsSim = {
-      {"En", std::make_tuple(100, 0., 100.)},
-      {"EnFrac", std::make_tuple(220, 0., 1.1)},
-      {"EnSimTrack", std::make_tuple(100, 0., 100.)},
-      {"Pt", std::make_tuple(200, 0., 100.)},
-      {"PtLow", std::make_tuple(100, 0., 10.)},
+      {"En", std::make_tuple(50, 0., 100.)},
+      {"EnFrac", std::make_tuple(44, 0., 1.1)},
+      {"EnSimTrack", std::make_tuple(50, 0., 100.)},
+      {"Pt", std::make_tuple(50, 0., 100.)},
+      {"PtLow", std::make_tuple(50, 0., 10.)},
       {"Eta", std::make_tuple(50, -6.5, 6.5)},
       {"Phi", std::make_tuple(50, -3.5, 3.5)},
-      {"Mult", std::make_tuple(200, 0., 200.)},
+      {"Mult", std::make_tuple(40, 0., 200.)},
   };
 
   using UMap = std::unordered_map<std::string, MonitorElement*>;
@@ -136,46 +136,46 @@ protected:
   std::vector<MonitorElement*> h_nRecoMatchedToOneSim_;
 
   std::unordered_map<std::string, std::tuple<unsigned, float, float, unsigned, float, float>> h2dVarsRecoHits = {
-      {"En_Eta", std::make_tuple(100, 0., 100., 50, -6.5, 6.5)},
-      {"En_Phi", std::make_tuple(100, 0., 100., 50, -3.5, 3.5)},
+      {"En_Eta", std::make_tuple(50, 0., 100., 50, -6.5, 6.5)},
+      {"En_Phi", std::make_tuple(50, 0., 100., 50, -3.5, 3.5)},
       {"Eta_Phi", std::make_tuple(50, -6.5, 6.5, 50, -3.5, 3.5)},
-      {"En_Time", std::make_tuple(100, 0., 100., 200, -100., 100.)},
-      {"Eta_Time", std::make_tuple(50, -6.5, 6.5, 200, -100., 100.)},
-      {"Phi_Time", std::make_tuple(50, -3.5, 3.5, 200, -100., 100.)},
+      {"En_Time", std::make_tuple(50, 0., 100., 50, -100., 100.)},
+      {"Eta_Time", std::make_tuple(50, -6.5, 6.5, 50, -100., 100.)},
+      {"Phi_Time", std::make_tuple(50, -3.5, 3.5, 50, -100., 100.)},
   };
 
   std::unordered_map<std::string, std::tuple<unsigned, float, float, unsigned, float, float>> h2dVarsRecoClusters = {
-      {"En_Eta", std::make_tuple(100, 0., 100., 50, -6.5, 6.5)},
-      {"En_Phi", std::make_tuple(100, 0., 100., 50, -3.5, 3.5)},
-      {"En_Mult", std::make_tuple(100, 0., 100., 200, 0., 200.)},
+      {"En_Eta", std::make_tuple(50, 0., 100., 50, -6.5, 6.5)},
+      {"En_Phi", std::make_tuple(50, 0., 100., 50, -3.5, 3.5)},
+      {"En_Mult", std::make_tuple(50, 0., 100., 40, 0., 200.)},
       {"Eta_Phi", std::make_tuple(50, -6.5, 6.5, 50, -3.5, 3.5)},
-      {"Pt_Eta", std::make_tuple(100, 0., 40., 50, -6.5, 6.5)},
-      {"Pt_Phi", std::make_tuple(100, 0., 40., 50, -3.5, 3.5)},
-      {"Pt_Mult", std::make_tuple(100, 0., 40., 200, 0., 200.)},
-      {"Mult_Eta", std::make_tuple(200, 0., 200., 50, -6.5, 6.5)},
-      {"Mult_Phi", std::make_tuple(200, 0., 200., 50, -3.5, 3.5)},
-      {"En_Time", std::make_tuple(100, 0., 100., 200, -100., 100.)},
-      {"Eta_Time", std::make_tuple(50, -6.5, 6.5, 200, -100., 100.)},
-      {"Phi_Time", std::make_tuple(50, -3.5, 3.5, 200, -100., 100.)},
-      {"Mult_Time", std::make_tuple(200, 0., 200., 200, -100., 100.)},
+      {"Pt_Eta", std::make_tuple(50, 0., 40., 50, -6.5, 6.5)},
+      {"Pt_Phi", std::make_tuple(50, 0., 40., 50, -3.5, 3.5)},
+      {"Pt_Mult", std::make_tuple(50, 0., 40., 40, 0., 200.)},
+      {"Mult_Eta", std::make_tuple(40, 0., 200., 50, -6.5, 6.5)},
+      {"Mult_Phi", std::make_tuple(40, 0., 200., 50, -3.5, 3.5)},
+      {"En_Time", std::make_tuple(50, 0., 100., 50, -100., 100.)},
+      {"Eta_Time", std::make_tuple(50, -6.5, 6.5, 50, -100., 100.)},
+      {"Phi_Time", std::make_tuple(50, -3.5, 3.5, 50, -100., 100.)},
+      {"Mult_Time", std::make_tuple(40, 0., 200., 50, -100., 100.)},
   };
 
   std::unordered_map<std::string, std::tuple<unsigned, float, float, unsigned, float, float>> h2dVarsSim = {
-      {"En_Eta", std::make_tuple(100, 0., 100., 50, -6.5, 6.5)},
-      {"En_Phi", std::make_tuple(100, 0., 100., 50, -3.5, 3.5)},
-      {"En_Mult", std::make_tuple(100, 0., 100., 200, 0., 200.)},
+      {"En_Eta", std::make_tuple(50, 0., 100., 50, -6.5, 6.5)},
+      {"En_Phi", std::make_tuple(50, 0., 100., 50, -3.5, 3.5)},
+      {"En_Mult", std::make_tuple(50, 0., 100., 40, 0., 200.)},
       {"Eta_Phi", std::make_tuple(50, -6.5, 6.5, 50, -3.5, 3.5)},
-      {"EnFrac_Eta", std::make_tuple(220, 0., 1.1, 50, -6.5, 6.5)},
-      {"EnFrac_Phi", std::make_tuple(220, 0., 1.1, 50, -3.5, 3.5)},
-      {"EnFrac_Mult", std::make_tuple(220, 0., 1.1, 200, 0., 200.)},
-      {"EnSimTrack_Eta", std::make_tuple(100, 0., 100., 50, -6.5, 6.5)},
-      {"EnSimTrack_Phi", std::make_tuple(100, 0., 100., 50, -3.5, 3.5)},
-      {"EnSimTrack_Mult", std::make_tuple(100, 0., 100., 200, 0., 200.)},
-      {"Pt_Eta", std::make_tuple(100, 0., 40., 50, -6.5, 6.5)},
-      {"Pt_Phi", std::make_tuple(100, 0., 40., 50, -3.5, 3.5)},
-      {"Pt_Mult", std::make_tuple(100, 0., 40., 200, 0., 200.)},
-      {"Mult_Eta", std::make_tuple(200, 0., 200., 50, -6.5, 6.5)},
-      {"Mult_Phi", std::make_tuple(200, 0., 200., 50, -3.5, 3.5)},
+      {"EnFrac_Eta", std::make_tuple(44, 0., 1.1, 50, -6.5, 6.5)},
+      {"EnFrac_Phi", std::make_tuple(44, 0., 1.1, 50, -3.5, 3.5)},
+      {"EnFrac_Mult", std::make_tuple(44, 0., 1.1, 40, 0., 200.)},
+      {"EnSimTrack_Eta", std::make_tuple(50, 0., 100., 50, -6.5, 6.5)},
+      {"EnSimTrack_Phi", std::make_tuple(50, 0., 100., 50, -3.5, 3.5)},
+      {"EnSimTrack_Mult", std::make_tuple(50, 0., 100., 40, 0., 200.)},
+      {"Pt_Eta", std::make_tuple(50, 0., 40., 50, -6.5, 6.5)},
+      {"Pt_Phi", std::make_tuple(50, 0., 40., 50, -3.5, 3.5)},
+      {"Pt_Mult", std::make_tuple(50, 0., 40., 40, 0., 200.)},
+      {"Mult_Eta", std::make_tuple(40, 0., 200., 50, -6.5, 6.5)},
+      {"Mult_Phi", std::make_tuple(40, 0., 200., 50, -3.5, 3.5)},
   };
 
   using U2Map = std::unordered_map<std::string, MonitorElement*>;
@@ -279,7 +279,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                    51,
                    0,
                    1.02,
-                   100,
+                   50,
                    0.,
                    100.);
   h_simToRecoShEnF_EnFrac_ =
@@ -288,7 +288,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                    51,
                    0,
                    1.02,
-                   220,
+                   44,
                    0.,
                    1.1);
   h_simToRecoShEnF_EnSimTrack_ = ibook.book2D(
@@ -297,7 +297,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
       51,
       0,
       1.02,
-      100,
+      50,
       0.,
       100.);
   h_simToRecoShEnF_Mult_ =
@@ -306,7 +306,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                    51,
                    0,
                    1.02,
-                   200,
+                   40,
                    0.,
                    200.);
   h_simToRecoScore_En_ = ibook.book2D("simToRecoScore_En",
@@ -314,7 +314,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                                       51,
                                       0,
                                       1.02,
-                                      100,
+                                      50,
                                       0.,
                                       100.);
   h_simToRecoScore_EnFrac_ = ibook.book2D("simToRecoScore_EnFrac",
@@ -322,7 +322,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                                           51,
                                           0,
                                           1.02,
-                                          220,
+                                          44,
                                           0.,
                                           1.1);
   h_simToRecoScore_EnSimTrack_ =
@@ -331,7 +331,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                    51,
                    0,
                    1.02,
-                   100,
+                   50,
                    0.,
                    100.);
   h_simToRecoScore_Mult_ = ibook.book2D("simToRecoScore_Mult",
@@ -339,7 +339,7 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
                                         51,
                                         0,
                                         1.02,
-                                        200,
+                                        40,
                                         0.,
                                         200.);
   for (auto& hVar : histoVarsSim) {
@@ -1212,13 +1212,13 @@ void PFTesterT<RecoClusterCollection>::fillDescriptions(edm::ConfigurationDescri
                           edm::InputTag("hltPFClusterSimClusterAssociationProducerECAL"));
   desc.add<edm::InputTag>("ClusterCaloParticleAssociator",
                           edm::InputTag("hltPFClusterCaloParticleAssociationProducerECAL"));
-  desc.add<std::vector<double>>("assocScoreThresholds", {0.1});
+  desc.add<std::vector<double>>("assocScoreThresholds", {0.1, 0.4, 0.7});
   desc.add<std::vector<std::string>>("filter_sim_hits", {""});
   desc.add<bool>("doMatchByScore", true);
   desc.add<double>("enFracCut", 0.01);
   desc.add<double>("ptCut", 0.1);
   desc.add<double>("responseMax", 3.0);
-  desc.add<unsigned>("responseBins", 300);
+  desc.add<unsigned>("responseBins", 150);
   desc.add<double>("etaCut", 3.0);
   descriptions.addWithDefaultLabel(desc);
 }

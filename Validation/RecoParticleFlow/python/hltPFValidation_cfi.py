@@ -78,13 +78,13 @@ hltPFClusterTesterECAL = cms.EDProducer("PFClusterTester",
     ClusterCaloParticleAssociator = cms.InputTag("hltPFClusterCaloParticleAssociationProducerECAL"),
     filter_sim_hits = _filter_sim_hits,
     outFolder = cms.string('HLT/ParticleFlow'),
-    assocScoreThresholds = cms.vdouble(0.9, 0.5, 0.3, 0.1),
+    assocScoreThresholds = cms.vdouble(0.1, 0.4, 0.7),
     doMatchByScore = cms.bool(True),
     enFracCut = cms.double(0.),
     ptCut = cms.double(0.),
     etaCut = cms.double(3.0),
     responseMax = cms.double(3.0),
-    responseBins = cms.uint32(300),
+    responseBins = cms.uint32(150),
 )
 phase2_common.toModify(hltPFClusterTesterECAL, PFCand = cms.InputTag("hltParticleFlowTmp"), etaCut = cms.double(1.48))
 premix_stage2.toModify(hltPFClusterTesterECAL,
@@ -176,7 +176,7 @@ hltPFClusterTruthGraphTesterECAL = cms.EDProducer("PFClusterTruthGraphTester",
     etaCut = cms.double(1.479),
     recoEnergyCut = cms.double(1.0),
     responseMax = cms.double(3.0),
-    responseBins = cms.uint32(300),
+    responseBins = cms.uint32(150),
 )
 
 # truth-to-reco match based on shared energy fraction
@@ -191,7 +191,6 @@ PFValSeq = cms.Sequence(
     +hltPFCpAssocByEnergyScoreProducer
     +hltPFClusterCaloParticleAssociationProducerECAL
     +hltPFClusterTesterECALWithCut
-    +hltPFClusterTesterECALShEnFWithCut
     +hltDigisTesterECAL
     +hltRecHitTesterECAL,
     _hltPFValTiclGeomTask
@@ -207,7 +206,6 @@ from Configuration.Eras.Modifier_phase2_hgcal_cff import phase2_hgcal
     +hltPFTruthAssociatorCaloBoundary
     +hltPFTruthAssociatorAll
     +hltPFClusterTruthGraphTesterECAL
-    +hltPFClusterTruthGraphTesterECALShEnF
     +hltDigisTesterECAL
     +hltRecHitTesterECAL
 ))
@@ -219,8 +217,7 @@ def addLegacyPFClusterTesters(process):
         +process.hltPFClusterSimClusterAssociationProducerECAL
         +process.hltPFCpAssocByEnergyScoreProducer
         +process.hltPFClusterCaloParticleAssociationProducerECAL
-        +process.hltPFClusterTesterECALWithCut
-        +process.hltPFClusterTesterECALShEnFWithCut,
+        +process.hltPFClusterTesterECALWithCut,
         cms.Task(process.hltPFValTiclGeomESProducer)
     )
     # legacy testers need EB sim hits in the calo truth (if mixing runs in this job)
@@ -234,4 +231,28 @@ def addLegacyPFClusterTesters(process):
     process.hltPFLegacyClusterValidation_step = cms.EndPath(process.hltPFLegacyClusterValSeq)
     if process.schedule_() is not None:
         process.schedule.append(process.hltPFLegacyClusterValidation_step)
+    return process
+
+def addShEnFPFClusterTesters(process):
+    """Opt-in: add the shared-energy-fraction (ShEnF) cluster testers; in a harvesting job, harvest their folders."""
+    from Validation.RecoParticleFlow.hltPFPostProcessor_cfi import addShEnFPostProcessing
+    for name, truth in (('hltPFClusterPostProcessor', False), ('hltPFClusterTruthGraphPostProcessor', True)):
+        if hasattr(process, name):
+            addShEnFPostProcessing(getattr(process, name), truth)
+    modules = []
+    if hasattr(process, 'PFValSeq') and 'hltPFClusterTruthGraphTesterECAL' in process.PFValSeq.moduleNames():
+        modules.append(process.hltPFClusterTruthGraphTesterECALShEnF)
+    elif hasattr(process, 'hltPFClusterTesterECALShEnFWithCut') and hasattr(process, 'PFValSeq'):
+        modules.append(process.hltPFClusterTesterECALShEnFWithCut)
+    if hasattr(process, 'hltPFLegacyClusterValSeq') and process.hltPFClusterTesterECALShEnFWithCut not in modules:
+        modules.append(process.hltPFClusterTesterECALShEnFWithCut)
+    if not modules:
+        return process
+    task = cms.Task(process.hltPFValTiclGeomESProducer)
+    if hasattr(process, 'hltPFValRecHitMapProducer'):
+        task.add(process.hltPFValRecHitMapProducer)
+    process.hltPFShEnFValSeq = cms.Sequence(sum(modules[1:], modules[0]), task)
+    process.hltPFShEnFValidation_step = cms.EndPath(process.hltPFShEnFValSeq)
+    if process.schedule_() is not None:
+        process.schedule.append(process.hltPFShEnFValidation_step)
     return process

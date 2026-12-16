@@ -132,7 +132,7 @@ def fitYlim(name, outdir):
     return None
 
 def thresholdLabel(folder):
-    """Legend text of a threshold folder: Score0p9 -> 'score < 0.9', ShEnF0p9 -> 'ShEnF > 0.9'."""
+    """Legend text of a threshold folder: Score0p4 -> 'score < 0.4', ShEnF0p4 -> 'ShEnF > 0.4'."""
     return re.sub(r"(Score|ShEnF)(\d+)p(\d+)",
                   lambda m: f"{'score <' if m.group(1) == 'Score' else 'ShEnF >'} {m.group(2)}.{m.group(3)}", folder)
 
@@ -296,6 +296,17 @@ def projectSlice(h, low, high, name, exclusive=False):
         return h.ProjectionY(name, ax.FindBin(low + eps), ax.FindBin(high - eps), "e")
     return h.ProjectionY(name, ax.FindBin(low), ax.FindBin(high), "e")
 
+def snapEdges(h, edges):
+    """Slice edges moved to the nearest x-bin edge of h (the booked binning is coarse), without duplicates."""
+    ax = h.GetXaxis()
+    snapped = []
+    for e in edges:
+        b = min(max(ax.FindFixBin(e), 1), ax.GetNbins())
+        c = min((ax.GetBinLowEdge(b), ax.GetBinUpEdge(b)), key=lambda x: abs(x - e))
+        if not snapped or c > snapped[-1] + 1e-9:
+            snapped.append(round(c, 6))
+    return tuple(snapped)
+
 def fitResponseSlices(histos, prefixes, name, edges, mean0=0.97, rms0=0.05):
     """
     Gaussian core fit of each x-slice of a 2D response histogram, for every prefix.
@@ -304,10 +315,11 @@ def fitResponseSlices(histos, prefixes, name, edges, mean0=0.97, rms0=0.05):
     If no slice of a curve has a valid fit, the curve is computed from the plain slice mean
     (mean +- error, width = RMS, resolution = RMS/mean) and flagged in FALLBACK.
     """
-    edges_c = array.array('d', edges)
     base = os.path.basename(name)
     for prefix in prefixes:
         h = histos[f'{prefix}/{name}']
+        edges = snapEdges(h, edges)
+        edges_c = array.array('d', edges)
         out = {kind: ROOT.TH1F(f'{prefix}_FromFit{kind}_{base}'.replace('/', '_'), f'FromFit{kind}_{base}',
                                len(edges) - 1, edges_c) for kind in ('Mean', 'Width', 'Resolution')}
         for kind in out:
@@ -438,6 +450,7 @@ def plotProject(h, sample_label, era, props, rebin_edges, outname):
     Project and plot slices of a 2D histogram.
     """
     colors_iter = iter(colorblind_palette)
+    rebin_edges = snapEdges(h, rebin_edges)
 
     valuesList, errorsList, los, his = [], [], [], []
     fit_params = {} if props.fit else None
@@ -820,8 +833,8 @@ def comparisonNames(titles):
     """
     Quantities overlaid in comparison mode: {name: InputArgs}.
     """
-    axes = {'En': ('Energy [GeV]', 5), 'Pt': (r'$p_{T}$ [GeV]', 4), 'Eta': (r'$\eta$', None),
-            'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', 4)}
+    axes = {'En': ('Energy [GeV]', None), 'Pt': (r'$p_{T}$ [GeV]', None), 'Eta': (r'$\eta$', None),
+            'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', None)}
     rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split', 'Fake': 'fake', 'Merge': 'merge'}
     ytitles = {'SplitBrem': 'Brem/conversion split rate', 'SplitAlgo': 'Algorithmic split rate'}
     pref = {r: TESTER['obj'] + ' ' for r in ('Eff', 'Split', 'SplitBrem', 'SplitAlgo')}
@@ -890,8 +903,8 @@ def makeTruthGraphPlots(afile, dqm_dir, args, titles):
         utils.createDir(f'{args.odir}/{subdir}')
     setAxisMax([cached_histos])
 
-    axes = {'En': ('Energy [GeV]', 5), 'Pt': (r'$p_{T}$ [GeV]', 4), 'Eta': (r'$\eta$', None),
-            'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', 4)}
+    axes = {'En': ('Energy [GeV]', None), 'Pt': (r'$p_{T}$ [GeV]', None), 'Eta': (r'$\eta$', None),
+            'Phi': (r'$\phi$', None), 'Mult': ('Multiplicity', None)}
     rates = {'Eff': 'eff', 'Split': 'split', 'SplitBrem': 'split', 'SplitAlgo': 'split'}
     names = {}
     for var, (xtitle, rebin) in axes.items():
@@ -972,7 +985,7 @@ Modes:
                (no 2D plots).
 
 Output layout (--odir): one sub-directory per association threshold, named after the matching and the
-threshold (Score0p9, Score0p5, ... for --match_by_score 1; ShEnF0p9, ... for --match_by_score 0), each with
+threshold (Score0p1, Score0p4, Score0p7 for --match_by_score 1; ShEnF0p1, ... for --match_by_score 0, only present if the ShEnF testers were enabled with addShEnFPFClusterTesters), each with
 efficiency / split / fake / merge rates, fitted response and resolution, projected response slices and,
 in single mode, the 2D efficiency and fake-rate maps. The raw 2D histograms are written in --odir.
 Comparison mode writes the same 1D plots with one curve per file."""
