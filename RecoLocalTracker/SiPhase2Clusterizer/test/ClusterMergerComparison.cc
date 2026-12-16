@@ -158,6 +158,8 @@ private:
                     const std::vector<Piece>& ref,
                     const std::unordered_map<unsigned int, float>& trackPt);
 
+  const edm::InputTag testTag_;
+  const edm::InputTag refTag_;
   const edm::EDGetTokenT<Phase2TrackerCluster1DCollectionNew> testToken_;
   const edm::EDGetTokenT<Phase2TrackerCluster1DCollectionNew> refToken_;
   const edm::EDGetTokenT<edm::DetSetVector<PixelDigiSimLink>> linksToken_;
@@ -177,8 +179,10 @@ private:
 };
 
 Phase2TrackerClusterMergerComparison::Phase2TrackerClusterMergerComparison(const edm::ParameterSet& conf)
-    : testToken_(consumes(conf.getParameter<edm::InputTag>("test"))),
-      refToken_(consumes(conf.getParameter<edm::InputTag>("reference"))),
+    : testTag_(conf.getParameter<edm::InputTag>("test")),
+      refTag_(conf.getParameter<edm::InputTag>("reference")),
+      testToken_(consumes(testTag_)),
+      refToken_(consumes(refTag_)),
       linksToken_(consumes(conf.getParameter<edm::InputTag>("links"))),
       simHitsBarrelToken_(consumes(conf.getParameter<edm::InputTag>("simhitsbarrel"))),
       simHitsEndcapToken_(consumes(conf.getParameter<edm::InputTag>("simhitsendcap"))),
@@ -535,6 +539,9 @@ void Phase2TrackerClusterMergerComparison::analyze(const edm::Event& event, cons
 
 void Phase2TrackerClusterMergerComparison::endJob() {
   std::ostringstream os;
+
+  os << "[" << moduleDescription().moduleLabel() << "] test " << testTag_.encode() << " vs reference "
+     << refTag_.encode() << '\n';
   os << "Cluster merger comparison: groups per category (all / with a SimTrack above " << simTrackMinPt_ << " GeV)\n";
   os << std::left << std::setw(18) << "category";
   for (int k = 0; k < kNModuleKinds; ++k)
