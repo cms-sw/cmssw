@@ -107,6 +107,11 @@ fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltESPKFTrajectorySm
 fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltESPStackedModuleGeometry_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltLSTGeometry_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltESPModulesDevLST_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltESPPFRecHitHCALParams_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltESPPFRecHitHCALTopology_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hcalMahiConditionsESProducer_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hcalSiPMCharacteristicsESProducer_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hcalRecoParamWithPulseShapeESProducer_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltESPTTRHBuilderWithoutRefit_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltMTDCPEESProducer_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltMTDTimeCalibESProducer_cfi")
@@ -161,6 +166,7 @@ fragment.load("HLTrigger/Configuration/HLT_75e33/paths/MC_TRK_cfi")
 ### GPU vs CPU paths
 fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DQM_TRKHeterogeneousValidation_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DQM_HGCALHeterogeneousValidation_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DQM_HCALHeterogeneousValidation_cfi")
 
 ### Global PSets
 fragment.load("HLTrigger/Configuration/HLT_75e33/psets/ClusterShapeTrajectoryFilter_cfi")
@@ -348,6 +354,7 @@ fragment.schedule = cms.Schedule(*[
     # Paths for CPU vs. GPU validation
     fragment.DQM_TRKHeterogeneousValidation,
     fragment.DQM_HGCALHeterogeneousValidation,
+    fragment.DQM_HCALHeterogeneousValidation,
     
     fragment.HLTriggerFinalPath,
     fragment.HLTAnalyzerEndpath,

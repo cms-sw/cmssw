@@ -8,6 +8,7 @@ from ..modules.hltHgcalDigis_cfi import *
 from ..modules.hltHgcalDigisMuonSeeded_cfi import *
 from ..modules.hltMergeLayerClustersMuonSeeded_cfi import *
 from ..modules.hltParticleFlowRecHitHBHE_cfi import *
+from ..modules.hltParticleFlowRecHitHBHESoA_cfi import *
 from ..sequences.HLTEcalPFClusteringMuonSeededSequence_cfi import *
 from ..sequences.HLTHgcalLayerClustersMuonSeededSequence_cfi import *
 
@@ -35,3 +36,10 @@ _HLTTICLLocalRecoMuonSeededSequence_withBarrel = cms.Sequence(
 
 from Configuration.ProcessModifiers.ticl_barrel_cff import ticl_barrel
 ticl_barrel.toReplaceWith(HLTTICLLocalRecoMuonSeededSequence, _HLTTICLLocalRecoMuonSeededSequence_withBarrel)
+
+# The HBHE PF rechits come from the SoA ones when the alpaka chain is on
+from Configuration.ProcessModifiers.alpaka_cff import alpaka
+from Configuration.ProcessModifiers.alpakaValidationHLT_cff import alpakaValidationHLT
+_HLTTICLLocalRecoMuonSeededSequence_withBarrel_heterogeneous = _HLTTICLLocalRecoMuonSeededSequence_withBarrel.copy()
+_HLTTICLLocalRecoMuonSeededSequence_withBarrel_heterogeneous.replace(hltParticleFlowRecHitHBHE, hltParticleFlowRecHitHBHESoA+hltParticleFlowRecHitHBHE)
+(ticl_barrel & (alpaka | alpakaValidationHLT)).toReplaceWith(HLTTICLLocalRecoMuonSeededSequence, _HLTTICLLocalRecoMuonSeededSequence_withBarrel_heterogeneous)
