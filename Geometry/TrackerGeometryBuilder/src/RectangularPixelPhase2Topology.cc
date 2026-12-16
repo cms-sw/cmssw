@@ -3,15 +3,16 @@
 /**
    * Topology for rectangular pixel detector with BIG pixels.
    */
-// Modified for the large pixles.
+// Modified for the large pixels.
 // 2023/11 and 2026/11 - Re-written for phase-2 pixels (IT planar and OT PS-p).
 // G.Bardelli (UniFI/INFN)
 // F.Luongo (UniTO/INFN)
 // E.Migliore (UniTO/INFN)
+// N.Bartosik (UPO/INFN)
 
 //--------------------------------------------------------------------
 // PixelTopology interface.
-// Transform LocalPoint in cm to measurement in pitch units.
+// Transform LocalPoint in cm to Measurement in pitch units.
 std::pair<float, float> RectangularPixelPhase2Topology::pixel(const LocalPoint& p) const {
   // check limits
   float py = p.y();
@@ -133,7 +134,7 @@ float RectangularPixelPhase2Topology::ConvertPixelToPitch(const float local_pos,
 }
 
 //----------------------------------------------------------------------
-// Topology interface, go from Masurement to Local corrdinates
+// Topology interface, go from Measurement to Local coordinates
 // pixel coordinates (mp) -> cm (LocalPoint)
 LocalPoint RectangularPixelPhase2Topology::localPosition(const MeasurementPoint& mp) const {
   float mpy = mp.y();  // measurements
@@ -173,20 +174,16 @@ LocalPoint RectangularPixelPhase2Topology::localPosition(const MeasurementPoint&
 
 //--------------------------------------------------------------------
 //
-// measurement to local transformation for X coordinate
-// X coordinate is in the ROC row number direction
+// Measurement to Local transformation for X coordinate (along the ROC Row number direction)
 float RectangularPixelPhase2Topology::localX(const float mpx) const {
-  float lpX = localCoordinate(
+  return localCoordinate(
       mpx, m_ROWS_PER_ROC, m_ROCS_X, m_xoffset, m_pitchx, m_BIG_PIX_PER_ROC_X, m_BIG_PIX_PITCH_X, m_BIG_PIX_TWOEDGES_X);
-  return lpX;
 }
 
-// measurement to local transformation for Y coordinate
-// Y is in the ROC column number direction
+// Measurement to Local transformation for Y coordinate (along the ROC Column number direction)
 float RectangularPixelPhase2Topology::localY(const float mpy) const {
-  float lpY = localCoordinate(
+  return localCoordinate(
       mpy, m_COLS_PER_ROC, m_ROCS_Y, m_yoffset, m_pitchy, m_BIG_PIX_PER_ROC_Y, m_BIG_PIX_PITCH_Y, m_BIG_PIX_TWOEDGES_Y);
-  return lpY;
 }
 
 float RectangularPixelPhase2Topology::localCoordinate(const float mp_pos,
@@ -206,12 +203,11 @@ float RectangularPixelPhase2Topology::localCoordinate(const float mp_pos,
   int big_pix_2 = 0;
 
   if (!big_pix_twoedges) {
-    // Big Pixels on one edge of the ROC only
-    if (index_roc % 2 == 0) {
+    // big pixels on one edge of the ROC only
+    if (index_roc % 2 == 0)
       big_pix_2 = big_pix_per_roc;
-    } else {
+    else
       big_pix_1 = big_pix_per_roc;
-    }
   } else {
     big_pix_1 = big_pix_per_roc / 2;
     big_pix_2 = big_pix_per_roc / 2;
@@ -243,21 +239,17 @@ float RectangularPixelPhase2Topology::localCoordinate(const float mp_pos,
 ///////////////////////////////////////////////////////////////////
 // Get hit errors in LocalPoint coordinates (cm)
 LocalError RectangularPixelPhase2Topology::localError(const MeasurementPoint& mp, const MeasurementError& me) const {
-  float pitchy = m_pitchy;
-  int binoffy = int(mp.y());
-  if (isItBigPixelInY(binoffy))
-    pitchy = m_BIG_PIX_PITCH_Y;
+  int binoffy = int(mp.y() + 0.5);
+  float pitchy = m_pitchy * pixelFractionInY(binoffy);
 
-  float pitchx = m_pitchx;
-  int binoffx = int(mp.x());
-  if (isItBigPixelInX(binoffx))
-    pitchx = m_BIG_PIX_PITCH_X;
+  int binoffx = int(mp.x() + 0.5);
+  float pitchx = m_pitchx * pixelFractionInX(binoffx);
 
   return LocalError(me.uu() * float(pitchx * pitchx), 0, me.vv() * float(pitchy * pitchy));
 }
 
 /////////////////////////////////////////////////////////////////////
-// Get errors in pixel pitch units.
+// Get errors in pixel pitch units
 MeasurementError RectangularPixelPhase2Topology::measurementError(const LocalPoint& lp, const LocalError& le) const {
   float pitchy = m_pitchy;
   float pitchx = m_pitchx;

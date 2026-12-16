@@ -20,10 +20,10 @@ public:
                                  int ncols,
                                  float pitchx,
                                  float pitchy,
-                                 int ROWS_PER_ROC,       // Num of Rows per ROC
-                                 int COLS_PER_ROC,       // Num of Cols per ROC
-                                 int BIG_PIX_PER_ROC_X,  // in x direction, rows
-                                 int BIG_PIX_PER_ROC_Y,  // in y direction, cols
+                                 int ROWS_PER_ROC,       // N Rows per ROC
+                                 int COLS_PER_ROC,       // N Cols per ROC
+                                 int BIG_PIX_PER_ROC_X,  // along Rows axis
+                                 int BIG_PIX_PER_ROC_Y,  // along Cols axis
                                  float BIG_PIX_PITCH_X,
                                  float BIG_PIX_PITCH_Y,
                                  bool BIG_PIX_TWOEDGES_X,
@@ -34,16 +34,16 @@ public:
         m_pitchy(pitchy),
         m_nrows(nrows),
         m_ncols(ncols),
-        m_ROWS_PER_ROC(ROWS_PER_ROC),            // Num of Rows per ROC
-        m_COLS_PER_ROC(COLS_PER_ROC),            // Num of Cols per ROC
-        m_BIG_PIX_PER_ROC_X(BIG_PIX_PER_ROC_X),  //
-        m_BIG_PIX_PER_ROC_Y(BIG_PIX_PER_ROC_Y),  //
+        m_ROWS_PER_ROC(ROWS_PER_ROC),
+        m_COLS_PER_ROC(COLS_PER_ROC),
+        m_BIG_PIX_PER_ROC_X(BIG_PIX_PER_ROC_X),
+        m_BIG_PIX_PER_ROC_Y(BIG_PIX_PER_ROC_Y),
         m_BIG_PIX_PITCH_X(BIG_PIX_PITCH_X),
         m_BIG_PIX_PITCH_Y(BIG_PIX_PITCH_Y),
         m_BIG_PIX_TWOEDGES_X(BIG_PIX_TWOEDGES_X),
         m_BIG_PIX_TWOEDGES_Y(BIG_PIX_TWOEDGES_Y),
-        m_ROCS_X(ROCS_X),  //
-        m_ROCS_Y(ROCS_Y)   //
+        m_ROCS_X(ROCS_X),
+        m_ROCS_Y(ROCS_Y)
   {
     // Calculate the edge of the active sensor with respect to the center, which is simply the half-size.
     m_xoffset = m_ROCS_X * ((m_ROWS_PER_ROC - BIG_PIX_PER_ROC_X) * m_pitchx + BIG_PIX_PER_ROC_X * BIG_PIX_PITCH_X);
@@ -122,33 +122,23 @@ public:
   // Return the BIG pixel information for a given pixel
   //
   bool isItBigPixelInX(const int ixbin) const override {
-    if (!bigpixelsX())
-      return false;
-    return std::count(m_BIG_PIX_LIST_X.begin(), m_BIG_PIX_LIST_X.end(), ixbin) > 0;
+    return std::find(m_BIG_PIX_LIST_X.begin(), m_BIG_PIX_LIST_X.end(), ixbin) != m_BIG_PIX_LIST_X.end();
   }
 
   bool isItBigPixelInY(const int iybin) const override {
-    if (!bigpixelsY())
-      return false;
-    return std::count(m_BIG_PIX_LIST_Y.begin(), m_BIG_PIX_LIST_Y.end(), iybin) > 0;
+    return std::find(m_BIG_PIX_LIST_Y.begin(), m_BIG_PIX_LIST_Y.end(), iybin) != m_BIG_PIX_LIST_Y.end();
   }
 
   float pixelFractionInX(const int ixbin) const override {
-    if (!bigpixelsX())
-      return 1.0f;
     if (isItBigPixelInX(ixbin))
       return float(m_BIG_PIX_PITCH_X / m_pitchx);
-    else
-      return 1.0f;
+    return 1.0f;
   }
 
   float pixelFractionInY(const int iybin) const override {
-    if (!bigpixelsY())
-      return 1.0f;
     if (isItBigPixelInY(iybin))
       return float(m_BIG_PIX_PITCH_Y / m_pitchy);
-    else
-      return 1.0f;
+    return 1.0f;
   }
 
   //-------------------------------------------------------------
@@ -162,8 +152,8 @@ public:
     return containsBigPixel(iymin, iymax, m_BIG_PIX_LIST_Y);
   }
 
-  bool bigpixelsX() const override { return m_BIG_PIX_PER_ROC_X > 0; }
-  bool bigpixelsY() const override { return m_BIG_PIX_PER_ROC_Y > 0; }
+  bool bigpixelsX() const override { return bigpixperrocX() > 0; }
+  bool bigpixelsY() const override { return bigpixperrocY() > 0; }
 
   //-------------------------------------------------------------
   // Check whether the pixel is at the edge of the module
@@ -222,13 +212,11 @@ private:
     // The interval contains no big pixel when either of the following is met:
     // - there are no big pixels
     // - no BigPixel is encompassed between iMin and iMax
-    bool noBigPixel = true;
     for (auto& bpe : m_BIG_PIX_LIST) {
       if (iMin <= bpe && bpe <= iMax)
-        noBigPixel = false;
+        return true;
     }
-
-    return !noBigPixel;
+    return false;
   }
 
   //
@@ -238,7 +226,7 @@ private:
                                     const bool m_TWOEDGES) {
     std::vector<int> m_BIG_PIX_LIST;
 
-    // BigPixels at both edges
+    // BigPixels on both sides of each ROC
     if (m_TWOEDGES) {
       for (int iroc = 0; iroc < m_ROCS; iroc++) {
         for (int ibp = 0; ibp < m_BIG_PIX_PER_ROC / 2; ibp++) {
