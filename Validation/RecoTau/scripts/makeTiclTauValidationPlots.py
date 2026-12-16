@@ -31,9 +31,13 @@ dm_label_dict = {
     0: r"DM 0: $\tau^{\pm} \rightarrow \pi^{\pm} \nu_{\tau}$",
     1: r"DM 1: $\tau^{\pm} \rightarrow \pi^{\pm} \pi^{0} \nu_{\tau}$",
     2: r"DM 2: $\tau^{\pm} \rightarrow \pi^{\pm} \pi^{0} \pi^{0} \nu_{\tau}$",
+    5: r"DM 5: $\tau^{\pm} \rightarrow \pi^{\pm} \pi^{\pm} \pi^{\pm}_{lost} \nu_{\tau}$",
+    6: r"DM 6: $\tau^{\pm} \rightarrow \pi^{\pm} \pi^{\pm} \pi^{\pm}_{lost} \pi^{0} \nu_{\tau}$",
     10: r"DM 10: $\tau^{\pm} \rightarrow \pi^{\pm} \pi^{\pm} \pi^{\pm} \nu_{\tau}$",
     11: r"DM 11: $\tau^{\pm} \rightarrow \pi^{\pm} \pi^{\pm} \pi^{\pm} \pi^{0} \nu_{\tau}$",
 }
+
+dm_labels = {f'DM {i}': dm_label_dict[i] for i in [0,1,2,5,6,10,11]}
 
 step_label_dict = {
     0: "Calo step 0: CP→SimTrk",
@@ -90,6 +94,33 @@ def histo_values_errors(h):
     errors = np.array([h.GetBinError(i+1) for i in range(N)])
     return values, errors
 
+def _wrap_legend_title(title):
+    if "\n" in title or len(title) <= 36:
+        return title
+    splits = [
+        (title[:match.start()], title[match.end():])
+        for match in re.finditer(r"\s+", title)
+        if title[:match.start()].count("$") % 2 == 0
+    ]
+    if splits:
+        first, second = min(splits, key=lambda lines: max(map(len, lines)))
+        for prefix, suffix in splits:
+            if suffix.startswith("(") and suffix.endswith(")") and len(prefix) <= 40:
+                first, second = prefix, suffix
+                break
+        return f"{first}\n{second}"
+    return title
+
+
+def _legend_anchor(fig, ax):
+    plt.tight_layout()
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    right = max(axis.get_tightbbox(renderer).x1 for axis in fig.axes)
+    x = fig.transFigure.inverted().transform((right + 12 * fig.dpi / 72, 0))[0]
+    return x, ax.get_position().y1
+
+
 def overlay_efficiency(list_objs, out, legend_title_override=None, xlabel=None):
 
     fontsize = 20
@@ -101,7 +132,8 @@ def overlay_efficiency(list_objs, out, legend_title_override=None, xlabel=None):
         nbins, bin_edges, bin_centers, bin_widths = define_bins(obj)
         values, errors = histo_values_errors(obj)
 
-        label = obj.GetTitle().split(":")[0].strip()
+        label_tag = obj.GetTitle().split(":")[0].strip()
+        label = f'{dm_labels[label_tag]}' if label_tag in dm_labels.keys() else label_tag
         ax.errorbar(bin_centers, values, xerr=None, yerr=errors, fmt='s', label=label, color=colors_iter[i], linewidth=2, markersize=8)
         ax.stairs(values, bin_edges, linewidth=2, baseline=None, color=colors_iter[i])
     
@@ -149,7 +181,8 @@ def overlay_efficiency(list_objs, out, legend_title_override=None, xlabel=None):
                     if match:
                         N = match.group(1)
                         mode = _endpoint_region(hnames)
-                        legend_title = f"≥{N} charged hadron efficiency{mode_label.get(mode, '')}"
+                        #legend_title = f"≥{N} charged hadron efficiency{mode_label.get(mode, '')}"
+                        legend_title = rf"$\geq {N}$ charged hadron efficiency {mode_label.get(mode, '')}"
                         break
         elif has_ge_pi0:
             # Extract N from first _geNpi0 histogram
@@ -159,7 +192,8 @@ def overlay_efficiency(list_objs, out, legend_title_override=None, xlabel=None):
                     if match:
                         N = match.group(1)
                         mode = _endpoint_region(hnames)
-                        legend_title = f"≥{N} truth π⁰-equivalent efficiency{mode_label.get(mode, '')}"
+                        #legend_title = f"≥{N} truth π⁰-equivalent efficiency{mode_label.get(mode, '')}"
+                        legend_title = rf"$\geq {N}$ truth $\pi^0$-equivalent efficiency {mode_label.get(mode, '')}"
                         break
     else:
         legend_title = legend_title_override
@@ -176,10 +210,9 @@ def overlay_efficiency(list_objs, out, legend_title_override=None, xlabel=None):
         ax.set_xlabel('', fontsize=fontsize)
     ax.set_ylabel('Efficiency', fontsize=fontsize)
     ax.set_ylim([0, 1.1])
-    ax.legend(title=legend_title, fontsize=fontsize-4, title_fontsize=fontsize-2, loc='best', frameon=True, fancybox=True, framealpha=0.9)
-    plt.tight_layout()
+    ax.legend(title=_wrap_legend_title(legend_title), fontsize=fontsize-4, title_fontsize=fontsize-2, loc='upper left', bbox_to_anchor=_legend_anchor(fig, ax), bbox_transform=fig.transFigure, ncol=1, frameon=True, fancybox=True, framealpha=0.9)
     print(f'Saving plot: {out}')
-    plt.savefig(out)
+    plt.savefig(out, bbox_inches='tight')
     plt.close()
 
 def overlay_efficiency_with_gen(list_eff_objs, gen_obj, out, step_labels=None):
@@ -258,17 +291,12 @@ def overlay_efficiency_with_gen(list_eff_objs, gen_obj, out, step_labels=None):
         ax2.set_ylabel('CP Entries', fontsize=fontsize, color='gray')
         ax2.tick_params(axis='y', labelcolor='gray')
 
-    if var == 'pT':
-        ax1.legend(fontsize=fontsize-4, loc='lower right', bbox_to_anchor=(0.98, 0.15), 
-                   title=f"{dm_label_dict[dm]}\n{leg_title}", title_fontsize=fontsize-2, 
-                   frameon=True, fancybox=True, framealpha=0.6)
-    else:
-        ax1.legend(fontsize=fontsize-4, loc='upper center', 
-                   title=f"{dm_label_dict[dm]}\n{leg_title}", title_fontsize=fontsize-2, 
-                   frameon=True, fancybox=True, framealpha=0.9)
-    plt.tight_layout()
+    ax1.legend(fontsize=fontsize-4, loc='upper left',
+               bbox_to_anchor=_legend_anchor(fig, ax1), bbox_transform=fig.transFigure,
+               title=f"{dm_label_dict[dm]}\n{leg_title}", title_fontsize=fontsize-2,
+               frameon=True, fancybox=True, framealpha=0.9, ncol=1)
     print(f'Saving plot: {out}')
-    plt.savefig(out)
+    plt.savefig(out, bbox_inches='tight')
     plt.close()
 
 def overlay_calo_and_track_chain(calo_objs, track_objs, gen_obj, out):
@@ -339,22 +367,29 @@ def overlay_calo_and_track_chain(calo_objs, track_objs, gen_obj, out):
         ax2.set_ylabel('CP Entries', fontsize=fontsize, color='gray')
         ax2.tick_params(axis='y', labelcolor='gray')
 
-    chain_title = f"{dm_label_dict[dm]}\n{leg_label} hadron\nCalo (solid) vs Track (dashed)"
+    x, y = _legend_anchor(fig, ax1)
+    renderer = fig.canvas.get_renderer()
+    to_figure = fig.transFigure.inverted()
+    gap = 8 / (72 * fig.get_figheight())
+    chain_title = f"{dm_label_dict[dm]}\n{leg_label} hadron"
     if args.norm_to_step0:
         chain_title += "\nEff. relative to step 0"
-    if var == 'pT':
-        ax1.legend(fontsize=fontsize-6, loc='lower right', bbox_to_anchor=(0.98, 0.05),
-                   title=chain_title,
-                   title_fontsize=fontsize-4, frameon=True, fancybox=True, framealpha=0.6,
-                   ncol=2)
-    else:
-        ax1.legend(fontsize=fontsize-6, loc='upper center',
-                   title=chain_title,
-                   title_fontsize=fontsize-4, frameon=True, fancybox=True, framealpha=0.9,
-                   ncol=2)
-    plt.tight_layout()
+    heading = fig.text(x, y, chain_title, va='top', fontsize=fontsize-4)
+    y = heading.get_window_extent(renderer).transformed(to_figure).y0 - gap
+
+    handles, labels = ax1.get_legend_handles_labels()
+    split = len(calo_objs)
+    for title, entries in [('Calo (solid)', slice(None, split)),
+                           ('Track (dashed)', slice(split, None))]:
+        if not handles[entries]:
+            continue
+        legend = fig.legend(handles[entries], labels[entries], title=title,
+                            fontsize=fontsize-6, title_fontsize=fontsize-4,
+                            loc='upper left', bbox_to_anchor=(x, y), borderaxespad=0,
+                            frameon=True, fancybox=True, framealpha=0.9, ncol=1)
+        y = legend.get_window_extent(renderer).transformed(to_figure).y0 - gap
     print(f'Saving plot: {out}')
-    plt.savefig(out)
+    plt.savefig(out, bbox_inches='tight')
     plt.close()
 
 def plot_confusion_matrix(h2, out, xlabel, xticklabels, yticklabels):
@@ -398,20 +433,21 @@ def overlay_hist(list_objs, labels, out, xlabel, ylabel, title=""):
         values, errors = histo_values_errors(obj)
 
         ax.errorbar(bin_centers, values, xerr=None, yerr=errors,
-                    fmt='s', label=label, color=colors_iter[i % len(colors_iter)], linewidth=2, markersize=8)
+                    fmt='s', label=f'{dm_labels[label]}' if label in dm_labels.keys() else label,
+                    color=colors_iter[i % len(colors_iter)], linewidth=2, markersize=8)
         ax.stairs(values, bin_edges, linewidth=2, baseline=None,
                   color=colors_iter[i % len(colors_iter)])
 
     ax.set_xlabel(xlabel, fontsize=fontsize)
     ax.set_ylabel(ylabel, fontsize=fontsize)
-    legend_kwargs = {'fontsize': fontsize-4, 'loc': 'best', 'frameon': True, 'fancybox': True, 'framealpha': 0.9}
+    legend_kwargs = {'fontsize': fontsize-4, 'loc': 'upper left', 'bbox_to_anchor': _legend_anchor(fig, ax),
+                     'bbox_transform': fig.transFigure, 'ncol': 1, 'frameon': True, 'fancybox': True, 'framealpha': 0.9}
     if title:
-        legend_kwargs['title'] = title
+        legend_kwargs['title'] = _wrap_legend_title(title)
         legend_kwargs['title_fontsize'] = fontsize
     ax.legend(**legend_kwargs)
-    plt.tight_layout()
     print(f'Saving plot: {out}')
-    plt.savefig(out)
+    plt.savefig(out, bbox_inches='tight')
     plt.close()
 
 args = None
@@ -705,14 +741,14 @@ def plot_tau_level_efficiencies(ctx):
                 nm_ge1 = f"eff_tau_dm{dm}_ge1ch_{kind}_{var}"
                 obj_ge1 = d_dm.Get(nm_ge1)
                 if obj_ge1:
-                    obj_ge1.SetTitle(f"DM {dm}")
+                    obj_ge1.SetTitle(dm_label_dict[dm])
                     objs_ge1.append(obj_ge1)
 
                 n_all = ch_legs_by_dm[dm]
                 nm_all = f"eff_tau_dm{dm}_ge{n_all}ch_{kind}_{var}"
                 obj_all = d_dm.Get(nm_all)
                 if obj_all:
-                    obj_all.SetTitle(f"DM {dm}")
+                    obj_all.SetTitle(dm_label_dict[dm])
                     objs_all.append(obj_all)
 
             if objs_ge1:
@@ -812,7 +848,7 @@ def plot_pt_resolution(ctx):
 
     if res_hists:
         objs = [h for _, h in res_hists]
-        labels = [f"DM {dm}" for dm, _ in res_hists]
+        labels = [dm_label_dict[dm] for dm, _ in res_hists]
         overlay_hist(objs, labels,
                      os.path.join(ctx.out_dir, "tau_pt_reco_over_gen_overlay.png"),
                      r"$p_{T}^{reco}(\tau) / p_{T}^{gen}(\tau)$", "Entries",
@@ -840,14 +876,14 @@ def plot_cp_pf_resolution(ctx):
 
     if cp_pf_had:
         objs = [h for _, h in cp_pf_had]
-        labels = [f'DM {dm}' for dm, _ in cp_pf_had]
+        labels = [dm_label_dict[dm] for dm, _ in cp_pf_had]
         overlay_hist(objs, labels,
                      os.path.join(ctx.out_dir, "cp_pf_pt_resolution_hadronic_overlay.png"),
                      r"$p_{T}^{reco}(\pi^{\pm})/p_{T}^{gen}(\pi^{\pm})$", "Entries",
                      "Hadronic CP resolution")
     if cp_pf_em:
         objs = [h for _, h in cp_pf_em]
-        labels = [f'DM {dm}' for dm, _ in cp_pf_em]
+        labels = [dm_label_dict[dm] for dm, _ in cp_pf_em]
         overlay_hist(objs, labels,
                      os.path.join(ctx.out_dir, "cp_pf_pt_resolution_em_overlay.png"),
                      r"$p_{T}^{reco}(\gamma)/p_{T}^{gen}(\gamma)$", "Entries",
@@ -894,7 +930,7 @@ def plot_cp_twofold_efficiencies(ctx):
                 nm = f"eff_cp_gamma_dm{dm}_caloOnly_{var}"
                 obj = d_dm.Get(nm)
                 if obj:
-                    obj.SetTitle(f"DM {dm}")
+                    obj.SetTitle(dm_label_dict[dm])
                     gamma_overlays[var].append(obj)
                 else:
                     ctx.missing.append(f"{dm_path}/{nm}")
@@ -1013,7 +1049,7 @@ def main():
     elif args.step == 'Offline':
         dqm_dir = f"DQMData/Run 1/Run summary/Tau/{module}"
     else:
-        sys.exit("### ERROR: Please chose the step among the following ['HLT', 'Offline']")
+        sys.exit("### ERROR: Please choose the step among the following ['HLT', 'Offline']")
 
     root_file = ROOT.TFile.Open(args.file)
     if not root_file or root_file.IsZombie():
