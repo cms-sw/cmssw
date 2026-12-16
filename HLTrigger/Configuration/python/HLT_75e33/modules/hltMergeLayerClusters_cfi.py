@@ -1,7 +1,7 @@
 import FWCore.ParameterSet.Config as cms
 
-# The HGCAL components, in the order of the merged layer clusters: EE, HSci, HSi
-hgcal_components = ["", "HSci", "HSi"]
+# The HGCAL components, in the order of the merged layer clusters: EE, HSi, HSci, as offline
+hgcal_components = ["", "HSi", "HSci"]
 
 barrel_layerClusters = [
     "hltBarrelLayerClustersEB",
