@@ -2505,13 +2505,14 @@ steps['TIER0EXPTE']={'-s': 'ALCAPRODUCER:EcalTestPulsesRaw',
                      #'--customise':'Configuration/DataProcessing/RecoTLR.customiseExpress',
                      }
 
+# the input was already processed by the express, with process name RECO
 steps['TIER0EXPHCALPED']={'-s': 'ALCAPRODUCER:HcalCalPedestalRaw',
                           '--conditions': 'auto:run3_data_express',
                           '--era': 'Run3_2024',
                           '--datatier': 'ALCARECO',
                           '--eventcontent': 'ALCARECO',
                           '--data': '',
-                          '--process': 'RECO',
+                          '--process': 'ALCASKIM',
                           '--scenario': 'pp',
                           '-n': '-1'}
 
@@ -3787,7 +3788,8 @@ steps['ALCAEXPHCALPED']={'-s': 'ALCA:PromptCalibProdHcalPedestals',
                          '--data': '',
                          '--datatier': 'ALCARECO',
                          '--eventcontent': 'ALCARECO',
-                         '--triggerResultsProcess': 'RECO',
+                         '--triggerResultsProcess': 'ALCASKIM',
+                         '--customise_commands': '"process.ALCARECOHcalPedestalsFilter.TriggerResultsTag.processName = \'ALCASKIM\'"',
                          '-n': '-1'}
 
 steps['ALCARECOEXPR3']=merge([{'-s':'ALCAOUTPUT:SiPixelCalZeroBias+SiStripCalZeroBias+SiStripCalMinBias+SiStripCalMinBiasAAG+TkAlMinBias,ALCA:PromptCalibProd+PromptCalibProdSiStrip+PromptCalibProdSiPixelAli+PromptCalibProdSiPixelAliHG+PromptCalibProdSiPixelAliHGComb+PromptCalibProdSiStripGains+PromptCalibProdSiStripGainsAAG+PromptCalibProdSiPixel',
