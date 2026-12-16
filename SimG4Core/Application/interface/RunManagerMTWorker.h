@@ -82,6 +82,7 @@ private:
   bool m_pUseMagneticField;
   bool m_hasWatchers;
   int  m_EvtMgrVerbosity;
+  bool m_resetG4Allocators;
 
   edm::ParameterSet m_pField;
   edm::ParameterSet m_pRunAction;
