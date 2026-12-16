@@ -374,6 +374,7 @@ ALCARECOTkAlHLTTracksTrackingDQM = ALCARECOTkAlZMuMuTrackingDQM.clone(
     TrackProducer = 'ALCARECO'+__selectionName,
     AlgoName = 'ALCARECO'+__selectionName,
     FolderName = "AlCaReco/"+__selectionName,
+    beamSpot = "hltOnlineBeamSpot",
     BSFolderName = "AlCaReco/"+__selectionName+"/BeamSpot",
     # margins and settings
     TkSizeBin = 71,
@@ -416,6 +417,7 @@ ALCARECOTkAlHLTTracksZMuMuTrackingDQM = ALCARECOTkAlZMuMuTrackingDQM.clone(
     TrackProducer = 'ALCARECO'+__selectionName,
     AlgoName = 'ALCARECO'+__selectionName,
     FolderName = "AlCaReco/"+__selectionName,
+    beamSpot = "hltOnlineBeamSpot",
     BSFolderName = "AlCaReco/"+__selectionName+"/BeamSpot",
     # margins and settings
     TkSizeBin = 71,
