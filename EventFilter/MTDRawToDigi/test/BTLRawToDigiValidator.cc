@@ -9,6 +9,9 @@
 // The two collections are not in the same order (the unpacker output is ordered by chip):
 // the digis are matched by rawId, assuming at most one digi per crystal per event.
 //
+// If failOnMismatch is true, an exception is thrown for any event with failures
+// (used by the digi -> raw -> digi closure unit test).
+//
 
 #include <unordered_map>
 #include <vector>
@@ -19,6 +22,7 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
+#include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/Utilities/interface/InputTag.h"
 
 #include "DataFormats/FTLDigi/interface/MTDDigiCollections.h"
@@ -42,13 +46,15 @@ private:
   // ---------- member data ----------
   edm::EDGetTokenT<BTLDigiContentCollection> refDigisToken_;         // edm::SortedCollection<btldigi::BTLDigi>
   edm::EDGetTokenT<btldigi::BTLDigiHostCollection> testDigisToken_;  // SoA host collection
+  const bool failOnMismatch_;
 };
 
 // ---------------------------------------------------------------------------
 // Constructor / destructor
 // ---------------------------------------------------------------------------
 
-BTLRawToDigiValidator::BTLRawToDigiValidator(const edm::ParameterSet& iConfig) {
+BTLRawToDigiValidator::BTLRawToDigiValidator(const edm::ParameterSet& iConfig)
+    : failOnMismatch_(iConfig.getParameter<bool>("failOnMismatch")) {
   refDigisToken_ = consumes<BTLDigiContentCollection>(iConfig.getParameter<edm::InputTag>("refDigis"));
   testDigisToken_ = consumes<btldigi::BTLDigiHostCollection>(iConfig.getParameter<edm::InputTag>("testDigis"));
 }
@@ -178,11 +184,15 @@ void BTLRawToDigiValidator::analyze(const edm::Event& iEvent, const edm::EventSe
 
   if (nRef == nTest && nWrong == 0 && nMissing == 0 && nExtra == 0 && nDuplicates == 0)
     edm::LogInfo("BTLRawToDigiValidator") << "Event " << iEvent.id() << "  OK - all " << nOk << " digis match.";
-  else
+  else {
     edm::LogError("BTLRawToDigiValidator")
         << "Event " << iEvent.id() << " FAILURES:"
         << "  matched=" << nOk << "  wrong=" << nWrong << "  missing=" << nMissing << "  extra=" << nExtra
         << "  duplicates=" << nDuplicates << "  size_diff=" << (nRef - nTest);
+    if (failOnMismatch_)
+      throw cms::Exception("BTLRawToDigiValidator")
+          << "Event " << iEvent.id() << ": the unpacked digis do not match the reference digis";
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -193,6 +203,7 @@ void BTLRawToDigiValidator::fillDescriptions(edm::ConfigurationDescriptions& des
   edm::ParameterSetDescription desc;
   desc.add<edm::InputTag>("refDigis", edm::InputTag{"mix", "MTDBarrel"});
   desc.add<edm::InputTag>("testDigis", edm::InputTag{"btlRawToDigi"});
+  desc.add<bool>("failOnMismatch", false)->setComment("throw an exception for any event with failures");
   descriptions.addWithDefaultLabel(desc);
 }
 

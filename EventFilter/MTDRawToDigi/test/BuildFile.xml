@@ -36,3 +36,12 @@
   <use name="root"/>
   <flags EDM_PLUGIN="1"/>
 </library>
+
+<!-- digi -> raw -> digi closure test, on CPU and (if present) on GPU -->
+<test name="testBTLDigiRawClosureCPU" command="testBTLDigiRawClosure.sh cpu"/>
+<test name="testBTLDigiRawClosureCUDA" command="testBTLDigiRawClosure.sh cuda">
+  <use name="cuda"/>
+</test>
+<test name="testBTLDigiRawClosureROCm" command="testBTLDigiRawClosure.sh rocm">
+  <use name="rocm"/>
+</test>
