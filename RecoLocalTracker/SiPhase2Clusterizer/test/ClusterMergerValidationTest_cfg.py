@@ -17,8 +17,8 @@ process.GlobalTag = GlobalTag(process.GlobalTag, 'auto:phase2_realistic_T35', ''
 
 # Number of events (-1 = all)
 process.maxEvents = cms.untracked.PSet(
-    input = cms.untracked.int32(-1)
-    #input = cms.untracked.int32(100)
+    # input = cms.untracked.int32(-1)
+    input = cms.untracked.int32(100)
 )
 
 # Input file
@@ -41,7 +41,7 @@ process.TFileService = cms.Service('TFileService',
 
 # Fake bad strip source, loaded via the Geometry files. Masker and merger read the same
 # SiPhase2OuterTrackerBadStripRcd payload in this job.
-process.SiPhase2OTFakeBadStripsESSource.badComponentsFraction = 0.0
+process.SiPhase2OTFakeBadStripsESSource.badComponentsFraction = 0.05
 
 # Masked chain (under test): unmasked RelVal digis -> drop digis on bad strips (same as the
 # digitizer's KillModules/DeadModules_DB) -> front end like clusterizer -> merger
@@ -56,11 +56,28 @@ process.load('RecoLocalTracker.SiPhase2Clusterizer.phase2TrackerClusterMerger_cf
 process.siPhase2ClustersMerged.handleBadStrips = True
 process.siPhase2ClustersMerged.maxBadStrips = 1
 
+# case where the bad strips are simply rejected when reclustering
+process.siPhase2ClustersMergedRejectMasked = process.siPhase2ClustersMerged.clone(
+    handleBadStrips=False
+)
+
 # Reference: same unmasked digis, no size cap, no chip splitting
 process.siPhase2ClustersRef = process.siPhase2Clusters.clone(
     src = 'mix:Tracker',
     maxClusterSize = 0,
     splitAtChipBoundaries = False
+)
+
+# clusters without bad strip masking, with size cap and chip splitting
+process.siPhase2ClustersUnmasked = process.siPhase2Clusters.clone(
+    src = "mix:Tracker"
+)
+
+# merges above clusters, should be equal to reference clusters
+process.siPhase2ClustersUnmaskedMerged = process.siPhase2ClustersMerged.clone(
+    src = cms.InputTag("siPhase2ClustersUnmasked"),
+    handleBadStrips = False,
+    maxBadStrips = 0,
 )
 
 process.MessageLogger.Phase2TrackerDigiBadStripMasker = dict()
@@ -78,6 +95,8 @@ process.analysisMerged = cms.EDAnalyzer('Phase2TrackerClusterizerValidation',
 
 process.analysisMaskedUnmerged = process.analysisMerged.clone(src = cms.InputTag("siPhase2Clusters"))
 process.analysisReference = process.analysisMerged.clone(src = cms.InputTag("siPhase2ClustersRef"))
+process.analysisUnmaskedMerged = process.analysisMerged.clone(src = cms.InputTag("siPhase2ClustersUnmaskedMerged"))
+process.analysisMergedRejectMasked = process.analysisMerged.clone(src = cms.InputTag("siPhase2ClustersMergedRejectMasked"))
 
 # Cluster by cluster comparison of the masked + merged clusters with the reference
 process.comparison = cms.EDAnalyzer('Phase2TrackerClusterMergerComparison',
@@ -90,13 +109,36 @@ process.comparison = cms.EDAnalyzer('Phase2TrackerClusterMergerComparison',
     SimTrackMinPt = cms.double(2.),
     maxBadStrips = process.siPhase2ClustersMerged.maxBadStrips
 )
+
+# Cluster by cluster comparison of the merged clusters with the reference
+# All of the clusters should be either unchanged or recovered
+process.truncation_validation = process.comparison.clone(
+    test = cms.InputTag('siPhase2ClustersUnmaskedMerged'),
+    reference = cms.InputTag('siPhase2ClustersRef'),
+    maxBadStrips = process.siPhase2ClustersUnmaskedMerged.maxBadStrips
+)
+
+# Cluster by cluster comparison of merged clusters where masked strips are rejected
+# with reference clusters
+process.comparison_reject_masked = process.comparison.clone(
+    test = cms.InputTag('siPhase2ClustersMergedRejectMasked'),
+    reference = cms.InputTag('siPhase2ClustersRef'),
+    maxBadStrips = process.siPhase2ClustersUnmaskedMerged.maxBadStrips
+)
+
 process.MessageLogger.Phase2TrackerClusterMergerComparison = dict()
 
 # Processes to run
 process.cluster_step = cms.Path(process.maskedDigis
                                 + process.siPhase2Clusters
                                 + process.siPhase2ClustersMerged
-                                + process.siPhase2ClustersRef)
-process.analyze_step = cms.Path(process.analysisMerged + process.analysisMaskedUnmerged + process.analysisReference + process.comparison)
+                                + process.siPhase2ClustersRef
+                                + process.siPhase2ClustersUnmasked
+                                + process.siPhase2ClustersUnmaskedMerged
+                                + process.siPhase2ClustersMergedRejectMasked)
+
+process.analyze_step = cms.Path(process.analysisMerged + process.analysisMaskedUnmerged + process.analysisReference
+                                + process.analysisUnmaskedMerged + process.analysisMergedRejectMasked
+                                + process.comparison + process.truncation_validation + process.comparison_reject_masked)
 
 process.schedule = cms.Schedule(process.cluster_step, process.analyze_step) 
