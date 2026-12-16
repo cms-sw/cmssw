@@ -11,13 +11,12 @@ from PhysicsTools.PatAlgos.patTauSignalCandidatesProducer_cfi import patTauSigna
 
 ##################### User floats producers, selectors ##########################
 
-# Original DeepTau v2p5 in 12_4_X doesn't include WPs in MINIAOD
-# Import thresholds here to define WPs manually from raw scores
-from RecoTauTag.RecoTau.tauIdWPsDefs import WORKING_POINTS_v2p5
+# Import thresholds here to define WPs manually from raw tauID scores
+from RecoTauTag.RecoTau.tauIdWPsDefs import WORKING_POINTS_PNET,WORKING_POINTS_UPART_v2
 
 finalTaus = cms.EDFilter("PATTauRefSelector",
     src = cms.InputTag("slimmedTaus"),
-    cut = cms.string("pt > 18 && ((tauID('decayModeFindingNewDMs') > 0.5 && (tauID('byLooseCombinedIsolationDeltaBetaCorr3Hits') || (tauID('chargedIsoPtSumdR03')+max(0.,tauID('neutralIsoPtSumdR03')-0.072*tauID('puCorrPtSum'))<2.5) || tauID('byVVVLooseDeepTau2018v2p5VSjet'))) || (?isTauIDAvailable('byUTagCHSVSjetraw')?tauID('byUTagCHSVSjetraw'):-1) > {} || (?isTauIDAvailable('byUTagPUPPIVSjetraw')?tauID('byUTagPUPPIVSjetraw'):-1) > {})".format(0.05, 0.05))
+    cut = cms.string("pt > 18 && ((tauID('decayModeFindingNewDMs') > 0.5 && (tauID('byLooseCombinedIsolationDeltaBetaCorr3Hits') || (tauID('chargedIsoPtSumdR03')+max(0.,tauID('neutralIsoPtSumdR03')-0.072*tauID('puCorrPtSum'))<2.5) || tauID('byVVVLooseDeepTau2018v2p5VSjet'))) || (?isTauIDAvailable('byUTagCHSVSjetraw')?tauID('byUTagCHSVSjetraw'):-1) > {} || (?isTauIDAvailable('byUTagPUPPIVSjetraw')?tauID('byUTagPUPPIVSjetraw'):-1) > {})".format(WORKING_POINTS_PNET['jet']['VVVLoose'], WORKING_POINTS_UPART_v2['jet']['VVVLoose']))
 )
 
 ##################### Tables for final output and docs ##########################
@@ -99,6 +98,18 @@ _UTagCHS = cms.PSet(
     rawPNetVSe = Var("?isTauIDAvailable('byUTagCHSVSeraw')?tauID('byUTagCHSVSeraw'):-1", float, doc="raw output of ParticleNetVsE discriminator (PNet 2023 - CHS Jets)", precision=10),
     rawPNetVSmu = Var("?isTauIDAvailable('byUTagCHSVSmuraw')?tauID('byUTagCHSVSmuraw'):-1", float, doc="raw output of ParticleNetVsMu discriminator (PNet 2023 - CHS Jets)", precision=10),
     rawPNetVSjet = Var("?isTauIDAvailable('byUTagCHSVSjetraw')?tauID('byUTagCHSVSjetraw'):-1", float, doc="raw output of ParticleNetVsJet discriminator (PNet 2023 - CHS Jets)", precision=10),
+    idPNetVSe = _tauIdWPMask("byUTagCHSVSeraw",
+                             choices=("VVVLoose","VVLoose","VLoose","Loose","Medium","Tight","VTight","VVTight"),
+                             doc="ParticleNetVSe ID working points (PNet 2023 - CHS Jets)",
+                             from_raw=True, wp_thrs=WORKING_POINTS_PNET['e']),
+    idPNetVSmu = _tauIdWPMask("byUTagCHSVSmuraw",
+                              choices=("VLoose", "Loose", "Medium", "Tight"),
+                              doc="ParticleNetVSmu ID working points (PNet 2023 - CHS Jets)",
+                              from_raw=True, wp_thrs=WORKING_POINTS_PNET['mu']),
+    idPNetVSjet = _tauIdWPMask("byUTagCHSVSjetraw",
+                               choices=("VVVLoose","VVLoose","VLoose","Loose","Medium","Tight","VTight","VVTight"),
+                               doc="ParticleNetVSjet ID working points (PNet 2023 - CHS Jets)",
+                               from_raw=True, wp_thrs=WORKING_POINTS_PNET['jet']),
     ptCorrPNet = Var("?isTauIDAvailable('byUTagCHSPtCorr')?tauID('byUTagCHSPtCorr'):1", float, doc="pt correction (PNet 2023 - CHS Jets)", precision=10),
     qConfPNet = Var("?isTauIDAvailable('byUTagCHSQConf')?tauID('byUTagCHSQConf'):0", float, doc="signed charge confidence (PNet 2023 - CHS Jets)", precision=10),
     probDM0PNet = Var("?isTauIDAvailable('byUTagCHSProb1h0pi0')?tauID('byUTagCHSProb1h0pi0'):-1", float, doc="normalised probablity of decayMode 0, 1h+0pi0 (PNet 2023 - CHS Jets)", precision=10),
@@ -113,6 +124,18 @@ _UTagPUPPI = cms.PSet(
     rawUParTVSe = Var("?isTauIDAvailable('byUTagPUPPIVSeraw')?tauID('byUTagPUPPIVSeraw'):-1", float, doc="raw output of UParTVsE discriminator (Unified ParT 2024 - PUPPI Jets)", precision=10),
     rawUParTVSmu = Var("?isTauIDAvailable('byUTagPUPPIVSmuraw')?tauID('byUTagPUPPIVSmuraw'):-1", float, doc="raw output of UParTVsMu discriminator (Unified ParT 2024 - PUPPI Jets)", precision=10),
     rawUParTVSjet = Var("?isTauIDAvailable('byUTagPUPPIVSjetraw')?tauID('byUTagPUPPIVSjetraw'):-1", float, doc="raw output of UParTVsJet discriminator (Unified ParT 2024 - PUPPI Jets)", precision=10),
+    idUParTVSe = _tauIdWPMask("byUTagPUPPIVSeraw",
+                              choices=("VVVLoose","VVLoose","VLoose","Loose","Medium","Tight","VTight","VVTight"),
+                              doc="UParTVSe ID working points (Unified ParT 2024 - PUPPI Jets)",
+                              from_raw=True, wp_thrs=WORKING_POINTS_UPART_v2['e']),
+    idUParTVSmu = _tauIdWPMask("byUTagPUPPIVSmuraw",
+                               choices=("VLoose", "Loose", "Medium", "Tight"),
+                               doc="UParTVSmu ID working points (Unified ParT 2024 - PUPPI Jets)",
+                               from_raw=True, wp_thrs=WORKING_POINTS_UPART_v2['mu']),
+    idUParTVSjet = _tauIdWPMask("byUTagPUPPIVSjetraw",
+                                choices=("VVVLoose","VVLoose","VLoose","Loose","Medium","Tight","VTight","VVTight"),
+                                doc="UParTVSjet ID working points (Unified ParT 2024 - PUPPI Jets)",
+                                from_raw=True, wp_thrs=WORKING_POINTS_UPART_v2['jet']),
     ptCorrUParT= Var("?isTauIDAvailable('byUTagPUPPIPtCorr')?tauID('byUTagPUPPIPtCorr'):1", float, doc="pt correction (Unified ParT 2024 - PUPPI Jets)", precision=10),
     qConfUParT= Var("?isTauIDAvailable('byUTagPUPPIQConf')?tauID('byUTagPUPPIQConf'):0", float, doc="signed charge confidence (Unified ParT 2024 - PUPPI Jets)", precision=10),
     probDM0UParT= Var("?isTauIDAvailable('byUTagPUPPIProb1h0pi0')?tauID('byUTagPUPPIProb1h0pi0'):-1", float, doc="normalised probablity of decayMode 0, 1h+0pi0 (Unified ParT 2024 - PUPPI Jets)", precision=10),
