@@ -25,7 +25,7 @@ print(options)
 
 ####################################################################
 # Use the options
-geomName = "Geometry.MuonCommonData.testExtendedGeometry2030Reco_cfi"
+geomName = "Geometry.MuonCommonData.testExtendedGeometry2030_cfi"
 baseName = "GeometryExtendedGeometry2030" + str(options.tol)
 
 print("Geometry file: ", geomName)
