@@ -4,6 +4,7 @@
 <use name="Calibration/IsolatedParticles"/>
 <use name="CommonTools/UtilAlgos"/>
 <use name="CondCore/DBOutputService"/>
+<use name="CondFormats/DataRecord"/>
 <use name="CondFormats/HcalObjects"/>
 <use name="CondFormats/L1TObjects"/>
 <use name="DQMServices/Core"/>
@@ -23,6 +24,7 @@
 <use name="FWCore/PluginManager"/>
 <use name="FWCore/ServiceRegistry"/>
 <use name="FWCore/Utilities"/>
+<use name="Geometry/CaloTopology"/>
 <use name="Geometry/Records"/>
 <use name="HLTrigger/HLTcore"/>
 <use name="TrackingTools/TrackAssociator"/>

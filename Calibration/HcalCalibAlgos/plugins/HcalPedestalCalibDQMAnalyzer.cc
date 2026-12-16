@@ -1,7 +1,6 @@
 #include "Calibration/HcalCalibAlgos/plugins/HcalPedestalCalibDQMAnalyzer.h"
 
 #include "CalibFormats/HcalObjects/interface/HcalCoderDb.h"
-#include "CalibCalorimetry/HcalAlgos/interface/HcalPulseShapes.h"  // VERIFY: only if needed; adc2fC path below may not require it
 #include "CalibFormats/CaloObjects/interface/CaloSamples.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
@@ -30,13 +29,13 @@ namespace {
 }  // namespace
 
 HcalPedestalCalibDQMAnalyzer::HcalPedestalCalibDQMAnalyzer(const edm::ParameterSet& iConfig)
-    : tokenHBDetIdList_(consumes<edm::InRun>(
+    : tokenHBDetIdList_(consumes<edm::TransitionAction::BeginRun>(
           iConfig.getUntrackedParameter<edm::InputTag>("HBDetIdList", edm::InputTag("hcalDetIdTable", "HBDetIdList")))),
-      tokenHEDetIdList_(consumes<edm::InRun>(
+      tokenHEDetIdList_(consumes<edm::TransitionAction::BeginRun>(
           iConfig.getUntrackedParameter<edm::InputTag>("HEDetIdList", edm::InputTag("hcalDetIdTable", "HEDetIdList")))),
-      tokenHFDetIdList_(consumes<edm::InRun>(
+      tokenHFDetIdList_(consumes<edm::TransitionAction::BeginRun>(
           iConfig.getUntrackedParameter<edm::InputTag>("HFDetIdList", edm::InputTag("hcalDetIdTable", "HFDetIdList")))),
-      tokenHODetIdList_(consumes<edm::InRun>(
+      tokenHODetIdList_(consumes<edm::TransitionAction::BeginRun>(
           iConfig.getUntrackedParameter<edm::InputTag>("HODetIdList", edm::InputTag("hcalDetIdTable", "HODetIdList")))),
       tokenQIE11_(consumes<QIE11DigiCollection>(
           iConfig.getUntrackedParameter<edm::InputTag>("tagQIE11", edm::InputTag("hcalDigis")))),
@@ -45,8 +44,7 @@ HcalPedestalCalibDQMAnalyzer::HcalPedestalCalibDQMAnalyzer(const edm::ParameterS
       tokenHO_(consumes<HODigiCollection>(
           iConfig.getUntrackedParameter<edm::InputTag>("tagHO", edm::InputTag("hcalDigis")))),
       tokenDbService_(esConsumes()),
-      fcAxisBins_(iConfig.getUntrackedParameter<int>("fcAxisBins", 2000)),
-      fcAxisMax_(iConfig.getUntrackedParameter<double>("fcAxisMax", 2000.0)) {}
+      dqmDir_(iConfig.getUntrackedParameter<std::string>("dqmDir")) {}
 
 void HcalPedestalCalibDQMAnalyzer::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
@@ -57,14 +55,14 @@ void HcalPedestalCalibDQMAnalyzer::fillDescriptions(edm::ConfigurationDescriptio
   desc.addUntracked<edm::InputTag>("tagQIE11", edm::InputTag("hcalDigis"));
   desc.addUntracked<edm::InputTag>("tagQIE10", edm::InputTag("hcalDigis"));
   desc.addUntracked<edm::InputTag>("tagHO", edm::InputTag("hcalDigis"));
-  desc.addUntracked<int>("fcAxisBins", 2000);
-  desc.addUntracked<double>("fcAxisMax", 2000.0);
+  desc.addUntracked<std::string>("dqmDir", "AlCaReco/HcalPedestalsPCL")
+      ->setComment("top DQM folder of the per-channel profiles, must match the one read by the harvester");
   descriptions.add("hcalPedestalCalibDQMAnalyzer", desc);
 }
 
 void HcalPedestalCalibDQMAnalyzer::bookSubdet(DQMStore::IBooker& iBooker,
                                               edm::Run const& iRun,
-                                              edm::EDGetTokenT<std::vector<HcalDetId>> const& token,
+                                              edm::EDGetTokenT<std::vector<HcalDetId>, edm::Run> const& token,
                                               HcalSubdetector subdet,
                                               std::string const& folderSuffix) {
   edm::Handle<std::vector<HcalDetId>> detIds;
@@ -72,14 +70,17 @@ void HcalPedestalCalibDQMAnalyzer::bookSubdet(DQMStore::IBooker& iBooker,
   if (!detIds.isValid())
     return;
 
-  iBooker.setCurrentFolder("Hcal/PedestalCalib/" + folderSuffix);
+  iBooker.setCurrentFolder(dqmDir_ + "/" + folderSuffix);
   for (HcalDetId const& did : *detIds) {
     // Name encodes (subdet, ieta, iphi, depth) so the harvester can recover the
     // channel identity from the booked-histogram name alone, with no ES access needed.
     std::string name = "pedestal_" + subdetName(subdet) + "_ieta" + std::to_string(did.ieta()) + "_iphi" +
                        std::to_string(did.iphi()) + "_depth" + std::to_string(did.depth());
+    // A profile (error option "s", i.e. the spread) keeps the exact sums needed for the mean and the RMS.
+    // Compared to a charge-vs-capId TH2 it has no binning bias and no charge range, and it is orders of
+    // magnitude smaller, which matters when booking O(20k) channels. Equal y limits mean "no limits".
     MonitorElement* me =
-        iBooker.book2D(name, "Pedestal charge vs capId;capId;Charge [fC]", 4, -0.5, 3.5, fcAxisBins_, 0., fcAxisMax_);
+        iBooker.bookProfile(name, "Pedestal charge vs capId;capId;Charge [fC]", 4, -0.5, 3.5, 0., 0., "s");
     pedestalByCapId_[did.rawId()] = me;
   }
 }

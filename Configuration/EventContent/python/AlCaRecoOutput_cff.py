@@ -110,6 +110,7 @@ from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalIterativePhiSym_Output_cff
 from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalMinBias_Output_cff import *
 from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalMinBiasHI_Output_cff import *
 from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalPedestal_Output_cff import *
+from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalPedestalRaw_Output_cff import *
 # HCAL calibration with Zmuu (HO)
 #  include "Calibration/HcalAlCaRecoProducers/data/ALCARECOHcalCalZMuMu_Output.cff"
 from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalHO_Output_cff import *
@@ -182,6 +183,7 @@ from Alignment.CommonAlignmentProducer.ALCARECOPromptCalibProdSiPixelAliHLTHGCom
 from CalibTracker.SiPixelQuality.ALCARECOPromptCalibProdSiPixel_Output_cff import *
 
 from Calibration.EcalCalibAlgos.ALCARECOPromptCalibProdEcalPedestals_Output_cff import *
+from Calibration.HcalCalibAlgos.ALCARECOPromptCalibProdHcalPedestals_Output_cff import *
 from Calibration.LumiAlCaRecoProducers.ALCARECOPromptCalibProdLumiPCC_Output_cff import *
 # Pixel Cluster Counting ALCARECOs
 # in AlCaLumiPixels stream

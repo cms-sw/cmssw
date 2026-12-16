@@ -1,7 +1,9 @@
 #ifndef Calibration_HcalCalibAlgos_HcalPedestalCalibDQMAnalyzer_h
 #define Calibration_HcalCalibAlgos_HcalPedestalCalibDQMAnalyzer_h
 
+#include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "DQMServices/Core/interface/DQMEDAnalyzer.h"
 #include "DQMServices/Core/interface/DQMStore.h"
@@ -21,8 +23,6 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 
-class MonitorElement;
-
 class HcalPedestalCalibDQMAnalyzer : public DQMEDAnalyzer {
 public:
   explicit HcalPedestalCalibDQMAnalyzer(const edm::ParameterSet&);
@@ -35,11 +35,11 @@ protected:
   void analyze(edm::Event const&, edm::EventSetup const&) override;
 
 private:
-  // Books one capId-vs-fC TH2 per channel for the given subdet, using the
+  // Books one charge-vs-capId profile per channel for the given subdet, using the
   // run-level DetId list product (mirrors HcalDigiSortedTableProducer::beginRun).
   void bookSubdet(DQMStore::IBooker&,
                   edm::Run const&,
-                  edm::EDGetTokenT<std::vector<HcalDetId>> const&,
+                  edm::EDGetTokenT<std::vector<HcalDetId>, edm::Run> const&,
                   HcalSubdetector,
                   std::string const& folderSuffix);
 
@@ -49,10 +49,10 @@ private:
 
   std::unordered_map<uint32_t, MonitorElement*> pedestalByCapId_;
 
-  edm::EDGetTokenT<std::vector<HcalDetId>> tokenHBDetIdList_;
-  edm::EDGetTokenT<std::vector<HcalDetId>> tokenHEDetIdList_;
-  edm::EDGetTokenT<std::vector<HcalDetId>> tokenHFDetIdList_;
-  edm::EDGetTokenT<std::vector<HcalDetId>> tokenHODetIdList_;
+  edm::EDGetTokenT<std::vector<HcalDetId>, edm::Run> tokenHBDetIdList_;
+  edm::EDGetTokenT<std::vector<HcalDetId>, edm::Run> tokenHEDetIdList_;
+  edm::EDGetTokenT<std::vector<HcalDetId>, edm::Run> tokenHFDetIdList_;
+  edm::EDGetTokenT<std::vector<HcalDetId>, edm::Run> tokenHODetIdList_;
 
   edm::EDGetTokenT<QIE11DigiCollection> tokenQIE11_;
   edm::EDGetTokenT<QIE10DigiCollection> tokenQIE10_;
@@ -60,8 +60,7 @@ private:
 
   edm::ESGetToken<HcalDbService, HcalDbRecord> tokenDbService_;
 
-  const int fcAxisBins_;
-  const double fcAxisMax_;
+  const std::string dqmDir_;
 };
 
 #endif
