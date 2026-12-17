@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Checks of the EDM scouting file that the conversion to NANO does not cover, and its size.
 
-  hltScoutingCheck.py --edm hltScouting.root --nano hltNano.root [--offBits 16 --floor 1e-3]
+  hltScoutingCheck.py --edm hltScouting.root --nano hltNano.root [--offBits 16 --floor 1e-3 --highPtTracks 10]
 
  - track-vertex links: indices in range, and the tracks flagged as in the fit of each
    primary vertex are as many as the nTracks column of HLT-NANO;
  - covariance of the selected tracks and of the muons: one index per matrix, in range and
    increasing; every matrix unpacks (same algorithm as hlt::unpackCovariance) to a
-   positive-definite one;
+   positive-definite one; every track above highPtTracks (pt of HLT-NANO) has one;
+ - electrons: at least one GSF track each, indices in range and increasing;
+ - muons: charge +-1, and the hit codes give back nMuHits and nPixelHits (same hit pattern);
  - size per event of each product, next to the HLT-NANO file.
 Exit status 1 if a check fails.
 """
@@ -87,6 +89,8 @@ def main():
     ap.add_argument("--nano", required=True)
     ap.add_argument("--offBits", type=int, default=16)
     ap.add_argument("--floor", type=float, default=1e-3)
+    ap.add_argument("--highPtTracks", type=float, default=10.0,
+                    help="highPtTracks of hltScoutingTrackCov (0: not checked)")
     o = ap.parse_args()
     edm = uproot.open(o.edm)["Events"]
     nano = Sorted(uproot.open(o.nano)["Events"], ("run", "luminosityBlock", "event"))
@@ -150,6 +154,13 @@ def main():
             fail("%s: index out of range" % label)
         if ak.any(idx[:, 1:] <= idx[:, :-1]):
             fail("%s: indices not increasing" % label)
+        if label == "hltScoutingTrackCov" and o.highPtTracks > 0:
+            pt = nano.array("hltGeneralTrack_pt")
+            high = ak.local_index(pt)[pt > o.highPtTracks]
+            missed = sum(int(np.sum(~np.isin(ak.to_numpy(h), ak.to_numpy(i)))) for h, i in zip(high, idx))
+            print("covariance: %d tracks above %g GeV, %d without a matrix" % (ak.sum(ak.num(high)), o.highPtTracks, missed))
+            if missed:
+                fail("%s: %d tracks above %g GeV without a covariance" % (label, missed, o.highPtTracks))
         if n:
             cov, R, sig = unpack(c, o.offBits, o.floor)
             ev = np.linalg.eigvalsh(R)
@@ -161,6 +172,46 @@ def main():
                 fail("%s: %d matrices not positive-definite after unpacking" % (label, (~ok).sum()))
         else:
             print("covariance of the %s: none" % what)
+
+    # --- electrons: their GSF tracks
+    E, G = top("hltScoutingElectrons", "hltScoutingEgamma"), top("hltScoutingGsfTracks", "hltScoutingGsfTracks")
+    gi = member(E, "gsfTrackIndices")
+    ngsf = ak.num(member(G, "pt"))
+    nper = ak.flatten(ak.num(gi, axis=2))
+    flat = ak.flatten(gi, axis=2)
+    print("electrons: %d, GSF tracks per electron %s; GSF tracks %d, of which used by an electron %d" % (
+        len(nper), dict(zip(*np.unique(ak.to_numpy(nper), return_counts=True))), ak.sum(ngsf),
+        sum(len(np.unique(ak.to_numpy(x))) for x in flat)))
+    if ak.any(nper == 0):
+        fail("electrons: %d without a GSF track" % ak.sum(nper == 0))
+    if ak.any(flat >= ngsf):
+        fail("electrons: GSF track index out of range")
+    if ak.any(gi[:, :, 1:] <= gi[:, :, :-1]):
+        fail("electrons: GSF track indices not increasing")
+
+    # --- muons: charge and hit pattern (codes of reco::HitPattern)
+    M = top("hltScoutingMuons", "hltScoutingMuons")
+    q = ak.to_numpy(ak.flatten(member(M, "charge")))
+    codes = ak.flatten(member(M, "hitPattern"), axis=1)
+    nin = ak.to_numpy(ak.flatten(member(M, "nMissingInnerHits"))).astype(np.int64)
+    nout = ak.to_numpy(ak.flatten(member(M, "nMissingOuterHits"))).astype(np.int64)
+    ntrack = ak.to_numpy(ak.num(codes)) - nin - nout
+    track = codes[ak.local_index(codes) < ntrack[:, None]] if len(q) else codes
+    valid = (track & 0x3) == 0
+    muon = (track != 0) & (((track >> 10) & 0x3) == 0)
+    pixel = (track > 1024) & (track <= 2047) & ((((track >> 7) & 0x7) == 1) | (((track >> 7) & 0x7) == 2))
+    nmuhits, npix = ak.to_numpy(ak.sum(valid & muon, axis=1)), ak.to_numpy(ak.sum(valid & pixel, axis=1))
+    ref_mu = ak.to_numpy(ak.flatten(nano.array("hltMuon_nMuHits")))
+    ref_pix = ak.to_numpy(ak.flatten(nano.array("hltMuon_nPixelHits")))
+    print("muons: %d, charge %s, hits per muon %.1f (missing inner %.2f, outer %.2f), with muon hits %d" % (
+        len(q), dict(zip(*np.unique(q, return_counts=True))), np.mean(ak.to_numpy(ak.num(codes))) if len(q) else 0,
+        nin.mean() if len(q) else 0, nout.mean() if len(q) else 0, int(np.sum(nmuhits > 0))))
+    if not np.all(np.abs(q) == 1):
+        fail("muons: %d with a charge other than +-1" % np.sum(np.abs(q) != 1))
+    if np.any(ntrack < 0):
+        fail("muons: more missing hits than codes")
+    if len(ref_mu) != len(q) or np.any(nmuhits != ref_mu) or np.any(npix != ref_pix):
+        fail("muons: the hit codes do not give back nMuHits and nPixelHits of HLT-NANO")
 
     # --- sizes
     print("\nsize, bytes per event (compressed):")

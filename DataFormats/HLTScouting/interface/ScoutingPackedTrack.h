@@ -1,6 +1,8 @@
 #ifndef DataFormats_HLTScouting_ScoutingPackedTrack_h
 #define DataFormats_HLTScouting_ScoutingPackedTrack_h
 
+#include "DataFormats/HLTScouting/interface/ScoutingPacking.h"
+
 #include <cstdint>
 
 namespace hlt {
@@ -11,7 +13,8 @@ namespace hlt {
   // track; any other candidate is a hlt::ScoutingCandidate. If particle flow came to give
   // many candidates a direction of their own, storing the difference of direction here
   // would be the better layout.
-  // Mantissa bits are quoted in the comments; "full" means no reduction.
+  // Precision: "N bits" is a float with an N-bit mantissa; chi2 / ndof is a fixed-step
+  // integer (ScoutingPacking.h), read with the accessors.
   //
   // This is NOT the content of the hltGeneralTrack and hltPFCandidate tables of HLT-NANO.
   // With respect to them:
@@ -23,23 +26,27 @@ namespace hlt {
   //    (vx, vy, vz), to the extent that it is the point of closest approach to the beam spot
   //    in the transverse plane, and the impact parameters dXY and dZ with respect to the
   //    origin; the charge of the candidate (from pdgId);
-  //  - precision reduced with respect to NANO: eta and phi (full -> 16 bits), chi2 (full ->
-  //    8), and the pt of the candidates without a track (full -> 12);
+  //  - precision reduced with respect to NANO: pt (full -> 12 bits); eta and phi (full ->
+  //    16 bits); chi2 (full -> chi2 / ndof in steps of 0.05, saturated at 12.75); the pt of
+  //    the candidates (full -> 12 bits, also through ptRatio);
   //  - precision increased with respect to NANO: dxyBS (7 -> 12 bits), dzBS (7 -> 16).
   struct ScoutingPackedTrack {
-    float pt = 0;     // full
-    float eta = 0;    // 16
-    float phi = 0;    // 16
-    float dxyBS = 0;  // 12, transverse impact parameter with respect to the beam spot
-    float dzBS = 0;   // 16, longitudinal impact parameter with respect to the beam spot
-    float chi2 = 0;   // 8
-    float ndof = 0;   // full
+    float pt = 0;                // 12 bits
+    float eta = 0;               // 16 bits
+    float phi = 0;               // 16 bits
+    float dxyBS = 0;             // 12 bits, transverse impact parameter with respect to the beam spot
+    float dzBS = 0;              // 16 bits, longitudinal impact parameter with respect to the beam spot
+    uint8_t normChi2Packed = 0;  // hlt::packing::packNormChi2
+    uint8_t ndof = 0;            // a whole number for these tracks; saturated at 255
     int8_t charge = 0;
     uint8_t nPixelHits = 0;
     uint8_t nTrkLays = 0;
     // PF candidate on this track: pdgId is 0 if there is none
     int16_t pdgId = 0;
-    float ptRatio = 1;  // full, candidate pt / track pt (exactly 1 when PF uses the track momentum)
+    float ptRatio = 1;  // 12 bits, candidate pt / track pt (exactly 1 when PF uses the track momentum)
+
+    float normalizedChi2() const { return packing::unpackNormChi2(normChi2Packed); }
+    float chi2() const { return normalizedChi2() * ndof; }
   };
 }  // namespace hlt
 

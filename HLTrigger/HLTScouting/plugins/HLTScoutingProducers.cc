@@ -1,15 +1,21 @@
 // Producers of the EDM scouting objects that mirror a table of HLT-NANO one to one.
 // Each producer reads the same input collection as the corresponding HLT-NANO table
 // producer (HLTrigger/NGTScouting) and stores the same quantities with the same types
-// and the same mantissa reduction. No PAT involved.
+// and the same mantissa reduction, except where a producer says otherwise (eta and phi
+// of the photons and electrons; members the tables do not have). No PAT involved.
 
 #include "CommonTools/Utils/interface/StringCutObjectSelector.h"
 #include "DataFormats/BeamSpot/interface/BeamSpot.h"
 #include "DataFormats/Candidate/interface/VertexCompositePtrCandidate.h"
+#include "DataFormats/Common/interface/AssociationMap.h"
 #include "DataFormats/Common/interface/ValueMap.h"
+#include "DataFormats/EcalRecHit/interface/EcalRecHitCollections.h"
 #include "DataFormats/Common/interface/View.h"
+#include "DataFormats/EgammaReco/interface/ElectronSeed.h"
+#include "DataFormats/EgammaReco/interface/SuperCluster.h"
 #include "DataFormats/GsfTrackReco/interface/GsfTrack.h"
 #include "DataFormats/GsfTrackReco/interface/GsfTrackFwd.h"
+#include "DataFormats/GsfTrackReco/interface/GsfTrackExtra.h"
 #include "DataFormats/JetReco/interface/PFJet.h"
 #include "DataFormats/METReco/interface/MET.h"
 #include "DataFormats/Math/interface/libminifloat.h"
@@ -23,8 +29,8 @@
 #include "DataFormats/HLTScouting/interface/ScoutingVertex.h"
 #include "DataFormats/ParticleFlowCandidate/interface/PFCandidate.h"
 #include "DataFormats/ParticleFlowCandidate/interface/PFCandidateFwd.h"
-#include "DataFormats/Scouting/interface/Run3ScoutingElectron.h"
-#include "DataFormats/Scouting/interface/Run3ScoutingPhoton.h"
+#include "DataFormats/RecoCandidate/interface/RecoEcalCandidate.h"
+#include "DataFormats/RecoCandidate/interface/RecoEcalCandidateFwd.h"
 #include "DataFormats/TrackReco/interface/Track.h"
 #include "DataFormats/VertexReco/interface/Vertex.h"
 #include "FWCore/Framework/interface/Event.h"
@@ -34,11 +40,13 @@
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
+#include "RecoEcal/EgammaCoreTools/interface/EcalClusterTools.h"
 #include "RecoVertex/VertexPrimitives/interface/ConvertToFromReco.h"
 #include "RecoVertex/VertexPrimitives/interface/VertexState.h"
 #include "RecoVertex/VertexTools/interface/VertexDistance3D.h"
 #include "RecoVertex/VertexTools/interface/VertexDistanceXY.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <limits>
@@ -55,7 +63,7 @@ namespace {
 }  // namespace
 
 // ---------------------------------------------------------------------------------
-// Muons: mirrors hltMuonTable
+// Muons: mirrors hltMuonTable, plus the charge and the hit pattern of the track
 // ---------------------------------------------------------------------------------
 class HLTPhase2ScoutingMuonProducer : public edm::global::EDProducer<> {
 public:
@@ -78,6 +86,21 @@ public:
         o.nPixelHits = t.hitPattern().numberOfValidPixelHits();
         o.nTrkLays = t.hitPattern().trackerLayersWithMeasurement();
         o.nMuHits = t.hitPattern().numberOfValidMuonHits();
+        o.charge = t.charge();
+        auto const& hp = t.hitPattern();
+        const int nHits = hp.numberOfAllHits(reco::HitPattern::TRACK_HITS);
+        const int nInner = hp.numberOfAllHits(reco::HitPattern::MISSING_INNER_HITS);
+        const int nOuter = hp.numberOfAllHits(reco::HitPattern::MISSING_OUTER_HITS);
+        o.hitPattern.reserve(nHits + nInner + nOuter);
+        for (auto category : {reco::HitPattern::TRACK_HITS,
+                              reco::HitPattern::MISSING_INNER_HITS,
+                              reco::HitPattern::MISSING_OUTER_HITS}) {
+          for (int i = 0, n = hp.numberOfAllHits(category); i < n; ++i)
+            o.hitPattern.push_back(hp.getHitPattern(category, i));
+        }
+        // reco::HitPattern holds at most HitPattern::MaxHits (80) hits: the counts fit in 8 bits
+        o.nMissingInnerHits = nInner;
+        o.nMissingOuterHits = nOuter;
         out->push_back(o);
       }
     }
@@ -152,62 +175,143 @@ private:
 };
 
 // ---------------------------------------------------------------------------------
-// Photons and electrons: mirror hltPhotonTable and hltElectronTable, which read the
-// Run3Scouting objects made by hltEgammaPacker
+// Photons and electrons: the content of hltPhotonTable and hltElectronTable, computed from
+// the HLT e/gamma collections as the e/gamma scouting packer (hltEgammaPacker,
+// HLTScoutingEgammaProducer of HLTrigger/Egamma) does for the Run3Scouting objects that
+// the tables read: same candidates, same selection, same order, same values, so that the
+// tables stay bit-identical, without the Run3Scouting objects. An electron is a candidate
+// with at least one GSF track seeded by its supercluster; it gets the indices of those
+// tracks.
 // ---------------------------------------------------------------------------------
 class HLTPhase2ScoutingEgammaProducer : public edm::global::EDProducer<> {
 public:
+  // AssociationMap of the e/gamma HLT variables, as in the packer
+  using CandidateMap = edm::AssociationMap<edm::OneToValue<std::vector<reco::RecoEcalCandidate>, float, unsigned int>>;
+
   explicit HLTPhase2ScoutingEgammaProducer(const edm::ParameterSet& ps)
-      : photons_(consumes(ps.getParameter<edm::InputTag>("src"))),
-        electrons_(consumes(ps.getParameter<edm::InputTag>("src"))) {
+      : candidates_(consumes(ps.getParameter<edm::InputTag>("candidates"))),
+        gsfTracks_(consumes(ps.getParameter<edm::InputTag>("gsfTracks"))),
+        sigmaIEtaIEta_(consumes(ps.getParameter<edm::InputTag>("sigmaIEtaIEtaMap"))),
+        r9_(consumes(ps.getParameter<edm::InputTag>("r9Map"))),
+        hOverE_(consumes(ps.getParameter<edm::InputTag>("hOverEMap"))),
+        dEta_(consumes(ps.getParameter<edm::InputTag>("dEtaMap"))),
+        dPhi_(consumes(ps.getParameter<edm::InputTag>("dPhiMap"))),
+        missingHits_(consumes(ps.getParameter<edm::InputTag>("missingHitsMap"))),
+        oneOEMinusOneOP_(consumes(ps.getParameter<edm::InputTag>("oneOEMinusOneOPMap"))),
+        ecalIso_(consumes(ps.getParameter<edm::InputTag>("ecalIsoMap"))),
+        hcalIso_(consumes(ps.getParameter<edm::InputTag>("hcalIsoMap"))),
+        trackIso_(consumes(ps.getParameter<edm::InputTag>("trackIsoMap"))),
+        recHitsEB_(consumes(ps.getParameter<edm::InputTag>("ecalRecHitsEB"))),
+        recHitsEE_(consumes(ps.getParameter<edm::InputTag>("ecalRecHitsEE"))),
+        ptCut_(ps.getParameter<double>("ptCut")),
+        etaCut_(ps.getParameter<double>("etaCut")),
+        hOverECut_(ps.getParameter<double>("hOverECut")),
+        sigmaIEtaIEtaCut_(ps.getParameter<std::vector<double>>("sigmaIEtaIEtaCut")),
+        absEtaBinUpperEdges_(ps.getParameter<std::vector<double>>("absEtaBinUpperEdges")) {
+    if (absEtaBinUpperEdges_.size() != sigmaIEtaIEtaCut_.size())
+      throw cms::Exception("Configuration") << "absEtaBinUpperEdges and sigmaIEtaIEtaCut differ in size";
+    if (not absEtaBinUpperEdges_.empty() and absEtaBinUpperEdges_.back() < etaCut_)
+      throw cms::Exception("Configuration") << "the last of absEtaBinUpperEdges must be at least etaCut";
     produces<std::vector<hlt::ScoutingPhoton>>();
     produces<std::vector<hlt::ScoutingElectron>>();
   }
+
   void produce(edm::StreamID, edm::Event& ev, const edm::EventSetup&) const override {
     static constexpr int kBits = 10;
     auto phoOut = std::make_unique<std::vector<hlt::ScoutingPhoton>>();
     auto eleOut = std::make_unique<std::vector<hlt::ScoutingElectron>>();
-    auto photons = ev.getHandle(photons_);
-    auto electrons = ev.getHandle(electrons_);
-    if (photons.isValid()) {
-      for (auto const& p : *photons) {
-        hlt::ScoutingPhoton o;
-        o.pt = red(p.pt(), kBits);
-        o.eta = red(p.eta(), kBits);
-        o.phi = red(p.phi(), kBits);
-        o.m = red(p.m(), kBits);
-        o.sigmaIetaIeta = red(p.sigmaIetaIeta(), kBits);
-        o.hOverE = red(p.hOverE(), kBits);
-        o.ecalIso = red(p.ecalIso(), kBits);
-        o.hcalIso = red(p.hcalIso(), kBits);
-        o.r9 = red(p.r9(), kBits);
-        o.sMin = red(p.sMin(), kBits);
-        o.sMaj = red(p.sMaj(), kBits);
-        o.seedId = p.seedId();
-        phoOut->push_back(o);
-      }
+    auto candidates = ev.getHandle(candidates_);
+    auto gsfTracks = ev.getHandle(gsfTracks_);
+    auto sigmaIEtaIEta = ev.getHandle(sigmaIEtaIEta_), r9 = ev.getHandle(r9_), hOverE = ev.getHandle(hOverE_);
+    auto dEta = ev.getHandle(dEta_), dPhi = ev.getHandle(dPhi_), missingHits = ev.getHandle(missingHits_);
+    auto oneOEMinusOneOP = ev.getHandle(oneOEMinusOneOP_);
+    auto ecalIso = ev.getHandle(ecalIso_), hcalIso = ev.getHandle(hcalIso_), trackIso = ev.getHandle(trackIso_);
+    // like the packer: nothing if an input is missing
+    if (not(candidates.isValid() and gsfTracks.isValid() and sigmaIEtaIEta.isValid() and r9.isValid() and
+            hOverE.isValid() and dEta.isValid() and dPhi.isValid() and missingHits.isValid() and
+            oneOEMinusOneOP.isValid() and ecalIso.isValid() and hcalIso.isValid() and trackIso.isValid())) {
+      ev.put(std::move(phoOut));
+      ev.put(std::move(eleOut));
+      return;
     }
-    if (electrons.isValid()) {
-      for (auto const& e : *electrons) {
+    auto recHitsEB = ev.getHandle(recHitsEB_), recHitsEE = ev.getHandle(recHitsEE_);
+
+    // the supercluster that seeded each GSF track
+    std::vector<reco::SuperClusterRef> trackSC;
+    trackSC.reserve(gsfTracks->size());
+    for (auto const& t : *gsfTracks)
+      trackSC.push_back(
+          t.extra()->seedRef().castTo<reco::ElectronSeedRef>()->caloCluster().castTo<reco::SuperClusterRef>());
+
+    for (size_t ic = 0; ic < candidates->size(); ++ic) {
+      auto const& c = (*candidates)[ic];
+      const reco::RecoEcalCandidateRef ref(candidates, ic);
+      if (c.pt() < ptCut_ or std::abs(c.eta()) > etaCut_)
+        continue;
+      const reco::SuperClusterRef sc = c.superCluster();
+      if (sc.isNull() and not sc.isAvailable())
+        continue;
+      // second moments of the seed cluster; the packer takes the endcap rechits for |eta| of
+      // the supercluster from 1.479
+      auto const& seed = *sc->seed();
+      const EcalRecHitCollection& recHits = std::abs(sc->eta()) < 1.479 ? *recHitsEB : *recHitsEE;
+      const Cluster2ndMoments moments = EcalClusterTools::cluster2ndMoments(seed, recHits);
+      // the types of the packer: double here, float in the Run3Scouting objects
+      const double hoe = sc->energy() != 0. ? (*hOverE)[ref] / sc->energy() : 999.;
+      if (hoe > hOverECut_)
+        continue;
+      if (not absEtaBinUpperEdges_.empty()) {
+        const double sinin = sc->energy() != 0. ? (*sigmaIEtaIEta)[ref] : 999.;
+        const auto bin = std::distance(
+            absEtaBinUpperEdges_.begin(),
+            std::lower_bound(absEtaBinUpperEdges_.begin(), absEtaBinUpperEdges_.end(), std::abs(c.eta())));
+        if (sinin > sigmaIEtaIEtaCut_[bin])
+          continue;
+      }
+      std::vector<uint16_t> tracks;
+      for (size_t it = 0; it < trackSC.size(); ++it)
+        if (trackSC[it] == sc)
+          tracks.push_back(it);
+
+      const float pt = c.pt(), eta = c.eta(), phi = c.phi(), m = c.mass();
+      const float sMin = moments.sMin, sMaj = moments.sMaj;
+      const uint32_t seedId = seed.seed().rawId();
+      if (tracks.empty()) {
+        hlt::ScoutingPhoton o;
+        o.pt = red(pt, kBits);
+        o.eta = red(eta, kBits);
+        o.phi = red(phi, kBits);
+        o.m = red(m, kBits);
+        o.sigmaIetaIeta = red((*sigmaIEtaIEta)[ref], kBits);
+        o.hOverE = red(static_cast<float>(hoe), kBits);
+        o.ecalIso = red((*ecalIso)[ref], kBits);
+        o.hcalIso = red((*hcalIso)[ref], kBits);
+        o.r9 = red((*r9)[ref], kBits);
+        o.sMin = red(sMin, kBits);
+        o.sMaj = red(sMaj, kBits);
+        o.seedId = seedId;
+        phoOut->push_back(o);
+      } else {
         hlt::ScoutingElectron o;
-        o.pt = red(e.pt(), kBits);
-        o.eta = red(e.eta(), kBits);
-        o.phi = red(e.phi(), kBits);
-        o.m = red(e.m(), kBits);
-        o.dEtaIn = red(e.dEtaIn(), kBits);
-        o.dPhiIn = red(e.dPhiIn(), kBits);
-        o.sigmaIetaIeta = red(e.sigmaIetaIeta(), kBits);
-        o.hOverE = red(e.hOverE(), kBits);
-        o.ooEMOop = red(e.ooEMOop(), kBits);
-        o.missingHits = e.missingHits();
-        o.ecalIso = red(e.ecalIso(), kBits);
-        o.hcalIso = red(e.hcalIso(), kBits);
-        o.trackIso = red(e.trackIso(), kBits);
-        o.r9 = red(e.r9(), kBits);
-        o.sMin = red(e.sMin(), kBits);
-        o.sMaj = red(e.sMaj(), kBits);
-        o.seedId = e.seedId();
-        eleOut->push_back(o);
+        o.pt = red(pt, kBits);
+        o.eta = red(eta, kBits);
+        o.phi = red(phi, kBits);
+        o.m = red(m, kBits);
+        o.dEtaIn = red((*dEta)[ref], kBits);
+        o.dPhiIn = red((*dPhi)[ref], kBits);
+        o.sigmaIetaIeta = red((*sigmaIEtaIEta)[ref], kBits);
+        o.hOverE = red(static_cast<float>(hoe), kBits);
+        o.ooEMOop = red((*oneOEMinusOneOP)[ref], kBits);
+        o.missingHits = static_cast<int>((*missingHits)[ref]);
+        o.ecalIso = red((*ecalIso)[ref], kBits);
+        o.hcalIso = red((*hcalIso)[ref], kBits);
+        o.trackIso = red((*trackIso)[ref], kBits);
+        o.r9 = red((*r9)[ref], kBits);
+        o.sMin = red(sMin, kBits);
+        o.sMaj = red(sMaj, kBits);
+        o.seedId = seedId;
+        o.gsfTrackIndices = std::move(tracks);
+        eleOut->push_back(std::move(o));
       }
     }
     ev.put(std::move(phoOut));
@@ -216,14 +320,39 @@ public:
 
   static void fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
     edm::ParameterSetDescription desc;
-    desc.add<edm::InputTag>("src", edm::InputTag("hltEgammaPacker"))
-        ->setComment("Run3ScoutingPhoton and Run3ScoutingElectron collections");
+    desc.add<edm::InputTag>("candidates", edm::InputTag("hltEgammaCandidatesUnseeded"));
+    desc.add<edm::InputTag>("gsfTracks", edm::InputTag("hltEgammaGsfTracksUnseeded"))
+        ->setComment("the electrons get indices into these tracks, stored by hltScoutingGsfTracks");
+    desc.add<edm::InputTag>("sigmaIEtaIEtaMap",
+                            edm::InputTag("hltEgammaClusterShapeUnseeded", "sigmaIEtaIEta5x5NoiseCleaned"));
+    desc.add<edm::InputTag>("r9Map", edm::InputTag("hltEgammaR9Unseeded", "r95x5"));
+    desc.add<edm::InputTag>("hOverEMap", edm::InputTag("hltEgammaHoverEUnseeded"));
+    desc.add<edm::InputTag>("dEtaMap", edm::InputTag("hltEgammaBestGsfTrackVarsUnseeded", "DetaSeed"));
+    desc.add<edm::InputTag>("dPhiMap", edm::InputTag("hltEgammaBestGsfTrackVarsUnseeded", "Dphi"));
+    desc.add<edm::InputTag>("missingHitsMap", edm::InputTag("hltEgammaBestGsfTrackVarsUnseeded", "MissingHits"));
+    desc.add<edm::InputTag>("oneOEMinusOneOPMap",
+                            edm::InputTag("hltEgammaBestGsfTrackVarsUnseeded", "OneOESuperMinusOneOP"));
+    desc.add<edm::InputTag>("ecalIsoMap", edm::InputTag("hltEgammaEcalPFClusterIsoUnseeded"));
+    desc.add<edm::InputTag>("hcalIsoMap", edm::InputTag("hltEgammaHcalPFClusterIsoUnseeded"));
+    desc.add<edm::InputTag>("trackIsoMap", edm::InputTag("hltEgammaEleGsfTrackIsoUnseeded"));
+    desc.add<edm::InputTag>("ecalRecHitsEB", edm::InputTag("hltEcalRecHit", "EcalRecHitsEB"));
+    desc.add<edm::InputTag>("ecalRecHitsEE", edm::InputTag("hltEcalRecHit", "EcalRecHitsEE"));
+    desc.add<double>("ptCut", 2.0);
+    desc.add<double>("etaCut", 3.2);
+    desc.add<double>("hOverECut", 9999.0);
+    desc.add<std::vector<double>>("sigmaIEtaIEtaCut", {99999.0, 99999.0});
+    desc.add<std::vector<double>>("absEtaBinUpperEdges", {1.479, 5.0});
     descriptions.addWithDefaultLabel(desc);
   }
 
 private:
-  const edm::EDGetTokenT<std::vector<Run3ScoutingPhoton>> photons_;
-  const edm::EDGetTokenT<std::vector<Run3ScoutingElectron>> electrons_;
+  const edm::EDGetTokenT<reco::RecoEcalCandidateCollection> candidates_;
+  const edm::EDGetTokenT<reco::GsfTrackCollection> gsfTracks_;
+  const edm::EDGetTokenT<CandidateMap> sigmaIEtaIEta_, r9_, hOverE_, dEta_, dPhi_, missingHits_, oneOEMinusOneOP_;
+  const edm::EDGetTokenT<CandidateMap> ecalIso_, hcalIso_, trackIso_;
+  const edm::EDGetTokenT<EcalRecHitCollection> recHitsEB_, recHitsEE_;
+  const double ptCut_, etaCut_, hOverECut_;
+  const std::vector<double> sigmaIEtaIEtaCut_, absEtaBinUpperEdges_;
 };
 
 // ---------------------------------------------------------------------------------

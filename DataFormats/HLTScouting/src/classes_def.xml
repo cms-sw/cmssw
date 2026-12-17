@@ -19,12 +19,14 @@
   </class>
   <class name="std::vector<hlt::ScoutingPhoton>"/>
   <class name="edm::Wrapper<std::vector<hlt::ScoutingPhoton> >"/>
-  <class name="hlt::ScoutingElectron" ClassVersion="3">
+  <class name="hlt::ScoutingElectron" ClassVersion="4">
+    <version ClassVersion="4" checksum="2224852386"/>
     <version ClassVersion="3" checksum="2807350656"/>
   </class>
   <class name="std::vector<hlt::ScoutingElectron>"/>
   <class name="edm::Wrapper<std::vector<hlt::ScoutingElectron> >"/>
-  <class name="hlt::ScoutingMuon" ClassVersion="3">
+  <class name="hlt::ScoutingMuon" ClassVersion="4">
+    <version ClassVersion="4" checksum="471792125"/>
     <version ClassVersion="3" checksum="2768716959"/>
   </class>
   <class name="std::vector<hlt::ScoutingMuon>"/>
@@ -49,7 +51,8 @@
   </class>
   <class name="std::vector<hlt::ScoutingCandidate>"/>
   <class name="edm::Wrapper<std::vector<hlt::ScoutingCandidate> >"/>
-  <class name="hlt::ScoutingPackedTrack" ClassVersion="3">
+  <class name="hlt::ScoutingPackedTrack" ClassVersion="4">
+    <version ClassVersion="4" checksum="2732725113"/>
     <version ClassVersion="3" checksum="827009265"/>
   </class>
   <class name="std::vector<hlt::ScoutingPackedTrack>"/>

@@ -120,7 +120,8 @@ public:
       : tracks_(consumes(ps.getParameter<edm::InputTag>("src"))),
         packing_(ps),
         select_(ps.getParameter<bool>("select")),
-        firstVertices_(ps.getParameter<int>("firstVertices")) {
+        firstVertices_(ps.getParameter<int>("firstVertices")),
+        highPtTracks_(ps.getParameter<double>("highPtTracks")) {
     if (select_) {
       vertices_ = consumes(ps.getParameter<edm::InputTag>("vertices"));
       cands_ = consumes(ps.getParameter<edm::InputTag>("muonCandidates"));
@@ -138,7 +139,8 @@ public:
     if (select_ and nTracks) {
       const auto tv = trackVertex(tracks, ev.getHandle(vertices_));
       for (size_t it = 0; it < nTracks; ++it)
-        keep[it] = tv.vertex[it] >= 0 and tv.vertex[it] < firstVertices_;
+        keep[it] = (tv.vertex[it] >= 0 and tv.vertex[it] < firstVertices_) or
+                   (highPtTracks_ > 0 and (*tracks)[it].pt() > highPtTracks_);
       auto cands = ev.getHandle(cands_);
       if (cands.isValid())
         for (auto const& c : *cands) {
@@ -171,11 +173,18 @@ public:
     desc.add<edm::InputTag>("src", edm::InputTag("hltGeneralTracks"));
     hlt::CovariancePacking::fillDescription(desc);
     desc.add<bool>("select", false)
-        ->setComment("false: all the tracks. true: only the tracks of the first vertices and of the muon candidates");
+        ->setComment(
+            "false: all the tracks. true: only the tracks of the first vertices, those above highPtTracks and those of "
+            "the muon candidates");
     desc.add<edm::InputTag>("vertices", edm::InputTag("hltOfflinePrimaryVertices"))
         ->setComment("vertices made from the tracks of src; used if select is true");
     desc.add<int>("firstVertices", 5)
         ->setComment("number of vertices, from the first, whose tracks are kept; used if select is true");
+    desc.add<double>("highPtTracks", 0.)
+        ->setComment(
+            "the tracks with a pt above this are kept, whatever their vertex (displaced decays); 0: none; used if "
+            "select "
+            "is true");
     desc.add<edm::InputTag>("muonCandidates", edm::InputTag("hltParticleFlowTmp"))
         ->setComment("PF candidates: the tracks of src used by a muon candidate are kept; used if select is true");
     descriptions.addWithDefaultLabel(desc);
@@ -186,6 +195,7 @@ private:
   const hlt::CovariancePacking packing_;
   const bool select_;
   const int firstVertices_;
+  const double highPtTracks_;
   edm::EDGetTokenT<std::vector<reco::Vertex>> vertices_;
   edm::EDGetTokenT<reco::PFCandidateCollection> cands_;
 };

@@ -14,6 +14,7 @@
 #include "DataFormats/HLTScouting/interface/ScoutingBeamSpot.h"
 #include "DataFormats/HLTScouting/interface/ScoutingCandidate.h"
 #include "DataFormats/HLTScouting/interface/ScoutingPackedTrack.h"
+#include "DataFormats/HLTScouting/interface/ScoutingPacking.h"
 #include "DataFormats/TrackReco/interface/Track.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
@@ -91,20 +92,24 @@ public:
     for (size_t it = 0; it < nTracks; ++it) {
       auto const& t = (*tracks)[it];
       hlt::ScoutingPackedTrack o;
-      o.pt = t.pt();
+      o.pt = red(t.pt(), 12);
       o.eta = red(t.eta(), 16);
       o.phi = red(t.phi(), 16);
       o.dxyBS = red(t.dxy(point), 12);
       o.dzBS = red(t.dz(point), 16);
-      o.chi2 = red(t.chi2(), 8);
-      o.ndof = t.ndof();
+      o.normChi2Packed = hlt::packing::packNormChi2(t.normalizedChi2());
+      o.ndof = hlt::packing::packCount(t.ndof());
       o.charge = t.charge();
       o.nPixelHits = t.hitPattern().numberOfValidPixelHits();
       o.nTrkLays = t.hitPattern().trackerLayersWithMeasurement();
       if (candOfTrack[it] >= 0) {
         auto const& c = (*cands)[candOfTrack[it]];
         o.pdgId = c.pdgId();
-        o.ptRatio = static_cast<float>(c.pt()) / o.pt;
+        // exactly 1 when PF uses the track momentum, as for most candidates: the candidate pt is
+        // then the stored track pt. Otherwise with respect to the stored (rounded) track pt, so
+        // that ptRatio * pt is the candidate pt within the 12-bit rounding of the ratio.
+        const float cpt = c.pt();
+        o.ptRatio = cpt == static_cast<float>(t.pt()) ? 1.f : red(cpt / o.pt, 12);
       }
       packed->push_back(o);
     }

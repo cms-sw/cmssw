@@ -6,3 +6,7 @@
   <use name="FWCore/ParameterSet"/>
   <use name="FWCore/Utilities"/>
 </bin>
+<bin name="testHLTScoutingPacking" file="test_catch2_packing.cc">
+  <use name="catch2"/>
+  <use name="DataFormats/HLTScouting"/>
+</bin>

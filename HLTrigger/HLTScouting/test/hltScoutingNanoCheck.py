@@ -23,6 +23,8 @@ REBUILT = ("hltGeneralTrack", "hltPFCandidate")
 # columns allowed to differ by one unit in the last place (same accessor on both sides; the
 # table goes through the string parser): see the README
 ULP = ("hltGsfTrackUnseeded_etaModeError",)
+# step and saturation of chi2 / ndof (ScoutingPacking.h)
+NCHI2_STEP, NCHI2_MAX = 0.05, 12.75
 # tables that HLT-NANO writes and the format does not hold
 NOT_STORED = ("hltHpsPFTau", "TriggerObject")
 
@@ -127,25 +129,35 @@ def main():
         return 1
     f = lambda d, k: ak.to_numpy(ak.flatten(d[k])).astype(np.float64)
     print("hltGeneralTrack: %d tracks" % len(f(rt, "pt")))
-    # (column, kind, tolerance): relative to the value, or absolute
-    spec = [("pt", "rel", 0), ("charge", "abs", 0), ("ndof", "abs", 0), ("nPixelHits", "abs", 0), ("nTrkLays", "abs", 0),
-            ("eta", "rel", 2.0**-16), ("phi", "rel", 2.0**-16), ("chi2", "rel", 2.0**-8),
+    # (column, kind, tolerance): relative to the value, absolute, or on chi2 / ndof (step of
+    # DataFormats/HLTScouting/interface/ScoutingPacking.h), plus a margin for the float
+    # arithmetic.
+    spec = [("pt", "rel", 2.0**-13 * 1.001), ("charge", "abs", 0), ("ndof", "abs", 0), ("nPixelHits", "abs", 0),
+            ("nTrkLays", "abs", 0), ("eta", "rel", 2.0**-16), ("phi", "rel", 2.0**-16),
+            ("chi2", "nchi2", NCHI2_STEP / 2 * 1.001),
             ("dxyBS", "rel", 2.0**-7), ("dzBS", "rel", 2.0**-7),
             # recomputed from the impact parameters: the 12 bits of dxyBS limit the transverse ones
             ("vx", "ip", 2.0**-12), ("vy", "ip", 2.0**-12), ("dXY", "ip", 2.0**-12),
             ("vz", "abs", 1e-3), ("dZ", "abs", 1e-3)]
     ip = np.abs(f(nt, "dxyBS"))
+    ndof = np.maximum(f(rt, "ndof"), 1)
+    nsat = 0
     for k, kind, tol in spec:
         a, b = f(rt, k), f(nt, k)
         d = np.abs(a - b)
         if kind == "rel":
             d = np.where(a != 0, d / np.maximum(np.abs(a), 1e-300), d)
+        elif kind == "nchi2":
+            # chi2 / ndof is stored, saturated at NCHI2_MAX
+            nsat = int(np.sum(a / ndof > NCHI2_MAX))
+            d = np.abs(np.minimum(a / ndof, NCHI2_MAX) - b / ndof)
         bad = ~(d <= (tol * ip + 2e-5 if kind == "ip" else tol))
         print("  %-10s largest %s difference %.3g (allowed %s)" % (
-            k, "relative" if kind == "rel" else "absolute", np.nanmax(d),
+            k, {"rel": "relative", "nchi2": "chi2/ndof"}.get(kind, "absolute"), np.nanmax(d),
             "%.3g of the impact parameter + 2e-5" % tol if kind == "ip" else "%.3g" % tol))
         if bad.any():
             fail("hltGeneralTrack_%s: %d tracks beyond the tolerance" % (k, bad.sum()))
+    print("  chi2       %d tracks with chi2 / ndof above %g, stored saturated" % (nsat, NCHI2_MAX))
     t0 = f(rt, "t0")
     print("  t0         not stored: %d tracks of HLT-NANO have t0 != 0" % np.count_nonzero(t0))
 

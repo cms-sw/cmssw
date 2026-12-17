@@ -2,9 +2,11 @@
 #define DataFormats_HLTScouting_ScoutingElectron_h
 
 #include <cstdint>
+#include <vector>
 
 namespace hlt {
-  // hltElectron (all floats 10 bits)
+  // hltElectron (all floats 10 bits), plus the GSF tracks of the electron, which the table
+  // does not have.
   struct ScoutingElectron {
     float pt = 0;
     float eta = 0;
@@ -23,6 +25,9 @@ namespace hlt {
     float sMin = 0;
     float sMaj = 0;
     uint32_t seedId = 0;
+    // indices into the GSF tracks (hlt::ScoutingGsfTrack) of the tracks seeded by the
+    // supercluster of the electron, in the order of the tracks
+    std::vector<uint16_t> gsfTrackIndices;
   };
 }  // namespace hlt
 

@@ -3,7 +3,8 @@
 //
 //  - HLTScouting*ToNanoProducer, one per lean class: every data member becomes the column
 //    of the same name. The values are those stored, so the tables are bit-identical to the
-//    ones of HLT-NANO for the classes that mirror it.
+//    ones of HLT-NANO for the classes that mirror it. Members that HLT-NANO does not have
+//    (muon charge and hit pattern, GSF tracks of the electrons) are not written.
 //  - HLTScoutingPackedToNanoProducer: rebuilds the hltGeneralTrack and hltPFCandidate
 //    tables from the packed layout (hlt::ScoutingPackedTrack with the candidate folded in,
 //    hlt::ScoutingCandidate, hlt::ScoutingBeamSpot). What the packed layout dropped or
@@ -40,6 +41,7 @@
 #include <limits>
 #include <memory>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -400,7 +402,7 @@ public:
       eta[i] = t.eta;
       phi[i] = t.phi;
       charge[i] = t.charge;
-      chi2[i] = t.chi2;
+      chi2[i] = t.chi2();
       ndof[i] = t.ndof;
       nPixelHits[i] = t.nPixelHits;
       nTrkLays[i] = t.nTrkLays;
@@ -409,19 +411,19 @@ public:
       // The reference point is taken as the point of closest approach to the beam spot in
       // the transverse plane, which is where the reconstruction puts it; the impact
       // parameters with respect to the origin follow (reco::TrackBase::dxy and dz).
-      const double sphi = std::sin(static_cast<double>(t.phi)), cphi = std::cos(static_cast<double>(t.phi));
+      const double sphi = std::sin(static_cast<double>(phi[i])), cphi = std::cos(static_cast<double>(phi[i]));
       const double x = bs.x0 - t.dxyBS * sphi, y = bs.y0 + t.dxyBS * cphi, z = static_cast<double>(bs.z0) + t.dzBS;
       vx[i] = x;
       vy[i] = y;
       vz[i] = z;
       dXY[i] = -x * sphi + y * cphi;
-      dZ[i] = z - (x * cphi + y * sphi) * std::sinh(static_cast<double>(t.eta));
+      dZ[i] = z - (x * cphi + y * sphi) * std::sinh(static_cast<double>(eta[i]));
       if (t.pdgId != 0)
         ++nOnTrack;
     }
     auto trackTable = std::make_unique<nanoaod::FlatTable>(nt, trackName_, false);
     trackTable->setDoc("general tracks rebuilt from the packed scouting layout");
-    trackTable->addColumn<float>("pt", pt, "pt");
+    trackTable->addColumn<float>("pt", pt, "pt (12-bit mantissa in the packed layout)");
     trackTable->addColumn<float>("eta", eta, "eta (16-bit mantissa in the packed layout)");
     trackTable->addColumn<float>("phi", phi, "phi (16-bit mantissa in the packed layout)");
     trackTable->addColumn<float>("dXY", dXY, "dXY with respect to the origin, recomputed");
@@ -433,7 +435,8 @@ public:
     trackTable->addColumn<float>("charge", charge, "charge");
     trackTable->addColumn<int16_t>("nPixelHits", nPixelHits, "valid pixel hits");
     trackTable->addColumn<int16_t>("nTrkLays", nTrkLays, "tracker layers with measurement");
-    trackTable->addColumn<float>("chi2", chi2, "chi2 (8-bit mantissa in the packed layout)");
+    trackTable->addColumn<float>(
+        "chi2", chi2, "chi2, from chi2 / ndof stored in steps of 0.05 and saturated at 12.75 in the packed layout");
     trackTable->addColumn<float>("ndof", ndof, "ndof");
     trackTable->addColumn<float>(
         "dzBS", dzBS, "dz with respect to the beam spot (16-bit mantissa in the packed layout)");
@@ -473,7 +476,7 @@ public:
     }
     auto candTable = std::make_unique<nanoaod::FlatTable>(nc, candidateName_, false);
     candTable->setDoc("PF candidates rebuilt from the packed scouting layout");
-    candTable->addColumn<float>("pt", cpt, "pt");
+    candTable->addColumn<float>("pt", cpt, "pt (12-bit mantissa in the packed layout)");
     candTable->addColumn<float>("phi", cphi, "phi", 12);
     candTable->addColumn<float>("eta", ceta, "eta", 12);
     candTable->addColumn<float>("mass", cmass, "nominal mass of the particle type", 10);

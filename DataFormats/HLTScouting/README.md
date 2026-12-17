@@ -7,7 +7,10 @@ in `interface/`. They are plain structs with public data members, filled by the 
 ## Objects that mirror a table of HLT-NANO
 
 One class per table of `NANO:@NGTScouting`, one data member per column, with the type of the
-column and the mantissa reduction the table declares (quoted in the headers).
+column and the mantissa reduction the table declares (quoted in the headers). In addition,
+the muons have the charge and the hit pattern of their track, as one `reco::HitPattern` code
+per hit (decoded by the static functions of `reco::HitPattern`), and the electrons the
+indices of their GSF tracks.
 
 | Class | HLT-NANO table |
 |---|---|
@@ -24,6 +27,9 @@ column and the mantissa reduction the table declares (quoted in the headers).
 
 These do not mirror the `hltGeneralTrack` and `hltPFCandidate` tables: redundant members are
 dropped and the precision is chosen per member. `ScoutingPackedTrack.h` lists every difference.
+chi2 / ndof is stored as an integer with a fixed step, saturated; the step and the functions
+that pack and unpack are in `ScoutingPacking.h`, and the track has accessors
+(`normalizedChi2()`, `chi2()`) that return the unpacked value.
 
 | Class | Content |
 |---|---|
