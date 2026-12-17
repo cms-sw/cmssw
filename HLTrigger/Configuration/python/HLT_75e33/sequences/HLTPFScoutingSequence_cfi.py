@@ -1,7 +1,5 @@
 import FWCore.ParameterSet.Config as cms
 
-from ..modules.hltAK4PFJetsForTaus_cfi import *
-from ..modules.hltL1GTAcceptFilter_cfi import *
 from ..modules.hltFixedGridRhoFastjetAllCaloForEGamma_cfi import *
 from ..modules.hltPFPuppiHT_cfi import *
 from ..modules.hltPFPuppiMETTypeOneCorrector_cfi import *
@@ -19,16 +17,12 @@ from ..modules.hltEgammaEleGsfTrackIsoUnseeded_cfi import *
 from ..modules.hltEgammaHcalPFClusterIsoUnseeded_cfi import *
 from ..sequences.HLTAK4PFJetsReconstruction_cfi import *
 from ..sequences.HLTAK4PFPuppiJetsReconstruction_cfi import *
-from ..sequences.HLTBeginSequence_cfi import *
 from ..sequences.HLTBtagDeepFlavourSequencePFPuppi_cfi import *
-from ..sequences.HLTEndSequence_cfi import *
-from ..sequences.HLTHPSDeepTauPFTauSequence_cfi import *
 from ..sequences.HLTTICLLocalRecoSequence_cfi import *
 from ..sequences.HLTHgcalTiclPFClusteringForEgammaUnseededSequence_cfi import *
 from ..sequences.HLTLocalrecoSequence_cfi import *
 from ..sequences.HLTMuonsSequence_cfi import *
 from ..sequences.HLTPFPuppiMETReconstruction_cfi import *
-from ..sequences.HLTPFTauHPS_cfi import *
 from ..sequences.HLTParticleFlowSequence_cfi import *
 from ..sequences.HLTElePixelMatchUnseededSequence_cfi import *
 from ..sequences.HLTGsfElectronUnseededSequence_cfi import *
@@ -36,12 +30,10 @@ from ..sequences.HLTPhase2L3MuonIsoTracksSequence_cfi import *
 from ..sequences.HLTPFClusteringForEgammaUnseededSequence_cfi import *
 from ..sequences.HLTRawToDigiSequence_cfi import *
 from ..sequences.HLTTrackingSequence_cfi import *
-from ..sequences.HLTEndSequence_cfi import *
+from ..sequences.HLTJetFlavourTagParticleTransformerSequencePF_cfi import *
 
-DST_PFScouting = cms.Path(
-    HLTBeginSequence
-    + hltL1GTAcceptFilter
-    + HLTRawToDigiSequence
+HLTPFScoutingSequence = cms.Sequence(
+    HLTRawToDigiSequence
     + HLTLocalrecoSequence
     + HLTTICLLocalRecoSequence
     + HLTTrackingSequence
@@ -64,15 +56,12 @@ DST_PFScouting = cms.Path(
     + hltPhase2L3MuonCandidates
     + HLTPhase2L3MuonIsoTracksSequence
     + HLTAK4PFJetsReconstruction
-    + hltAK4PFJetsForTaus
-    + HLTPFTauHPS
-    + HLTHPSDeepTauPFTauSequence
     + HLTAK4PFPuppiJetsReconstruction
+    + HLTJetFlavourTagParticleTransformerSequencePF
     + hltPFPuppiHT
     + hltPFPuppiMHT
     + HLTBtagDeepFlavourSequencePFPuppi
     + HLTPFPuppiMETReconstruction
     + hltPFPuppiMETTypeOneCorrector
     + hltPFPuppiMETTypeOne
-    + HLTEndSequence
 )
