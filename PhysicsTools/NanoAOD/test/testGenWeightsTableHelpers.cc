@@ -5,9 +5,9 @@
 #include <limits>
 
 namespace {
-  void addPdf(GenWeightInfoProduct& info, int id, const std::vector<int>& members = {0, 1}) {
+  void addPdf(GenWeightInfoProduct& info, int id, const std::vector<int>& members = {0, 1}, size_t setSize = 101) {
     gen::PdfWeightGroupInfo group("PDF_variation");
-    group.setParentLhapdfInfo(id);
+    group.setParentLhapdfInfo(id, setSize, "replicas");
     for (size_t i = 0; i < members.size(); ++i) {
       const int index = info.numberOfGroups() * 1000 + i;
       group.addContainedId(index, std::to_string(index), "member" + std::to_string(members[i]));
@@ -164,7 +164,7 @@ TEST_CASE("PDF priority prefers uncertainty variations over central-only groups"
   }
   SECTION("A complete single-member set still has no uncertainty variations") {
     GenWeightInfoProduct info;
-    addPdf(info, 14066, {0});
+    addPdf(info, 14066, {0}, 1);
     addPdf(info, 325300);
     REQUIRE(info.orderedWeightGroupInfo(0)->isWellFormed());
     REQUIRE(nanoaod::selectPdfWeightGroups(info, {14066, 325300}, 1, true)[0].index == 1);

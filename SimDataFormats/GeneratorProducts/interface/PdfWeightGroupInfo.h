@@ -5,7 +5,6 @@
 #include <set>
 #include <unordered_map>
 
-#include "LHAPDF/LHAPDF.h"
 #include "SimDataFormats/GeneratorProducts/interface/WeightGroupInfo.h"
 
 namespace gen {
@@ -26,7 +25,6 @@ namespace gen {
     size_t parentLhapdfSize_ = -1;
     std::string parentLhapdfError_;
     std::vector<int> lhaids_;
-    int parentLhapdfId(int lhaid) const { return lhaid - LHAPDF::lookupPDF(lhaid).second; }
 
   public:
     static constexpr WeightType kWeightType = WeightType::kPdfWeights;
@@ -46,9 +44,12 @@ namespace gen {
     std::vector<int>& lhaIds() { return lhaids_; }
     const std::vector<int>& lhaIds() const { return lhaids_; }
 
-    bool isIdInParentSet(int lhaid) const { return parentLhapdfId_ == parentLhapdfId(lhaid); }
+    bool isIdInParentSet(int lhaid) const {
+      return parentLhapdfId_ >= 0 && lhaid >= parentLhapdfId_ &&
+             static_cast<size_t>(lhaid - parentLhapdfId_) < parentLhapdfSize_;
+    }
     int parentLhapdfId() const { return parentLhapdfId_; }
-    void setParentLhapdfInfo(int lhaid);
+    void setParentLhapdfInfo(int lhaid, size_t size, const std::string& errorType);
 
     // need to remove
     bool containsLhapdfId(int lhaid) const { return isIdInParentSet(lhaid); }

@@ -178,7 +178,13 @@ TEST_CASE("PDF uncertainty types and descriptions come from LHAPDF", "[GenWeight
     REQUIRE(LHAPDF::PDFSet(name).errorType() == test.errorType);
 
     gen::PdfWeightGroupInfo directGroup(name);
-    directGroup.setParentLhapdfInfo(test.lhaid);
+    const auto size = LHAPDF::PDFSet(name).size();
+    REQUIRE_FALSE(directGroup.isIdInParentSet(test.lhaid));
+    directGroup.setParentLhapdfInfo(test.lhaid, size, test.errorType);
+    REQUIRE_FALSE(directGroup.isIdInParentSet(test.lhaid - 1));
+    REQUIRE(directGroup.isIdInParentSet(test.lhaid));
+    REQUIRE(directGroup.isIdInParentSet(test.lhaid + size - 1));
+    REQUIRE_FALSE(directGroup.isIdInParentSet(test.lhaid + size));
     REQUIRE(directGroup.uncertaintyType() == test.uncertaintyType);
 
     gen::GenWeightHelper helper;
@@ -195,11 +201,11 @@ TEST_CASE("PDF uncertainty types and descriptions come from LHAPDF", "[GenWeight
 
   SECTION("Missing error type remains unknown, including after changing parent set") {
     gen::PdfWeightGroupInfo group;
-    group.setParentLhapdfInfo(325300);
+    group.setParentLhapdfInfo(325300, 1, "symmhessian+as");
     REQUIRE(group.uncertaintyType() == gen::kHessianUnc);
     // cteq6l1 does not define ErrorType in its LHAPDF metadata.
     REQUIRE(LHAPDF::PDFSet("cteq6l1").errorType() == "unknown");
-    group.setParentLhapdfInfo(10042);
+    group.setParentLhapdfInfo(10042, 1, "unknown");
     REQUIRE(group.uncertaintyType() == gen::kUnknownUnc);
   }
 }

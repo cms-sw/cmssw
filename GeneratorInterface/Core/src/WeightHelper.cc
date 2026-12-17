@@ -170,15 +170,17 @@ namespace gen {
     if (debug_)
       std::cout << "LHAID identified as " << lhaid << std::endl;
     if (pdfGroup.parentLhapdfId() < 0) {
-      int parentId = lhaid - LHAPDF::lookupPDF(lhaid).second;
-      pdfGroup.setParentLhapdfInfo(parentId);
+      const auto [setName, member] = LHAPDF::lookupPDF(lhaid);
+      const int parentId = lhaid - member;
+      const auto& set = LHAPDF::getPDFSet(setName);
+      pdfGroup.setParentLhapdfInfo(parentId, set.size(), set.errorType());
 
       std::string description = "";
       if (pdfGroup.uncertaintyType() == gen::kHessianUnc)
         description += "Hessian ";
       else if (pdfGroup.uncertaintyType() == gen::kMonteCarloUnc)
         description += "Monte Carlo ";
-      description += "Uncertainty sets for LHAPDF set " + LHAPDF::lookupPDF(parentId).first;
+      description += "Uncertainty sets for LHAPDF set " + setName;
       description += " with LHAID = " + std::to_string(parentId);
       description += "; ";
 

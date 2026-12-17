@@ -9,11 +9,10 @@ namespace gen {
       setIsWellFormed(false);
   }
 
-  void PdfWeightGroupInfo::setParentLhapdfInfo(int lhaid) {
+  void PdfWeightGroupInfo::setParentLhapdfInfo(int lhaid, size_t size, const std::string& errorType) {
     parentLhapdfId_ = lhaid;
-    LHAPDF::PDFSet pdfSet(LHAPDF::lookupPDF(lhaid).first);
-    parentLhapdfSize_ = pdfSet.size();
-    parentLhapdfError_ = pdfSet.errorType();
+    parentLhapdfSize_ = size;
+    parentLhapdfError_ = errorType;
     // Combined error sets append parameter variations, e.g. symmhessian+as.
     const auto coreErrorType = parentLhapdfError_.substr(0, parentLhapdfError_.find('+'));
     if (coreErrorType == "hessian" || coreErrorType == "symmhessian")
