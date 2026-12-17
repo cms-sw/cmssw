@@ -41,7 +41,8 @@ void LheWeightValidation::bookHistograms(DQMStore::IBooker& iBook, edm::Run cons
   // getByToken throws an exception unless we're in the endRun (see https://github.com/cms-sw/cmssw/pull/18499)
   iRun.getByLabel(lheLabel_, lheInfo);
 
-  if (!lheInfo.isValid())
+  nEvt_ = nullptr;
+  if (!lheInfo.isValid() && (lheWeightInfoToken_.isUninitialized() || !iRun.getHandle(lheWeightInfoToken_).isValid()))
     return;
 
   ///Setting the DQM top directories
@@ -124,6 +125,9 @@ void LheWeightValidation::bookTemplates(DQMHelper& aDqmHelper,
                                         float high,
                                         const std::string& xtitle,
                                         const std::string& ytitle) {
+  tmps.clear();
+  scaleVar.clear();
+  pdfVar.clear();
   tmps.push_back(aDqmHelper.book1dHisto(name, title, nbin, low, high, xtitle, ytitle));
   tmps.push_back(aDqmHelper.book1dHisto(name + "ScaleUp", title + " scale up", nbin, low, high, xtitle, ytitle));
   tmps.at(1)->getTH1()->Sumw2(false);
@@ -169,6 +173,9 @@ void LheWeightValidation::bookTemplates(DQMHelper& aDqmHelper,
 void LheWeightValidation::dqmBeginRun(const edm::Run&, const edm::EventSetup&) {}
 
 void LheWeightValidation::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) {
+  if (!nEvt_)
+    return;
+
   edm::Handle<LHEEventProduct> lheEvt;
 
   if (!lheEvtToken_.isUninitialized())
@@ -255,13 +262,7 @@ void LheWeightValidation::fillTemplates(std::vector<std::unique_ptr<TH1F>>& scal
 }
 
 void LheWeightValidation::dqmEndRun(const edm::Run& iRun, const edm::EventSetup&) {
-  if (lheRunToken_.isUninitialized())
-    return;
-
-  edm::Handle<LHERunInfoProduct> lheInfo;
-  iRun.getByToken(lheRunToken_, lheInfo);
-
-  if (!lheInfo.isValid())
+  if (!nEvt_)
     return;
 
   envelop(leadLepPtScaleVar_, leadLepPtTemp_);
@@ -276,6 +277,9 @@ void LheWeightValidation::dqmEndRun(const edm::Run& iRun, const edm::EventSetup&
   pdfRMS(leadJetEtaPdfVar_, leadJetEtaTemp_);
 
   if (dumpLHEheader_) {
+    const auto lheInfo = iRun.getHandle(lheRunToken_);
+    if (!lheInfo.isValid())
+      return;
     for (auto it = lheInfo->headers_begin(); it != lheInfo->headers_end(); it++) {
       std::cout << "Header start" << std::endl;
       std::cout << "Tag: " << it->tag() << std::endl;
