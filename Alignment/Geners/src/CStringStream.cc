@@ -70,7 +70,8 @@ namespace gs {
                                const int compressionLevel,
                                const unsigned minSizeToCompress,
                                const unsigned bufSize)
-      : mode_(m),
+      : std::basic_iostream<char>(nullptr),
+        mode_(m),
         compressionLevel_(compressionLevel),
         minSizeToCompress_(minSizeToCompress),
         // Have a reasonable minimum buffer size to maintain

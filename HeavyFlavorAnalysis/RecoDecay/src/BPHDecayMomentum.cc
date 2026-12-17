@@ -107,7 +107,7 @@ const reco::Candidate* BPHDecayMomentum::getDaug(const string& name) const {
     const BPHRecoCandidate* comp = getComp(name.substr(0, pos)).get();
     return (comp == nullptr ? nullptr : comp->getDaug(name.substr(pos + 1)));
   }
-  map<const string, const reco::Candidate*>::const_iterator iter = dMap.find(name);
+  auto iter = dMap.find(name);
   return (iter != dMap.end() ? iter->second : nullptr);
 }
 
@@ -119,7 +119,7 @@ BPHRecoConstCandPtr BPHDecayMomentum::getComp(const string& name) const {
     const BPHRecoCandidate* comp = getComp(name.substr(0, pos)).get();
     return (comp == nullptr ? nullptr : comp->getComp(name.substr(pos + 1)));
   }
-  map<const string, BPHRecoConstCandPtr>::const_iterator iter = cMap.find(name);
+  auto iter = cMap.find(name);
   return (iter != cMap.end() ? iter->second : nullptr);
 }
 

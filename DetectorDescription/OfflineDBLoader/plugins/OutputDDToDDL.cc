@@ -216,8 +216,7 @@ void OutputDDToDDL::beginRun(const edm::Run&, edm::EventSetup const& es) {
   (*m_xos) << "</LogicalPartSection>" << std::endl;
 
   (*m_xos) << std::fixed << std::setprecision(18);
-  std::map<DDsvalues_type, std::set<const DDPartSelection*> >::const_iterator mit(specStore.begin()),
-      mend(specStore.end());
+  auto mit = specStore.begin(), mend = specStore.end();
   (*m_xos) << "<SpecParSection label=\"" << ns_ << "\">" << std::endl;
   for (; mit != mend; ++mit) {
     out.specpar(*mit, *m_xos);
