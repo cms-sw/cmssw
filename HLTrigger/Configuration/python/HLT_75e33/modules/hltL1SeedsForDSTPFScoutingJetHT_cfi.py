@@ -34,7 +34,7 @@ hltL1SeedsForDSTPFScoutingJetHT = cms.EDFilter(
             )
         ),
         cms.PSet(
-            # under customizeHLTforL1P2GTv0p0_2026: pDoubleJet_dEta_Max1p6 
+            # under customizeHLTforL1P2GTv0p0_2026: pDoubleJet_dEta_Max1p6
             name = cms.string('pDoublePuppiJet112_112'),
             collection = cms.PSet(
                 objectType = cms.string('CL2JetsSC4'),
@@ -42,9 +42,5 @@ hltL1SeedsForDSTPFScoutingJetHT = cms.EDFilter(
                 maxAbsEta = cms.double(9999.)
             )
         )
-        # [TODO] other potential seeds from L1 menu v0p0: 
-        # pDoubleJet
-        # pDoubleJet_Mass_Min250_dEta_Max1p5
-        # pSinglePfJet8
     )
 )

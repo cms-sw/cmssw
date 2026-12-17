@@ -121,9 +121,9 @@ fragment.load("HLTrigger/Configuration/HLT_75e33/eventsetup/hltKFSmootherForRefi
 
 ### Paths
 fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DST_PFScouting_JetHT_cfi")
-# fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DST_PFScouting_SingleMuon_cfi")
-# fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DST_PFScouting_DoubleMuon_cfi")
-# fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DST_PFScouting_DoubleEG_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DST_PFScouting_SingleMuon_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DST_PFScouting_DoubleMuon_cfi")
+fragment.load("HLTrigger/Configuration/HLT_75e33/paths/DST_PFScouting_DoubleEG_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/paths/HLT_AK4PFPuppiJet520_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/paths/HLT_DoubleMediumPFPuppiParTTauh30_eta2p1_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/paths/HLT_Diphoton30_23_IsoCaloId_L1Seeded_cfi")
@@ -307,9 +307,9 @@ fragment.load("HLTrigger/Configuration/HLT_75e33/services/ONNXService_cfi")
 fragment.schedule = cms.Schedule(*[
 
     fragment.DST_PFScouting_JetHT,
-    # fragment.DST_PFScouting_SingleMuon,
-    # fragment.DST_PFScouting_DoubleMuon,
-    # fragment.DST_PFScouting_DoubleEG,
+    fragment.DST_PFScouting_SingleMuon,
+    fragment.DST_PFScouting_DoubleMuon,
+    fragment.DST_PFScouting_DoubleEG,
    
     fragment.HLT_AK4PFPuppiJet520,
     fragment.HLT_PFPuppiHT1070,
