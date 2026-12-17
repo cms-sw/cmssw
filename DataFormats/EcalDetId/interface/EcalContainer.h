@@ -2,11 +2,10 @@
 #define ECALDETID_ECALCONTAINER_H
 
 #include "DataFormats/DetId/interface/DetId.h"
+#include "FWCore/Utilities/interface/Exception.h"
 #include <vector>
 #include <utility>
 #include <algorithm>
-
-// #include <iostream>
 
 /* a generic container for ecal items
  * provides access by hashedIndex and by DetId...
@@ -37,16 +36,15 @@ public:
 
   inline Item& operator[](uint32_t rawId) {
     checkAndResize();
-    static Item dummy;
     DetId id(rawId);
     if (!isValidId(id))
-      return dummy;
+      throw cms::Exception("InvalidDetId")
+          << "EcalContainer::operator[]: DetId 0x" << std::hex << rawId << " is not an ECAL DetId";
     return m_items[id.hashedIndex()];
   }
 
   void checkAndResize() {
     if (m_items.empty()) {
-      //		    std::cout << "resizing to " << DetId::kSizeForDenseIndexing << std::endl;
       m_items.resize(DetId::kSizeForDenseIndexing);
     }
   }
@@ -54,16 +52,11 @@ public:
   void checkAndResize(size_t priv_size) {
     // this method allows to resize the vector to a specific size forcing a specific value
     if (m_items.empty()) {
-      //		    std::cout << "resizing to " << priv_size << std::endl;
       m_items.resize(priv_size);
     }
   }
 
   inline Item const& operator[](uint32_t rawId) const {
-    //                        if (m_items.size()==0) {
-    //	  std::cout << "resizing to " << DetId::kSizeForDenseIndexing << std::endl;
-    //              m_items.resize((size_t) DetId::kSizeForDenseIndexing);
-    //      }
     DetId id(rawId);
     if (!isValidId(id))
       return dummy_item();
@@ -86,16 +79,11 @@ public:
   void setItems(const std::vector<Item>& items) { m_items = items; }
 
 private:
-  //Cint can't parse the new C++11 initialization syntax
-#if !defined(__CINT__) && !defined(__MAKECINT__) && !defined(__REFLEX__)
-
   static const Item& dummy_item() {
     static const Item s_dummy{};
     return s_dummy;
   }
-#else
-  static const Item& dummy_item();
-#endif
+
   // not protected on EB <--> EE swap -- FIXME?
   inline bool isValidId(const DetId id) const { return id.det() == ::DetId::Ecal; };
 
