@@ -24,13 +24,13 @@ namespace gen {
     int isrCombinedDownIndex(PSVarType variationType) const { return variationIndex(true, false, variationType); }
     int fsrCombinedUpIndex(PSVarType variationType) const { return variationIndex(false, true, variationType); }
     int fsrCombinedDownIndex(PSVarType variationType) const { return variationIndex(false, false, variationType); }
-    static void setGuessPSWeightIdx(bool guessPSWeightIdx) { guessPSWeightIdx_ = guessPSWeightIdx; }
+    void setGuessPSWeightIdx(bool guessPSWeightIdx) { guessPSWeightIdx_ = guessPSWeightIdx; }
     int psWeightIdxGuess(const std::string &varName) const;
     void printVariables() const;
 
   private:
     bool nameIsPythiaSyntax_ = false;
-    static inline bool guessPSWeightIdx_ = false;
+    bool guessPSWeightIdx_ = false;
 
     static inline const std::vector<std::string> expectedOrderPythiaSyntax_ = {
         "fsr:murfac=0.707",    "fsr:murfac=1.414",    "fsr:murfac=0.5",      "fsr:murfac=2.0",

@@ -321,7 +321,9 @@ namespace gen {
     } else if (isPartonShowerWeightGroup(weight)) {
       if (debug_)
         std::cout << "Weight type is parton shower\n";
-      return PartonShowerWeightGroupInfo("shower");
+      PartonShowerWeightGroupInfo group("shower");
+      group.setGuessPSWeightIdx(guessPSWeightIdx_);
+      return group;
     } else if (isOrphanPdfWeightGroup(weight)) {
       if (debug_)
         std::cout << "Weight type is PDF\n";

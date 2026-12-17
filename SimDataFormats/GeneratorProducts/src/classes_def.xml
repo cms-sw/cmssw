@@ -212,7 +212,7 @@
   <version ClassVersion="3" checksum="616389248"/>
  </class>
  <class name="gen::PartonShowerWeightGroupInfo" ClassVersion="3">
-  <version ClassVersion="3" checksum="2970168932"/>
+  <version ClassVersion="3" checksum="4162997978"/>
  </class>
  <class name="gen::ScaleWeightGroupInfo" ClassVersion="3">
   <version ClassVersion="3" checksum="1927167961"/>

@@ -37,9 +37,7 @@ namespace gen {
                                                     std::vector<T> weights,
                                                     double w0) const;
 
-    void setGuessPSWeightIdx(bool guessPSWeightIdx) {
-      PartonShowerWeightGroupInfo::setGuessPSWeightIdx(guessPSWeightIdx);
-    }
+    void setGuessPSWeightIdx(bool guessPSWeightIdx) { guessPSWeightIdx_ = guessPSWeightIdx; }
     void addUnassociatedGroup(WeightGroupInfoContainer& weightGroups) const {
       gen::UnknownWeightGroupInfo unassoc("unassociated");
       unassoc.setDescription("Weights with missing or invalid header meta data");
@@ -49,6 +47,7 @@ namespace gen {
     void setDebug(bool value) { debug_ = value; }
 
   protected:
+    bool guessPSWeightIdx_ = false;
     bool debug_ = false;
     const unsigned int FIRST_PSWEIGHT_ENTRY = 2;
     const unsigned int DEFAULT_PSWEIGHT_LENGTH = 46;

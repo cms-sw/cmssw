@@ -412,6 +412,18 @@ TEST_CASE("Flattened MadGraph scales reconstruct the default and dynamical nine-
   }
 }
 
+TEST_CASE("Shower groups retain the producing helper's index policy", "[GenWeightHelper]") {
+  const std::vector<std::string> names{
+      "nominal", "baseline", "fsrRedLo", "fsrRedHi", "isrConHi", "isrConLo", "fsrConHi"};
+  gen::GenWeightHelper guessing, strict;
+  guessing.setGuessPSWeightIdx(true);
+  strict.setGuessPSWeightIdx(false);
+  const auto withGuess = guessing.parseWeightGroupsFromNames(names, false);
+  const auto withoutGuess = strict.parseWeightGroupsFromNames(names, false);
+  REQUIRE(std::get<gen::PartonShowerWeightGroupInfo>(withGuess.at(0)).isrCombinedUpIndex(gen::PSVarType::def) == 6);
+  REQUIRE(std::get<gen::PartonShowerWeightGroupInfo>(withoutGuess.at(0)).isrCombinedUpIndex(gen::PSVarType::def) == -1);
+}
+
 TEST_CASE("Herwig shower names are grouped without assuming Pythia ISR/FSR slots", "[GenWeightHelper][Herwig]") {
   std::vector<std::string> names{"nominal"};
   for (const std::string scale : {"Con", "Def", "Red"})
@@ -419,6 +431,7 @@ TEST_CASE("Herwig shower names are grouped without assuming Pythia ISR/FSR slots
       for (const std::string shower : {"All", "Hard", "Secondary"})
         names.push_back(scale + direction + shower);
   gen::GenWeightHelper helper;
+  helper.setGuessPSWeightIdx(true);
   auto groups = helper.parseWeightGroupsFromNames(names, false);
   REQUIRE(groups.size() == 1);
   REQUIRE(gen::weightGroupBase(groups[0]).weightType() == gen::WeightType::kPartonShowerWeights);
@@ -432,10 +445,8 @@ TEST_CASE("Herwig shower names are grouped without assuming Pythia ISR/FSR slots
     REQUIRE(ps.weightMetaInfo(i).globalIndex == i);
     REQUIRE(ps.weightIndexFromLabel(names[i]) == static_cast<int>(i));
   }
-  gen::PartonShowerWeightGroupInfo::setGuessPSWeightIdx(true);
   const auto index = ps.isrCombinedUpIndex(gen::PSVarType::def);
   const auto guessed = ps.psWeightIdxGuess("isrDefHi");
-  gen::PartonShowerWeightGroupInfo::setGuessPSWeightIdx(false);
   REQUIRE(index == -1);
   REQUIRE(guessed == -1);
 
