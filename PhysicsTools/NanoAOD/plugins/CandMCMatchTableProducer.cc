@@ -216,10 +216,17 @@ public:
       };
     }
 
-    tab->addColumn<int16_t>(branchName_ + "Idx", key, "Index into genParticle list for " + doc_);
-    tab->addColumn<uint8_t>(branchName_ + "Flav",
-                            flav,
-                            "Flavour of genParticle (DressedLeptons for electrons) for " + doc_ + ": " + flavDoc_);
+    tab->addColumn<int16_t>(
+        branchName_ + "Idx",
+        key,
+        (type_ != MTau ? "Index into genParticle list for " + doc_
+                       : "Index into genParticle list for MC matching to status==1 leptons either prompt or from tau "
+                         "decays, or into genVisTau list for MC matching to hadronic tau decays"));
+    tab->addColumn<uint8_t>(
+        branchName_ + "Flav",
+        flav,
+        (type_ != MTau ? "Flavour of genParticle (DressedLeptons for electrons) for " + doc_ + ": " + flavDoc_
+                       : "Flavour of genParticle: " + flavDoc_));
 
     iEvent.put(std::move(tab));
   }

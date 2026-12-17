@@ -233,7 +233,7 @@ tauMCTable = cms.EDProducer("CandMCMatchTableProducer",
     objName = tauTable.name,
     objType = tauTable.name, #cms.string("Tau"),
     branchName = cms.string("genPart"),
-    docString = cms.string("MC matching to status==2 taus"),
+    docString = cms.string(""),
 )
 
 
