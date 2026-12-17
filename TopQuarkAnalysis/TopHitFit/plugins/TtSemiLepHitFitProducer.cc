@@ -74,7 +74,7 @@ private:
     pat::Particle LepL;
     pat::Particle LepN;
     std::vector<int> JetCombi;
-    bool operator<(const FitResult& rhs) { return Chi2 < rhs.Chi2; };
+    bool operator<(const FitResult& rhs) const { return Chi2 < rhs.Chi2; };
   };
 
   typedef hitfit::RunHitFit<pat::Electron, pat::Muon, pat::Jet, pat::MET> PatHitFit;
