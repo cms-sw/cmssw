@@ -62,13 +62,13 @@ LHEWeightProductProducer::LHEWeightProductProducer(const edm::ParameterSet& iCon
           iConfig.getParameter<std::vector<edm::InputTag>>("weightProductLabels"),
           [this](const edm::InputTag& tag) { return consumes<GenWeightInfoProduct, edm::InRun>(tag); })),
       groupPutToken_(produces<GenWeightInfoProduct, edm::Transition::BeginRun>()),
-      allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights", false)) {
+      allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights")) {
   produces<GenWeightProduct>();
   if (iConfig.getParameter<bool>("produceLHEEventCopy"))
     lheCopyPutToken_ = produces<LHEEventProduct>();
-  weightHelper_.setFailIfInvalidXML(iConfig.getUntrackedParameter<bool>("failIfInvalidXML", false));
-  weightHelper_.setDebug(iConfig.getUntrackedParameter<bool>("debug", false));
-  weightHelper_.setGuessPSWeightIdx(iConfig.getUntrackedParameter<bool>("guessPSWeightIdx", false));
+  weightHelper_.setFailIfInvalidXML(iConfig.getUntrackedParameter<bool>("failIfInvalidXML"));
+  weightHelper_.setDebug(iConfig.getUntrackedParameter<bool>("debug"));
+  weightHelper_.setGuessPSWeightIdx(iConfig.getUntrackedParameter<bool>("guessPSWeightIdx"));
 }
 
 LHEWeightProductProducer::~LHEWeightProductProducer() {}
@@ -192,6 +192,7 @@ void LHEWeightProductProducer::fillDescriptions(edm::ConfigurationDescriptions& 
           "products regardless.");
   desc.add<bool>("produceLHEEventCopy", false)
       ->setComment("Produce an LHE event record with the weight vector removed.");
+  desc.addUntracked<bool>("guessPSWeightIdx", false)->setComment("Guess shower weight indices when labels are missing");
   desc.addUntracked<bool>("debug", false)->setComment("Output debug info");
   desc.addUntracked<bool>("failIfInvalidXML", false)
       ->setComment(

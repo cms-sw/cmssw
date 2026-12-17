@@ -59,15 +59,15 @@ GenWeightProductProducer::GenWeightProductProducer(const edm::ParameterSet& iCon
       weightInfoTokens_(edm::vector_transform(
           iConfig.getParameter<std::vector<std::string>>("weightProductLabels"),
           [this](const std::string& tag) { return consumes<GenWeightInfoProduct, edm::InLumi>(tag); })),
-      debug_(iConfig.getUntrackedParameter<bool>("debug", false)),
+      debug_(iConfig.getUntrackedParameter<bool>("debug")),
       groupPutToken_(produces<GenWeightInfoProduct, edm::Transition::BeginLuminosityBlock>()),
-      allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights", false)) {
+      allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights")) {
   weightHelper_.setDebug(debug_);
   produces<GenWeightProduct>();
   if (iConfig.getParameter<bool>("produceSlimmedGenEventInfo"))
     genCopyPutToken_ = produces<GenEventInfoProduct>();
   produces<GenWeightInfoProduct, edm::Transition::BeginLuminosityBlock>();
-  weightHelper_.setGuessPSWeightIdx(iConfig.getUntrackedParameter<bool>("guessPSWeightIdx", false));
+  weightHelper_.setGuessPSWeightIdx(iConfig.getUntrackedParameter<bool>("guessPSWeightIdx"));
 }
 
 GenWeightProductProducer::~GenWeightProductProducer() {}
