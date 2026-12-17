@@ -9,14 +9,14 @@
 namespace gen {
   class ScaleWeightGroupInfo : public WeightGroupInfo {
   private:
-    bool isFunctionalFormVar_;
     std::vector<size_t> muIndices_;
-    bool containsCentral_ = false;
-    int lhaid_ = -1;
-    bool weightIsCorrupt_ = false;
     // Dyn_scale
     std::vector<std::string> dynNames_;
     std::vector<std::vector<size_t>> dynVec_;
+    int lhaid_ = -1;
+    bool isFunctionalFormVar_ = false;
+    bool containsCentral_ = false;
+    bool weightIsCorrupt_ = false;
 
     inline int indexFromMus(int muR, int muF) const { return 3 * muR + muF; }
 
@@ -39,7 +39,6 @@ namespace gen {
     ScaleWeightGroupInfo(std::string header, std::string name)
         : WeightGroupInfo(header, name), muIndices_(MIN_SCALE_VARIATIONS, -1), dynVec_(MIN_SCALE_VARIATIONS) {
       weightType_ = kWeightType;
-      isFunctionalFormVar_ = false;
     }
     ScaleWeightGroupInfo(std::string header) : ScaleWeightGroupInfo(header, header) {}
     bool containsCentralWeight() const { return containsCentral_; }

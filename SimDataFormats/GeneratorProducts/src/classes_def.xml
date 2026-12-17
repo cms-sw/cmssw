@@ -215,7 +215,7 @@
   <version ClassVersion="3" checksum="4162997978"/>
  </class>
  <class name="gen::ScaleWeightGroupInfo" ClassVersion="3">
-  <version ClassVersion="3" checksum="1927167961"/>
+  <version ClassVersion="3" checksum="2232500861"/>
  </class>
  <class name="gen::WeightMetaInfo" ClassVersion="3">
   <version ClassVersion="3" checksum="1735024360"/>
