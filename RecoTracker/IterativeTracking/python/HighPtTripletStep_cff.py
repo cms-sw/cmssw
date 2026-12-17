@@ -476,6 +476,12 @@ _phase2LSTmkFit.toReplaceWith(highPtTripletStepSelector, highPtTripletStepTrackT
 _HighPtTripletStepTask_LST_mkFit.add(highPtTripletStepTrackTorchMVAFeatureExtractor, highPtTripletStepTrackTorchMVAClassifier)
 _phase2LSTmkFit.toReplaceWith(HighPtTripletStepTask,_HighPtTripletStepTask_LST_mkFit)
 
+# highPtTripletStepTrackTorchMVAClassifier uses PyTorch, which requires the PyTorchService
+def _addPyTorchService(process):
+    process.load("PhysicsTools.PyTorch.PyTorchService_cfi")
+
+modifyHighPtTripletStep_addPyTorchService = _phase2LSTmkFit.makeProcessModifier(_addPyTorchService)
+
 from Configuration.ProcessModifiers.alpakaValidationLST_cff import alpakaValidationLST
 from HeterogeneousCore.AlpakaCore.functions import makeSerialClone
 lstInputProducerSerialSync = makeSerialClone(lstInputProducer)
