@@ -1,16 +1,17 @@
 """
-This config fragment generates removes the energy deposites of LHE information for tau embedding. The selection step must be carried out beforehand.
-It's normally used together with the LHE step.
+This config fragment runs the cleaning step after muon selection and before
+LHE production. It removes the energy deposits associated with the selected
+muons.
 To use this config fragment, a cmsDriver command like the following can be used:
 ```
 cmsDriver.py \
 	--step USER:TauAnalysis/MCEmbeddingTools/LHE_USER_cff.embeddingLHEProducerTask,RAW2DIGI,RECO \
-	--processName LHEembeddingCLEAN \
+	--processName CLEAN \
 	--data \
 	--scenario pp \
 	--eventcontent TauEmbeddingCleaning \
 	--datatier RAWRECO \
-	--procModifiers tau_embedding_cleaning,tau_embedding_mu_to_mu \
+	--procModifiers tau_embedding_cleaning \
     --era ... \
     --conditions ... \
     --filein ... \
