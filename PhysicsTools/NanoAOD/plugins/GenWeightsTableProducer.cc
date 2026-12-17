@@ -427,7 +427,7 @@ WeightGroupsToStore GenWeightsTableProducer::groupsToStore(
       toStorePerType = hand->allWeightGroupsInfoWithIndices();
     } else {
       for (auto& typeAndCount : storePerType) {
-        if (typeAndCount.first == gen::WeightType::kUnknownWeights && !storeUnknown)
+        if (typeAndCount.first == gen::WeightType::kUnknownWeights)
           continue;
         // Since the count isn't updated, the counts are effectively independent between LHE and GEN
         auto groupsPerType = weightDataPerType(hand, typeAndCount.first, typeAndCount.second);
@@ -445,6 +445,12 @@ WeightGroupsToStore GenWeightsTableProducer::groupsToStore(
           }
         }
         toStorePerType.insert(std::end(toStorePerType), std::begin(groupsPerType), std::end(groupsPerType));
+      }
+      // Decide on unknown groups only after inspecting every configured type for this product.
+      const auto unknown = storePerType.find(gen::WeightType::kUnknownWeights);
+      if (storeUnknown && unknown != storePerType.end()) {
+        auto groups = weightDataPerType(hand, unknown->first, unknown->second);
+        toStorePerType.insert(toStorePerType.end(), groups.begin(), groups.end());
       }
     }
   }
