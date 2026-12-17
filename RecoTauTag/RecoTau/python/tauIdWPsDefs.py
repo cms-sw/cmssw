@@ -61,6 +61,7 @@ WORKING_POINTS_BOOSTED_v2p0 = {
     "mu":  {},
     "jet": {}
 }
+
 WORKING_POINTS_PHASEII_v2p5 = {
     "e": {
         "VVVLoose": 0.2376,
@@ -87,5 +88,63 @@ WORKING_POINTS_PHASEII_v2p5 = {
         "Tight": 0.9683,
         "VTight": 0.9788,
         "VVTight": 0.9856
+    }
+}
+
+WORKING_POINTS_PNET = {
+    "e": {
+        "VVVLoose": 0.1266,
+        "VVLoose": 0.3547,
+        "VLoose": 0.6997,
+        "Loose": 0.9354,
+        "Medium": 0.9791,
+        "Tight": 0.9897,
+        "VTight": 0.9946,
+        "VVTight": 0.9971
+    },
+    "mu": {
+        "VLoose": 0.2399,
+        "Loose": 0.6037,
+        "Medium": 0.8697,
+        "Tight": 0.9451
+    },
+    "jet": {
+        "VVVLoose": 0.0565,
+        "VVLoose": 0.1774,
+        "VLoose": 0.3810,
+        "Loose": 0.6857,
+        "Medium": 0.8347,
+        "Tight": 0.9059,
+        "VTight": 0.9494,
+        "VVTight": 0.9737
+    }
+}
+
+WORKING_POINTS_UPART_v2 = {
+    "e": {
+        "VVVLoose": 0.0688,
+        "VVLoose": 0.2343,
+        "VLoose": 0.5691,
+        "Loose": 0.8414,
+        "Medium": 0.9455,
+        "Tight": 0.9835,
+        "VTight": 0.9931,
+        "VVTight": 0.9970
+    },
+    "mu": {
+        "VLoose": 0.0025,
+        "Loose": 0.0407,
+        "Medium": 0.3492,
+        "Tight": 0.8359
+    },
+    "jet": {
+        "VVVLoose": 0.0035,
+        "VVLoose": 0.0137,
+        "VLoose": 0.0415,
+        "Loose": 0.1316,
+        "Medium": 0.2541,
+        "Tight": 0.3956,
+        "VTight": 0.5354,
+        "VVTight": 0.6649
     }
 }
