@@ -1,6 +1,6 @@
 <use name="CondFormats/EcalObjects"/>
 <use name="DataFormats/EcalDetId"/>
-<use name="DataFormats/Provenance" source_only="1"/>
+<use name="DataFormats/DataModel" source_only="1"/>
 <use name="FWCore/Framework"/>
 <use name="CalibCalorimetry/EcalLaserCorrection"/>
 <flags EDM_PLUGIN="1"/>

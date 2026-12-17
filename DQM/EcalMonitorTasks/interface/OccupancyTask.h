@@ -9,7 +9,7 @@
 #include "FWCore/Framework/interface/ESHandle.h"
 #include "CalibCalorimetry/EcalLaserCorrection/interface/EcalLaserDbRecord.h"
 #include "CalibCalorimetry/EcalLaserCorrection/interface/EcalLaserDbService.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include "DataFormats/OnlineMetaData/interface/OnlineLuminosityRecord.h"
 

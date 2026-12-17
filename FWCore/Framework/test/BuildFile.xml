@@ -11,6 +11,8 @@
   <flags EDM_PLUGIN="1"/>
   <use name="DataFormats/Common"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
   <use name="FWCore/ServiceRegistry"/>
@@ -39,6 +41,8 @@
   <flags EDM_PLUGIN="1"/>
   <use name="DataFormats/Common"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
   <use name="FWCore/ServiceRegistry"/>
@@ -92,6 +96,8 @@
 <library file="stubs/TestSchedulerModule2.cc" name="TestSchedulerModule2">
   <flags EDM_PLUGIN="1"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
 </library>
@@ -157,6 +163,8 @@
 <library file="stubs/HistoryAnalyzer.cc" name="FWCoreFrameworkHistoryAnalyzer">
   <flags EDM_PLUGIN="1"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
 </library>
@@ -200,6 +208,8 @@
 <bin name="TestFWCoreFramework" file="maker2_t.catch2.cc,productregistry.catch2.cc,edproducer_productregistry_callback.cc,event_getrefbeforeput_t.catch2.cc,generichandle_t.catch2.cc,edconsumerbase_t.catch2.cc,checkForModuleDependencyCorrectness_t.catch2.cc">
   <use name="DataFormats/Common"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="DataFormats/TestObjects"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
@@ -211,6 +221,8 @@
 
 <bin name="TestFWCoreFrameworkFileBlock" file="test_catch2_main.cc,fileblock_t.catch2.cc">
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="FWCore/Framework"/>
   <use name="catch2"/>
 </bin>
@@ -218,6 +230,8 @@
 <bin name="TestFWCoreFrameworkCatch2" file="test_catch2_main.cc,*_producer_catch2.cc,*_filter_catch2.cc,*_outputmodule_catch2.cc">
   <use name="DataFormats/Common"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="DataFormats/TestObjects"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
@@ -239,6 +253,8 @@
 <bin name="TestFWCoreFrameworkeventprocessor" file="eventprocessor2_t.catch2.cc,eventprocessor_t.catch2.cc">
   <lib name="FWCoreFrameworkTest"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ServiceRegistry"/>
   <use name="FWCore/Utilities"/>
@@ -255,6 +271,8 @@
 <bin name="TestFWCoreFrameworkeventprincipal" file="eventprincipal_t.catch2.cc,sharedresourcesregistry_t.catch2.cc">
   <use name="DataFormats/Common"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="DataFormats/TestObjects"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
@@ -266,6 +284,8 @@
 <bin name="TestFWCoreFrameworkEvent" file="Event_t.cpp">
   <use name="DataFormats/Common"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="DataFormats/TestObjects"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
@@ -301,6 +321,8 @@
 
 <bin name="TestFWCoreFrameworkProductSelector" file="test_catch2_main.cc,ProductSelector_t.cpp">
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/DataModel"/>
+  <use name="DataFormats/Framework"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
   <use name="FWCore/Utilities"/>

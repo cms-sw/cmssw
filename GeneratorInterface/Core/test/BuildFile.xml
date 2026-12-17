@@ -24,7 +24,6 @@
     <use name="FWCore/Framework"/>
     <use name="FWCore/ParameterSet"/>
     <use name="FWCore/TestProcessor"/>
-    <use name="DataFormats/Provenance"/>
     <use name="catch2"/>
   </bin>
 </environment>

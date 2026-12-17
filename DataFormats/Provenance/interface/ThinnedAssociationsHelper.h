@@ -7,7 +7,7 @@
 NOTE: This class is obsolete and only exists for backward compatiblity when reading old files.
 */
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/ProductDescriptionFwd.h"
 
 #include <map>

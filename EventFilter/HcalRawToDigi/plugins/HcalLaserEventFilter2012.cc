@@ -11,8 +11,8 @@
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 #include "zlib.h"
 
 using namespace std;

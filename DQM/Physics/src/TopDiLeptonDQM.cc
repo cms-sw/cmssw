@@ -6,7 +6,7 @@
 
 #include "TLorentzVector.h"
 #include "DataFormats/Math/interface/deltaR.h"
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 #include "DQM/Physics/src/TopDiLeptonDQM.h"
 #include "FWCore/Common/interface/TriggerNames.h"
 

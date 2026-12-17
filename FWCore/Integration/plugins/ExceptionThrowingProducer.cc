@@ -11,8 +11,8 @@
 // Original Author:  W. David Dagenhart
 //         Created:  26 September 2022
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/global/EDProducer.h"

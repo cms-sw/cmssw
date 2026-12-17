@@ -24,7 +24,7 @@
 // CMSSW include files
 #include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/Common/interface/WrapperBase.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/TypeID.h"

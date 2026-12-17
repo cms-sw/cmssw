@@ -74,7 +74,7 @@
 #include "DataFormats/GeometryVector/interface/Theta.h"
 #include "DataFormats/Math/interface/Point3D.h"
 #include "DataFormats/Math/interface/deltaPhi.h"
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 #include "DataFormats/SiPixelDetId/interface/PixelSubdetector.h"
 #include "DataFormats/SiStripDetId/interface/StripSubdetector.h"
 #include "DataFormats/TrackReco/interface/HitPattern.h"

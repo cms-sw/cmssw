@@ -1,5 +1,5 @@
 // Original author: Felice Pantaleo, felice.pantaleo@cern.ch, 02/2026
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/Framework/interface/ComponentDescription.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"

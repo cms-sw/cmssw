@@ -18,7 +18,7 @@
 #include "DataFormats/Provenance/interface/ProcessHistoryRegistry.h"
 #include "DataFormats/Provenance/interface/BranchIDListHelper.h"
 #include "DataFormats/Provenance/interface/EventToProcessBlockIndexes.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 
 #include "DataFormats/Common/interface/WrapperBase.h"
 #include "DataFormats/Common/interface/EDProductGetter.h"

@@ -19,6 +19,7 @@
   <use name="DataFormats/HepMCCandidate"/>
   <use name="PhysicsTools/PatUtils"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/Framework"/>
   <use name="PhysicsTools/XGBoost"/>
   <use name="CondFormats/JetMETObjects"/>
   <use name="CondFormats/HcalObjects"/>

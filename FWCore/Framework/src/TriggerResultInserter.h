@@ -15,7 +15,7 @@
 #include <vector>
 
 #include "FWCore/Framework/interface/global/EDProducer.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
 
 #include <memory>

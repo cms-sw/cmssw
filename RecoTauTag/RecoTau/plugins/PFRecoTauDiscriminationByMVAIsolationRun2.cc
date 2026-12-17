@@ -22,7 +22,7 @@
 #include <FWCore/ParameterSet/interface/ParameterSetDescription.h>
 
 #include "DataFormats/Candidate/interface/Candidate.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 #include "DataFormats/Provenance/interface/ProductProvenance.h"
 #include "DataFormats/TauReco/interface/PFTau.h"
 #include "DataFormats/TauReco/interface/PFTauFwd.h"

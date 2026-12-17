@@ -4,7 +4,7 @@ Test of the EventProcessor class.
 
 ----------------------------------------------------------------------*/
 
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Framework/interface/EventProcessor.h"
 #include "FWCore/Framework/interface/TriggerNamesService.h"

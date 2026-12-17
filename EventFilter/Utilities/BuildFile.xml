@@ -6,6 +6,8 @@
 <use name="DataFormats/TCDS"/>
 <use name="DataFormats/L1Trigger"/>
 <use name="DataFormats/Provenance"/>
+<use name="DataFormats/DataModel"/>
+<use name="DataFormats/Framework"/>
 <use name="FWCore/Framework"/>
 <use name="FWCore/MessageLogger"/>
 <use name="FWCore/ServiceRegistry"/>

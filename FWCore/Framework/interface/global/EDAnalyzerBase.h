@@ -24,7 +24,7 @@
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Concurrency/interface/WaitingTaskHolder.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/ParameterSet/interface/ParameterSetfwd.h"
 
 // forward declarations

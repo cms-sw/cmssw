@@ -4,8 +4,8 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ServiceRegistry/interface/ActivityRegistry.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
-#include "DataFormats/Provenance/interface/RunID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/RunID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "EventFilter/Utilities/interface/EvFDaqDirector.h"
 #include "FWCore/Utilities/interface/UnixSignalHandlers.h"
 

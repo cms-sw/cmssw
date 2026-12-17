@@ -31,7 +31,7 @@
 
 // user include files
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "FWCore/MessageLogger/interface/ELseverityLevel.h"
 #include "FWCore/MessageLogger/interface/edm_MessageLogger.h"
 #include "FWCore/ServiceRegistry/interface/ActivityRegistry.h"

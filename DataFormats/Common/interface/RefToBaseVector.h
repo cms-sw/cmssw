@@ -7,7 +7,7 @@
  */
 #include "DataFormats/Common/interface/CMS_CLASS_VERSION.h"
 #include "DataFormats/Common/interface/FillViewHelperVector.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include <algorithm>
 #include <memory>
 #include <utility>

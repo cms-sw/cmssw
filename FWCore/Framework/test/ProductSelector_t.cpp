@@ -9,8 +9,8 @@
 #include "FWCore/Framework/interface/ProductSelector.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "DataFormats/Provenance/interface/ProductDescription.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Reflection/interface/TypeWithDict.h"
 

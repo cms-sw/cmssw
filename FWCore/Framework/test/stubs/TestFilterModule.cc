@@ -16,7 +16,7 @@
 #include "FWCore/ServiceRegistry/interface/PlaceInPathContext.h"
 #include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/Common/interface/TriggerResults.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 
 #include <string>

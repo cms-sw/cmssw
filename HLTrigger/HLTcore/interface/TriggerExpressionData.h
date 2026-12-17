@@ -7,8 +7,8 @@
 #include "FWCore/Common/interface/TriggerNames.h"
 #include "CondFormats/DataRecord/interface/L1TUtmTriggerMenuRcd.h"
 #include "CondFormats/L1TObjects/interface/L1TUtmTriggerMenu.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "DataFormats/Common/interface/TriggerResults.h"
 #include "DataFormats/L1TGlobal/interface/GlobalAlgBlk.h"
 

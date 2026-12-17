@@ -2,7 +2,7 @@
 #include "CondCore/CondDB/interface/Exception.h"
 #include "CondCore/CondDB/interface/Types.h"
 //
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 //
 #include <initializer_list>
 #include <vector>

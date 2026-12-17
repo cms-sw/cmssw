@@ -36,7 +36,7 @@
 #include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/Common/interface/ConditionsInEdm.h"
 #include "DataFormats/FWLite/interface/LuminosityBlock.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 
 #include "TROOT.h"
 #include "TSystem.h"

@@ -6,7 +6,7 @@
 ProductProvenanceLookup: Gives access to the per event/lumi/run per product provenance.
 
 ----------------------------------------------------------------------*/
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/ProductProvenance.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
 #include "FWCore/Utilities/interface/Likely.h"

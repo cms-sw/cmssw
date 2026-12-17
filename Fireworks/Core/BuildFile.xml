@@ -16,6 +16,8 @@
 <use name="Fireworks/TableWidget"/>
 <use name="DataFormats/BeamSpot"/>
 <use name="DataFormats/Provenance"/>
+<use name="DataFormats/DataModel"/>
+<use name="DataFormats/Framework"/>
 <use name="DataFormats/TrackerCommon"/>
 <use name="FWCore/ParameterSet"/>
 <use name="FWCore/Reflection"/>

@@ -3,7 +3,7 @@
 #include "FWCore/Utilities/interface/ESGetToken.h"
 #include "DataFormats/EcalDigi/interface/EcalDigiCollections.h"
 #include "SimCalorimetry/EcalSelectiveReadoutAlgos/interface/EcalSelectiveReadoutSuppressor.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "CondFormats/EcalObjects/interface/EcalSRSettings.h"
 #include "CondFormats/DataRecord/interface/EcalSRSettingsRcd.h"
 #include "Geometry/Records/interface/CaloGeometryRecord.h"

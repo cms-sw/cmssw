@@ -1,8 +1,8 @@
 #include "FWCore/Framework/interface/getProducerParameterSet.h"
 
 #include "DataFormats/Provenance/interface/ProductDescription.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 #include "DataFormats/Provenance/interface/ProcessHistory.h"
 #include "DataFormats/Provenance/interface/Provenance.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"

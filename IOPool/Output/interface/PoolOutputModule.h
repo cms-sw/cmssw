@@ -24,9 +24,9 @@
 #include "FWCore/Utilities/interface/BranchType.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
 #include "DataFormats/Provenance/interface/ProductDependencies.h"
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/BranchType.h"
-#include "DataFormats/Provenance/interface/ParentageID.h"
+#include "DataFormats/Framework/interface/ParentageID.h"
 #include "DataFormats/Provenance/interface/ProductRegistry.h"
 
 class TTree;

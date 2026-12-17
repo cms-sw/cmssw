@@ -1,4 +1,5 @@
 <use name="DataFormats/Provenance"/>
+<use name="DataFormats/Framework"/>
 <use name="FWCore/ParameterSet"/>
 <use name="rootcore"/>
 <export>

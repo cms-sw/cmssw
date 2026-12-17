@@ -25,8 +25,8 @@
 #include "DataFormats/Common/interface/ConvertHandle.h"
 #include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/Provenance/interface/LuminosityBlockAuxiliary.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 #include "FWCore/Utilities/interface/InputTag.h"
 
 namespace edm {

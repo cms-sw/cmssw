@@ -1,8 +1,8 @@
 #define CATCH_CONFIG_MAIN
 #include <catch2/catch_all.hpp>
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Provenance/interface/ProductResolverIndexHelper.h"
 #include "DataFormats/TestObjects/interface/ToyProducts.h"
 

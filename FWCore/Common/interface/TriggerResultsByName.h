@@ -33,7 +33,7 @@
 //         Created:  11 December 2009
 //
 
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "DataFormats/Common/interface/HLTenums.h"
 
 #include <string>

@@ -49,8 +49,8 @@
 #include <string>
 
 // user include files
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 

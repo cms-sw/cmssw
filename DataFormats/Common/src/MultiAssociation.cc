@@ -1,6 +1,6 @@
 #include <algorithm>
 #include "DataFormats/Common/interface/MultiAssociation.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "FWCore/Utilities/interface/Exception.h"
 
 using edm::ProductID;

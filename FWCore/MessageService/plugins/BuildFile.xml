@@ -2,5 +2,6 @@
   <flags EDM_PLUGIN="1"/>
   <use name="FWCore/MessageService"/>
   <use name="FWCore/ServiceRegistry"/>
-  <use name="DataFormats/Provenance" source_only="1"/>
+  <use name="DataFormats/DataModel" source_only="1"/>
+  <use name="DataFormats/Framework" source_only="1"/>
 </library>

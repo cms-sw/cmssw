@@ -10,7 +10,7 @@
 #include "CommonTools/Utils/interface/FormulaEvaluator.h"
 
 #include "DataFormats/Common/interface/RefProdVector.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "DataFormats/TrackSoA/interface/TracksHost.h"
 #include "DataFormats/TrackSoA/interface/alpaka/TracksSoACollection.h"
 #include "DataFormats/TrackSoA/interface/TracksDevice.h"

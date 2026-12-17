@@ -39,8 +39,8 @@
 #include "DataFormats/Common/interface/RefToBaseVector.h"
 #include "DataFormats/Common/interface/RandomNumberGeneratorState.h"
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 #include <list>
 #include <algorithm>

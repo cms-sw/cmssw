@@ -13,7 +13,7 @@
 // system include files
 
 // user include files
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "FWCore/Framework/interface/EventPrincipal.h"
 
 #include "FWCore/Framework/interface/EarlyDeleteHelper.h"

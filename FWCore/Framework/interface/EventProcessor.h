@@ -18,9 +18,9 @@ configured in the user's main() function, and is set running.
 
 #include "oneapi/tbb/task_group.h"
 
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
-#include "DataFormats/Provenance/interface/RunID.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 
 #include "FWCore/Common/interface/FWCoreCommonFwd.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"

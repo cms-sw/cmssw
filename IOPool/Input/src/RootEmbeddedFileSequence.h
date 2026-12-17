@@ -10,7 +10,7 @@ RootEmbeddedFileSequence: This is an InputSource
 #include "RootInputFileSequence.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Sources/interface/VectorInputSource.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 
 #include <memory>
 #include <string>

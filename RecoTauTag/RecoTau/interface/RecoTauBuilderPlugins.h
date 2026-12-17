@@ -41,7 +41,7 @@
 #include "RecoTauTag/RecoTau/interface/RecoTauPluginsCommon.h"
 #include "RecoTauTag/RecoTau/interface/RecoTauVertexAssociator.h"
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "DataFormats/Common/interface/Handle.h"
 
 #include <vector>

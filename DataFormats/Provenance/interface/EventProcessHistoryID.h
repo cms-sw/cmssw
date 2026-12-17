@@ -1,8 +1,8 @@
 #ifndef DataFormats_Provenance_EventProcessHistoryID_h
 #define DataFormats_Provenance_EventProcessHistoryID_h
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 
 // This class needed for backward compatibility only.
 // It is relevant if and only if fileFormatVersion.eventHistoryBranch() is true.

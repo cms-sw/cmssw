@@ -1,5 +1,5 @@
 #include "DataFormats/Provenance/interface/StableProvenance.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 
 #include <algorithm>
 #include <cassert>

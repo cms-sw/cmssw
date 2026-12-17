@@ -9,10 +9,10 @@ The parentage can change from event to event.
 ----------------------------------------------------------------------*/
 
 #include "DataFormats/Provenance/interface/ProductDescription.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 #include "DataFormats/Provenance/interface/ProcessHistory.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
-#include "DataFormats/Provenance/interface/ReleaseVersion.h"
+#include "DataFormats/Framework/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ReleaseVersion.h"
 
 #include <memory>
 

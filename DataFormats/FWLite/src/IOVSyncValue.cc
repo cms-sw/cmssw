@@ -14,7 +14,7 @@
 
 // user include files
 #include "DataFormats/FWLite/interface/IOVSyncValue.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 
 //
 // constants, enums and typedefs

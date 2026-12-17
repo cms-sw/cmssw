@@ -10,7 +10,7 @@ and how it came into existence.
 #include <iosfwd>
 #include <vector>
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/EntryDescriptionID.h"
 
 /*

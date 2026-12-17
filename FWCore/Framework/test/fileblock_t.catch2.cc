@@ -1,6 +1,6 @@
 #include "catch2/catch_all.hpp"
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "FWCore/Framework/interface/FileBlock.h"
 
 #include <array>

@@ -30,7 +30,7 @@
 
 // user include files
 #include "Fireworks/Core/interface/FWConfigurable.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 
 // forward declarations
 class TGPictureButton;

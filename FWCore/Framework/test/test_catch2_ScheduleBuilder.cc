@@ -7,7 +7,7 @@
 #include "FWCore/Framework/interface/SignallingProductRegistryFiller.h"
 #include "FWCore/ServiceRegistry/interface/ActivityRegistry.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 
 #include <vector>
 #include <string_view>

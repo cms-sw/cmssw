@@ -21,7 +21,7 @@
 #include "FWCore/MessageLogger/interface/MessageLoggerQ.h"
 #include "FWCore/MessageLogger/interface/MessageDrop.h"
 
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 
 #include "FWCore/Framework/interface/ComponentDescription.h"
 #include "FWCore/MessageLogger/interface/JobReport.h"

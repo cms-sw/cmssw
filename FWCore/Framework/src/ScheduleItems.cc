@@ -1,7 +1,7 @@
 #include "FWCore/Framework/interface/ScheduleItems.h"
 
 #include "DataFormats/Provenance/interface/ProductDescription.h"
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/BranchIDListHelper.h"
 
 #include "DataFormats/Provenance/interface/SelectedProducts.h"

@@ -25,7 +25,7 @@
 #include "TTree.h"
 #include "FWCore/Utilities/interface/Exception.h"
 #include "DataFormats/Provenance/interface/BranchType.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "DataFormats/FWLite/interface/LumiHistoryGetter.h"

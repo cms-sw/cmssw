@@ -1,7 +1,7 @@
 #ifndef RecoTracker_MkFit_MkFitHitWrapper_h
 #define RecoTracker_MkFit_MkFitHitWrapper_h
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 #include <memory>
 #include <vector>

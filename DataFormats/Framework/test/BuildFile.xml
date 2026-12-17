@@ -1,0 +1,9 @@
+<bin name="testDataFormatsFramework" file="parametersetid_t.catch2.cc">
+<use name="catch2"/>
+<use name="DataFormats/Framework"/>
+</bin>
+
+<bin name="testDataFormatsFrameworkCatch2" file="CompactHash_t.cpp,ElementID_t.cpp,Hash_t.cpp,HardwareResourcesDescription_t.cpp">
+  <use name="catch2"/>
+  <use name="DataFormats/Framework"/>
+</bin>

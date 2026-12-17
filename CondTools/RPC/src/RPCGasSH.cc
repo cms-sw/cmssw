@@ -9,7 +9,7 @@
 #include "CondCore/DBOutputService/interface/PoolDBOutputService.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include <sys/time.h>
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include <iostream>
 
 popcon::RpcObGasData::RpcObGasData(const edm::ParameterSet& pset)

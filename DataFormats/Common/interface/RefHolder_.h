@@ -3,7 +3,7 @@
 #include "DataFormats/Common/interface/CMS_CLASS_VERSION.h"
 
 #include "DataFormats/Common/interface/RefHolderBase.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "FWCore/Utilities/interface/OffsetToBase.h"
 #include <memory>
 #include <typeinfo>

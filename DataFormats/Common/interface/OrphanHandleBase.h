@@ -23,7 +23,7 @@ To check validity, one can use the isValid() function.
 #include <algorithm>
 #include <cassert>
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 namespace edm {
 

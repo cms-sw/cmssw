@@ -13,8 +13,8 @@
 #include "oneapi/tbb/concurrent_queue.h"
 #include "oneapi/tbb/concurrent_vector.h"
 
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "EventFilter/Utilities/interface/EvFDaqDirector.h"
 #include "FWCore/Sources/interface/RawInputSource.h"
 #include "FWCore/Framework/interface/EventPrincipal.h"

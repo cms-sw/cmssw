@@ -1,7 +1,7 @@
 #ifndef IOPool_Input_InputSourceRunHelper_h
 #define IOPool_Input_InputSourceRunHelper_h
 
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/InputSource.h"
 

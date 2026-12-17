@@ -19,9 +19,9 @@
 #include "FWCore/ServiceRegistry/interface/ModuleConsumesInfo.h"
 #include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/Utilities/interface/TransitionAction.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 #include "catch2/catch_all.hpp"
 
 #include "makeDummyProcessConfiguration.h"

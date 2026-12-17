@@ -11,7 +11,7 @@
 // Original Author:  C Jones
 //         Created:  16 Dec 2021
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "FWCore/Framework/interface/DataKey.h"
 #include "FWCore/Framework/interface/ESSourceProductResolverConcurrentBase.h"
 #include "FWCore/Framework/interface/ESProductResolverProvider.h"

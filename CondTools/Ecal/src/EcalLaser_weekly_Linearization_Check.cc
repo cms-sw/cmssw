@@ -3,7 +3,7 @@
 #include "OnlineDB/EcalCondDB/interface/LMFSextuple.h"
 #include "FWCore/ParameterSet/interface/ParameterSetfwd.h"
 #include "CondCore/CondDB/interface/Time.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "DataFormats/EcalDetId/interface/EBDetId.h"
 #include "OnlineDB/EcalCondDB/interface/Tm.h"
 

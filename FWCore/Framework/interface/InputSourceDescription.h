@@ -7,7 +7,7 @@ InputSourceDescription : the stuff that is needed to configure an
 input source that does not come in through the ParameterSet  
 ----------------------------------------------------------------------*/
 #include <memory>
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/Common/interface/FWCoreCommonFwd.h"
 #include "FWCore/Framework/interface/PreallocationConfiguration.h"
 

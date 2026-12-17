@@ -3,37 +3,8 @@
  <class name="edm::ViewTypeChecker" ClassVersion="2">
   <version ClassVersion="2" checksum="2398868528"/>
  </class>
- <class name="edm::ProductID" ClassVersion="10">
-  <version ClassVersion="10" checksum="1501211476"/>
- </class>
- <class name="edm::ElementID" ClassVersion="3">
-  <version ClassVersion="3" checksum="1958297906"/>
- </class>
- <class name="edm::BranchID" ClassVersion="10">
-  <version ClassVersion="10" checksum="21214741"/>
- </class>
- <class name="edm::EventID" ClassVersion="12">
-  <version ClassVersion="12" checksum="1501865997"/>
-  <version ClassVersion="11" checksum="341254076"/>
-  <version ClassVersion="10" checksum="1903450811"/>
- </class>
- <class name="edm::LuminosityBlockID" ClassVersion="10">
-  <version ClassVersion="10" checksum="918278812"/>
- </class>
- <class name="edm::LuminosityBlockRange" ClassVersion="10">
-  <version ClassVersion="10" checksum="3048716462"/>
- </class>
- <class name="edm::EventRange" ClassVersion="10">
-  <version ClassVersion="10" checksum="3006383254"/>
- </class>
- <class name="edm::RunID" ClassVersion="10">
-  <version ClassVersion="10" checksum="1831898368"/>
- </class>
  <class name="edm::FileID" ClassVersion="10">
   <version ClassVersion="10" checksum="2668472004"/>
- </class>
- <class name="edm::Timestamp" ClassVersion="10">
-  <version ClassVersion="10" checksum="959162848"/>
  </class>
  <class name="edm::EventAuxiliary" ClassVersion="11">
   <version ClassVersion="11" checksum="3721392547"/>
@@ -59,17 +30,6 @@
  <class name="edm::BranchKey" ClassVersion="10">
   <version ClassVersion="10" checksum="3014148246"/>
  </class>
- <class name="std::set<edm::BranchID>"/>
- <class name="std::map<edm::BranchID, std::set<edm::BranchID> >"/>
- <class name="std::pair<edm::BranchID, std::set<edm::BranchID> >"/>
- <class name="std::vector<edm::BranchID>"/>
- <class name="std::vector<edm::ProductID>"/>
- <class name="edm::VecArray<edm::ProductID, 2>"/>
- <class name="std::pair<edm::ProductID, unsigned int>" />
- <class name="std::vector<std::pair<edm::ProductID, unsigned int> >" />
- <class name="std::vector<edm::EventID>"/>
- <class name="std::vector<std::vector<edm::EventID> >"/>
- <class name="std::vector<std::vector<std::vector<edm::EventID> > >"/>
  <class name="edm::BranchChildren" ClassVersion="10">
   <version ClassVersion="10" checksum="137742168"/>
  </class>
@@ -99,13 +59,6 @@
  <class name="edm::ParameterSetBlob" ClassVersion="10">
   <version ClassVersion="10" checksum="474063030"/>
  </class>
- <class name="edm::ProcessConfiguration" ClassVersion="11">
-  <version ClassVersion="11" checksum="4233199054"/>
-  <field name="transient_" transient="true"/>
-  <version ClassVersion="10" checksum="2299978496"/>
- </class>
- <class name="edm::ProcessConfiguration::Transients" ClassVersion="0"/>
- <class name="std::vector<edm::ProcessConfiguration>"/>
  <class name="edm::ProcessHistory" ClassVersion="11">
   <version ClassVersion="11" checksum="3777891716"/>
   <field name="transient_" transient="true"/>
@@ -153,20 +106,10 @@
  <class name="edm::StoredProcessBlockHelper" ClassVersion="3">
   <version ClassVersion="3" checksum="3443065706"/>
  </class>
- <class name="edm::ProcessHistoryID"/>
- <class name="std::set<edm::ProcessHistoryID >"/>
- <class name="std::vector<edm::ProcessHistory>"/>
- <class name="std::vector<edm::ProcessHistoryID>"/>
- <class name="edm::ParameterSetID"/>
- <class name="std::vector<edm::ParameterSetID >"/>
- <class name="std::vector<std::vector<edm::ParameterSetID > >"/>
  <class name="std::map<edm::ParameterSetID,edm::ParameterSetBlob>"/>
  <class name="std::pair<edm::ParameterSetID,edm::ParameterSetBlob>"/>
  <class name="std::pair<const edm::ParameterSetID,edm::ParameterSetBlob>"/>
- <class name="edm::ProcessConfigurationID"/>
- <class name="std::vector<edm::ProcessConfigurationID>"/>
  <class name="edm::StoredParentageID"/>
- <class name="edm::ParentageID"/>
  <class name="edm::Parentage" ClassVersion="11">
   <version ClassVersion="11" checksum="3091321815"/>
   <field name="transient_" transient="true"/>
@@ -174,6 +117,7 @@
  </class>
  <class name="edm::Parentage::Transients" ClassVersion="0"/>
 
+ <class name="std::vector<edm::ProcessHistory>"/>
  <class name="std::map<edm::ProcessHistoryID,edm::ProcessHistory>"/>
  <class name="std::pair<edm::ProcessHistoryID,edm::ProcessHistory>"/>
  <class name="edm::EventAux" ClassVersion="10">
@@ -201,14 +145,6 @@
   <version ClassVersion="10" checksum="2047538258"/>
  </class>
  <class name="std::vector<edm::EventProcessHistoryID>"/>
- <class name="edm::ModuleDescriptionID"/>
-
- <class name="edm::ModuleDescription" ClassVersion="10">
-  <version ClassVersion="10" checksum="2128621099"/>
-   <field name="id_" transient="true"/>
-   <field name="processConfigurationPtr_" transient="true"/>
- </class>
- <class name="std::pair<edm::ModuleDescriptionID,edm::ModuleDescription>"/>
 
  <class name="edm::ESRecordAuxiliary" ClassVersion="10">
   <version ClassVersion="10" checksum="2903606143"/>
@@ -239,11 +175,6 @@
 	newObj->initializeTransients();
  ]]>
  </ioread>
- <ioread sourceClass="edm::ProcessConfiguration" targetClass="edm::ProcessConfiguration" version="[1-]" source="" target="transient_">
- <![CDATA[
-	newObj->initializeTransients();
- ]]>
- </ioread>
  <ioread sourceClass="edm::ProcessHistory" targetClass="edm::ProcessHistory" version="[1-]" source="" target="transient_">
  <![CDATA[
 	newObj->initializeTransients();
@@ -262,11 +193,6 @@
  <ioread sourceClass="edm::Parentage" targetClass="edm::Parentage" version="[1-]" source="" target="transient_">
  <![CDATA[
 	newObj->initializeTransients();
- ]]>
- </ioread>
- <ioread sourceClass="edm::Hash<5>" targetClass="edm::CompactHash<5>" version="[1-]" source="std::string hash_" target="hash_">
- <![CDATA[
-  *newObj = edm::CompactHash<5>(onfile.hash_);
  ]]>
  </ioread>
  

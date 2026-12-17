@@ -91,7 +91,7 @@
 #include "DataFormats/SiPixelDetId/interface/PXFDetId.h"
 #endif
 
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 
 using namespace std;
 

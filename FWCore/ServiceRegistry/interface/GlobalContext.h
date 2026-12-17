@@ -15,8 +15,8 @@ information about the current state of global processing.
 // Original Author: W. David Dagenhart
 //         Created: 7/10/2013
 
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "FWCore/Utilities/interface/LuminosityBlockIndex.h"
 #include "FWCore/Utilities/interface/RunIndex.h"
 

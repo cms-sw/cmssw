@@ -12,8 +12,8 @@
 // Original Author: W. David Dagenhart
 //         Created: 7/2/2013
 
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 
 #include <iosfwd>
 #include <string>

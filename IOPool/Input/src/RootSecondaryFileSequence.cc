@@ -7,7 +7,7 @@
 #include "RootSecondaryFileSequence.h"
 #include "RootTree.h"
 
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/ProductRegistry.h"
 #include "DataFormats/Provenance/interface/ProcessHistoryRegistry.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"

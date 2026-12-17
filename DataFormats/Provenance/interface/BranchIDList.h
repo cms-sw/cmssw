@@ -12,7 +12,7 @@ BranchIDLists:
 ----------------------------------------------------------------------*/
 
 #include <vector>
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 
 namespace edm {
   typedef std::vector<BranchID::value_type> BranchIDList;

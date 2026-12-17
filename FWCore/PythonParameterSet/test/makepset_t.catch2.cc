@@ -12,8 +12,8 @@
 #include "FWCore/PythonParameterSet/interface/PyBind11ProcessDesc.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/resolveSymbolicLinks.h"
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockID.h"
 
 #include <memory>
 #include <algorithm>

@@ -10,7 +10,7 @@ The data product is always guaranteed to be valid for this handle type.
 ----------------------------------------------------------------------*/
 
 #include <utility>
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 
 namespace edm {
   namespace vhhelper {

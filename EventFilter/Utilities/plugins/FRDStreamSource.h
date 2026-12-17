@@ -11,7 +11,7 @@
 #include "FWStorage/Catalog/interface/InputFileCatalog.h"
 
 #include "DataFormats/FEDRawData/interface/FEDRawDataCollection.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 #include <unistd.h>
 #include <string>

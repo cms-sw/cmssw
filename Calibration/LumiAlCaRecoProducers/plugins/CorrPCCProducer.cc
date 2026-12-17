@@ -24,7 +24,7 @@ ________________________________________________________________**/
 #include "DataFormats/Luminosity/interface/PixelClusterCounts.h"
 #include "DataFormats/Luminosity/interface/LumiInfo.h"
 #include "DataFormats/Luminosity/interface/LumiConstants.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockRange.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockRange.h"
 #include "DataFormats/Common/interface/Handle.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Framework/interface/MakerMacros.h"

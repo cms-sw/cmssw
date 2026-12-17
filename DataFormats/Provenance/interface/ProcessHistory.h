@@ -1,8 +1,8 @@
 #ifndef DataFormats_Provenance_ProcessHistory_h
 #define DataFormats_Provenance_ProcessHistory_h
 
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
-#include "DataFormats/Provenance/interface/ProcessHistoryID.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 
 #include <iosfwd>
 #include <string>

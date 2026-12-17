@@ -27,7 +27,7 @@
 #include <FWCore/ParameterSet/interface/ParameterSet.h>
 
 #include <DataFormats/EcalDetId/interface/EcalDetIdCollections.h>
-#include <DataFormats/Provenance/interface/Timestamp.h>
+#include <DataFormats/DataModel/interface/Timestamp.h>
 
 //========================================================================
 EcalStatusAnalyzer::EcalStatusAnalyzer(const edm::ParameterSet& iConfig)

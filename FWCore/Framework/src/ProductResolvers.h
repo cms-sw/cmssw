@@ -12,7 +12,7 @@ a set of related EDProducts. This is the storage unit of such information.
 #include "DataFormats/Common/interface/WrapperBase.h"
 #include "DataFormats/Common/interface/ProductData.h"
 #include "DataFormats/Provenance/interface/ProductDescription.h"
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "DataFormats/Provenance/interface/Provenance.h"
 #include "FWCore/Framework/interface/Principal.h"
 #include "FWCore/ServiceRegistry/interface/GlobalContext.h"

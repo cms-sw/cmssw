@@ -7,8 +7,8 @@ ProductProvenance: The event dependent portion of the description of a product
 and how it came into existence.
 
 ----------------------------------------------------------------------*/
-#include "DataFormats/Provenance/interface/BranchID.h"
-#include "DataFormats/Provenance/interface/ParentageID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
+#include "DataFormats/Framework/interface/ParentageID.h"
 #include "DataFormats/Provenance/interface/ProvenanceFwd.h"
 
 #include <memory>

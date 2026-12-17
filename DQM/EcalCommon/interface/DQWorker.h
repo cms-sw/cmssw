@@ -7,8 +7,8 @@
 
 #include "DQM/EcalCommon/interface/MESet.h"
 
-#include "DataFormats/Provenance/interface/EventID.h"
-#include "DataFormats/Provenance/interface/RunID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
+#include "DataFormats/DataModel/interface/RunID.h"
 
 #include "oneapi/tbb/concurrent_unordered_map.h"
 

@@ -1,5 +1,5 @@
 #include "DataFormats/Provenance/interface/Parentage.h"
-#include "DataFormats/Provenance/interface/BranchID.h"
+#include "DataFormats/Framework/interface/BranchID.h"
 #include "FWCore/Utilities/interface/Exception.h"
 #include <cassert>
 #include <iostream>

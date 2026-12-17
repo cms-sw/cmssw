@@ -10,7 +10,7 @@
 // Original Author:  W. David Dagenhart
 //         Created:  18 April 2019
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "FWCore/Framework/interface/EventSetupRecordIntervalFinder.h"
 #include "FWCore/Framework/interface/ESProducer.h"
 #include "FWCore/Framework/interface/IOVSyncValue.h"

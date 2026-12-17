@@ -9,8 +9,8 @@
 //
 
 // user include files
-#include "DataFormats/Provenance/interface/EventRange.h"
-#include "DataFormats/Provenance/interface/LuminosityBlockRange.h"
+#include "DataFormats/DataModel/interface/EventRange.h"
+#include "DataFormats/DataModel/interface/LuminosityBlockRange.h"
 #include "FWCore/Framework/interface/global/EDAnalyzer.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"

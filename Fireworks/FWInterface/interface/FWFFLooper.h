@@ -4,7 +4,7 @@
 #include "Fireworks/Core/interface/CmsShowMainBase.h"
 #include "Fireworks/FWInterface/interface/FWFFHelper.h"
 #include "FWCore/Framework/interface/EDLooperBase.h"
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
 #include "FWCore/Framework/interface/ESWatcher.h"
 #include "Fireworks/Geometry/interface/DisplayGeomRecord.h"

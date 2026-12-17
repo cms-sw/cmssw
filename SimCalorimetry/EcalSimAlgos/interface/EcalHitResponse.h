@@ -7,7 +7,7 @@
 #include "SimDataFormats/CrossingFrame/interface/MixCollection.h"
 #include "SimDataFormats/CaloHit/interface/PCaloHit.h"
 #include "CalibCalorimetry/EcalLaserCorrection/interface/EcalLaserDbService.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 #include "DataFormats/EcalDigi/interface/EcalConstants.h"
 #include "SimCalorimetry/EcalSimAlgos/interface/ComponentShapeCollection.h"
 

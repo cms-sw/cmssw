@@ -1,9 +1,9 @@
 #ifndef FWCore_Framework_test_makeDummyProcessConfiguration_h
 #define FWCore_Framework_test_makeDummyProcessConfiguration_h
 
-#include "DataFormats/Provenance/interface/HardwareResourcesDescription.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
-#include "DataFormats/Provenance/interface/ProcessConfiguration.h"
+#include "DataFormats/Framework/interface/HardwareResourcesDescription.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ProcessConfiguration.h"
 #include "FWCore/Version/interface/GetReleaseVersion.h"
 
 #include <memory>

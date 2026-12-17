@@ -4,7 +4,7 @@
 #include "oneapi/tbb/concurrent_unordered_map.h"
 
 #include "DataFormats/Provenance/interface/Parentage.h"
-#include "DataFormats/Provenance/interface/ParentageID.h"
+#include "DataFormats/Framework/interface/ParentageID.h"
 
 // Note that this registry is *not* directly persistable. The contents
 // are persisted, but not the container.

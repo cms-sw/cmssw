@@ -1,3 +1,5 @@
+<use name="DataFormats/Framework"/>
+<use name="DataFormats/DataModel"/>
 <use name="FWCore/Utilities"/>
 <use name="FWCore/Reflection"/>
 <use name="boost_header"/>

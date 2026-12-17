@@ -9,7 +9,7 @@
 #include "FWCore/Sources/interface/ProducerSourceBase.h"
 #include "DataFormats/FEDRawData/interface/FEDRawData.h"
 #include "DataFormats/FEDRawData/interface/FEDRawDataCollection.h"
-#include "DataFormats/Provenance/interface/Timestamp.h"
+#include "DataFormats/DataModel/interface/Timestamp.h"
 
 class LmfSource : public edm::ProducerSourceBase {
 private:

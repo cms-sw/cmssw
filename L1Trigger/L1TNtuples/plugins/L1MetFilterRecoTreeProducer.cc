@@ -28,7 +28,7 @@
 
 // data formats
 #include "DataFormats/Common/interface/TriggerResults.h"
-#include "DataFormats/Provenance/interface/ParameterSetID.h"
+#include "DataFormats/Framework/interface/ParameterSetID.h"
 
 // ROOT output stuff
 #include "FWCore/ServiceRegistry/interface/Service.h"

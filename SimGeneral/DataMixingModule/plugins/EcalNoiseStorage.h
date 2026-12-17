@@ -16,7 +16,7 @@
  ************************************************************/
 
 #include "CalibFormats/CaloObjects/interface/CaloSamples.h"
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/EcalDigi/interface/EcalDigiCollections.h"
 #include "DataFormats/EcalDigi/interface/EBDataFrame.h"
@@ -24,32 +24,26 @@
 #include "DataFormats/EcalDigi/interface/ESDataFrame.h"
 #include "SimCalorimetry/CaloSimAlgos/interface/CaloVNoiseSignalGenerator.h"
 
-
 #include <map>
 #include <vector>
 #include <string>
 
+namespace edm {
+  class EcalNoiseStorage : public CaloVNoiseSignalGenerator {
+  public:
+    EcalNoiseStorage() {};
+    ~EcalNoiseStorage() override {};
 
-namespace edm
-{
-  class EcalNoiseStorage : public CaloVNoiseSignalGenerator
-    {
-    public:
+    /** standard constructor*/
+    // explicit EcalNoiseStorage();
 
-      EcalNoiseStorage() {};
-      ~EcalNoiseStorage() override {};
+    /**Default destructor*/
+    //virtual ~EcalNoiseStorage();
 
-     /** standard constructor*/
-     // explicit EcalNoiseStorage();
+    void fillNoiseSignals() override {};
 
-      /**Default destructor*/
-      //virtual ~EcalNoiseStorage();
+  private:
+  };
+}  // namespace edm
 
-      void fillNoiseSignals() override {};
-
-    private:
-
-    };
-}//edm
-
-#endif // SimEcalNoiseStorage_h
+#endif  // SimEcalNoiseStorage_h

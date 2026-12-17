@@ -28,7 +28,7 @@
 #include <cuda_runtime_api.h>  // cudaLaunchConfig_t (dynamicSmemBytes)
 #include <cupti.h>
 
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"

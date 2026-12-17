@@ -17,7 +17,7 @@
 
 #include "SimDataFormats/Vertex/interface/SimVertexContainer.h"
 
-#include "DataFormats/Provenance/interface/RunLumiEventNumber.h"
+#include "DataFormats/DataModel/interface/RunLumiEventNumber.h"
 
 #include <fstream>
 #include <iostream>

@@ -7,7 +7,7 @@
 #include <array>
 #include <vector>
 
-#include "DataFormats/Provenance/interface/ProductID.h"
+#include "DataFormats/Framework/interface/ProductID.h"
 #include "DataFormats/Math/interface/Vector3D.h"
 #include "DataFormats/Common/interface/MultiSpan.h"
 

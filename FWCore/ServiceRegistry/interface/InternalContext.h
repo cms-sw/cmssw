@@ -12,7 +12,7 @@
 // Original Author: W. David Dagenhart
 //         Created: 7/31/2013
 
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 
 #include <iosfwd>
 

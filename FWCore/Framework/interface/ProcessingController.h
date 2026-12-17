@@ -21,7 +21,7 @@
 // system include files
 
 // user include files
-#include "DataFormats/Provenance/interface/EventID.h"
+#include "DataFormats/DataModel/interface/EventID.h"
 
 // forward declarations
 namespace edm {

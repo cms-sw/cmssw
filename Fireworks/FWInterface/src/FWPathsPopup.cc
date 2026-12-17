@@ -16,7 +16,7 @@
 
 #include "FWCore/Utilities/interface/Exception.h"
 
-#include "DataFormats/Provenance/interface/ModuleDescription.h"
+#include "DataFormats/Framework/interface/ModuleDescription.h"
 #include "DataFormats/Provenance/interface/ProcessHistory.h"
 #include "DataFormats/Common/interface/TriggerResults.h"
 

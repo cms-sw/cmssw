@@ -23,6 +23,7 @@
 <library file="UnobservedThreadSignals.cc" name="HLTriggerTimerTestServices">
   <flags EDM_PLUGIN="1"/>
   <use name="DataFormats/Provenance"/>
+  <use name="DataFormats/Framework"/>
   <use name="FWCore/ParameterSet"/>
   <use name="FWCore/ServiceRegistry"/>
 </library>
