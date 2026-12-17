@@ -6,6 +6,11 @@ import re
 
 def customise(process):
 
+    # quirk fragments (generator.quirkMass) use the quirk transport
+    if hasattr(process, 'generator') and hasattr(process.generator, 'quirkMass'):
+        from SimG4Core.CustomPhysics.Exotica_Quirk_SIM_cfi import customise as customiseQuirk
+        return customiseQuirk(process)
+
     FLAVOR = process.generator.hscpFlavor.value()
     PROCESS_FILE = process.generator.processFile.value()
     PARTICLE_FILE = process.generator.particleFile.value()
