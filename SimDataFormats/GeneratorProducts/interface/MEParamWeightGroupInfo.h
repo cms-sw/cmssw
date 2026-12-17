@@ -8,10 +8,10 @@ namespace gen {
   public:
     static constexpr WeightType kWeightType = WeightType::kMEParamWeights;
     MEParamWeightGroupInfo() : WeightGroupInfo() { weightType_ = kWeightType; }
-    MEParamWeightGroupInfo(std::string header, std::string name) : WeightGroupInfo(header, name) {
+    MEParamWeightGroupInfo(std::string header, std::string name) : WeightGroupInfo(std::move(header), std::move(name)) {
       weightType_ = kWeightType;
     }
-    MEParamWeightGroupInfo(std::string header) : MEParamWeightGroupInfo(header, header) {}
+    MEParamWeightGroupInfo(const std::string& header) : MEParamWeightGroupInfo(header, header) {}
   };
 }  // namespace gen
 

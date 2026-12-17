@@ -8,6 +8,7 @@
 #include <array>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace gen {
@@ -43,9 +44,9 @@ namespace gen {
   public:
     WeightGroupInfo() : WeightGroupInfo("") {}
     WeightGroupInfo(std::string header, std::string name)
-        : isWellFormed_(false), headerEntry_(header), name_(name), firstId_(-1), lastId_(-1) {}
+        : isWellFormed_(false), headerEntry_(std::move(header)), name_(std::move(name)), firstId_(-1), lastId_(-1) {}
     WeightGroupInfo(std::string header)
-        : isWellFormed_(false), headerEntry_(header), name_(header), firstId_(-1), lastId_(-1) {}
+        : isWellFormed_(false), headerEntry_(header), name_(std::move(header)), firstId_(-1), lastId_(-1) {}
     const WeightMetaInfo& weightMetaInfo(int weightEntry) const;
     const WeightMetaInfo& weightMetaInfoByGlobalIndex(std::string& wgtId, int weightEntry) const;
     const WeightMetaInfo& weightMetaInfoByGlobalIndex(int weightEntry) const;
@@ -65,9 +66,9 @@ namespace gen {
     // Call before doing lots of searches by label
     void cacheWeightIndicesByLabel();
 
-    std::string name() const { return name_; }
-    std::string description() const { return description_; }
-    std::string headerEntry() const { return headerEntry_; }
+    const std::string& name() const { return name_; }
+    const std::string& description() const { return description_; }
+    const std::string& headerEntry() const { return headerEntry_; }
     WeightType weightType() const { return weightType_; }
     std::vector<WeightMetaInfo> idsContained() const { return idsContained_; }
     size_t nIdsContained() const { return idsContained_.size(); }

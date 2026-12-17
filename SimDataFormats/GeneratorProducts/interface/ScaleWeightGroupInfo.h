@@ -37,10 +37,12 @@ namespace gen {
     static const unsigned int MIN_SCALE_VARIATIONS = 9;
     ScaleWeightGroupInfo() : ScaleWeightGroupInfo("") {}
     ScaleWeightGroupInfo(std::string header, std::string name)
-        : WeightGroupInfo(header, name), muIndices_(MIN_SCALE_VARIATIONS, -1), dynVec_(MIN_SCALE_VARIATIONS) {
+        : WeightGroupInfo(std::move(header), std::move(name)),
+          muIndices_(MIN_SCALE_VARIATIONS, -1),
+          dynVec_(MIN_SCALE_VARIATIONS) {
       weightType_ = kWeightType;
     }
-    ScaleWeightGroupInfo(std::string header) : ScaleWeightGroupInfo(header, header) {}
+    ScaleWeightGroupInfo(const std::string& header) : ScaleWeightGroupInfo(header, header) {}
     bool containsCentralWeight() const { return containsCentral_; }
     // Return 0 on success, 1 for invalid muR/muF values, 2 if the group is still missing variations
     int addContainedId(int globalIndex, std::string id, std::string label, float muR, float muF);

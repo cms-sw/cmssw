@@ -12,7 +12,7 @@ namespace gen {
     static constexpr WeightType kWeightType = WeightType::kPartonShowerWeights;
     PartonShowerWeightGroupInfo() : PartonShowerWeightGroupInfo("") {}
     PartonShowerWeightGroupInfo(std::string header, std::string name);
-    PartonShowerWeightGroupInfo(std::string header) : PartonShowerWeightGroupInfo(header, header) {}
+    PartonShowerWeightGroupInfo(const std::string &header) : PartonShowerWeightGroupInfo(header, header) {}
     void setNameIsPythiaSyntax(bool isPythiaSyntax) { nameIsPythiaSyntax_ = isPythiaSyntax; }
     bool nameIsPythiaSyntax() const { return nameIsPythiaSyntax_; }
     static bool isHerwigVariationName(const std::string &name);

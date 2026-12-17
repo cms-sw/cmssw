@@ -7,7 +7,7 @@
 
 namespace gen {
   PartonShowerWeightGroupInfo::PartonShowerWeightGroupInfo(std::string header, std::string name)
-      : WeightGroupInfo(header, name) {
+      : WeightGroupInfo(std::move(header), std::move(name)) {
     weightType_ = kWeightType;
   }
 

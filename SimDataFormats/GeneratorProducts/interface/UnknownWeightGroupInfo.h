@@ -8,11 +8,11 @@ namespace gen {
   public:
     static constexpr WeightType kWeightType = WeightType::kUnknownWeights;
     UnknownWeightGroupInfo() : WeightGroupInfo() { weightType_ = kWeightType; }
-    UnknownWeightGroupInfo(std::string header, std::string name) : WeightGroupInfo(header, name) {
+    UnknownWeightGroupInfo(std::string header, std::string name) : WeightGroupInfo(std::move(header), std::move(name)) {
       weightType_ = kWeightType;
       isWellFormed_ = false;
     }
-    UnknownWeightGroupInfo(std::string header) : WeightGroupInfo(header) {
+    UnknownWeightGroupInfo(std::string header) : WeightGroupInfo(std::move(header)) {
       weightType_ = kWeightType;
       isWellFormed_ = false;
     }

@@ -29,10 +29,10 @@ namespace gen {
   public:
     static constexpr WeightType kWeightType = WeightType::kPdfWeights;
     PdfWeightGroupInfo() : WeightGroupInfo() { weightType_ = kWeightType; }
-    PdfWeightGroupInfo(std::string header, std::string name) : WeightGroupInfo(header, name) {
+    PdfWeightGroupInfo(std::string header, std::string name) : WeightGroupInfo(std::move(header), std::move(name)) {
       weightType_ = kWeightType;
     }
-    PdfWeightGroupInfo(std::string header) : WeightGroupInfo(header) { weightType_ = kWeightType; }
+    PdfWeightGroupInfo(std::string header) : WeightGroupInfo(std::move(header)) { weightType_ = kWeightType; }
 
     void setUncertaintyType(PdfUncertaintyType uncertaintyType) { uncertaintyType_ = uncertaintyType; }
     void setHasAlphasVariations(bool hasAlphasVars) { hasAlphasVars_ = hasAlphasVars; }
