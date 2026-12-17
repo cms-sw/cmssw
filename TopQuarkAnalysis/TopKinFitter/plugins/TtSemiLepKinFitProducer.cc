@@ -86,7 +86,7 @@ private:
     pat::Particle LepL;
     pat::Particle LepN;
     std::vector<int> JetCombi;
-    bool operator<(const KinFitResult& rhs) { return Chi2 < rhs.Chi2; };
+    bool operator<(const KinFitResult& rhs) const { return Chi2 < rhs.Chi2; };
   };
 };
 

@@ -514,7 +514,7 @@ void L1FPGATrackProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
         //Loop over the 9 words in the 36 bit stub word
         for (unsigned int i = 0; i < 9; i++) {
           std::bitset<4> bits(stubword.substr(i * 4, 4));
-          ulong val = bits.to_ulong();
+          unsigned long val = bits.to_ulong();
           stubwordhex += ((val < 10) ? ('0' + val) : ('A' + val - 10));
         }
 

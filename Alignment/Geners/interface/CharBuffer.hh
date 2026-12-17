@@ -9,7 +9,7 @@
 namespace gs {
   class CharBuffer : public std::basic_iostream<char> {
   public:
-    inline CharBuffer() { this->init(&buf_); }
+    inline CharBuffer() : std::basic_iostream<char>(nullptr) { this->init(&buf_); }
 
     unsigned long size() const;
 
