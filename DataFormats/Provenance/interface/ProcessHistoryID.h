@@ -1,7 +1,7 @@
 #ifndef DataFormats_Provenance_ProcessHistoryID_h
 #define DataFormats_Provenance_ProcessHistoryID_h
 
-#warning "Header moved to DataFormats/Core"
-#include "DataFormats/Core/interface/ProcessHistoryID.h"
+#warning "Header moved to DataFormats/Framework"
+#include "DataFormats/Framework/interface/ProcessHistoryID.h"
 
 #endif

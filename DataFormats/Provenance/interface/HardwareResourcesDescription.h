@@ -1,7 +1,7 @@
 #ifndef DataFormats_Provenance_HardwareResourcesDescription_h
 #define DataFormats_Provenance_HardwareResourcesDescription_h
 
-#warning "Header moved to DataFormats/Core"
-#include "DataFormats/Core/interface/HardwareResourcesDescription.h"
+#warning "Header moved to DataFormats/Framework"
+#include "DataFormats/Framework/interface/HardwareResourcesDescription.h"
 
 #endif
