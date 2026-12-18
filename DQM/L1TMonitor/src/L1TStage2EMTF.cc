@@ -430,7 +430,7 @@ void L1TStage2EMTF::bookHistograms(DQMStore::IBooker& ibooker, const edm::Run&, 
     }
 
     //changed gemChamberVFATBX to be indexed by BX 07-21-2022
-    string bx_string;
+    std::string bx_string;
     for (int bx = 1; bx <= 7; ++bx) {
       //Assign (m)inus or (p)us to plot name
       if (bx < 4)
