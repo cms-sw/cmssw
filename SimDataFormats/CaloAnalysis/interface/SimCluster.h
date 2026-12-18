@@ -122,11 +122,14 @@ namespace io_v1 {
       bool empty() const { return hits.empty(); }
     };
 
+    // The second value is exposed through an accessor, not a reference member:
+    // a copy of a view must not end up bound to the internals of the view it was
+    // copied from, which dangle as soon as that one is destroyed.
     struct HitsAndFractionsView : HitsAndValuesViewBase {
-      std::span<const float> &fractions = values;
+      std::span<const float> fractions() const { return values; }
     };
     struct HitsAndEnergiesView : HitsAndValuesViewBase {
-      std::span<const float> &energies = values;
+      std::span<const float> energies() const { return values; }
     };
 
     SimCluster() = default;
