@@ -69,7 +69,7 @@ private:
 
 /// constructor with config
 L2MuonProducer::L2MuonProducer(const edm::ParameterSet& parameterSet) {
-  LogTrace("Muon|RecoMuon|L2MuonProducer") << "constructor called" << endl;
+  LogTrace("Muon|RecoMuon|L2MuonProducer") << "constructor called" << std::endl;
 
   // Parameter set for the Builder
   edm::ParameterSet trajectoryBuilderParameters =
@@ -91,7 +91,7 @@ L2MuonProducer::L2MuonProducer(const edm::ParameterSet& parameterSet) {
   // instantiate the concrete trajectory builder in the Track Finder
 
   edm::ConsumesCollector iC = consumesCollector();
-  string typeOfBuilder = parameterSet.getParameter<string>("MuonTrajectoryBuilder");
+  std::string typeOfBuilder = parameterSet.getParameter<std::string>("MuonTrajectoryBuilder");
   if (typeOfBuilder == "StandAloneMuonTrajectoryBuilder" || typeOfBuilder.empty())
     trajectoryBuilder =
         std::make_unique<StandAloneMuonTrajectoryBuilder>(trajectoryBuilderParameters, theService.get(), iC);
@@ -128,18 +128,18 @@ L2MuonProducer::L2MuonProducer(const edm::ParameterSet& parameterSet) {
 
 /// destructor
 L2MuonProducer::~L2MuonProducer() {
-  LogTrace("Muon|RecoMuon|L2eMuonProducer") << "L2MuonProducer destructor called" << endl;
+  LogTrace("Muon|RecoMuon|L2eMuonProducer") << "L2MuonProducer destructor called" << std::endl;
 }
 
 /// reconstruct muons
 void L2MuonProducer::produce(edm::Event& event, const edm::EventSetup& eventSetup) {
   const std::string metname = "Muon|RecoMuon|L2MuonProducer";
 
-  LogTrace(metname) << endl << endl << endl;
-  LogTrace(metname) << "L2 Muon Reconstruction Started" << endl;
+  LogTrace(metname) << std::endl << std::endl << std::endl;
+  LogTrace(metname) << "L2 Muon Reconstruction Started" << std::endl;
 
   // Take the seeds container
-  LogTrace(metname) << "Taking the seeds: " << theSeedCollectionLabel.label() << endl;
+  LogTrace(metname) << "Taking the seeds: " << theSeedCollectionLabel.label() << std::endl;
   edm::Handle<edm::View<TrajectorySeed>> seeds;
   event.getByToken(seedsToken, seeds);
 
@@ -147,12 +147,12 @@ void L2MuonProducer::produce(edm::Event& event, const edm::EventSetup& eventSetu
   theService->update(eventSetup);
 
   // Reconstruct
-  LogTrace(metname) << "Track Reconstruction" << endl;
+  LogTrace(metname) << "Track Reconstruction" << std::endl;
   theTrackFinder->reconstruct(seeds, event, eventSetup);
 
   LogTrace(metname) << "edm::Event loaded"
-                    << "================================" << endl
-                    << endl;
+                    << "================================" << std::endl
+                    << std::endl;
 }
 
 void L2MuonProducer::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
