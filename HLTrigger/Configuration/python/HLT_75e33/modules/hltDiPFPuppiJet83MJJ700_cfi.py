@@ -6,7 +6,7 @@ import FWCore.ParameterSet.Config as cms
 # - in opposite hemispheres;
 # - Mjj > 700.0 GeV.
 # For now, thresholds aligned to the v0p0_2026
-# L1 seed pDoubleJet_TkMu.
+# L1 seed L1T_DoubleJet_TkMu.
 hltDiPFPuppiJet83MJJ700 = cms.EDFilter("HLTPFJetVBFFilter",
     etaOpposite = cms.bool(True),
     inputTag = cms.InputTag("hltAK4PFPuppiJetsCorrected"),

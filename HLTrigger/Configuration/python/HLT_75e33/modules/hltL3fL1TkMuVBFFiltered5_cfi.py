@@ -1,9 +1,9 @@
 import FWCore.ParameterSet.Config as cms
 
 # For now, thresholds aligned to the v0p0_2026
-# L1 seed pDoubleJet_TkMu.
+# L1 seed L1T_DoubleJet_TkMu.
 # No L1 matching here (empty l1GTAlgoNames), as the default L1 menu is seeded by a
-# jet-only seed. customizeHLTforL1P2GTv0p0_2026 sets l1GTAlgoNames to pDoubleJet_TkMu.
+# jet-only seed. customizeHLTforL1P2GTv0p0_2026 sets l1GTAlgoNames to L1T_DoubleJet_TkMu.
 hltL3fL1TkMuVBFFiltered5 = cms.EDFilter("HLTMuonTrkL1TkMuFilter",
     inputCandCollection = cms.InputTag("hltPhase2L3MuonCandidates"),
     inputMuonCollection = cms.InputTag("hltPhase2L3Muons"),

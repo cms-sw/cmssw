@@ -26,14 +26,14 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.v0p0_2026.l1tGTMenuOb
 # L1_SinglePfJet8_Mass and L1_DoublePFJet8_dEtaMax_Mass are not implemented:
 # the P2GT jet word carries no jet mass.
 
-SinglePfJet8 = l1tGTSingleObjectCond.clone(
+l1tSinglePfJet8 = l1tGTSingleObjectCond.clone(
     l1tGTsc8Jet_er5.clone(),
     regionsMinPt = get_object_thrs(230, "CL2JetsSC8", "default"),
 )
-pSinglePfJet8 = cms.Path(SinglePfJet8)
-algorithms.append(cms.PSet(expression = cms.string("pSinglePfJet8")))
+L1T_SinglePfJet8 = cms.Path(l1tSinglePfJet8)
+algorithms.append(cms.PSet(expression = cms.string("L1T_SinglePfJet8")))
 
-DoublePFJet8dEtaMax = l1tGTDoubleObjectCond.clone(
+l1tDoublePFJet8dEtaMax = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTsc8Jet_er5.clone(
         regionsMinPt = get_object_thrs(200, "CL2JetsSC8", "default"),
     ),
@@ -42,5 +42,5 @@ DoublePFJet8dEtaMax = l1tGTDoubleObjectCond.clone(
     ),
     maxDEta = cms.double(1.6),
 )
-pDoublePFJet8_dEtaMax = cms.Path(DoublePFJet8dEtaMax)
-algorithms.append(cms.PSet(expression = cms.string("pDoublePFJet8_dEtaMax")))
+L1T_DoublePFJet8_dEtaMax = cms.Path(l1tDoublePFJet8dEtaMax)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoublePFJet8_dEtaMax")))

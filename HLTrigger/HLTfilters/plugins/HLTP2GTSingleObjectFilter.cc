@@ -8,7 +8,7 @@
 //       minN = cms.uint32(2),
 //       l1GTAlgos = cms.VPSet(
 //           cms.PSet(
-//               name       = cms.string("pDoubleTau_Seed"),
+//               name       = cms.string("L1T_DoubleTau_Seed"),
 //               collection = cms.PSet(
 //                   objectType = cms.string("CL2Taus"),
 //                   minPt      = cms.double(35.0),
