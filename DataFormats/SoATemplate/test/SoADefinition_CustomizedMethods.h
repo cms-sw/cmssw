@@ -28,10 +28,10 @@ GENERATE_SOA_LAYOUT(SoATemplate,
                           }
                         }),
 
-                    SOA_CONST_ELEMENT_METHODS(
-                        SOA_HOST_DEVICE float square_norm_position()
-                            const { return sqrt(x() * x() + y() * y() + z() * z()); }
+                    SOA_CONST_ELEMENT_METHODS(SOA_HOST_DEVICE float square_norm_position()
+                                                  const { return sqrt(x() * x() + y() * y() + z() * z()); }),
 
+                    SOA_CONST_ELEMENT_METHODS(
                         SOA_HOST_DEVICE double square_norm_velocity()
                             const { return sqrt(v_x() * v_x() + v_y() * v_y() + v_z() * v_z()); }
 
