@@ -103,7 +103,7 @@ public:
       double edge = pow(geom_->getArea(scId), 0.5);
       double ly(HGCalSciNoiseMap::lyVsize(scId.type(), 0, edge, 9, overVoltage));
       assert(amplitude_ / gain < nTotalPx);
-      amplitude_ = -nTotalPx * log(1 - ((amplitude_ / gain) / nTotalPx)) / ly;
+      amplitude_ = -nTotalPx * log(1 - ((amplitude_ / gain) / nTotalPx)) / ly * 455. / 675.;
     } else {
       amplitude_ = amplitude_ / fCPerMIP_[thickness];
     }
