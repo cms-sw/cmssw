@@ -27,7 +27,6 @@ namespace edm::service {
     std::uint64_t anonHugePagesKB_ = 0;
     std::array<std::uint64_t, sectionsSize_> sectionRss_{};
     std::array<std::uint64_t, sectionsSize_> sectionVSize_{};
-    // Totals over all shared object mappings (the vsize and RSS are in sectionVSize_ and sectionRss_)
     std::array<std::uint64_t, sectionsSize_> sectionPss_{};
     std::array<std::uint64_t, sectionsSize_> sectionExecutableSize_{};
 

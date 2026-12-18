@@ -10,8 +10,11 @@
 #include "ProcSmaps.h"
 
 #include <algorithm>
+#include <array>
+#include <cstdint>
 #include <fstream>
 #include <string>
+#include <string_view>
 #include <format>
 #include <optional>
 
@@ -28,9 +31,9 @@ namespace edm::service {
     // If reportMemoryMappedFilesPaths is true the memory used by each individual path
     // is written to a text file, named after signalName with the spaces replaced
     // by underscores, in the current working directory.
-    void report(std::string_view const& signalName,
-                std::string_view const& moduleLabel = "",
-                std::string_view const& moduleType = "") const;
+    void reportSignal(std::string_view signalName,
+                std::string_view moduleLabel = "",
+                std::string_view moduleType = "") const;
 
     bool allModules_;
     bool collectPaths_;
@@ -39,27 +42,27 @@ namespace edm::service {
   MemoryMappedFilesReport::MemoryMappedFilesReport(edm::ParameterSet const& iPS, edm::ActivityRegistry& registry)
       : allModules_(iPS.getUntrackedParameter<bool>("allModules")),
         collectPaths_(iPS.getUntrackedParameter<bool>("collectPaths")) {
-    registry.watchPostServicesConstruction([this]() { report("postServicesConstruction"); });
-    registry.watchBeginProcessing([this]() { report("beginProcessing"); });
-    registry.watchPostEndJob([this]() { report("postEndJob"); });
+    registry.watchPostServicesConstruction([this]() { reportSignal("postServicesConstruction"); });
+    registry.watchBeginProcessing([this]() { reportSignal("beginProcessing"); });
+    registry.watchPostEndJob([this]() { reportSignal("postEndJob"); });
 
     // These signals lead to a printout for each module, source, and ESModule
     if (allModules_) {
       registry.watchPostModuleConstruction([this](edm::ModuleDescription const& module) {
-        report("postModuleConstruction", module.moduleLabel(), module.moduleName());
+        reportSignal("postModuleConstruction", module.moduleLabel(), module.moduleName());
       });
       registry.watchPostSourceConstruction([this](edm::ModuleDescription const& module) {
-        report("postSourceConstruction", module.moduleLabel(), module.moduleName());
+        reportSignal("postSourceConstruction", module.moduleLabel(), module.moduleName());
       });
       registry.watchPostESModuleConstruction([this](edm::eventsetup::ComponentDescription const& description) {
-        report("postESModuleConstruction", description.label_, description.type_);
+        reportSignal("postESModuleConstruction", description.label_, description.type_);
       });
     }
   }
 
-  void MemoryMappedFilesReport::report(std::string_view const& signalName,
-                                       std::string_view const& moduleLabel,
-                                       std::string_view const& moduleType) const {
+  void MemoryMappedFilesReport::reportSignal(std::string_view signalName,
+                                       std::string_view moduleLabel,
+                                       std::string_view moduleType) const {
     auto const smapsOrNone = readProcSmaps(collectPaths_);
     if (not smapsOrNone) {
       edm::LogAbsolute("MemoryMappedFilesReport")
@@ -67,33 +70,38 @@ namespace edm::service {
       return;
     }
     auto const& smaps = *smapsOrNone;
-    auto const soIndex = static_cast<unsigned int>(SmapsSection::kSharedObject);
     edm::LogAbsolute report("MemoryMappedFilesReport");
     report << "MemoryMappedFilesReport " << signalName << ":";
     if (!moduleLabel.empty()) {
       report << " moduleLabel=\"" << moduleLabel << "\"";
-    } else {
-      report << " moduleLabel=\"\"";
-    }
+    } 
     if (!moduleType.empty()) {
       report << " moduleType=\"" << moduleType << "\"";
-    } else {
-      report << " moduleType=\"\"";
     }
 
     if (collectPaths_) {
       report << " paths=" << smaps.paths.size() << " ";
     }
 
-    report.format("VSIZE {} kB (executable {} kB) RSS {} kB PSS {} kB ",
-                  smaps.sectionVSize_[soIndex],
-                  smaps.sectionExecutableSize_[soIndex],
-                  smaps.sectionRss_[soIndex],
-                  smaps.sectionPss_[soIndex]);
+    // Sum over shared objects, ROOT dictionary modules (pcm), and other memory mapped files
+    constexpr std::array<SmapsSection, 3> sections{
+        {SmapsSection::kSharedObject, SmapsSection::kPcm, SmapsSection::kOtherFile}};
+    std::uint64_t vsizeKB = 0, executableKB = 0, rssKB = 0, pssKB = 0;
+    for (auto const section : sections) {
+      vsizeKB += smaps.vsizeKB(section);
+      executableKB += smaps.executableSizeKB(section);
+      rssKB += smaps.rssKB(section);
+      pssKB += smaps.pssKB(section);
+    }
+    report.format("VSIZE {} kB (executable {} kB) RSS {} kB PSS {} kB", vsizeKB, executableKB, rssKB, pssKB);
     if (collectPaths_) {
-      std::string fileName = std::string(signalName) + std::string(moduleLabel) + std::string(moduleType);
-      std::replace(fileName.begin(), fileName.end(), ' ', '_');
-      fileName.erase(std::remove(fileName.begin(), fileName.end(), '\"'), fileName.end());
+      std::string fileName = std::string(signalName);
+      if (!moduleLabel.empty()) {
+        fileName += "_" + std::string(moduleLabel);
+      }
+      if (!moduleType.empty()) {
+        fileName += "_" + std::string(moduleType);
+      }
       std::ofstream file(fileName + ".txt");
       if (not file) {
         edm::LogWarning("MemoryMappedFilesReport") << "Failed to open file " << fileName << " for writing";
