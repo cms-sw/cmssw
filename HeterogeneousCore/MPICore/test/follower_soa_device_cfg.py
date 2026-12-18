@@ -62,6 +62,18 @@ process.receiver = cms.EDProducer("MPIReceiverPortable@alpaka",
             type = cms.string("portabletest::TestHostCollection3"),
             label = cms.string("hostPortable"),
         ),
+        cms.PSet(
+            type = cms.string("ALPAKA_ACCELERATOR_NAMESPACE::portabletest::TestDeviceObject"),
+            label = cms.string("implicitCopy"),
+        ),
+        cms.PSet(
+            type = cms.string("ALPAKA_ACCELERATOR_NAMESPACE::portabletest::TestDeviceObject"),
+            label = cms.string("implicitCopyCurrentProcess"),
+        ),
+        cms.PSet(
+            type = cms.string("ALPAKA_ACCELERATOR_NAMESPACE::portabletest::TestDeviceObject"),
+            label = cms.string("implicitCopyAlias"),
+        ),
     )
 )
 
@@ -84,10 +96,26 @@ process.validateHostCollections = cms.EDAnalyzer("TestAlpakaAnalyzer",
     expectSize = cms.int32(42)
 )
 
+# verify on the device the objects sent from a host object
+process.verifyImplicitCopy = cms.EDProducer("TestAlpakaVerifyObjectOnDevice@alpaka",
+    source = cms.InputTag("receiver", "implicitCopy")
+)
+
+process.verifyImplicitCopyCurrentProcess = cms.EDProducer("TestAlpakaVerifyObjectOnDevice@alpaka",
+    source = cms.InputTag("receiver", "implicitCopyCurrentProcess")
+)
+
+process.verifyImplicitCopyAlias = cms.EDProducer("TestAlpakaVerifyObjectOnDevice@alpaka",
+    source = cms.InputTag("receiver", "implicitCopyAlias")
+)
+
 process.pathSoA = cms.Path(
     process.receiver +
     process.validatePortableCollections +
     process.validatePortableObject +
     process.validateEmptyVector +
-    process.validateHostCollections
+    process.validateHostCollections +
+    process.verifyImplicitCopy +
+    process.verifyImplicitCopyCurrentProcess +
+    process.verifyImplicitCopyAlias
 )
