@@ -545,9 +545,9 @@ void L1EGCrystalClusterEmulatorProducer::produce(edm::Event& iEvent, const edm::
   }
 
   // There is one list of clusters per card. We take the 12 highest pt per card
-  vector<mycluster> cluster_list[n_towers_halfPhi];
+  std::vector<mycluster> cluster_list[n_towers_halfPhi];
   // After merging the clusters in different regions of a single L1 card
-  vector<mycluster> cluster_list_merged[n_towers_halfPhi];
+  std::vector<mycluster> cluster_list_merged[n_towers_halfPhi];
 
   for (int cc = 0; cc < n_towers_halfPhi; ++cc) {  // Loop over 36 L1 cards
     // Loop over 3x4 etaxphi regions to search for max 5 clusters
@@ -647,7 +647,7 @@ void L1EGCrystalClusterEmulatorProducer::produce(edm::Event& iEvent, const edm::
             }
           }
           mc1.c5x5_ = e5x5;
-          mc1.c2x5_ = max(e2x5_1, e2x5_2);
+          mc1.c2x5_ = std::max(e2x5_1, e2x5_2);
           mc1.c2x2_ = e2x2_1;
           if (e2x2_2 > mc1.c2x2_)
             mc1.c2x2_ = e2x2_2;
@@ -831,7 +831,7 @@ void L1EGCrystalClusterEmulatorProducer::produce(edm::Event& iEvent, const edm::
   }
 
   // There is one list of clusters per equivalent of L1 card. We take the 8 highest pt.
-  vector<mycluster> cluster_list_L2[n_towers_halfPhi];
+  std::vector<mycluster> cluster_list_L2[n_towers_halfPhi];
 
   // Merge clusters on the phi edges
   for (int ii = 0; ii < n_borders_phi; ++ii) {  // 18 borders in phi
@@ -970,8 +970,9 @@ void L1EGCrystalClusterEmulatorProducer::produce(edm::Event& iEvent, const edm::
         cluster_list_L2[ii].push_back(mc1);
       }
     }
-    std::sort(
-        begin(cluster_list_L2[ii]), end(cluster_list_L2[ii]), [](mycluster a, mycluster b) { return a.cpt > b.cpt; });
+    std::sort(std::begin(cluster_list_L2[ii]), std::end(cluster_list_L2[ii]), [](mycluster a, mycluster b) {
+      return a.cpt > b.cpt;
+    });
   }
 
   // If there are more than 8 clusters per equivalent of L1 card we need to put them back in the towers

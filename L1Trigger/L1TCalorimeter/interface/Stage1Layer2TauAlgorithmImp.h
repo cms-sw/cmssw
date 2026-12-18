@@ -38,7 +38,7 @@ namespace l1t {
   private:
     CaloParamsHelper const* const params_;
 
-    string findNESW(int ieta, int iphi, int neta, int nphi) const;
+    std::string findNESW(int ieta, int iphi, int neta, int nphi) const;
 
     double JetIsolation(int et, int ieta, int iphi, const std::vector<l1t::Jet>& jets) const;
 
@@ -60,7 +60,7 @@ namespace l1t {
     CaloParamsHelper const* const params_;
     std::unique_ptr<Stage1TauIsolationLUT> isoTauLut;
 
-    string findNESW(int ieta, int iphi, int neta, int nphi) const;
+    std::string findNESW(int ieta, int iphi, int neta, int nphi) const;
 
     double JetIsolation(int et, int ieta, int iphi, const std::vector<l1t::Jet>& jets) const;
 

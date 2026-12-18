@@ -55,7 +55,7 @@ L1TSC4NGJetProducer::L1TSC4NGJetProducer(const edm::ParameterSet& cfg)
       fMaxJets_(cfg.getParameter<int>("maxJets")),
       fNParticles_(cfg.getParameter<int>("nParticles")),
       isDebugEnabled(edm::isDebugEnabled()),
-      loader(hls4mlEmulator::ModelLoader(cfg.getParameter<string>("l1tSC4NGJetModelPath"))) {
+      loader(hls4mlEmulator::ModelLoader(cfg.getParameter<std::string>("l1tSC4NGJetModelPath"))) {
   std::vector<std::string> classes = cfg.getParameter<std::vector<std::string>>("classes");
   for (unsigned i = 0; i < classes.size(); i++) {
     classes_.push_back(l1ct::JetTagClass(classes[i]));

@@ -47,7 +47,7 @@ namespace l1t {
 
         for (unsigned int wd = 0; wd < wdPerBX; wd++) {
           uint32_t raw_data = block.payload()[wd + numBX * wdPerBX];
-          LogDebug("L1T") << " payload word " << wd << " 0x" << hex << raw_data;
+          LogDebug("L1T") << " payload word " << wd << " 0x" << std::hex << raw_data;
 
           if (wd < 2) {
             for (unsigned int bt = 0; bt < 32; bt++) {

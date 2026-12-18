@@ -132,7 +132,7 @@ HGCalHistoSeedingImpl::Histogram HGCalHistoSeedingImpl::fillHistoClusters(
 }
 
 HGCalHistoSeedingImpl::Histogram HGCalHistoSeedingImpl::fillSmoothHistoClusters(const Histogram& histoClusters,
-                                                                                const vector<double>& kernel,
+                                                                                const std::vector<double>& kernel,
                                                                                 Bin::Content binContent) {
   Histogram histoSmooth(histoClusters);
 
@@ -173,8 +173,8 @@ HGCalHistoSeedingImpl::Histogram HGCalHistoSeedingImpl::fillSmoothHistoClusters(
   return histoSmooth;
 }
 
-HGCalHistoSeedingImpl::Histogram HGCalHistoSeedingImpl::fillSmoothPhiHistoClusters(const Histogram& histoClusters,
-                                                                                   const vector<unsigned>& binSums) {
+HGCalHistoSeedingImpl::Histogram HGCalHistoSeedingImpl::fillSmoothPhiHistoClusters(
+    const Histogram& histoClusters, const std::vector<unsigned>& binSums) {
   Histogram histoSumPhiClusters(nBins1_, nBins2_);
 
   for (int z_side : {-1, 1}) {
