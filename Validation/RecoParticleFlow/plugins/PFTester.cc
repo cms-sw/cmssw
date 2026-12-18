@@ -611,15 +611,19 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
       continue;
 
     for (const auto& recoPair : cpToRecoMatched) {
+      const double sharedEnergyFraction =
+          recoEnergySumWeightedBySimFrac > 0. ? recoPair.second.first / recoEnergySumWeightedBySimFrac : 0.;
 #ifdef debug
       edm::LogPrint("PFTester") << " caloParticle [" << cpId << "] matched to RecoCluster [" << recoPair.first.index()
-                                << "] with shared energy: " << recoPair.second.first << ", shared energy fraction: "
-                                << recoPair.second.first / recoEnergySumWeightedBySimFrac
+                                << "] with shared energy: " << recoPair.second.first
+                                << ", shared energy fraction: " << sharedEnergyFraction
                                 << ", score: " << recoPair.second.second;
 #endif
       h_CP_simToRecoScore_->Fill(recoPair.second.second);
-      h_CP_simToRecoShEnF_->Fill(recoPair.second.first / recoEnergySumWeightedBySimFrac);
-      h_CP_simToRecoShEnF_Score_->Fill(recoPair.second.first / recoEnergySumWeightedBySimFrac, recoPair.second.second);
+      if (recoEnergySumWeightedBySimFrac > 0.) {
+        h_CP_simToRecoShEnF_->Fill(sharedEnergyFraction);
+        h_CP_simToRecoShEnF_Score_->Fill(sharedEnergyFraction, recoPair.second.second);
+      }
     }
   }
 
@@ -649,7 +653,10 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
 
     double recoEnergySumWeightedBySimFrac = recoClusterEnergyWeightedBySimFraction(simCluster, detIds_, pfRechit);
 
-    // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle)
+    // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle);
+    // skip clusters whose calo particle has no sim energy: the fraction would be undefined
+    if (simClusterToCPEnergyMap[simId] <= 0.)
+      continue;
     double SimClusterToCPEnergyFraction = energySumSimHits / simClusterToCPEnergyMap[simId];
     if (SimClusterToCPEnergyFraction < enFracCut_)
       continue;
@@ -748,15 +755,19 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
 
         auto score = recoPair.second.second;
         auto shared_energy = recoPair.second.first;
-        auto shared_energy_frac = shared_energy / recoEnergySumWeightedBySimFrac;
+        auto shared_energy_frac =
+            recoEnergySumWeightedBySimFrac > 0. ? shared_energy / recoEnergySumWeightedBySimFrac : 0.;
 
         h_simToRecoScore_->Fill(score);
-        h_simToRecoShEnF_->Fill(shared_energy_frac);
-        h_simToRecoShEnF_Score_->Fill(shared_energy_frac, score);
-        h_simToRecoShEnF_En_->Fill(shared_energy_frac, energySumSimHits);
-        h_simToRecoShEnF_EnFrac_->Fill(shared_energy_frac, SimClusterToCPEnergyFraction);
-        h_simToRecoShEnF_EnSimTrack_->Fill(shared_energy_frac, simCluster.energy());
-        h_simToRecoShEnF_Mult_->Fill(shared_energy_frac, simCluster.numberOfRecHits());
+        // no shared fraction without reco energy
+        if (recoEnergySumWeightedBySimFrac > 0.) {
+          h_simToRecoShEnF_->Fill(shared_energy_frac);
+          h_simToRecoShEnF_Score_->Fill(shared_energy_frac, score);
+          h_simToRecoShEnF_En_->Fill(shared_energy_frac, energySumSimHits);
+          h_simToRecoShEnF_EnFrac_->Fill(shared_energy_frac, SimClusterToCPEnergyFraction);
+          h_simToRecoShEnF_EnSimTrack_->Fill(shared_energy_frac, simCluster.energy());
+          h_simToRecoShEnF_Mult_->Fill(shared_energy_frac, simCluster.numberOfRecHits());
+        }
         h_simToRecoScore_En_->Fill(score, energySumSimHits);
         h_simToRecoScore_EnFrac_->Fill(score, SimClusterToCPEnergyFraction);
         h_simToRecoScore_EnSimTrack_->Fill(score, simCluster.energy());
@@ -900,7 +911,10 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
 
         double energySumSimHits = simClusterEnergy(simCluster, detIds_);
 
-        // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle)
+        // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle);
+        // skip clusters whose calo particle has no sim energy: the fraction would be undefined
+        if (simClusterToCPEnergyMap[simPairIdx] <= 0.)
+          continue;
         double SimClusterToCPEnergyFraction = energySumSimHits / simClusterToCPEnergyMap[simPairIdx];
         if (SimClusterToCPEnergyFraction < enFracCut_)
           continue;
@@ -970,7 +984,10 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
 
     double recoEnergyWeightedBySimFrac = recoClusterEnergyWeightedBySimFraction(simCluster, detIds_, pfRechit);
 
-    // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle)
+    // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle);
+    // skip clusters whose calo particle has no sim energy: the fraction would be undefined
+    if (simClusterToCPEnergyMap[simId] <= 0.)
+      continue;
     double SimClusterToCPEnergyFraction = energySumSimHits / simClusterToCPEnergyMap[simId];
     if (SimClusterToCPEnergyFraction < enFracCut_)
       continue;
@@ -1015,12 +1032,13 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
         } else {
           // cut on shared energy fraction
           double shared_energy = recoPair.second.first;
-          double shared_energy_frac = shared_energy / recoEnergyWeightedBySimFrac;
+          double shared_energy_frac =
+              recoEnergyWeightedBySimFrac > 0. ? shared_energy / recoEnergyWeightedBySimFrac : 0.;
           passMatch = shared_energy_frac > thresh;
         }
 
         if (passMatch) {
-          float resp = recoCluster.energy() / energySumSimHits;
+          float resp = energySumSimHits > 0. ? recoCluster.energy() / energySumSimHits : 0.f;
           h2d_responseE_[ithr]["En"]->Fill(energySumSimHits, resp);
           h2d_responseE_[ithr]["EnFrac"]->Fill(SimClusterToCPEnergyFraction, resp);
           h2d_responseE_[ithr]["EnSimTrack"]->Fill(simClusters[simId].energy(), resp);
