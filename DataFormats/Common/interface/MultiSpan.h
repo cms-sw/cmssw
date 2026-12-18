@@ -3,10 +3,13 @@
 #define DataFormats_Common_MultiSpan_h
 
 #include <algorithm>
-#include <cassert>
+#include <compare>
+#include <cstddef>
+#include <iterator>
 #include <ranges>
 #include <span>
 #include <stdexcept>
+#include <utility>
 #include <vector>
 
 #include "DataFormats/Common/interface/RefProd.h"
@@ -34,18 +37,11 @@ namespace edm {
     MultiSpan() = default;
 
     MultiSpan(const RefProdVector<std::vector<T>>& refProducts) {
-      std::ranges::for_each(refProducts, [&](auto const& rp) {
-        if (rp.isNonnull())
-          add(*rp);
-      });
+      std::ranges::for_each(
+          refProducts, [&](auto const& rp) { add(rp.isNonnull() ? std::span<const T>(*rp) : std::span<const T>{}); });
     }
 
     void add(std::span<const T> sp) {
-      // Empty spans are not added to reduce the number of spans and speed up the binary search
-      if (sp.empty()) {
-        return;
-      }
-
       spans_.emplace_back(sp);
       offsets_.push_back(totalSize_);
       totalSize_ += sp.size();
@@ -92,12 +88,15 @@ namespace edm {
     class ConstRandomAccessIterator {
     public:
       using iterator_category = std::random_access_iterator_tag;
+      using iterator_concept = std::random_access_iterator_tag;
       using difference_type = std::ptrdiff_t;
       using value_type = T;
       using pointer = const T*;
       using reference = const T&;
 
-      ConstRandomAccessIterator(const MultiSpan& ms, const std::size_t index) : ms_(&ms), currentIndex_(index) {}
+      ConstRandomAccessIterator() = default;
+
+      ConstRandomAccessIterator(const MultiSpan& ms, difference_type index) : ms_(&ms), currentIndex_(index) {}
 
       reference operator*() const { return (*ms_)[currentIndex_]; }
       pointer operator->() const { return &(*ms_)[currentIndex_]; }
@@ -136,6 +135,10 @@ namespace edm {
         return ConstRandomAccessIterator(*ms_, currentIndex_ + n);
       }
 
+      friend ConstRandomAccessIterator operator+(difference_type n, const ConstRandomAccessIterator& it) {
+        return it + n;
+      }
+
       ConstRandomAccessIterator operator-(difference_type n) const {
         return ConstRandomAccessIterator(*ms_, currentIndex_ - n);
       }
@@ -144,16 +147,19 @@ namespace edm {
         return currentIndex_ - other.currentIndex_;
       }
 
-      bool operator==(const ConstRandomAccessIterator& other) const { return currentIndex_ == other.currentIndex_; }
+      bool operator==(const ConstRandomAccessIterator& other) const {
+        return ms_ == other.ms_ && currentIndex_ == other.currentIndex_;
+      }
       bool operator!=(const ConstRandomAccessIterator& other) const { return currentIndex_ != other.currentIndex_; }
       auto operator<=>(const ConstRandomAccessIterator& other) const { return currentIndex_ <=> other.currentIndex_; }
 
     private:
-      const MultiSpan* ms_;
-      std::size_t currentIndex_;
+      const MultiSpan* ms_ = nullptr;
+      difference_type currentIndex_ = 0;
     };
 
     using const_iterator = ConstRandomAccessIterator;
+    static_assert(std::random_access_iterator<const_iterator>);
 
     const_iterator begin() const { return const_iterator(*this, 0); }
     const_iterator end() const { return const_iterator(*this, totalSize_); }
