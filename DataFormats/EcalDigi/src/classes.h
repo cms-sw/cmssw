@@ -4,3 +4,5 @@
 #include "DataFormats/EcalDigi/interface/EcalDigiSoA.h"
 #include "DataFormats/EcalDigi/interface/EcalDigiPhase2HostCollection.h"
 #include "DataFormats/EcalDigi/interface/EcalDigiPhase2SoA.h"
+#include "DataFormats/EcalDigi/interface/EcalEBPhase2TrigPrimDigiHostCollection.h"
+#include "DataFormats/EcalDigi/interface/EcalEBPhase2TriggerPrimitiveDigiSoA.h"

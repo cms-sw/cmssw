@@ -69,7 +69,7 @@ void EcalUncalibRecHitPhase2WeightsProducer::fillDescriptions(edm::Configuration
                                  0.434207,
                                  0.422775});
 
-  desc.add<edm::InputTag>("BarrelDigis", edm::InputTag("simEcalUnsuppressedDigis", ""));
+  desc.add<edm::InputTag>("BarrelDigis", edm::InputTag("simEcalDigis", "ebDigis"));
 
   descriptions.addWithDefaultLabel(desc);
 }

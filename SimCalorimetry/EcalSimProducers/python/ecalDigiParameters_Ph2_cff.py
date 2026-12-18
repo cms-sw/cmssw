@@ -18,7 +18,10 @@ ecal_digi_parameters = cms.PSet(
 
     # define the low gain (gain 1) Lite-DTU readout window around saturated gain 10 samples
     lowGainPreSamples = cms.uint32(2),
-    lowGainPostSamples = cms.uint32(5)
+    lowGainPostSamples = cms.uint32(5),
+
+    # sort output digi collections by det id
+    sortDigiCollections = cms.bool(True)
 )
 
 from Configuration.ProcessModifiers.premix_stage1_cff import premix_stage1

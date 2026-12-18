@@ -9,12 +9,14 @@
 /** \class EcalEBPhase2TriggerPrimitiveDigi
 \author N. Marinelli - Univ. of Notre Dame
 
-
 */
 
 class EcalEBPhase2TriggerPrimitiveDigi {
 public:
   typedef EBDetId key_type;  ///< For the sorted collection
+
+  static constexpr int MAXSAMPLES = 20;
+  // This is the number of digi samples one wants to put in the TP digis. In Phase I was 5, but this setting was used. In the end in Phase I one one sample, corresponding to BC0 was filled. For Phase2 we have not decided yet. We leave this setting as it is while we decide what to do
 
   EcalEBPhase2TriggerPrimitiveDigi();  // for persistence
   EcalEBPhase2TriggerPrimitiveDigi(const EBDetId& id);

@@ -135,6 +135,7 @@ private:
   const bool m_PreMix1;
   unsigned int const m_lowGainPreSamples;
   unsigned int const m_lowGainPostSamples;
+  const bool m_sortCollections;
 
   const edm::EDGetTokenT<std::vector<PCaloHit>> m_HitsEBToken;
 

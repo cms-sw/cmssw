@@ -30,6 +30,9 @@ public:
   explicit EcalDigiCollectionPh2(size_type istride = MAXSAMPLES, int isubdet = 0)
       : edm::DataFrameContainer(istride, isubdet) {}
   void swap(DataFrameContainer& other) { this->DataFrameContainer::swap(other); }
+  void swap(DataFrameContainer::IdContainer& otherIds, DataFrameContainer::DataContainer& otherData) {
+    this->DataFrameContainer::swap(otherIds, otherData);
+  }
 };
 
 class EBDigiCollectionPh2 : public EcalDigiCollectionPh2 {
@@ -40,6 +43,9 @@ public:
 
   EBDigiCollectionPh2(size_type istride = MAXSAMPLES) : EcalDigiCollectionPh2(istride, EcalBarrel) {}
   void swap(EBDigiCollectionPh2& other) { this->EcalDigiCollectionPh2::swap(other); }
+  void swap(EBDigiCollectionPh2::IdContainer& otherIds, EBDigiCollectionPh2::DataContainer& otherData) {
+    this->EcalDigiCollectionPh2::swap(otherIds, otherData);
+  }
   void push_back(const Digi& digi) { DataFrameContainer::push_back(digi.id(), digi.frame().begin()); }
   void push_back(id_type iid) { DataFrameContainer::push_back(iid); }
   void push_back(id_type iid, data_type const* idata) { DataFrameContainer::push_back(iid, idata); }
