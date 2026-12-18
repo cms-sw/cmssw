@@ -49,3 +49,10 @@ from Validation.MtdValidation.mtdMergedClusterValid_cfi import mtdMergedClusterV
 mtdSimValid  = cms.Sequence(btlSimHitsValid  + etlSimHitsValid )
 mtdDigiValid = cms.Sequence(btlDigiHitsValid + btlDigiSoAHitsValid + etlDigiHitsValid + etlDigiSoAHitsValid)
 mtdRecoValid = cms.Sequence(mtdAssociationProducers + btlLocalRecoValid + btlLocalRecoSoAValid + etlLocalRecoValid + etlLocalRecoSoAValid + mtdTracksValid + vertices4DValid + mtdMergedClusterValid)
+
+# host/device validation of the portable MTD track extension
+from Configuration.ProcessModifiers.alpakaValidationMTD_cff import alpakaValidationMTD
+from Configuration.ProcessModifiers.trackExtenderWithMTDPortable_cff import trackExtenderWithMTDPortable
+from Validation.MtdValidation.mtdTrackExtenderCompareSoA_cff import *
+(alpakaValidationMTD & trackExtenderWithMTDPortable).toReplaceWith(
+    mtdRecoValid, cms.Sequence(mtdRecoValid.copy() + mtdTrackExtenderCompareSoASequence))
