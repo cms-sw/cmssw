@@ -32,8 +32,8 @@ namespace edm::service {
     // is written to a text file, named after signalName with the spaces replaced
     // by underscores, in the current working directory.
     void reportSignal(std::string_view signalName,
-                std::string_view moduleLabel = "",
-                std::string_view moduleType = "") const;
+                      std::string_view moduleLabel = "",
+                      std::string_view moduleType = "") const;
 
     bool allModules_;
     bool collectPaths_;
@@ -61,8 +61,8 @@ namespace edm::service {
   }
 
   void MemoryMappedFilesReport::reportSignal(std::string_view signalName,
-                                       std::string_view moduleLabel,
-                                       std::string_view moduleType) const {
+                                             std::string_view moduleLabel,
+                                             std::string_view moduleType) const {
     auto const smapsOrNone = readProcSmaps(collectPaths_);
     if (not smapsOrNone) {
       edm::LogAbsolute("MemoryMappedFilesReport")
@@ -74,7 +74,7 @@ namespace edm::service {
     report << "MemoryMappedFilesReport " << signalName << ":";
     if (!moduleLabel.empty()) {
       report << " moduleLabel=\"" << moduleLabel << "\"";
-    } 
+    }
     if (!moduleType.empty()) {
       report << " moduleType=\"" << moduleType << "\"";
     }
