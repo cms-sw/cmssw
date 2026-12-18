@@ -68,12 +68,12 @@ namespace edm::rntuple_temp {
     RNTupleTempOutputModule& operator=(RNTupleTempOutputModule const&) = delete;  // Disallow copying and moving
     std::string const& fileName() const { return fileName_; }
     std::string const& logicalFileName() const { return logicalFileName_; }
-    int compressionLevel() const { return compressionLevel_; }
-    std::string const& compressionAlgorithm() const { return compressionAlgorithm_; }
+    // ROOT compression settings (algorithm * 100 + level) of the output: those of the first input
+    // file if taken from it (mergeJob), otherwise those of the configuration
+    int compressionSettings() const { return inputCompressionSettings_.value_or(configuredCompressionSettings_); }
     Optimizations const& optimizations() const { return optimizations_; }
     bool mergeJob() const { return mergeJob_; }
     bool overrideInputFileFieldStorage() const { return overrideInputFileFieldStorage_; }
-    std::optional<std::uint32_t> const& inputCompressionSettings() const { return inputCompressionSettings_; }
     DropMetaData const& dropMetaData() const { return dropMetaData_; }
     std::string const& catalog() const { return catalog_; }
     std::string const& moduleLabel() const { return moduleLabel_; }
@@ -214,8 +214,7 @@ namespace edm::rntuple_temp {
     std::string const logicalFileName_;
     std::string const catalog_;
     unsigned int const maxFileSize_;
-    int const compressionLevel_;
-    std::string const compressionAlgorithm_;
+    int const configuredCompressionSettings_;
     Optimizations const optimizations_;
     DropMetaData dropMetaData_;
     std::string const moduleLabel_;

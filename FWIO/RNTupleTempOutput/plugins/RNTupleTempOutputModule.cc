@@ -20,6 +20,7 @@
 #include "RNTupleTempOutputModule.h"
 #include "RootOutputFile.h"
 
+#include "Compression.h"
 #include "TObjArray.h"
 #include "ROOT/RNTupleDescriptor.hxx"
 #include "ROOT/RNTupleReader.hxx"
@@ -79,6 +80,24 @@ namespace edm::rntuple_temp {
       opts.useDirectIO = iConfig.getUntrackedParameter<bool>("useDirectIO");
       return opts;
     }
+
+    // ROOT compression settings (algorithm * 100 + level) of the configuration
+    int compressionSettingsFromConfig(edm::ParameterSet const& iConfig) {
+      auto const& algorithm = iConfig.getUntrackedParameter<std::string>("compressionAlgorithm");
+      int const level = iConfig.getUntrackedParameter<int>("compressionLevel");
+      if (algorithm == "ZLIB") {
+        return ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kZLIB, level);
+      } else if (algorithm == "LZMA") {
+        return ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kLZMA, level);
+      } else if (algorithm == "ZSTD") {
+        return ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kZSTD, level);
+      } else if (algorithm == "LZ4") {
+        return ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kLZ4, level);
+      }
+      throw edm::Exception(errors::Configuration)
+          << "RNTupleTempOutputModule configured with unknown compression algorithm '" << algorithm << "'\n"
+          << "Allowed compression algorithms are ZLIB, LZMA, LZ4, and ZSTD\n";
+    }
   }  // namespace
 }  // namespace edm::rntuple_temp
 namespace edm::rntuple_temp {
@@ -92,8 +111,7 @@ namespace edm::rntuple_temp {
         logicalFileName_(pset.getUntrackedParameter<std::string>("logicalFileName")),
         catalog_(pset.getUntrackedParameter<std::string>("catalog")),
         maxFileSize_(pset.getUntrackedParameter<int>("maxSize")),
-        compressionLevel_(pset.getUntrackedParameter<int>("compressionLevel")),
-        compressionAlgorithm_(pset.getUntrackedParameter<std::string>("compressionAlgorithm")),
+        configuredCompressionSettings_(compressionSettingsFromConfig(pset)),
         optimizations_(fromConfig(pset.getUntrackedParameterSet("rntupleWriteOptions"))),
         dropMetaData_(DropNone),
         moduleLabel_(pset.getParameter<std::string>("@module_label")),

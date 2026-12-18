@@ -7,9 +7,7 @@ RootOutputRNTuple.h // used by ROOT output modules
 
 ----------------------------------------------------------------------*/
 
-#include <cstdint>
 #include <memory>
-#include <optional>
 #include <set>
 #include <string>
 #include <unordered_map>
@@ -18,6 +16,7 @@ RootOutputRNTuple.h // used by ROOT output modules
 #include "FWCore/Utilities/interface/BranchType.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
 
+#include "Compression.h"
 #include "ROOT/RNTuple.hxx"
 #include "ROOT/RNTupleTypes.hxx"
 #include "ROOT/RNTupleWriter.hxx"
@@ -29,14 +28,9 @@ namespace edm {
   class RootOutputRNTuple {
   public:
     struct Config {
-      enum class CompressionAlgos { kLZMA, kZSTD, kZLIB, kLZ4 };
-
       std::vector<std::string> doNotSplitSubFields;
-      CompressionAlgos compressionAlgo = CompressionAlgos::kZSTD;
-      int compressionLevel = 4;
-      // If set, ROOT compression settings (algorithm * 100 + level) copied from the input file,
-      // used instead of compressionAlgo and compressionLevel
-      std::optional<std::uint32_t> inputCompressionSettings;
+      // ROOT compression settings (algorithm * 100 + level), see ROOT::CompressionSettings()
+      int compressionSettings = ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kZSTD, 4);
       unsigned long long approxZippedClusterSize;
       unsigned long long maxUnzippedClusterSize;
       unsigned long long initialUnzippedPageSize;
