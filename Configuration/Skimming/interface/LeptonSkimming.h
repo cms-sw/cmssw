@@ -93,8 +93,10 @@ private:
   bool filter(edm::Event&, const edm::EventSetup&) override;
   void endStream() override;
 
-  bool hltFired(const edm::Event& iEvent, const edm::EventSetup& iSetup, std::vector<string> HLTPath);
-  std::array<float, 5> hltObject(const edm::Event& iEvent, const edm::EventSetup& iSetup, std::vector<string> Seed);
+  bool hltFired(const edm::Event& iEvent, const edm::EventSetup& iSetup, std::vector<std::string> HLTPath);
+  std::array<float, 5> hltObject(const edm::Event& iEvent,
+                                 const edm::EventSetup& iSetup,
+                                 std::vector<std::string> Seed);
 
   edm::EDGetToken electronsToken_;
   edm::EDGetTokenT<edm::ValueMap<float>> eleBWPToken_;
@@ -107,7 +109,7 @@ private:
   edm::EDGetTokenT<edm::TriggerResults> trgresultsToken_;
   edm::EDGetTokenT<trigger::TriggerEvent> trigobjectsToken_;
   edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> bFieldToken_;
-  std::vector<string> HLTFilter_, HLTPath_;
+  std::vector<std::string> HLTFilter_, HLTPath_;
 
   bool Result = false;
   float beam_x, beam_y, beam_z;
