@@ -181,7 +181,7 @@ void TriggerObjectTableProducer::produce(edm::Event &iEvent, const edm::EventSet
   const auto &l1Muon = iEvent.get(l1Muon_);
   const auto &l1Tau = iEvent.get(l1Tau_);
 
-  std::vector<pair<pat::TriggerObjectStandAlone, int>> l1Objects;
+  std::vector<std::pair<pat::TriggerObjectStandAlone, int>> l1Objects;
   l1Objects.reserve(l1EG.size(0) + l1Sum.size(0) + l1Jet.size(0) + l1Muon.size(0) + l1Tau.size(0));
 
   // no range-based for because we want bx=0 only
