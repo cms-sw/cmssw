@@ -66,8 +66,8 @@ HLTTripletMass<T1, T2, T3>::HLTTripletMass(const edm::ParameterSet& iConfig)
       triggerType1_(iConfig.getParameter<int>("triggerType1")),
       triggerType2_(iConfig.getParameter<int>("triggerType2")),
       triggerType3_(iConfig.getParameter<int>("triggerType3")),
-      min_InvMass_(iConfig.getParameter<vector<double>>("MinInvMass")),
-      max_InvMass_(iConfig.getParameter<vector<double>>("MaxInvMass")),
+      min_InvMass_(iConfig.getParameter<std::vector<double>>("MinInvMass")),
+      max_InvMass_(iConfig.getParameter<std::vector<double>>("MaxInvMass")),
       max_DR_(iConfig.getParameter<double>("MaxDR")),
       max_DR2_(max_DR_ * max_DR_),
       min_N_(iConfig.getParameter<int>("MinN")),
@@ -96,8 +96,8 @@ void HLTTripletMass<T1, T2, T3>::fillDescriptions(edm::ConfigurationDescriptions
   desc.add<int>("triggerType2", 0);
   desc.add<int>("triggerType3", 0);
 
-  desc.add<vector<double>>("MinInvMass", {0});
-  desc.add<vector<double>>("MaxInvMass", {1e12});
+  desc.add<std::vector<double>>("MinInvMass", {0});
+  desc.add<std::vector<double>>("MaxInvMass", {1e12});
 
   desc.add<double>("MaxDR", 1e4);
   desc.add<int>("MinN", 0);
