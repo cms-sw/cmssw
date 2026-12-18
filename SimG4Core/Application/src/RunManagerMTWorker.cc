@@ -25,6 +25,8 @@
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 
 #include "SimG4Core/Notification/interface/SimActivityRegistry.h"
+#include "SimG4Core/Notification/interface/TrackWithHistory.h"
+#include "SimG4Core/Notification/interface/TrackInformation.h"
 #include "SimG4Core/Notification/interface/BeginOfJob.h"
 #include "SimG4Core/Notification/interface/CMSSteppingVerbose.h"
 #include "SimG4Core/Notification/interface/SimTrackManager.h"
@@ -49,6 +51,8 @@
 
 #include "G4Timer.hh"
 #include "G4Event.hh"
+#include "G4Track.hh"
+#include "G4DynamicParticle.hh"
 #include "G4Run.hh"
 #include <CLHEP/Units/SystemOfUnits.h>
 #include "G4Threading.hh"
@@ -78,6 +82,19 @@ static std::once_flag applyOnceGDML;
 
 // from https://hypernews.cern.ch/HyperNews/CMS/get/edmFramework/3302/2.html
 namespace {
+  template <class T>
+  void resetAllocator(G4Allocator<T>* alloc) {
+    if (alloc != nullptr) {
+      alloc->ResetStorage();
+    }
+  }
+
+  // G4TransportationWithMsc owns a G4Track and a G4DynamicParticle from the per-thread pools for the whole job
+  bool transportWithMsc(const edm::ParameterSet& p) {
+    const auto& physics = p.getParameter<edm::ParameterSet>("Physics");
+    return physics.existsAs<int>("G4TransportWithMSC") && physics.getParameter<int>("G4TransportWithMSC") != 0;
+  }
+
   std::atomic<int> thread_counter{0};
 
   int get_new_thread_index() { return thread_counter++; }
@@ -164,6 +181,8 @@ RunManagerMTWorker::RunManagerMTWorker(const edm::ParameterSet& p, edm::Consumes
       m_UseG4EventManager(p.getParameter<bool>("UseG4EventManager")),
       m_pUseMagneticField(p.getParameter<bool>("UseMagneticField")),
       m_LHCTransport(p.getParameter<bool>("LHCTransport")),
+      m_resetG4Allocators(p.getParameter<bool>("ResetG4AllocatorsPerEvent")),
+      m_resetG4TrackPools(m_resetG4Allocators && !transportWithMsc(p)),
       m_thread_index{(get_new_thread_index())},
       m_pField(p.getParameter<edm::ParameterSet>("MagneticField")),
       m_pRunAction(p.getParameter<edm::ParameterSet>("RunAction")),
@@ -613,6 +632,18 @@ TmpSimEvent* RunManagerMTWorker::produce(const edm::Event& inpevt,
   m_tls->currentEvent.reset();
   for (auto& sd : m_tls->sensCaloDets) {
     sd->reset();
+  }
+  // objects of these per-thread pools created during the event are all deleted at its end, so the pools
+  // can be released; otherwise each thread keeps the memory of its largest event (e.g. many delta rays of
+  // highly charged particles); CaloG4Hit is not released, CaloSD reuses those hits across events, and
+  // G4Track/G4DynamicParticle only without G4TransportationWithMsc, which keeps one of each for the job
+  if (m_resetG4Allocators) {
+    if (m_resetG4TrackPools) {
+      resetAllocator(aTrackAllocator());
+      resetAllocator(pDynamicParticleAllocator());
+    }
+    resetAllocator(fpTrackWithHistoryAllocator);
+    resetAllocator(fpTrackInformationAllocator);
   }
 
   edm::LogVerbatim("SimG4CoreApplication") << "RunManagerMTWorker::produce: ended Event " << inpevt.id().event();
