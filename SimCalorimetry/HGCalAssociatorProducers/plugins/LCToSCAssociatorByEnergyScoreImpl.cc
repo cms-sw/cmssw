@@ -407,10 +407,6 @@ ticl::association LCToSCAssociatorByEnergyScoreImplT<HIT, CLUSTER>::makeConnecti
           if (findHitIt != detIdToSimClusterId_Map[rh_detid].end())
             scFraction = findHitIt->fraction;
         }
-        // old score definition
-        // scPair.second += std::min(std::pow(rhFraction - scFraction, 2), std::pow(rhFraction, 2)) * hitEnergyWeight *
-        //                  invLayerClusterEnergyWeight;
-        // new score definition
         /* RecoToSim score logic:
           - recoFraction > 0 && simFraction == 0 : reco cluster contains non-sim associated elements : penalty in score by recoFraction*E
           - recoFraction = 0 && simFraction >= 0 : simhits not present in reco cluster : ignore in RecoToSim
@@ -511,10 +507,6 @@ ticl::association LCToSCAssociatorByEnergyScoreImplT<HIT, CLUSTER>::makeConnecti
             if (findHitIt != detIdToLayerClusterId_Map[sc_hitDetId].end())
               lcFraction = findHitIt->fraction;
           }
-          // old score definition
-          // lcPair.second.second += std::min(std::pow(lcFraction - scFraction, 2), std::pow(scFraction, 2)) *
-          //                         hitEnergyWeight * invSCEnergyWeight;
-          // new score definition
           /* SimToReco score logic:
             - simFraction = 0 && recoFraction >= 0 : reco cluster contains non-sim associated elements : ignore in simToReco
             - simFraction > 0 && recoFraction == 0 : simhits not present in reco cluster : penalty in score by simFraction*E
