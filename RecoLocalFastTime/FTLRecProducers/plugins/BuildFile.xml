@@ -6,6 +6,7 @@
 <use name="DataFormats/FTLDigi"/>
 <use name="DataFormats/FTLDigiSoA"/>
 <use name="DataFormats/FTLRecHit"/>
+<use name="DataFormats/FTLRecHitSoA"/>
 <use name="DataFormats/TrackerRecHit2D"/>
 <use name="FWCore/MessageLogger"/>
 <library file="*.cc" name="RecoLocalFastTimeFTLRecProducersPlugins">
