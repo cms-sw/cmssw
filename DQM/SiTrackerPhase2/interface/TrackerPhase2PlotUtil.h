@@ -1,13 +1,13 @@
 // -*- C++ -*-
-// Package:    Validation/SiTrackerPhase2V
+// Package:    DQM/SiTrackerPhase2
 // Class:      TrackerPhase2PlotUtil
 // Description: Renders the MonitorElements of one DQM folder to image files
 //
 // Author: Lacey Dishman, Sihyun Jeon (Boston University)
 // Written: August 2026
 
-#ifndef Validation_SiTrackerPhase2V_TrackerPhase2PlotUtil_H
-#define Validation_SiTrackerPhase2V_TrackerPhase2PlotUtil_H
+#ifndef DQM_SiTrackerPhase2_TrackerPhase2PlotUtil_H
+#define DQM_SiTrackerPhase2_TrackerPhase2PlotUtil_H
 
 #include <memory>
 #include <string>
@@ -32,6 +32,7 @@ namespace TrackerPhase2PlotUtil {
     std::string gaussFitNamePrefix;
   };
 
+  // Renders the MEs directly in the folder, not those of its subfolders
   int saveFolderPlots(dqm::harvesting::DQMStore::IGetter& igetter, const std::string& folder, const PlotConfig& cfg);
 
   // Renders components as '<baseName>Stacked' and '<baseName>Overlaid'
@@ -48,4 +49,4 @@ namespace TrackerPhase2PlotUtil {
 
 }  // namespace TrackerPhase2PlotUtil
 
-#endif  // Validation_SiTrackerPhase2V_TrackerPhase2PlotUtil_H
+#endif  // DQM_SiTrackerPhase2_TrackerPhase2PlotUtil_H

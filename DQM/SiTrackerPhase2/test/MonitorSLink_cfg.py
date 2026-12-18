@@ -1,4 +1,4 @@
-# Phase-2 IT e-link DQM in one job: RelVal digis -> chip bitstream -> Aurora -> DQMIO
+# Phase-2 IT s-link DQM in one job: RelVal digis -> chip bitstream -> raw -> DQMIO
 
 import os
 import FWCore.ParameterSet.Config as cms
@@ -8,7 +8,7 @@ from Configuration.Eras.Era_Phase2C17I13M9_cff import Phase2C17I13M9
 _src = os.path.join(os.environ['CMSSW_BASE'], 'src')
 
 options = VarParsing.VarParsing('analysis')
-options.register('outputDQM', 'elink_all.root',
+options.register('outputDQM', 'slink_all.root',
                  VarParsing.VarParsing.multiplicity.singleton,
                  VarParsing.VarParsing.varType.string,
                  'DQMIO output file')
@@ -20,25 +20,16 @@ options.register('cablingTag', 'TrackerDetToDTCELinkCablingMap__IT742__ITOnly',
                  VarParsing.VarParsing.multiplicity.singleton,
                  VarParsing.VarParsing.varType.string,
                  'Tag of the IT cabling map')
-options.register('eventsPerStream', 16,
-                 VarParsing.VarParsing.multiplicity.singleton,
-                 VarParsing.VarParsing.varType.int,
-                 'Aurora NE events per stream group, 1-64; 1 reproduces the elink_ne1 run')
-options.register('dropTot', 0,
-                 VarParsing.VarParsing.multiplicity.singleton,
-                 VarParsing.VarParsing.varType.int,
-                 'Pack without the per-hit ToT; 1 reproduces the elink_binary run')
 options.parseArguments()
 
-# Default input: the 110-file D112 RelVal TTbar PU200 list next to this cfg
 files = list(options.inputFiles)
 if not files:
-    for line in open(os.path.join(_src, 'Validation/SiTrackerPhase2V/test/filelist.txt')):
+    for line in open(os.path.join(_src, 'DQM/SiTrackerPhase2/test/filelist.txt')):
         line = line.strip()
         if line and not line.startswith('#'):
             files.append(line if '://' in line or line.startswith('file:') else 'root://cms-xrd-global.cern.ch/' + line)
 
-process = cms.Process('ITELINKDQM', Phase2C17I13M9)
+process = cms.Process('ITSLINKDQM', Phase2C17I13M9)
 
 process.load('Configuration.StandardSequences.Services_cff')
 process.load('FWCore.MessageService.MessageLogger_cfi')
@@ -66,29 +57,23 @@ process.PixelToBitStreamProducer = cms.EDProducer('PixelToBitStreamProducer',
     src=cms.InputTag('generalTracks'),
     siPixelDigi=cms.InputTag('simSiPixelDigis', 'Pixel'),
 )
-if options.dropTot:
-    process.PixelToBitStreamProducer.dropTot = cms.untracked.bool(True)
-process.BitStreamToAuroraProducer = cms.EDProducer('BitStreamToAuroraProducer',
+process.BitStreamToRawProducer = cms.EDProducer('BitStreamToRawProducer',
     Phase2ITChipBitStream=cms.InputTag('PixelToBitStreamProducer'),
-    eventsPerStream=cms.uint32(options.eventsPerStream),
-    serviceBlockInterval=cms.uint32(50),
 )
 
-process.itElinkDQM = cms.EDProducer('Phase2ITValidateELink',
-    auroraBitStream=cms.InputTag('BitStreamToAuroraProducer'),
-    scaleTBPX=cms.untracked.double(1.07),
-    scaleTFPX=cms.untracked.double(1.07),
-    scaleTEPX=cms.untracked.double(1.17),
+process.itSlinkDQM = cms.EDProducer('Phase2ITMonitorSLink',
+    src=cms.InputTag('BitStreamToRawProducer'),
     trigger_rate=cms.untracked.double(750.0e3),
-    elink_bandwidth=cms.untracked.double(1.28e9),
-    folder=cms.untracked.string('InnerTrackerV/ELink'),
+    slink_bandwidth=cms.untracked.double(25.0e9),
+    TopFolderName=cms.string('InnerTracker/SLink'),
 )
 
 process.dqmout = cms.OutputModule('DQMRootOutputModule',
     fileName=cms.untracked.string(options.outputDQM),
 )
 
-process.p = cms.Path(process.PixelToBitStreamProducer * process.BitStreamToAuroraProducer * process.itElinkDQM)
+process.p = cms.Path(process.PixelToBitStreamProducer * process.BitStreamToRawProducer * process.itSlinkDQM)
 process.e = cms.EndPath(process.dqmout)
 process.schedule = cms.Schedule(process.p, process.e)
 process.options.numberOfThreads = cms.untracked.uint32(1)
+process.options.TryToContinue = cms.untracked.vstring('BitStreamToRawProducer')

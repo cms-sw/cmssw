@@ -33,6 +33,11 @@ namespace phase2tkutil {
   MonitorElement* bookProfile1DFromPSet(const edm::ParameterSet& hpars,
                                         DQMStore::IBooker& ibooker,
                                         std::string titleString = "");
+  MonitorElement* bookProfile2DFromPSet(const edm::ParameterSet& hpars,
+                                        DQMStore::IBooker& ibooker,
+                                        std::string titleString = "",
+                                        double zmin = 0.,
+                                        double zmax = 0.);
 
   void add1DDesc(edm::ParameterSetDescription& desc,
                  const std::string& psetKey,

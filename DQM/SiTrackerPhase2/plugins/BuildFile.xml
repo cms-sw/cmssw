@@ -1,5 +1,9 @@
 <use name="FWCore/Framework"/>
 <use name="FWCore/ParameterSet"/>
+<use name="CondFormats/DataRecord"/>
+<use name="CondFormats/SiPhase2TrackerObjects"/>
+<use name="DataFormats/FEDRawData"/>
+<use name="DataFormats/Phase2TrackerDigi"/>
 <use name="CommonTools/Statistics"/>
 <use name="DataFormats/SiPixelDigi"/>
 <use name="DataFormats/Common"/>

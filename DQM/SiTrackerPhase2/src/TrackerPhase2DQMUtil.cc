@@ -277,6 +277,27 @@ MonitorElement* phase2tkutil::bookProfile1DFromPSet(const edm::ParameterSet& hpa
   return temp;
 }
 
+MonitorElement* phase2tkutil::bookProfile2DFromPSet(
+    const edm::ParameterSet& hpars, DQMStore::IBooker& ibooker, std::string titleString, double zmin, double zmax) {
+  MonitorElement* temp = nullptr;
+  if (hpars.getParameter<bool>("switch")) {
+    std::string title = hpars.getParameter<std::string>("title");
+    if (!titleString.empty())
+      title = std::vformat(title, std::make_format_args(titleString));
+    temp = ibooker.bookProfile2D(hpars.getParameter<std::string>("name"),
+                                 title,
+                                 hpars.getParameter<int32_t>("NxBins"),
+                                 hpars.getParameter<double>("xmin"),
+                                 hpars.getParameter<double>("xmax"),
+                                 hpars.getParameter<int32_t>("NyBins"),
+                                 hpars.getParameter<double>("ymin"),
+                                 hpars.getParameter<double>("ymax"),
+                                 zmin,
+                                 zmax);
+  }
+  return temp;
+}
+
 void phase2tkutil::add1DDesc(edm::ParameterSetDescription& desc,
                              const std::string& psetKey,
                              const std::string& histName,
