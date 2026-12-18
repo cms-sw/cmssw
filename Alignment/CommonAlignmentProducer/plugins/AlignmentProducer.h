@@ -61,8 +61,8 @@ private:
 
   edm::EDGetTokenT<TrajTrackAssociationCollection> trajTrackAssociationCollectionToken_;
   edm::EDGetTokenT<reco::BeamSpot> bsToken_;
-  edm::EDGetTokenT<TkFittedLasBeamCollection> tkFittedLasBeamCollectionToken_;
-  edm::EDGetTokenT<TsosVectorCollection> tsosVectorCollectionToken_;
+  edm::EDGetTokenT<TkFittedLasBeamCollection, edm::Run> tkFittedLasBeamCollectionToken_;
+  edm::EDGetTokenT<TsosVectorCollection, edm::Run> tsosVectorCollectionToken_;
   edm::EDGetTokenT<AliClusterValueMap> aliClusterValueMapToken_;
 };
 

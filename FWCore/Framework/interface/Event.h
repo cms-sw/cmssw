@@ -190,6 +190,13 @@ namespace edm {
       requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
     bool getByToken(EDGetTokenT<PROD, TR> token, Handle<PROD>& result) const;
 
+    //Prevents implicit type conversion via the non-typed EDGetToken overload
+    template <typename U, typename V, typename TR>
+    bool getByToken(EDGetTokenT<U, TR> token, Handle<V>& result) const {
+      static_assert(std::is_same_v<U, V>, "EDGetTokenT<U> and Handle<V> template types must be the same");
+      return false;
+    }
+
     template <typename PROD, typename TR>
       requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
     Handle<PROD> getHandle(EDGetTokenT<PROD, TR> token) const;
@@ -216,6 +223,12 @@ namespace edm {
     template <typename ELEMENT, typename TR>
       requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)
     bool getByToken(EDGetTokenT<View<ELEMENT>, TR> token, Handle<View<ELEMENT>>& result) const;
+
+    template <typename U, typename V, typename TR>
+    bool getByToken(EDGetTokenT<View<U>, TR> token, Handle<View<V>>& result) const {
+      static_assert(std::is_same_v<U, V>, "EDGetTokenT<View<U>> and Handle<View<V>> template types must be the same");
+      return false;
+    }
 
     template <typename ELEMENT, typename TR>
       requires(std::is_same_v<TR, gettoken::DefaultTransition> || std::is_same_v<Event, TR>)

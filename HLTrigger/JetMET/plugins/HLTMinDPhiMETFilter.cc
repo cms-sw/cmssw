@@ -130,7 +130,7 @@ bool HLTMinDPhiMETFilter::hltFilter(edm::Event& iEvent,
   if (usePFMET) {
     iEvent.getByToken(m_theMETToken, mets);
   } else {
-    iEvent.getByToken(m_theMETToken, calomets);
+    iEvent.getByToken(m_theCaloMETToken, calomets);
   }
 
   edm::Handle<reco::JetView> jets;  // assume to be sorted by pT

@@ -18,8 +18,8 @@ AlignmentProducer::AlignmentProducer(const edm::ParameterSet &config)
   // do now all the consumes
   trajTrackAssociationCollectionToken_ = consumes<TrajTrackAssociationCollection>(tjTkAssociationMapTag_);
   bsToken_ = consumes<reco::BeamSpot>(beamSpotTag_);
-  tkFittedLasBeamCollectionToken_ = consumes<TkFittedLasBeamCollection>(tkLasBeamTag_);
-  tsosVectorCollectionToken_ = consumes<TsosVectorCollection>(tkLasBeamTag_);
+  tkFittedLasBeamCollectionToken_ = consumes<edm::TransitionAction::EndRun>(tkLasBeamTag_);
+  tsosVectorCollectionToken_ = consumes<edm::TransitionAction::EndRun>(tkLasBeamTag_);
   aliClusterValueMapToken_ = consumes<AliClusterValueMap>(clusterValueMapTag_);
 
   // Tell the framework what data is being produced
