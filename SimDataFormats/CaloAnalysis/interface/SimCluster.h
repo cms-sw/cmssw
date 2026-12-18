@@ -8,6 +8,7 @@
 #include <functional>
 #include <iosfwd>
 #include <numeric>
+#include <ranges>
 #include <span>
 #include <tuple>
 #include <utility>
@@ -15,7 +16,6 @@
 #include <string>
 #include <unordered_map>
 
-#include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "DataFormats/DetId/interface/DetId.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
@@ -135,8 +135,12 @@ namespace io_v1 {
 
     ~SimCluster() = default;
 
-    /** Build a SimCluster from a collection of SimCluster. Hits&fractions are merged, SimTracks are all added in g4Tracks_ */
-    static SimCluster mergeHitsFromCollection(const std::vector<SimCluster> &inputs);
+    /** Build a SimCluster from a range of SimCluster. Hits and energies are merged, fractions are
+     *  left empty (they are recomputed when the collection is finalised), SimTracks are all added in g4Tracks_ */
+    template <typename R>
+      requires std::ranges::random_access_range<const R> && std::ranges::sized_range<const R> &&
+               std::same_as<std::ranges::range_value_t<R>, SimCluster>
+    static SimCluster mergeHitsFromCollection(R const &);
 
     /** @brief PDG ID.
      *
@@ -436,17 +440,17 @@ namespace io_v1 {
   private:
     void assertEnergies_() const {
       if (hits_.size() != energies_.size()) {
-        throw edm::Exception(edm::errors::StdException) << "energies (" + std::to_string(energies_.size()) +
-                                                               ") and hits (" + std::to_string(hits_.size()) +
-                                                               ") must have the same size.";
+        throw edm::Exception(edm::errors::LogicError) << "energies (" + std::to_string(energies_.size()) +
+                                                             ") and hits (" + std::to_string(hits_.size()) +
+                                                             ") must have the same size.";
       }
     }
 
     void assertFractions_() const {
       if (hits_.size() != fractions_.size()) {
-        throw edm::Exception(edm::errors::StdException) << "fractions (" + std::to_string(fractions_.size()) +
-                                                               ") and hits (" + std::to_string(hits_.size()) +
-                                                               ") must have the same size.";
+        throw edm::Exception(edm::errors::LogicError) << "fractions (" + std::to_string(fractions_.size()) +
+                                                             ") and hits (" + std::to_string(hits_.size()) +
+                                                             ") must have the same size.";
       }
     }
 
@@ -504,6 +508,41 @@ namespace io_v1 {
       v.swap(tmp);
     }
   };
+
+  template <typename R>
+    requires std::ranges::random_access_range<const R> && std::ranges::sized_range<const R> &&
+             std::same_as<std::ranges::range_value_t<R>, SimCluster>
+  SimCluster SimCluster::mergeHitsFromCollection(R const &inputs) {
+    assert(!std::ranges::empty(inputs));
+    SimCluster ret;
+    ret.event_ = inputs[0].event_;
+    ret.particleId_ = inputs[0].particleId_;
+
+    ret.g4Tracks_.reserve(inputs.size());
+    std::unordered_map<uint32_t, float> acc_energies;
+    for (SimCluster const &other : inputs) {
+      ret.simhit_energy_ += other.simhit_energy_;
+
+      assert(other.hits_.size() == other.energies_.size());
+      for (std::size_t i = 0; i < other.hits_.size(); i++) {
+        acc_energies[other.hits_[i]] += other.energies_[i];
+      }
+
+      assert(!other.g4Tracks_.empty());  // otherwise we could end up without any sim track
+      ret.g4Tracks_.insert(ret.g4Tracks_.end(), other.g4Tracks_.begin(), other.g4Tracks_.end());
+    }
+
+    ret.hits_.reserve(acc_energies.size());
+    ret.energies_.reserve(acc_energies.size());
+    for (auto const &[detId, energy] : acc_energies) {
+      ret.hits_.push_back(detId);
+      ret.energies_.push_back(energy);
+    }
+
+    ret.nsimhits_ = ret.hits_.size();
+
+    return ret;
+  }
 }  // namespace io_v1
 using SimCluster = io_v1::SimCluster;
 

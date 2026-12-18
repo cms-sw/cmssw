@@ -79,13 +79,12 @@ void RecHitMapProducer::produce(edm::StreamID, edm::Event& evt, const edm::Event
 
     // Check validity of all handles
     if (!ee_hits.isValid() || !fh_hits.isValid() || !bh_hits.isValid()) {
-      edm::LogWarning("HGCalRecHitMapProducer")
-          << "One or more of the following HGCal hit collections are unavailable: ";
+      edm::LogWarning warning("HGCalRecHitMapProducer");
+      warning << "One or more of the following HGCal hit collections are unavailable:";
       for (auto& tag : hgcal_hits_tag_) {
-        edm::LogWarning("HGCalRecHitMapProducer") << " - " << tag;
+        warning << "\n  - " << tag;
       }
-      edm::LogWarning("HGCalRecHitMapProducer")
-          << "Returning an empty map and an empty RefProdVectorHGCRecHitCollection";
+      warning << "\nReturning an empty map and an empty RefProdVectorHGCRecHitCollection";
       evt.put(std::make_unique<edm::RefProdVector<HGCRecHitCollection>>(), "RefProdVectorHGCRecHitCollection");
       evt.put(std::move(hitMapHGCal), "hgcalRecHitMap");
     } else {
@@ -117,11 +116,12 @@ void RecHitMapProducer::produce(edm::StreamID, edm::Event& evt, const edm::Event
     const auto& hbhe_hits = evt.getHandle(pf_hits_token_[1]);
 
     if (!ecal_hits.isValid() || !hbhe_hits.isValid()) {
-      edm::LogWarning("HGCalRecHitMapProducer") << "One or more of the following PF hit collections are unavailable: ";
+      edm::LogWarning warning("HGCalRecHitMapProducer");
+      warning << "One or more of the following PF hit collections are unavailable:";
       for (auto& tag : pf_hits_tag_) {
-        edm::LogWarning("HGCalRecHitMapProducer") << " - " << tag;
+        warning << "\n  - " << tag;
       }
-      edm::LogWarning("HGCalRecHitMapProducer") << "Returning an empty map.";
+      warning << "\nReturning an empty map.";
       evt.put(std::make_unique<edm::RefProdVector<reco::PFRecHitCollection>>(), "RefProdVectorPFRecHitCollection");
       evt.put(std::move(hitMapPF), "pfRecHitMap");
     } else {

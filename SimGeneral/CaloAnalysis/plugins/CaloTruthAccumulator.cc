@@ -148,11 +148,10 @@ namespace {
           mapToSub[pseudoJet.user_index()] = clusters_.size();
         }
 
-        std::vector<SimCluster> tmpSimClusters;
-        tmpSimClusters.reserve(constituents.size());
-        for (auto const &pj : constituents)
-          tmpSimClusters.push_back(subClustersBuilt[static_cast<std::size_t>(pj.user_index())]);
-        clusters_.emplace_back(SimCluster::mergeHitsFromCollection(tmpSimClusters));
+        clusters_.emplace_back(SimCluster::mergeHitsFromCollection(
+            constituents | std::views::transform([&](fastjet::PseudoJet const &pseudoJet) -> SimCluster const & {
+              return subClustersBuilt[static_cast<std::size_t>(pseudoJet.user_index())];
+            })));
 
         // Record CaloParticle index for the merged SimCluster
         caloParticleParentIndexRecorder_.recordParentClusterIndex(currentCaloParticleIndex);
