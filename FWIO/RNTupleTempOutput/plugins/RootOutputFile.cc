@@ -50,8 +50,6 @@
 #include "ROOT/RNTuple.hxx"
 #include "ROOT/RNTupleWriter.hxx"
 
-#include "Compression.h"
-
 #include <algorithm>
 #include <iomanip>
 #include <sstream>
@@ -70,8 +68,8 @@ namespace edm::rntuple_temp {
                                                                      : false;
     }
 
-    TFile* openTFile(char const* name, int compressionLevel) {
-      TFile* file = TFile::Open(name, "recreate", "", compressionLevel);
+    TFile* openTFile(char const* name, int compressionSettings) {
+      TFile* file = TFile::Open(name, "recreate", "", compressionSettings);
       std::exception_ptr e = edm::threadLocalException::getException();
       if (e != std::exception_ptr()) {
         edm::threadLocalException::setException(std::exception_ptr());
@@ -98,7 +96,7 @@ namespace edm::rntuple_temp {
         logicalFile_(logicalFileName),
         reportToken_(0),
         om_(om),
-        filePtr_(openTFile(file_.c_str(), om_->compressionLevel())),
+        filePtr_(openTFile(file_.c_str(), om_->compressionSettings())),
         fid_(),
         eventEntryNumber_(0LL),
         lumiEntryNumber_(0LL),
@@ -129,20 +127,6 @@ namespace edm::rntuple_temp {
       processBlockRNTuples_.emplace_back(std::make_unique<RootOutputRNTuple>(filePtr(), InProcess, processName));
     }
 
-    if (om_->compressionAlgorithm() == std::string("ZLIB")) {
-      filePtr_->SetCompressionAlgorithm(ROOT::RCompressionSetting::EAlgorithm::kZLIB);
-    } else if (om_->compressionAlgorithm() == std::string("LZMA")) {
-      filePtr_->SetCompressionAlgorithm(ROOT::RCompressionSetting::EAlgorithm::kLZMA);
-    } else if (om_->compressionAlgorithm() == std::string("ZSTD")) {
-      filePtr_->SetCompressionAlgorithm(ROOT::RCompressionSetting::EAlgorithm::kZSTD);
-    } else if (om_->compressionAlgorithm() == std::string("LZ4")) {
-      filePtr_->SetCompressionAlgorithm(ROOT::RCompressionSetting::EAlgorithm::kLZ4);
-    } else {
-      throw Exception(errors::Configuration)
-          << "RNTupleTempOutputModule configured with unknown compression algorithm '" << om_->compressionAlgorithm()
-          << "'\n"
-          << "Allowed compression algorithms are ZLIB, LZMA, LZ4, and ZSTD\n";
-    }
     eventRNTuple_.addAuxiliary<EventAuxiliary>(
         BranchTypeToAuxiliaryBranchName(InEvent), &pEventAux_, om_->auxItems()[InEvent].basketSize_);
 
@@ -183,8 +167,9 @@ namespace edm::rntuple_temp {
             theRNTuple->addField(fixName(desc.branchName()),
                                  desc.wrappedName(),
                                  item.productPtr(),
-                                 item.streamerProduct() or om_->allProductsUseStreamer(),
-                                 om_->noSplitSubFields());
+                                 item.streamerProduct(),
+                                 om_->noSplitSubFields(),
+                                 item.inputColumnTypes());
           });
         } catch (cms::Exception& iExcept) {
           iExcept.addContext(std::format("adding field {} with class type {}", desc.branchName(), desc.className()));
@@ -195,12 +180,7 @@ namespace edm::rntuple_temp {
       }
     }
     RootOutputRNTuple::Config config;
-    config.compressionAlgo =
-        om_->compressionAlgorithm() == std::string("LZMA")   ? RootOutputRNTuple::Config::CompressionAlgos::kLZMA
-        : om_->compressionAlgorithm() == std::string("ZSTD") ? RootOutputRNTuple::Config::CompressionAlgos::kZSTD
-        : om_->compressionAlgorithm() == std::string("LZ4")  ? RootOutputRNTuple::Config::CompressionAlgos::kLZ4
-                                                             : RootOutputRNTuple::Config::CompressionAlgos::kZLIB;
-    config.compressionLevel = om_->compressionLevel();
+    config.compressionSettings = om_->compressionSettings();
     auto& optimizations = om_->optimizations();
     config.approxZippedClusterSize = optimizations.approxZippedClusterSize;
     config.maxUnzippedClusterSize = optimizations.maxUnzippedClusterSize;
@@ -390,12 +370,7 @@ namespace edm::rntuple_temp {
   namespace {
     ROOT::RNTupleWriteOptions optionsFrom(RNTupleTempOutputModule const& iOM) {
       auto writeOptions = ROOT::RNTupleWriteOptions();
-      auto compressionAlgo =
-          iOM.compressionAlgorithm() == std::string("LZMA")   ? ROOT::RCompressionSetting::EAlgorithm::kLZMA
-          : iOM.compressionAlgorithm() == std::string("ZSTD") ? ROOT::RCompressionSetting::EAlgorithm::kZSTD
-          : iOM.compressionAlgorithm() == std::string("LZ4")  ? ROOT::RCompressionSetting::EAlgorithm::kLZ4
-                                                              : ROOT::RCompressionSetting::EAlgorithm::kZLIB;
-      writeOptions.SetCompression(compressionAlgo, iOM.compressionLevel());
+      writeOptions.SetCompression(iOM.compressionSettings());
       return writeOptions;
     }
   }  // namespace
