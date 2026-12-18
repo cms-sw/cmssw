@@ -36,6 +36,7 @@ from Configuration.PyReleaseValidation.relval_Run4 import prefixDet
 #           Alpaka HLTTiming75e33:                              TTbar: any backend
 #           Alpaka HLTTiming75e33:                              Single Nu E10: any backend
 #           egammaPixelSeedingPortable HLTTiming75e33:          TTbar: any backend
+#           Alpaka BTL unpacker (mtdRawData):                   TTbar: any backend
 # with PU
 #           Alpaka pixel-only:                                  TTbar: quadruplets any backend, CA Extension any backend, any backend vs cpu validation, profiling
 #           Alpaka HCAL-only:                                   TTbar: any backend, any backend vs cpu validation, profiling
@@ -64,6 +65,7 @@ numWFIB = [
            prefixDet+34.751,
            prefixDet+34.7511,
            prefixDet+61.751,
+           prefixDet+34.32,
 
            # Run4, alpaka-based workflows with pileup
            prefixDet+234.402, prefixDet+234.4021, prefixDet+234.4022, prefixDet+234.403, prefixDet+234.404,
