@@ -31,7 +31,6 @@ namespace io_v1 {
     void addHitAndEnergy(uint64_t hit, float energy) {
       mtdHits_.emplace_back(hit);
       energies_.emplace_back(energy);
-      hitsFinalized_ = false;
     }
 
     /** @brief add hit position*/
@@ -63,7 +62,6 @@ namespace io_v1 {
     void clearHitsAndEnergies() {
       std::vector<uint64_t>().swap(mtdHits_);
       std::vector<float>().swap(energies_);
-      hitsFinalized_ = false;
     }
 
     /** @brief Returns list of hit IDs and times for this SimCluster */

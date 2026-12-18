@@ -722,7 +722,7 @@ namespace {
   template <typename SimCaloCollection>
   void finalizeCollection(SimCaloCollection &simClusters) {
     for (auto &sc : simClusters) {
-      sc.finalizeHits();
+      sc.sortHits();
     }
   }
 };  // namespace

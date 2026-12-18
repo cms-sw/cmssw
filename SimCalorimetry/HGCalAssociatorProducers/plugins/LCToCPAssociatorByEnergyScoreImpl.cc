@@ -78,16 +78,7 @@ ticl::association LCToCPAssociatorByEnergyScoreImplT<HIT, CLUSTER>::makeConnecti
     for (const auto& it_sc : simClusterRefVector) {
       const SimCluster& simCluster = (*(it_sc));
 
-      SimCluster::HitsAndFractionsView hafView =
-          detIds.empty() ? simCluster.hits_and_fractions_view() : ([&detIds, &simCluster]() {
-            auto [minIt, maxIt] = std::minmax_element(detIds.begin(), detIds.end());
-            return simCluster.hits_and_fractions_view(*minIt, *maxIt);
-          })();
-
-      for (size_t i = 0; i < hafView.size(); ++i) {
-        const uint32_t hitid = hafView.hits[i];
-        const float fraction = hafView.fractions[i];
-
+      simCluster.forEachHitAndFraction(detIds, [&](uint32_t hitid, float fraction) {
         unsigned int cpLayerId = recHitTools_->getLayerWithOffset(hitid);
         if constexpr (std::is_same_v<HIT, HGCRecHit>)
           cpLayerId += layers_ * ((recHitTools_->zside(hitid) + 1) >> 1) - 1;
@@ -126,7 +117,7 @@ ticl::association LCToCPAssociatorByEnergyScoreImplT<HIT, CLUSTER>::makeConnecti
             cPOnLayer[cpId][cpLayerId].hits_and_fractions.emplace_back(hitid, fraction);
           }
         }
-      }
+      });
     }
   }
 

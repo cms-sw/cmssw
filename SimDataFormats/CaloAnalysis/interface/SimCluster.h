@@ -2,13 +2,11 @@
 #define SimDataFormats_SimCluster_h
 
 #include <algorithm>
-#include <array>
 #include <cassert>
 #include <cstdint>
 #include <cmath>
 #include <functional>
 #include <iosfwd>
-#include <limits>
 #include <numeric>
 #include <span>
 #include <tuple>
@@ -271,18 +269,14 @@ namespace io_v1 {
     void addRecHitAndEnergy(uint32_t hit, float energy) {
       hits_.emplace_back(hit);
       energies_.emplace_back(energy);
-      hitsFinalized_ = false;
     }
 
     /** @brief add rechit fraction */
-    void addHitFraction(float fraction) {
-      fractions_.emplace_back(fraction);
-      hitsFinalized_ = false;
-    }
+    void addHitFraction(float fraction) { fractions_.emplace_back(fraction); }
 
     /** @brief Returns list of rechit IDs and fractions for this SimCluster (copying legacy API) */
     std::vector<std::pair<uint32_t, float>> hits_and_fractions() const {
-      // legacy returns a copy; now deterministic because finalizeHits() sorted it
+      // legacy returns a copy; now deterministic because sortHits() sorted it
       assertFractions_();
       std::vector<std::pair<uint32_t, float>> result;
       result.reserve(hits_.size());
@@ -318,13 +312,9 @@ namespace io_v1 {
     void clearHitsAndEnergies() {
       std::vector<uint32_t>().swap(hits_);
       std::vector<float>().swap(energies_);
-      hitsFinalized_ = false;
     }
 
-    void clearFractions() {
-      std::vector<float>().swap(fractions_);
-      hitsFinalized_ = false;
-    }
+    void clearFractions() { std::vector<float>().swap(fractions_); }
 
     /** @brief returns the accumulated sim energy in the cluster */
     float simEnergy() const { return simhit_energy_; }
@@ -336,16 +326,14 @@ namespace io_v1 {
     }
 
     // --------------------------------------------------------------------------
-    // Producer-side "finalization" (to be called before putting in the event)
+    // Producer-side sorting (to be called before putting in the event)
     // --------------------------------------------------------------------------
-    void finalizeHits() {
-      if (hits_.empty()) {
-        hitsFinalized_ = true;
-        return;
-      }
-
-      // Already finalized? keep it cheap and idempotent.
-      if (hitsFinalized_)
+    /** @brief Sort the hits by (det, subdet, rawId), permuting energies and fractions accordingly.
+     *
+     *  The per-detector views and the set-filtered iteration require sorted hits,
+     *  so this must be called before the cluster is put in the event. */
+    void sortHits() {
+      if (hits_.empty())
         return;
 
       assertEnergies_();
@@ -367,39 +355,28 @@ namespace io_v1 {
       applyPermutation_(energies_, order);
       if (!fractions_.empty())
         applyPermutation_(fractions_, order);
-
-      buildDetRanges_();
-
-      hitsFinalized_ = true;
     }
 
     // --------------------------------------------------------------------------
-    // cost-free views (requires a call to finalizeHits())
+    // cost-free views (the hits must be sorted, see sortHits())
     // --------------------------------------------------------------------------
     HitsAndFractionsView hits_and_fractions_view() const {
       assertFractions_();
       return HitsAndFractionsView{{hits_, fractions_}};
     }
 
+    /** @brief Hits and fractions of a single detector (empty view if it has no hits). */
     HitsAndFractionsView hits_and_fractions_view(DetId::Detector det) const {
-      assertFinalized_();
       assertFractions_();
-      auto [b, e] = detRanges_[detIndex_(det)];
+      auto [b, e] = detRange_(det);
       return HitsAndFractionsView{{{hits_.data() + b, e - b}, {fractions_.data() + b, e - b}}};
     }
 
+    /** @brief Hits and fractions of a single subdetector (empty view if it has no hits). */
     HitsAndFractionsView hits_and_fractions_view(DetId::Detector det, int subdetId) const {
-      assertFinalized_();
       assertFractions_();
       auto [bb, ee] = subdetRange_(det, subdetId);
       return HitsAndFractionsView{{{hits_.data() + bb, ee - bb}, {fractions_.data() + bb, ee - bb}}};
-    }
-
-    HitsAndFractionsView hits_and_fractions_view(DetId::Detector detIdMin, DetId::Detector detIdMax) const {
-      assertFinalized_();
-      assertFractions_();
-      auto [begin, end] = detMinMaxRange_(detIdMin, detIdMax);
-      return HitsAndFractionsView{{{hits_.data() + begin, end - begin}, {fractions_.data() + begin, end - begin}}};
     }
 
     HitsAndEnergiesView hits_and_energies_view() const {
@@ -407,25 +384,37 @@ namespace io_v1 {
       return HitsAndEnergiesView{{hits_, energies_}};
     }
 
+    /** @brief Hits and energies of a single detector (empty view if it has no hits). */
     HitsAndEnergiesView hits_and_energies_view(DetId::Detector det) const {
-      assertFinalized_();
       assertEnergies_();
-      auto [b, e] = detRanges_[detIndex_(det)];
+      auto [b, e] = detRange_(det);
       return HitsAndEnergiesView{{{hits_.data() + b, e - b}, {energies_.data() + b, e - b}}};
     }
 
+    /** @brief Hits and energies of a single subdetector (empty view if it has no hits). */
     HitsAndEnergiesView hits_and_energies_view(DetId::Detector det, int subdetId) const {
-      assertFinalized_();
       assertEnergies_();
       auto [bb, ee] = subdetRange_(det, subdetId);
       return HitsAndEnergiesView{{{hits_.data() + bb, ee - bb}, {energies_.data() + bb, ee - bb}}};
     }
 
-    HitsAndEnergiesView hits_and_energies_view(DetId::Detector detIdMin, DetId::Detector detIdMax) const {
-      assertFinalized_();
+    /** @brief Calls f(hitId, fraction) for the hits of the given detectors.
+     *
+     * `dets` is used as a set: the hits of each requested detector are visited
+     * exactly once, whether or not the detectors are contiguous in the DetId
+     * enumeration. If `dets` is empty, f is called for all hits. */
+    template <typename F>
+    void forEachHitAndFraction(const std::vector<DetId::Detector> &dets, F &&f) const {
+      assertFractions_();
+      forEachHitIndex_(dets, [&](size_t i) { f(hits_[i], fractions_[i]); });
+    }
+
+    /** @brief Calls f(hitId, energy) for the hits of the given detectors.
+     *  Same semantics as forEachHitAndFraction(). */
+    template <typename F>
+    void forEachHitAndEnergy(const std::vector<DetId::Detector> &dets, F &&f) const {
       assertEnergies_();
-      auto [begin, end] = detMinMaxRange_(detIdMin, detIdMax);
-      return HitsAndEnergiesView{{{hits_.data() + begin, end - begin}, {energies_.data() + begin, end - begin}}};
+      forEachHitIndex_(dets, [&](size_t i) { f(hits_[i], energies_[i]); });
     }
 
   protected:
@@ -444,24 +433,7 @@ namespace io_v1 {
     /// Ref to GenParticle (in case the SimCluster is created from the entire GenParticle). Usually either empty or length 1
     reco::GenParticleRefVector genParticles_;
 
-    bool hitsFinalized_{false};
-
   private:
-    static constexpr size_t kMaxDetectors_ = 32;  // Probably 16 could be enough
-
-    std::array<std::pair<size_t, size_t>, kMaxDetectors_> detRanges_{};  // [begin,end) per detector
-
-    static size_t detIndex_(DetId::Detector det) {
-      const auto idx = static_cast<size_t>(det);
-      assert(idx < kMaxDetectors_);
-      return idx;
-    }
-
-    void assertFinalized_() const {
-      assert(hitsFinalized_ &&
-             "SimCluster: hits not finalized. Call finalizeHits() in the producer before persisting.");
-    }
-
     void assertEnergies_() const {
       if (hits_.size() != energies_.size()) {
         throw edm::Exception(edm::errors::StdException) << "energies (" + std::to_string(energies_.size()) +
@@ -478,54 +450,48 @@ namespace io_v1 {
       }
     }
 
-    // Returns the [begin, end) index range within hits_ for a det+subdet pair.
-    std::pair<size_t, size_t> subdetRange_(DetId::Detector det, int subdetId) const {
-      auto [b, e] = detRanges_[detIndex_(det)];
-      if (b == e)
-        return {b, e};
+    // The hits are sorted by (det, subdet, rawid), so the hits of a given
+    // detector or (detector, subdetector) form a contiguous range that can be
+    // located with a binary search. A detector without hits yields an empty
+    // range; a set of detectors is handled one detector at a time, so detectors
+    // that are not contiguous in the DetId enumeration cannot leak in.
 
-      auto beginIt = hits_.begin() + static_cast<std::ptrdiff_t>(b);
-      auto endIt = hits_.begin() + static_cast<std::ptrdiff_t>(e);
-
-      auto keyOf = [](uint32_t rawid) {
-        DetId id(rawid);
-        return std::pair<int, uint32_t>(id.subdetId(), rawid);
-      };
-
-      const auto lowKey = std::pair<int, uint32_t>(subdetId, 0u);
-      const auto highKey = std::pair<int, uint32_t>(subdetId, std::numeric_limits<uint32_t>::max());
-
-      auto lo =
-          std::lower_bound(beginIt, endIt, lowKey, [&](uint32_t rawid, const auto &k) { return keyOf(rawid) < k; });
-      auto hi =
-          std::upper_bound(beginIt, endIt, highKey, [&](const auto &k, uint32_t rawid) { return k < keyOf(rawid); });
-
+    // Returns the [begin, end) index range within hits_ for a detector.
+    std::pair<size_t, size_t> detRange_(DetId::Detector det) const {
+      const auto lo = std::lower_bound(
+          hits_.begin(), hits_.end(), det, [](uint32_t rawid, DetId::Detector d) { return DetId(rawid).det() < d; });
+      const auto hi = std::upper_bound(
+          hits_.begin(), hits_.end(), det, [](DetId::Detector d, uint32_t rawid) { return d < DetId(rawid).det(); });
       return {static_cast<size_t>(std::distance(hits_.begin(), lo)),
               static_cast<size_t>(std::distance(hits_.begin(), hi))};
     }
 
-    // Returns the [begin, end) index range spanning all detectors in [detIdMin, detIdMax].
-    std::pair<size_t, size_t> detMinMaxRange_(DetId::Detector detIdMin, DetId::Detector detIdMax) const {
-      const auto detIndexMin = detIndex_(detIdMin);
-      const auto detIndexMax = detIndex_(detIdMax);
-      assert(detIndexMin <= detIndexMax);
-      const auto [bMin, eMin] = detRanges_[detIndexMin];
-      const auto [bMax, eMax] = detRanges_[detIndexMax];
-      return {bMin, eMax};
+    // Returns the [begin, end) index range within hits_ for a det+subdet pair.
+    std::pair<size_t, size_t> subdetRange_(DetId::Detector det, int subdetId) const {
+      const auto less = [](uint32_t rawid, const std::pair<DetId::Detector, int> &key) {
+        const DetId id(rawid);
+        return std::make_pair(id.det(), id.subdetId()) < key;
+      };
+      const std::pair<DetId::Detector, int> loKey{det, subdetId};
+      const std::pair<DetId::Detector, int> hiKey{det, subdetId + 1};
+      const auto lo = std::lower_bound(hits_.begin(), hits_.end(), loKey, less);
+      const auto hi = std::lower_bound(hits_.begin(), hits_.end(), hiKey, less);
+      return {static_cast<size_t>(std::distance(hits_.begin(), lo)),
+              static_cast<size_t>(std::distance(hits_.begin(), hi))};
     }
 
-    void buildDetRanges_() {
-      detRanges_.fill({0u, 0u});
-      size_t i = 0;
-      while (i < hits_.size()) {
-        DetId id(hits_[i]);
-        // const auto idx = detIndex_(static_cast<DetId::Detector>(id.det()));
-        const auto idx = detIndex_(id.det());
-        const size_t begin = i;
-        do {
-          ++i;
-        } while (i < hits_.size() && DetId(hits_[i]).det() == id.det());
-        detRanges_[idx] = {begin, i};
+    // Calls f(index) for every hit index of the given detectors (all hits if empty).
+    template <typename F>
+    void forEachHitIndex_(const std::vector<DetId::Detector> &dets, F &&f) const {
+      if (dets.empty()) {
+        for (size_t i = 0; i < hits_.size(); ++i)
+          f(i);
+        return;
+      }
+      for (auto det : dets) {
+        auto [b, e] = detRange_(det);
+        for (size_t i = b; i < e; ++i)
+          f(i);
       }
     }
 

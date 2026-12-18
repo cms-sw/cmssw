@@ -33,8 +33,9 @@ protected:
   void bookHistograms(DQMStore::IBooker&, edm::Run const&, edm::EventSetup const&) override;
   void analyze(const edm::Event&, const edm::EventSetup&) override;
   std::string doubleToString(double x) const;
-  double simClusterEnergy(const SimCluster::HitsAndEnergiesView& enView) const;
-  double recoClusterEnergyWeightedBySimFraction(const SimCluster::HitsAndFractionsView& fracView,
+  double simClusterEnergy(const SimCluster& simCluster, const std::vector<DetId::Detector>& dets) const;
+  double recoClusterEnergyWeightedBySimFraction(const SimCluster& simCluster,
+                                                const std::vector<DetId::Detector>& dets,
                                                 const reco::PFRecHitCollection& pfrechits) const;
 
   edm::ESGetToken<CaloGeometry, CaloGeometryRecord> geometry_token_;
@@ -504,14 +505,6 @@ void PFTesterT<RecoClusterCollection>::bookHistograms(DQMStore::IBooker& ibook,
 
 template <typename RecoClusterCollection>
 void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) {
-  DetId::Detector minDet = DetId::Detector(0);  //dummy detector id value
-  DetId::Detector maxDet = DetId::Detector(0);  //dummy detector id value
-  if (!detIds_.empty()) {
-    const auto minmaxDet = std::minmax_element(detIds_.begin(), detIds_.end());
-    minDet = *minmaxDet.first;
-    maxDet = *minmaxDet.second;
-  }
-
   // --------------------------------------------------------------------
   // ---------------- PF Clusters and associators -----------------------
   // --------------------------------------------------------------------
@@ -593,15 +586,11 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
     double recoEnergySumWeightedBySimFrac = 0;
     for (const auto& scRef : caloParticles[cpId].simClusters()) {
       auto const& sc = *(scRef);
-      SimCluster::HitsAndFractionsView hafView =
-          detIds_.empty() ? sc.hits_and_fractions_view() : sc.hits_and_fractions_view(minDet, maxDet);
-      SimCluster::HitsAndEnergiesView haeView =
-          detIds_.empty() ? sc.hits_and_energies_view() : sc.hits_and_energies_view(minDet, maxDet);
 
       // Compute energy of caloParticle as sum of all hits from all simClusters
-      energySumSimHits += simClusterEnergy(haeView);
+      energySumSimHits += simClusterEnergy(sc, detIds_);
       // Compute energy of caloParticle as sum of all rechits energy multiplied by sim fraction from all simClusters
-      recoEnergySumWeightedBySimFrac += recoClusterEnergyWeightedBySimFraction(hafView, pfRechit);
+      recoEnergySumWeightedBySimFrac += recoClusterEnergyWeightedBySimFraction(sc, detIds_, pfRechit);
     }
     for (const auto& scRef : caloParticles[cpId].simClusters()) {
       simClusterToCPEnergyMap[scRef.key()] = energySumSimHits;
@@ -655,14 +644,10 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
   uint nSimClustersPrimary = 0;
   for (unsigned int simId = 0; simId < simClusters.size(); ++simId) {
     const auto& simCluster = simClusters[simId];
-    SimCluster::HitsAndFractionsView hafView =
-        detIds_.empty() ? simCluster.hits_and_fractions_view() : simCluster.hits_and_fractions_view(minDet, maxDet);
-    SimCluster::HitsAndEnergiesView haeView =
-        detIds_.empty() ? simCluster.hits_and_energies_view() : simCluster.hits_and_energies_view(minDet, maxDet);
 
-    double energySumSimHits = simClusterEnergy(haeView);
+    double energySumSimHits = simClusterEnergy(simCluster, detIds_);
 
-    double recoEnergySumWeightedBySimFrac = recoClusterEnergyWeightedBySimFraction(hafView, pfRechit);
+    double recoEnergySumWeightedBySimFrac = recoClusterEnergyWeightedBySimFraction(simCluster, detIds_, pfRechit);
 
     // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle)
     double SimClusterToCPEnergyFraction = energySumSimHits / simClusterToCPEnergyMap[simId];
@@ -908,15 +893,12 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
         const auto simPairIdx = simPair.first.index();
         const auto& simCluster = simClusters[simPairIdx];
 
-        SimCluster::HitsAndEnergiesView haeView =
-            detIds_.empty() ? simCluster.hits_and_energies_view() : simCluster.hits_and_energies_view(minDet, maxDet);
-
 #ifdef debug
         edm::LogPrint("PFTester") << " recoToSimAssoc recoCluster id " << recoId
                                   << " : matched simCluster id = " << simPairIdx << " score = " << simPair.second;
 #endif
 
-        double energySumSimHits = simClusterEnergy(haeView);
+        double energySumSimHits = simClusterEnergy(simCluster, detIds_);
 
         // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle)
         double SimClusterToCPEnergyFraction = energySumSimHits / simClusterToCPEnergyMap[simPairIdx];
@@ -983,14 +965,10 @@ void PFTesterT<RecoClusterCollection>::analyze(const edm::Event& iEvent, const e
   // --------------------------------------------------------------------
   for (unsigned int simId = 0; simId < simClusters.size(); ++simId) {
     const auto& simCluster = simClusters[simId];
-    SimCluster::HitsAndFractionsView hafView =
-        detIds_.empty() ? simCluster.hits_and_fractions_view() : simCluster.hits_and_fractions_view(minDet, maxDet);
-    SimCluster::HitsAndEnergiesView haeView =
-        detIds_.empty() ? simCluster.hits_and_energies_view() : simCluster.hits_and_energies_view(minDet, maxDet);
 
-    double energySumSimHits = simClusterEnergy(haeView);
+    double energySumSimHits = simClusterEnergy(simCluster, detIds_);
 
-    double recoEnergyWeightedBySimFrac = recoClusterEnergyWeightedBySimFraction(hafView, pfRechit);
+    double recoEnergyWeightedBySimFrac = recoClusterEnergyWeightedBySimFraction(simCluster, detIds_, pfRechit);
 
     // apply cut on energy fraction (sim cluster energy wrt all sim clusters from same calo particle)
     double SimClusterToCPEnergyFraction = energySumSimHits / simClusterToCPEnergyMap[simId];
@@ -1172,11 +1150,10 @@ std::string PFTesterT<RecoClusterCollection>::doubleToString(double x) const {
 
 // compute the total energy of a simulated cluster
 template <typename RecoClusterCollection>
-double PFTesterT<RecoClusterCollection>::simClusterEnergy(const SimCluster::HitsAndEnergiesView& enView) const {
+double PFTesterT<RecoClusterCollection>::simClusterEnergy(const SimCluster& simCluster,
+                                                          const std::vector<DetId::Detector>& dets) const {
   double energySumSimHits = 0;
-  for (auto hit_energy : enView) {
-    energySumSimHits += hit_energy.second;
-  }
+  simCluster.forEachHitAndEnergy(dets, [&](uint32_t, float energy) { energySumSimHits += energy; });
   return energySumSimHits;
 }
 
@@ -1184,18 +1161,18 @@ double PFTesterT<RecoClusterCollection>::simClusterEnergy(const SimCluster::Hits
 // the total energy of a reconstructed cluster, weighted by the sim cluster energy fraction
 template <typename RecoClusterCollection>
 double PFTesterT<RecoClusterCollection>::recoClusterEnergyWeightedBySimFraction(
-    const SimCluster::HitsAndFractionsView& fracView, const reco::PFRecHitCollection& pfrechits) const {
+    const SimCluster& simCluster,
+    const std::vector<DetId::Detector>& dets,
+    const reco::PFRecHitCollection& pfrechits) const {
   double recoEnergySumWeightedBySimFrac = 0;
-  for (auto hit_fraction : fracView) {
-    DetId id(hit_fraction.first);
+  simCluster.forEachHitAndFraction(dets, [&](uint32_t hitid, float fraction) {
+    DetId id(hitid);
     auto rechitIt =
         std::find_if(pfrechits.begin(), pfrechits.end(), [id](const reco::PFRecHit& rh) { return rh.detId() == id; });
-    if (rechitIt == pfrechits.end()) {
-      continue;
-    } else {
-      recoEnergySumWeightedBySimFrac += rechitIt->energy() * hit_fraction.second;
+    if (rechitIt != pfrechits.end()) {
+      recoEnergySumWeightedBySimFrac += rechitIt->energy() * fraction;
     }
-  }
+  });
   return recoEnergySumWeightedBySimFrac;
 }
 

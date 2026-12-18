@@ -1,6 +1,8 @@
 #include "FWCore/Utilities/interface/Exception.h"
 #include "SimDataFormats/CaloAnalysis/interface/SimClusterFwd.h"
 
+#include <algorithm>
+
 namespace simcluster_utils {
   const std::unordered_map<std::string, std::vector<DetId::Detector>> DetIdMap = {
       {"", std::vector<DetId::Detector>{}},
@@ -19,6 +21,9 @@ namespace simcluster_utils {
       const auto& dets = simcluster_utils::DetIdMap.at(det);
       detIds.insert(detIds.end(), dets.begin(), dets.end());
     }
+    // `detIds` is a set: drop duplicates so that the hits of a detector are not selected twice
+    std::sort(detIds.begin(), detIds.end());
+    detIds.erase(std::unique(detIds.begin(), detIds.end()), detIds.end());
     return detIds;
   }
 }  // namespace simcluster_utils

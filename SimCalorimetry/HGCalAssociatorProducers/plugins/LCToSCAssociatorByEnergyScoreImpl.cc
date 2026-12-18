@@ -76,15 +76,7 @@ ticl::association LCToSCAssociatorByEnergyScoreImplT<HIT, CLUSTER>::makeConnecti
   edm::MultiSpan<HIT> hitsMS(hits_);
 
   for (const auto& scId : sCIndices) {
-    SimCluster::HitsAndFractionsView hafView = detIds.empty() ? simClusters[scId].hits_and_fractions_view() : ([&]() {
-      auto [minIt, maxIt] = std::minmax_element(detIds.begin(), detIds.end());
-      return simClusters[scId].hits_and_fractions_view(*minIt, *maxIt);
-    })();
-
-    for (size_t i = 0; i < hafView.hits.size(); ++i) {
-      const uint32_t hitid = hafView.hits[i];
-      const float fraction = hafView.fractions[i];
-
+    simClusters[scId].forEachHitAndFraction(detIds, [&](uint32_t hitid, float fraction) {
       unsigned int scLayerId = recHitTools_->getLayer(hitid);
 
       if constexpr (std::is_same_v<HIT, HGCRecHit>)
@@ -99,7 +91,7 @@ ticl::association LCToSCAssociatorByEnergyScoreImplT<HIT, CLUSTER>::makeConnecti
         lcsInSimCluster[scId][scLayerId].energy += fraction * hit->energy();
         lcsInSimCluster[scId][scLayerId].hits_and_fractions.emplace_back(hitid, fraction);
       }
-    }
+    });
   }  // end of loop over SimClusters
 
 #ifdef EDM_ML_DEBUG

@@ -145,7 +145,7 @@ void PreMixingCaloParticleWorker::put(edm::Event &iEvent,
       sc.addRecHitAndEnergy(hAndE.first, hAndE.second);
       sc.addHitFraction(fraction);
     }
-    sc.finalizeHits();
+    sc.sortHits();
   }
 
   // clear memory
