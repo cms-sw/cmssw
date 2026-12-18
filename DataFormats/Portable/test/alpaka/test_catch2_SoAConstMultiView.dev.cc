@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <functional>
 #include <iostream>
 #include <numeric>
 #include <vector>
@@ -86,6 +87,29 @@ TEST_CASE("PortableSoAConstMultiView") {
     FAIL("No devices available for the " EDM_STRINGIZE(ALPAKA_ACCELERATOR_NAMESPACE) " backend.");
   }
 
+  std::function<cms::soa::size_type(int, int)> positionSize;
+  std::function<cms::soa::size_type(int, int)> pcaSize;
+
+  SECTION("All collections have non-zero size") {
+    positionSize = [](int i, int) { return 10 * (i + 1); };
+    pcaSize = [](int i, int) { return 5 * (i + 1); };
+  }
+
+  SECTION("First collection has size zero") {
+    positionSize = [](int i, int) { return i == 0 ? 0 : 10 * (i + 1); };
+    pcaSize = [](int i, int) { return i == 0 ? 0 : 5 * (i + 1); };
+  }
+
+  SECTION("Every other collection has size zero") {
+    positionSize = [](int i, int) { return i % 2 == 1 ? 0 : 10 * (i + 1); };
+    pcaSize = [](int i, int) { return i % 2 == 1 ? 0 : 5 * (i + 1); };
+  }
+
+  SECTION("Last collection has size zero") {
+    positionSize = [](int i, int n) { return i == n - 1 ? 0 : 10 * (i + 1); };
+    pcaSize = [](int i, int n) { return i == n - 1 ? 0 : 5 * (i + 1); };
+  }
+
   for (auto const& device : devices) {
     std::cout << "Running on " << alpaka::getName(device) << std::endl;
     Queue queue(device);
@@ -98,8 +122,8 @@ TEST_CASE("PortableSoAConstMultiView") {
 
       int pcaOffset = 0;
       for (int i = 0; i < nCollections; ++i) {
-        sizesPositionLayout[i] = 10 * (i + 1);
-        sizesPCALayout[i] = 5 * (i + 1);
+        sizesPositionLayout[i] = positionSize(i, nCollections);
+        sizesPCALayout[i] = pcaSize(i, nCollections);
         pcaOffset += sizesPCALayout[i];
         pcaOffsets[i] = pcaOffset;
       }
@@ -179,9 +203,11 @@ TEST_CASE("PortableSoAConstMultiView") {
 
       const std::size_t blockSize = 64;
 
-      const std::size_t nBlocksPositionKernel = cms::alpakatools::divide_up_by(positionMultiView.size(), blockSize);
+      const std::size_t nBlocksPositionKernel =
+          cms::alpakatools::divide_up_by(positionMultiView.size() == 0 ? 1 : positionMultiView.size(), blockSize);
       const auto workDivPositionKernel = cms::alpakatools::make_workdiv<Acc1D>(nBlocksPositionKernel, blockSize);
-      const std::size_t nBlocksPCAKernel = cms::alpakatools::divide_up_by(pcaMultiView.size(), blockSize);
+      const std::size_t nBlocksPCAKernel =
+          cms::alpakatools::divide_up_by(pcaMultiView.size() == 0 ? 1 : pcaMultiView.size(), blockSize);
       const auto workDivPCAKernel = cms::alpakatools::make_workdiv<Acc1D>(nBlocksPCAKernel, blockSize);
 
       alpaka::exec<Acc1D>(
