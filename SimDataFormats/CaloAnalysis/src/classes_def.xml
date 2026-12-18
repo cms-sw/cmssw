@@ -27,6 +27,32 @@
    <version ClassVersion="4" checksum="3212466070"/>
    <version ClassVersion="3" checksum="2253109319"/>
   </class>
+  <!-- Sort the hits on every read (unsorted before CMSSW_20_1); the sort runs in the last rule. -->
+  <ioread sourceClass="io_v1::SimCluster" version="[1-]"
+          source="std::vector<uint32_t> hits_"
+          targetClass="io_v1::SimCluster" target="hits_"
+          include="SimDataFormats/CaloAnalysis/interface/SimCluster.h">
+    <![CDATA[
+      hits_ = onfile.hits_;
+    ]]>
+  </ioread>
+  <ioread sourceClass="io_v1::SimCluster" version="[1-]"
+          source="std::vector<float> fractions_"
+          targetClass="io_v1::SimCluster" target="fractions_"
+          include="SimDataFormats/CaloAnalysis/interface/SimCluster.h">
+    <![CDATA[
+      fractions_ = onfile.fractions_;
+    ]]>
+  </ioread>
+  <ioread sourceClass="io_v1::SimCluster" version="[1-]"
+          source="std::vector<float> energies_"
+          targetClass="io_v1::SimCluster" target="energies_"
+          include="SimDataFormats/CaloAnalysis/interface/SimCluster.h">
+    <![CDATA[
+      energies_ = onfile.energies_;
+      newObj->sortHits();
+    ]]>
+  </ioread>
   <class name="SimClusterCollection"/>
   <class name="edm::Wrapper<SimClusterCollection>"/>
   <class name="SimClusterRef"/>

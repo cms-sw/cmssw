@@ -130,6 +130,7 @@ void PreMixingCaloParticleWorker::put(edm::Event &iEvent,
                                       edm::EventSetup const &iSetup,
                                       std::vector<PileupSummaryInfo> const &ps,
                                       int bunchSpacing) {
+  // Premix libraries written before CMSSW_20_1 (energies in fractions_) are not supported: none exist.
   for (auto &sc : *newClusters_) {
     auto hitsAndEnergies = sc.hits_and_energies();
     sc.clearHitsAndEnergies();

@@ -337,13 +337,17 @@ namespace io_v1 {
     // --------------------------------------------------------------------------
     /** @brief Sort the hits by (det, subdet, rawId), permuting energies and fractions accordingly.
      *
-     *  The per-detector views and the set-filtered iteration require sorted hits,
-     *  so this must be called before the cluster is put in the event. */
+     *  Required by the per-detector views; called by the producers and by the ROOT read rule. */
     void sortHits() {
-      if (hits_.empty())
+      const auto hitKey = [](uint32_t rawid) {
+        const DetId id(rawid);
+        return std::tuple<int, int, uint32_t>(static_cast<int>(id.det()), id.subdetId(), rawid);
+      };
+      if (std::is_sorted(hits_.begin(), hits_.end(), [&](uint32_t a, uint32_t b) { return hitKey(a) < hitKey(b); }))
         return;
 
-      assertEnergies_();
+      if (!energies_.empty())
+        assertEnergies_();
       if (!fractions_.empty())
         assertFractions_();
 
@@ -351,15 +355,11 @@ namespace io_v1 {
       std::vector<size_t> order(hits_.size());
       std::iota(order.begin(), order.end(), 0);
 
-      auto key = [&](size_t i) {
-        DetId id(hits_[i]);
-        return std::tuple<int, int, uint32_t>(static_cast<int>(id.det()), id.subdetId(), hits_[i]);
-      };
-
-      std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return key(a) < key(b); });
+      std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return hitKey(hits_[a]) < hitKey(hits_[b]); });
 
       applyPermutation_(hits_, order);
-      applyPermutation_(energies_, order);
+      if (!energies_.empty())
+        applyPermutation_(energies_, order);
       if (!fractions_.empty())
         applyPermutation_(fractions_, order);
     }
