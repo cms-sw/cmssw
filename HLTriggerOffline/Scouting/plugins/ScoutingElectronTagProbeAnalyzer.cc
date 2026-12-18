@@ -141,9 +141,9 @@ private:
 
 ScoutingElectronTagProbeAnalyzer::ScoutingElectronTagProbeAnalyzer(const edm::ParameterSet& iConfig)
     : outputInternalPath_(iConfig.getParameter<std::string>("OutputInternalPath")),
-      vBaseTriggerSelection_{iConfig.getParameter<vector<string>>("BaseTriggerSelection")},
-      vtriggerSelection_{iConfig.getParameter<vector<string>>("triggerSelection")},
-      filterToMatch_{iConfig.getParameter<vector<string>>("finalfilterSelection")},
+      vBaseTriggerSelection_{iConfig.getParameter<std::vector<std::string>>("BaseTriggerSelection")},
+      vtriggerSelection_{iConfig.getParameter<std::vector<std::string>>("triggerSelection")},
+      filterToMatch_{iConfig.getParameter<std::vector<std::string>>("finalfilterSelection")},
       triggerResultsToken_(consumes<edm::TriggerResults>(iConfig.getParameter<edm::InputTag>("TriggerResultTag"))),
       triggerObjects_(
           consumes<pat::TriggerObjectStandAloneCollection>(iConfig.getParameter<edm::InputTag>("TriggerObjects"))),
@@ -603,9 +603,9 @@ void ScoutingElectronTagProbeAnalyzer::bookHistograms_resonance(DQMStore::IBooke
 void ScoutingElectronTagProbeAnalyzer::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
   edm::ParameterSetDescription desc;
   desc.add<std::string>("OutputInternalPath", "MY_FOLDER");
-  desc.add<vector<string>>("BaseTriggerSelection", {});
-  desc.add<vector<string>>("triggerSelection", {});
-  desc.add<vector<string>>("finalfilterSelection", {});
+  desc.add<std::vector<std::string>>("BaseTriggerSelection", {});
+  desc.add<std::vector<std::string>>("triggerSelection", {});
+  desc.add<std::vector<std::string>>("finalfilterSelection", {});
   desc.add<edm::InputTag>("TriggerResultTag", edm::InputTag("TriggerResults", "", "HLT"));
   desc.add<edm::InputTag>("TriggerObjects", edm::InputTag("slimmedPatTrigger"));
   desc.add<edm::InputTag>("ScoutingElectronCollection", edm::InputTag("Run3ScoutingElectrons"));
