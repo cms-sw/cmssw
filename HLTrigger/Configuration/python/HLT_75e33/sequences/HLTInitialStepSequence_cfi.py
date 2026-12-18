@@ -115,5 +115,11 @@ _HLTInitialStepSequenceMkFitFit = cms.Sequence(
     +HLTInitialStepHPSelectionSequence
 )
 
-from Configuration.ProcessModifiers.trackingMkFitFit_cff import trackingMkFitFit
-trackingMkFitFit.toReplaceWith(HLTInitialStepSequence, _HLTInitialStepSequenceMkFitFit)
+# mkFit final fit where mkFit builds the initialStep candidates (also in the alpaka validation copy);
+# trackingCKFFit switches back to the CKF fit
+from Configuration.ProcessModifiers.trackingCKFFit_cff import trackingCKFFit
+_hltMkFitFit = ~trackingCKFFit & ~trackingLST & ~hltPhase2LegacyTracking & ~ngtScouting
+_hltMkFitFit.toReplaceWith(HLTInitialStepSequence, _HLTInitialStepSequenceMkFitFit)
+_HLTHeterogeneousInitialStepSequenceMkFitFit = _HLTInitialStepSequenceMkFitFit.copy()
+_HLTHeterogeneousInitialStepSequenceMkFitFit += hltInitialStepTrajectorySeedsLSTTracks
+(_hltMkFitFit & alpakaValidationHLT).toReplaceWith(HLTInitialStepSequence, _HLTHeterogeneousInitialStepSequenceMkFitFit)
