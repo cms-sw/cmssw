@@ -1,7 +1,9 @@
 #include <algorithm>
 #include <cassert>
 #include <cmath>
+#include <iterator>
 #include <numeric>
+#include <ranges>
 #include <vector>
 #include <catch2/catch_all.hpp>
 
@@ -47,9 +49,9 @@ TEST_CASE("MultiSpan basic indexing", "[MultiSpan]") {
   refProducts.push_back(edm::RefProd<std::vector<int>>(&b));
   refProducts.push_back(edm::RefProd<std::vector<int>>(&a));
   refProducts.push_back(edm::RefProd<std::vector<int>>(&c));
-  refProducts.push_back(
-      edm::RefProd<std::vector<int>>(nullptr));  // Adding a null RefProd. It should be ignored by MultiSpan
-  edm::MultiSpan<int> ms4(refProducts);          // MultiSpan from std::vector of RefProds<std::vector>
+  // Adding a null RefProd. It should be added as empty span to the MultiSpan
+  refProducts.push_back(edm::RefProd<std::vector<int>>(nullptr));
+  edm::MultiSpan<int> ms4(refProducts);
 
   using ElementType = decltype(ms[0]);
   // Check that the const-correctness of the MultiSpan
@@ -112,6 +114,21 @@ TEST_CASE("MultiSpan basic indexing", "[MultiSpan]") {
     REQUIRE((ms.end() - ms.begin()) == 5);
   }
 
+  SECTION("Works with std::ranges") {
+    static_assert(std::ranges::random_access_range<edm::MultiSpan<int>>);
+    static_assert(std::ranges::sized_range<edm::MultiSpan<int>>);
+
+    auto it = std::ranges::find(ms, 4);
+    REQUIRE(it != ms.end());
+    REQUIRE((it - ms.begin()) == 3);
+    REQUIRE(std::ranges::distance(ms) == 5);
+    REQUIRE(std::ranges::is_sorted(ms));
+
+    std::vector<int> reversed;
+    std::ranges::copy(ms | std::views::reverse, std::back_inserter(reversed));
+    REQUIRE(reversed == std::vector<int>{5, 4, 3, 2, 1});
+  }
+
   SECTION("std::find works") {
     auto it = std::find(ms.begin(), ms.end(), 4);
     REQUIRE(it != ms.end());
@@ -144,17 +161,17 @@ TEST_CASE("MultiSpan basic indexing", "[MultiSpan]") {
     REQUIRE(ms1[3] == a[1]);
     REQUIRE(ms1[4] == a[2]);
 
-    REQUIRE(ms1.globalIndex(0, 0) == 0);
-    REQUIRE(ms1.globalIndex(1, 1) == 3);
+    REQUIRE_THROWS_AS(ms1.globalIndex(0, 0), std::out_of_range);
+    REQUIRE(ms1.globalIndex(1, 0) == 0);
+    REQUIRE(ms1.globalIndex(2, 1) == 3);
+    REQUIRE(ms1.spanAndLocalIndex(0) == std::pair<std::size_t, std::size_t>{1, 0});
+    REQUIRE(ms1.spanAndLocalIndex(2) == std::pair<std::size_t, std::size_t>{2, 0});
 
-    std::vector<int> collected;
-    for (auto val : ms1) {
-      collected.push_back(val);
-    }
+    std::vector<int> collected(ms1.begin(), ms1.end());
     REQUIRE(collected == std::vector<int>{b[0], b[1], a[0], a[1], a[2]});
   }
 
-  SECTION("Check MultiSpan with serveral empty spans") {
+  SECTION("Check MultiSpan with several empty spans") {
     REQUIRE(ms2.size() == 7);
 
     REQUIRE(ms2[0] == b[0]);
@@ -165,32 +182,33 @@ TEST_CASE("MultiSpan basic indexing", "[MultiSpan]") {
     REQUIRE(ms2[5] == a[1]);
     REQUIRE(ms2[6] == a[2]);
 
+    REQUIRE_THROWS_AS(ms2.globalIndex(1, 0), std::out_of_range);
     REQUIRE(ms2.globalIndex(0, 0) == 0);
-    REQUIRE(ms2.globalIndex(1, 1) == 3);
-    REQUIRE(ms2.globalIndex(2, 1) == 5);
+    REQUIRE(ms2.globalIndex(4, 1) == 3);
+    REQUIRE(ms2.globalIndex(5, 1) == 5);
+    REQUIRE(ms2.spanAndLocalIndex(2) == std::pair<std::size_t, std::size_t>{4, 0});
+    REQUIRE(ms2.spanAndLocalIndex(4) == std::pair<std::size_t, std::size_t>{5, 0});
 
-    std::vector<int> collected;
-    for (auto val : ms2) {
-      collected.push_back(val);
-    }
+    std::vector<int> collected(ms2.begin(), ms2.end());
     REQUIRE(collected == std::vector<int>{b[0], b[1], b[0], b[1], a[0], a[1], a[2]});
   }
 
-  SECTION("Check MultiSpan with serveral empty spans") {
+  SECTION("Check MultiSpan with empty span as last span") {
     REQUIRE(ms3.size() == 3);
 
     REQUIRE(ms3[0] == a[0]);
     REQUIRE(ms3[1] == a[1]);
     REQUIRE(ms3[2] == a[2]);
 
-    std::vector<int> collected;
-    for (auto val : ms3) {
-      collected.push_back(val);
-    }
+    std::vector<int> collected(ms3.begin(), ms3.end());
     REQUIRE(collected == std::vector<int>{a[0], a[1], a[2]});
+
+    REQUIRE_THROWS_AS(ms3.globalIndex(1, 0), std::out_of_range);
+    REQUIRE_THROWS_AS(ms3[3], std::out_of_range);
+    REQUIRE(ms3.spanAndLocalIndex(2) == std::pair<std::size_t, std::size_t>{0, 2});
   }
 
-  SECTION("Check MultiSpan constructed from std::vector of RefProds<std::vector>") {
+  SECTION("Check MultiSpan constructed from RefProdVector") {
     REQUIRE(ms4.size() == 7);
 
     REQUIRE(ms4[0] == b[0]);
@@ -201,14 +219,12 @@ TEST_CASE("MultiSpan basic indexing", "[MultiSpan]") {
     REQUIRE(ms4[5] == a[1]);
     REQUIRE(ms4[6] == a[2]);
 
-    REQUIRE(ms4.globalIndex(0, 0) == 0);
-    REQUIRE(ms4.globalIndex(1, 1) == 3);
-    REQUIRE(ms4.globalIndex(2, 1) == 5);
+    REQUIRE(ms4.globalIndex(4, 1) == 3);
+    REQUIRE(ms4.globalIndex(5, 1) == 5);
+    REQUIRE_THROWS_AS(ms4.globalIndex(7, 0), std::out_of_range);  // the null RefProd
+    REQUIRE(ms4.spanAndLocalIndex(4) == std::pair<std::size_t, std::size_t>{5, 0});
 
-    std::vector<int> collected;
-    for (auto val : ms4) {
-      collected.push_back(val);
-    }
+    std::vector<int> collected(ms4.begin(), ms4.end());
     REQUIRE(collected == std::vector<int>{b[0], b[1], b[0], b[1], a[0], a[1], a[2]});
   }
 }
