@@ -131,7 +131,7 @@ void PreMixingCaloParticleWorker::put(edm::Event &iEvent,
                                       std::vector<PileupSummaryInfo> const &ps,
                                       int bunchSpacing) {
   for (auto &sc : *newClusters_) {
-    auto hitsAndEnergies = sc.hits_and_energies_view();
+    auto hitsAndEnergies = sc.hits_and_energies();
     sc.clearHitsAndEnergies();
     sc.clearFractions();
     for (auto hAndE : hitsAndEnergies) {
