@@ -176,7 +176,7 @@ namespace reco {
               phiAssociationDistance_->Eval(strip.pt()) + phiAssociationDistance_->Eval(cand->pt());
           if (fabs(strip.eta() - cand->eta()) <
                   etaAssociationDistance_value &&  // check if cand is within eta-phi window centered on strip
-              reco::deltaPhi(strip.phi(), cand->phi()) < phiAssociationDistance_value) {
+              fabs(reco::deltaPhi(strip.phi(), cand->phi())) < phiAssociationDistance_value) {
             if (verbosity_ >= 2) {
               edm::LogPrint("RecoTauPiZeroStripPlugin3")
                   << "--> adding PFCand #" << candId << " (" << cand.id() << ":" << cand.key()
