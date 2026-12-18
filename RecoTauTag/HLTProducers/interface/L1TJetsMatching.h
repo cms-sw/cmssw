@@ -230,7 +230,7 @@ L1TJetsMatching<T>::L1TJetsMatching(const edm::ParameterSet& iConfig)
 
 template <typename T>
 void L1TJetsMatching<T>::produce(edm::StreamID iSId, edm::Event& iEvent, const edm::EventSetup& iES) const {
-  unique_ptr<std::vector<T>> pfMatchedJets(new std::vector<T>);
+  std::unique_ptr<std::vector<T>> pfMatchedJets(new std::vector<T>);
 
   // Getting HLT jets to be matched
   edm::Handle<std::vector<T>> pfJets;

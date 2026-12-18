@@ -311,7 +311,7 @@ std::vector<std::pair<std::string, double>> HLTPrescaleProvider::getL1PrescaleVa
         result.clear();
         result.reserve(l1tSeeds.size());
         for (auto const& i : l1tSeeds) {
-          const string& l1tSeed = i.tokenName;
+          const std::string& l1tSeed = i.tokenName;
           if (!l1tGlobalUtil_->getPrescaleByName(l1tSeed, l1tPrescale)) {
             l1error += 1;
           }
@@ -320,14 +320,14 @@ std::vector<std::pair<std::string, double>> HLTPrescaleProvider::getL1PrescaleVa
         if (l1error != 0) {
           if (count_[3] < countMax) {
             count_[3] += 1;
-            string l1name = l1tname;
+            std::string l1name = l1tname;
             std::ostringstream message;
             message << " Error in determining L1T prescales for HLT path: '" << trigger << "' with complex L1T seed: '"
                     << l1tname << "' using L1TGlobalUtil: " << std::endl
                     << " isValid=" << l1tGlobalLogicParser.checkLogicalExpression(l1name) << " l1tname/error/prescale "
                     << l1tSeeds.size() << std::endl;
             for (unsigned int i = 0; i < l1tSeeds.size(); ++i) {
-              const string& l1tSeed = l1tSeeds[i].tokenName;
+              const std::string& l1tSeed = l1tSeeds[i].tokenName;
               message << " " << i << ":" << l1tSeed << "/" << l1tGlobalUtil_->getPrescaleByName(l1tSeed, l1tPrescale)
                       << "/" << result[i].second;
             }
