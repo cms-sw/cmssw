@@ -118,6 +118,8 @@ from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalLowPUHBHEMuonFilter_cff im
 # HCAL calibration with muons in HE high eta
 from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalHEMuonFilter_cff import *
 from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalHEMuonProducerFilter_cff import *
+# HCAL pedestal events (RAW) from test enables
+from Calibration.HcalAlCaRecoProducers.ALCARECOHcalCalPedestalRaw_cff import *
 
 ###############################################################
 # Muon alignment
@@ -180,6 +182,7 @@ from Alignment.CommonAlignmentProducer.ALCARECOPromptCalibProdSiPixelAliHLTHGDiM
 from CalibTracker.SiPixelQuality.ALCARECOPromptCalibProdSiPixel_cff import *
 
 from Calibration.EcalCalibAlgos.ALCARECOPromptCalibProdEcalPedestals_cff import *
+from Calibration.HcalCalibAlgos.ALCARECOPromptCalibProdHcalPedestals_cff import *
 from Calibration.LumiAlCaRecoProducers.ALCARECOPromptCalibProdLumiPCC_cff import *
 
 from Calibration.PPSAlCaRecoProducer.ALCARECOPPSCalMaxTracks_cff import *
@@ -255,6 +258,7 @@ pathALCARECOHcalCalIsoTrkFilterNoHLT = cms.Path(seqALCARECOHcalCalIsoTrkFilterNo
 pathALCARECOHcalCalIsoTrkProducerFilter = cms.Path(seqALCARECOHcalCalIsoTrkProducerFilter)
 pathALCARECOHcalCalIsoTrkFromAlCaRaw = cms.Path(seqALCARECOHcalCalIsoTrkFromAlCaRaw)
 pathALCARECOHcalCalNoise = cms.Path(seqALCARECOHcalCalNoise)
+pathALCARECOHcalCalPedestalRaw = cms.Path(seqALCARECOHcalCalPedestalRaw)
 pathALCARECOHcalCalIterativePhiSym = cms.Path(seqALCARECOHcalCalIterativePhiSym*ALCARECOHcalCalIterativePhisymDQM)
 pathALCARECOHcalCalIsolatedBunchSelector = cms.Path(seqALCARECOHcalCalIsolatedBunchSelector*ALCARECOHcalCalIsolatedBunchDQM)
 pathALCARECOHcalCalHBHEMuonFilter = cms.Path(seqALCARECOHcalCalHBHEMuonFilter)
@@ -311,6 +315,7 @@ pathALCARECOPromptCalibProdSiPixelAliHLTHGMinBias = cms.Path(seqALCARECOPromptCa
 pathALCARECOPromptCalibProdSiPixelAliHLTHGDiMu = cms.Path(seqALCARECOPromptCalibProdSiPixelAliHLTHGDiMu)
 pathALCARECOPromptCalibProdSiPixel = cms.Path(seqALCARECOPromptCalibProdSiPixel)
 pathALCARECOPromptCalibProdEcalPedestals = cms.Path(seqALCARECOPromptCalibProdEcalPedestals)
+pathALCARECOPromptCalibProdHcalPedestals = cms.Path(seqALCARECOPromptCalibProdHcalPedestals)
 pathALCARECOPromptCalibProdLumiPCC = cms.Path(seqALCARECOPromptCalibProdLumiPCC)
 pathALCARECOSiStripPCLHistos = cms.Path(seqALCARECOSiStripPCLHistos)
 pathHotlineSkimSingleMuon = cms.Path(seqHotlineSkimSingleMuon)
@@ -687,6 +692,15 @@ ALCARECOStreamEcalPhiSymByLumi = cms.FilteredStream(
     paths = pathALCARECOEcalPhiSymByLumi,
     content=  OutALCARECOEcalPhiSymByLumi.outputCommands,
     selectEvents = OutALCARECOEcalPhiSymByLumi.SelectEvents,
+    dataTier = cms.untracked.string('ALCARECO')
+)
+
+ALCARECOStreamHcalCalPedestalRaw = cms.FilteredStream(
+    responsible = 'Marco Musich',
+    name = 'HcalCalPedestalRaw',
+    paths = (pathALCARECOHcalCalPedestalRaw),
+    content = OutALCARECOHcalCalPedestalRaw.outputCommands,
+    selectEvents = OutALCARECOHcalCalPedestalRaw.SelectEvents,
     dataTier = cms.untracked.string('ALCARECO')
 )
 
@@ -1160,6 +1174,15 @@ ALCARECOStreamPromptCalibProdEcalPedestals = cms.FilteredStream(
 	dataTier = cms.untracked.string('ALCARECO')
 	)
 
+
+ALCARECOStreamPromptCalibProdHcalPedestals = cms.FilteredStream(
+    responsible = 'Marco Musich',
+    name = 'PromptCalibProdHcalPedestals',
+    paths = (pathALCARECOPromptCalibProdHcalPedestals),
+    content = OutALCARECOPromptCalibProdHcalPedestals.outputCommands,
+    selectEvents = OutALCARECOPromptCalibProdHcalPedestals.SelectEvents,
+    dataTier = cms.untracked.string('ALCARECO')
+)
 
 ALCARECOStreamPromptCalibProdLumiPCC = cms.FilteredStream(
 	responsible = 'Chris Palmer',
