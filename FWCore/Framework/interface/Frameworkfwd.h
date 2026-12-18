@@ -23,6 +23,8 @@ namespace edm {
   class EventSetupImpl;
   class EventTransitionInfo;
   class FileBlock;
+  class InputProcessBlock;
+  class InputProcessBlockForOutput;
   class InputSource;
   struct InputSourceDescription;
   class LuminosityBlock;

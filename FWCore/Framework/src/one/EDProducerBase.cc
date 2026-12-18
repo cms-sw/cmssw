@@ -16,6 +16,7 @@
 #include "FWCore/Framework/interface/one/EDProducerBase.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/EventSetup.h"
@@ -116,10 +117,9 @@ namespace edm {
     }
 
     void EDProducerBase::doAccessInputProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
-      ProcessBlock processBlock(pbp, moduleDescription_, mcc, false);
+      InputProcessBlock processBlock(pbp, moduleDescription_, mcc, false);
       processBlock.setConsumer(this);
-      ProcessBlock const& constProcessBlock = processBlock;
-      this->doAccessInputProcessBlock_(constProcessBlock);
+      this->doAccessInputProcessBlock_(processBlock);
     }
 
     void EDProducerBase::doEndProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
@@ -193,7 +193,7 @@ namespace edm {
     }
 
     void EDProducerBase::doBeginProcessBlock_(ProcessBlock const&) {}
-    void EDProducerBase::doAccessInputProcessBlock_(ProcessBlock const&) {}
+    void EDProducerBase::doAccessInputProcessBlock_(InputProcessBlock const&) {}
     void EDProducerBase::doEndProcessBlock_(ProcessBlock const&) {}
     void EDProducerBase::doBeginRun_(Run const& rp, EventSetup const& c) {}
     void EDProducerBase::doEndRun_(Run const& rp, EventSetup const& c) {}

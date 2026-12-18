@@ -123,13 +123,13 @@ namespace edm {
         }
 
         template <std::size_t ICacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::InputProcessBlock> const& token, Func&& func) {
           cacheImpl_.template registerProcessBlockCacheFiller<ICacheType, DataType, Func>(token,
                                                                                           std::forward<Func>(func));
         }
 
         template <typename CacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::InputProcessBlock> const& token, Func&& func) {
           cacheImpl_.template registerProcessBlockCacheFiller<CacheType, DataType, Func>(token,
                                                                                          std::forward<Func>(func));
         }
@@ -143,14 +143,14 @@ namespace edm {
           cacheImpl_.selectInputProcessBlocks(productRegistry, processBlockHelperBase, *this);
         }
 
-        void doAccessInputProcessBlock_(ProcessBlock const& pb) final {
+        void doAccessInputProcessBlock_(InputProcessBlock const& pb) final {
           cacheImpl_.accessInputProcessBlock(pb);
           accessInputProcessBlock(pb);
         }
 
         // Alternate method to access ProcessBlocks without using the caches
         // Mostly intended for unit testing, but might have other uses...
-        virtual void accessInputProcessBlock(ProcessBlock const&) {}
+        virtual void accessInputProcessBlock(InputProcessBlock const&) {}
 
         void clearInputProcessBlockCaches() final { cacheImpl_.clearCaches(); }
 

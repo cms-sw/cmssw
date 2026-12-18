@@ -21,6 +21,7 @@
 // system include files
 
 // user include files
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
@@ -222,10 +223,9 @@ namespace edm {
 
       void doAccessInputProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) final {
         if constexpr (T::HasAbility::kInputProcessBlockCache) {
-          ProcessBlock processBlock(pbp, moduleDescription(), mcc, false);
+          InputProcessBlock processBlock(pbp, moduleDescription(), mcc, false);
           processBlock.setConsumer(consumer());
-          ProcessBlock const& cnstProcessBlock = processBlock;
-          MyInputProcessBlock::accessInputProcessBlock(cnstProcessBlock, m_global.get(), m_inputProcessBlocks);
+          MyInputProcessBlock::accessInputProcessBlock(processBlock, m_global.get(), m_inputProcessBlocks);
         }
       }
 

@@ -108,7 +108,7 @@ namespace edm {
       virtual void endJob() {}
 
       virtual void doBeginProcessBlock_(ProcessBlock const&);
-      virtual void doAccessInputProcessBlock_(ProcessBlock const&);
+      virtual void doAccessInputProcessBlock_(InputProcessBlock const&);
       virtual void doEndProcessBlock_(ProcessBlock const&);
       virtual void doBeginRun_(Run const& rp, EventSetup const& c);
       virtual void doEndRun_(Run const& rp, EventSetup const& c);
