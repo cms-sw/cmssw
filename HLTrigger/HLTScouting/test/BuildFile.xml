@@ -1,0 +1,8 @@
+<bin name="testHLTScoutingCovariance" file="test_catch2_covariance.cc">
+  <use name="catch2"/>
+  <use name="DataFormats/Math"/>
+  <use name="DataFormats/HLTScouting"/>
+  <use name="DataFormats/TrackReco"/>
+  <use name="FWCore/ParameterSet"/>
+  <use name="FWCore/Utilities"/>
+</bin>

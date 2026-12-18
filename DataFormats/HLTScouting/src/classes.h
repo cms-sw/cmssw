@@ -1,0 +1,18 @@
+#include "DataFormats/Common/interface/Wrapper.h"
+#include "DataFormats/HLTScouting/interface/ScoutingBeamSpot.h"
+#include "DataFormats/HLTScouting/interface/ScoutingCandidate.h"
+#include "DataFormats/HLTScouting/interface/ScoutingElectron.h"
+#include "DataFormats/HLTScouting/interface/ScoutingGsfTrack.h"
+#include "DataFormats/HLTScouting/interface/ScoutingIndex.h"
+#include "DataFormats/HLTScouting/interface/ScoutingMET.h"
+#include "DataFormats/HLTScouting/interface/ScoutingMuon.h"
+#include "DataFormats/HLTScouting/interface/ScoutingPFJet.h"
+#include "DataFormats/HLTScouting/interface/ScoutingPackedTrack.h"
+#include "DataFormats/HLTScouting/interface/ScoutingPhoton.h"
+#include "DataFormats/HLTScouting/interface/ScoutingSecondaryVertex.h"
+#include "DataFormats/HLTScouting/interface/ScoutingTrackCovCholD.h"
+#include "DataFormats/HLTScouting/interface/ScoutingTrackVertexLink.h"
+#include "DataFormats/HLTScouting/interface/ScoutingV0.h"
+#include "DataFormats/HLTScouting/interface/ScoutingVertex.h"
+
+#include <vector>
