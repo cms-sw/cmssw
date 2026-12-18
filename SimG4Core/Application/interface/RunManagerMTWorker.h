@@ -108,6 +108,8 @@ private:
   bool m_pUseMagneticField{true};
   bool m_hasWatchers{false};
   bool m_LHCTransport{false};
+  bool m_resetG4Allocators{false};
+  bool m_resetG4TrackPools{false};
   bool m_dumpMF{false};
   bool m_dumpGDML{false};
   bool m_endOfRun{false};
