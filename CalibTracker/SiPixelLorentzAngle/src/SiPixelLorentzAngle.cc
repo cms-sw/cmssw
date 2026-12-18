@@ -1,605 +1,444 @@
+// -*- C++ -*-
+//
+// Package:    CalibTracker/SiPixelLorentzAngle
+// Class:      SiPixelLorentzAngle
+//
+/**\class SiPixelLorentzAngle SiPixelLorentzAngle.cc CalibTracker/SiPixelLorentzAngle/src/SiPixelLorentzAngle.cc
+ Description: writes the trees used for the IT offline CPE calibrations
+ Implementation:
+     One entry per pixel cluster on track, for all tracks above the pT threshold: one tree for the barrel and one for the forward part (TFPX and TEPX in Phase 2).
+*/
 
+#include <cmath>
+#include <limits>
 #include <memory>
+#include <optional>
 #include <string>
-#include <iostream>
-#include <fstream>
-#include <TMath.h>
+#include <tuple>
+#include <utility>
+#include <vector>
 
-#include "FWCore/PluginManager/interface/ModuleDef.h"
-#include "FWCore/Framework/interface/MakerMacros.h"
+#include <TTree.h>
 
-#include "DataFormats/TrajectorySeed/interface/TrajectorySeedCollection.h"
-#include "DataFormats/GeometryVector/interface/GlobalVector.h"
-#include "DataFormats/GeometryVector/interface/LocalVector.h"
-#include "Geometry/Records/interface/TrackerDigiGeometryRecord.h"
-#include "Geometry/CommonTopologies/interface/GeomDetType.h"
-#include "Geometry/CommonTopologies/interface/GeomDet.h"
-#include "DataFormats/TrackerRecHit2D/interface/SiPixelRecHit.h"
-#include "DataFormats/TrackReco/interface/TrackExtra.h"
-#include "DataFormats/SiStripDetId/interface/StripSubdetector.h"
-#include "DataFormats/TrackerRecHit2D/interface/SiStripMatchedRecHit2D.h"
-#include "Geometry/CommonTopologies/interface/StripTopology.h"
+#include "CalibTracker/Records/interface/SiPixelTemplateDBObjectESProducerRcd.h"
+#include "CommonTools/UtilAlgos/interface/TFileService.h"
+#include "CondFormats/SiPixelObjects/interface/SiPixelTemplateDBObject.h"
+#include "CondFormats/SiPixelTransient/interface/SiPixelTemplate.h"
+#include "CondFormats/SiPixelTransient/interface/SiPixelTemplateDefs.h"
+#include "DataFormats/SiPixelDetId/interface/PixelSubdetector.h"
+#include "DataFormats/TrackReco/interface/Track.h"
 #include "DataFormats/TrackerCommon/interface/TrackerTopology.h"
+#include "DataFormats/TrackerRecHit2D/interface/SiPixelRecHit.h"
+#include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/EventSetup.h"
+#include "FWCore/Framework/interface/MakerMacros.h"
+#include "FWCore/Framework/interface/one/EDAnalyzer.h"
+#include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
+#include "FWCore/ParameterSet/interface/ParameterSet.h"
+#include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
+#include "FWCore/ServiceRegistry/interface/Service.h"
+#include "FWCore/Utilities/interface/InputTag.h"
+#include "Geometry/CommonTopologies/interface/PixelGeomDetUnit.h"
+#include "Geometry/CommonTopologies/interface/PixelTopology.h"
+#include "Geometry/Records/interface/TrackerDigiGeometryRecord.h"
 #include "Geometry/Records/interface/TrackerTopologyRcd.h"
-#include "DataFormats/TrackReco/interface/TrackFwd.h"
-
-#include "TrackingTools/Records/interface/TransientRecHitRecord.h"
-#include "Geometry/CommonTopologies/interface/GluedGeomDet.h"
-#include "TrackingTools/TrackFitters/interface/TrajectoryStateCombiner.h"
+#include "Geometry/TrackerGeometryBuilder/interface/TrackerGeometry.h"
+#include "SimDataFormats/TrackingHit/interface/PSimHit.h"
+#include "SimTracker/TrackerHitAssociation/interface/TrackerHitAssociator.h"
 #include "TrackingTools/PatternTools/interface/TrajTrackAssociation.h"
-#include "TrackingTools/TransientTrack/interface/TransientTrack.h"
-#include "SiPixelLorentzAngle.h"
 
-using namespace std;
-using namespace edm;
-using namespace reco;
-using namespace analyzer;
+// avoid clash with SiPixelLorentzAngle conditions object (CondFormats/SiPixelObjects)
+namespace analyzer {
+  class SiPixelLorentzAngle : public edm::one::EDAnalyzer<edm::one::SharedResources> {
+  public:
+    explicit SiPixelLorentzAngle(const edm::ParameterSet&);
+    ~SiPixelLorentzAngle() override = default;
 
-SiPixelLorentzAngle::SiPixelLorentzAngle(edm::ParameterSet const& conf)
-    : filename_(conf.getParameter<std::string>("fileName")),
-      filenameFit_(conf.getParameter<std::string>("fileNameFit")),
-      ptmin_(conf.getParameter<double>("ptMin")),
-      simData_(conf.getParameter<bool>("simData")),
-      normChi2Max_(conf.getParameter<double>("normChi2Max")),
-      clustSizeYMin_(conf.getParameter<int>("clustSizeYMin")),
-      residualMax_(conf.getParameter<double>("residualMax")),
-      clustChargeMax_(conf.getParameter<double>("clustChargeMax")),
-      hist_depth_(conf.getParameter<int>("binsDepth")),
-      hist_drift_(conf.getParameter<int>("binsDrift")),
-      trackerHitAssociatorConfig_(consumesCollector()) {
-  //   	anglefinder_=new  TrackLocalAngle(conf);
-  hist_x_ = 50;
-  hist_y_ = 100;
-  min_x_ = -500.;
-  max_x_ = 500.;
-  min_y_ = -1500.;
-  max_y_ = 500.;
-  width_ = 0.0285;
-  min_depth_ = -100.;
-  max_depth_ = 400.;
-  min_drift_ = -1000.;  //-200.;(conf.getParameter<double>("residualMax"))
-  max_drift_ = 1000.;   //400.;
+    static void fillDescriptions(edm::ConfigurationDescriptions&);
 
-  t_trajTrack = consumes<TrajTrackAssociationCollection>(conf.getParameter<edm::InputTag>("src"));
-  trackerTopoToken_ = esConsumes<TrackerTopology, TrackerTopologyRcd>();
-  trackerGeomToken_ = esConsumes<TrackerGeometry, TrackerDigiGeometryRecord>();
+  private:
+    static constexpr float kUndefined = -999.f;
+
+    struct Hit {
+      float x;  // local, cm
+      float y;
+      double alpha;
+      double beta;
+      double gamma;
+    };
+    struct Cluster {
+      float x;  // pixel units: charge-weighted mean row (x) and column (y)
+      float y;
+      float charge;
+      int size_x;
+      int size_y;
+      int maxPixelCol;
+      int maxPixelRow;
+      int minPixelCol;
+      int minPixelRow;
+    };
+    struct Position {
+      float x;  // local, cm
+      float y;
+    };
+
+    // content common to the barrel and the forward trees
+    struct HitData {
+      // event and track
+      int run, lumiblock, bx, orbit;
+      unsigned long long event;
+      float pt, eta, phi;
+      double chi2, ndof;
+      // sensor
+      unsigned int detId;
+      float thickness, pitchX, pitchY;
+      int nrows, ncols;
+      // hit
+      Hit trackhit, simhit;
+      Cluster clust;
+      Position rechit, rechitCorr;
+      float trackhitCorrX, trackhitCorrY;
+      float qScale, rQmQt;
+      // pixels in the cluster
+      int npix;
+      std::vector<float> row, col, adc, x, y;
+      std::vector<unsigned char> isBig, isEdge;
+    };
+
+    void beginJob() override;
+    void analyze(const edm::Event&, const edm::EventSetup&) override;
+
+    void bookCommonBranches(TTree*);
+    void setPixelAddresses(TTree*);
+
+    void resizePixels(size_t);
+    void fillPixels(const SiPixelCluster&, const PixelTopology&);
+    void fillSimHit(const TrackerHitAssociator&, const SiPixelRecHit&);
+    void fillTemplateInfo(const SiPixelTemplateDBObject&, SiPixelTemplate&, float cotalpha, float cotbeta);
+
+    const edm::EDGetTokenT<TrajTrackAssociationCollection> trajTrackToken_;
+    const edm::ESGetToken<TrackerGeometry, TrackerDigiGeometryRecord> geomToken_;
+    const edm::ESGetToken<TrackerTopology, TrackerTopologyRcd> topoToken_;
+    const edm::ESGetToken<SiPixelTemplateDBObject, SiPixelTemplateDBObjectESProducerRcd> templateDBToken_;
+    const edm::ESGetToken<std::vector<SiPixelTemplateStore>, SiPixelTemplateDBObjectESProducerRcd> templateStoreToken_;
+
+    const double ptMin_;
+    std::optional<TrackerHitAssociator::Config> associatorConfig_;  // only set if the sim hits are requested
+
+    // trees
+    TTree* barrelTree_ = nullptr;
+    TTree* forwardTree_ = nullptr;
+
+    HitData hit_;
+    int module_;                       // both trees
+    int ladder_, layer_, isflipped_;   // barrel
+    int side_, disk_, blade_, panel_;  // forward
+  };
+}  // namespace analyzer
+
+using analyzer::SiPixelLorentzAngle;
+
+SiPixelLorentzAngle::SiPixelLorentzAngle(const edm::ParameterSet& conf)
+    : trajTrackToken_(consumes(conf.getParameter<edm::InputTag>("src"))),
+      geomToken_(esConsumes()),
+      topoToken_(esConsumes()),
+      templateDBToken_(esConsumes()),
+      templateStoreToken_(esConsumes()),
+      ptMin_(conf.getParameter<double>("ptMin")) {
+  usesResource(TFileService::kSharedResource);
+  if (conf.getParameter<bool>("simData")) {
+    associatorConfig_.emplace(conf.getParameter<edm::ParameterSet>("associator"), consumesCollector());
+  }
 }
-
-// Virtual destructor needed.
-SiPixelLorentzAngle::~SiPixelLorentzAngle() = default;
 
 void SiPixelLorentzAngle::beginJob() {
-  // 	cout << "started SiPixelLorentzAngle" << endl;
-  hFile_ = new TFile(filename_.c_str(), "RECREATE");
-  int bufsize = 64000;
-  // create tree structure
-  SiPixelLorentzAngleTree_ = new TTree("SiPixelLorentzAngleTree_", "SiPixel LorentzAngle tree", bufsize);
-  SiPixelLorentzAngleTree_->Branch("run", &run_, "run/I", bufsize);
-  SiPixelLorentzAngleTree_->Branch("event", &event_, "event/I", bufsize);
-  SiPixelLorentzAngleTree_->Branch("module", &module_, "module/I", bufsize);
-  SiPixelLorentzAngleTree_->Branch("ladder", &ladder_, "ladder/I", bufsize);
-  SiPixelLorentzAngleTree_->Branch("layer", &layer_, "layer/I", bufsize);
-  SiPixelLorentzAngleTree_->Branch("isflipped", &isflipped_, "isflipped/I", bufsize);
-  SiPixelLorentzAngleTree_->Branch("pt", &pt_, "pt/F", bufsize);
-  SiPixelLorentzAngleTree_->Branch("eta", &eta_, "eta/F", bufsize);
-  SiPixelLorentzAngleTree_->Branch("phi", &phi_, "phi/F", bufsize);
-  SiPixelLorentzAngleTree_->Branch("chi2", &chi2_, "chi2/D", bufsize);
-  SiPixelLorentzAngleTree_->Branch("ndof", &ndof_, "ndof/D", bufsize);
-  SiPixelLorentzAngleTree_->Branch("trackhit", &trackhit_, "x/F:y/F:alpha/D:beta/D:gamma_/D", bufsize);
-  SiPixelLorentzAngleTree_->Branch("simhit", &simhit_, "x/F:y/F:alpha/D:beta/D:gamma_/D", bufsize);
-  SiPixelLorentzAngleTree_->Branch("npix", &pixinfo_.npix, "npix/I", bufsize);
-  SiPixelLorentzAngleTree_->Branch("rowpix", pixinfo_.row, "row[npix]/F", bufsize);
-  SiPixelLorentzAngleTree_->Branch("colpix", pixinfo_.col, "col[npix]/F", bufsize);
-  SiPixelLorentzAngleTree_->Branch("adc", pixinfo_.adc, "adc[npix]/F", bufsize);
-  SiPixelLorentzAngleTree_->Branch("xpix", pixinfo_.x, "x[npix]/F", bufsize);
-  SiPixelLorentzAngleTree_->Branch("ypix", pixinfo_.y, "y[npix]/F", bufsize);
-  SiPixelLorentzAngleTree_->Branch(
-      "clust",
-      &clust_,
-      "x/F:y/F:charge/F:size_x/I:size_y/I:maxPixelCol/I:maxPixelRow:minPixelCol/I:minPixelRow/I",
-      bufsize);
-  SiPixelLorentzAngleTree_->Branch("rechit", &rechit_, "x/F:y/F", bufsize);
+  edm::Service<TFileService> fs;
 
-  SiPixelLorentzAngleTreeForward_ =
-      new TTree("SiPixelLorentzAngleTreeForward_", "SiPixel LorentzAngle tree forward", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("run", &run_, "run/I", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("event", &event_, "event/I", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("side", &sideF_, "side/I", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("disk", &diskF_, "disk/I", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("blade", &bladeF_, "blade/I", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("panel", &panelF_, "panel/I", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("module", &moduleF_, "module/I", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("pt", &pt_, "pt/F", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("eta", &eta_, "eta/F", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("phi", &phi_, "phi/F", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("chi2", &chi2_, "chi2/D", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("ndof", &ndof_, "ndof/D", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("trackhit", &trackhitF_, "x/F:y/F:alpha/D:beta/D:gamma_/D", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("simhit", &simhitF_, "x/F:y/F:alpha/D:beta/D:gamma_/D", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("npix", &pixinfoF_.npix, "npix/I", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("rowpix", pixinfoF_.row, "row[npix]/F", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("colpix", pixinfoF_.col, "col[npix]/F", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("adc", pixinfoF_.adc, "adc[npix]/F", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("xpix", pixinfoF_.x, "x[npix]/F", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("ypix", pixinfoF_.y, "y[npix]/F", bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch(
-      "clust",
-      &clustF_,
-      "x/F:y/F:charge/F:size_x/I:size_y/I:maxPixelCol/I:maxPixelRow:minPixelCol/I:minPixelRow/I",
-      bufsize);
-  SiPixelLorentzAngleTreeForward_->Branch("rechit", &rechitF_, "x/F:y/F", bufsize);
+  // the branches need valid addresses when they are booked
+  resizePixels(1);
 
-  //book histograms
-  char name[128];
-  for (int i_module = 1; i_module <= 8; i_module++) {
-    for (int i_layer = 1; i_layer <= 3; i_layer++) {
-      sprintf(name, "h_drift_depth_adc_layer%i_module%i", i_layer, i_module);
-      _h_drift_depth_adc_[i_module + (i_layer - 1) * 8] =
-          new TH2F(name, name, hist_drift_, min_drift_, max_drift_, hist_depth_, min_depth_, max_depth_);
-      sprintf(name, "h_drift_depth_adc2_layer%i_module%i", i_layer, i_module);
-      _h_drift_depth_adc2_[i_module + (i_layer - 1) * 8] =
-          new TH2F(name, name, hist_drift_, min_drift_, max_drift_, hist_depth_, min_depth_, max_depth_);
-      sprintf(name, "h_drift_depth_noadc_layer%i_module%i", i_layer, i_module);
-      _h_drift_depth_noadc_[i_module + (i_layer - 1) * 8] =
-          new TH2F(name, name, hist_drift_, min_drift_, max_drift_, hist_depth_, min_depth_, max_depth_);
-      sprintf(name, "h_drift_depth_layer%i_module%i", i_layer, i_module);
-      _h_drift_depth_[i_module + (i_layer - 1) * 8] =
-          new TH2F(name, name, hist_drift_, min_drift_, max_drift_, hist_depth_, min_depth_, max_depth_);
-      sprintf(name, "h_mean_layer%i_module%i", i_layer, i_module);
-      _h_mean_[i_module + (i_layer - 1) * 8] = new TH1F(name, name, hist_depth_, min_depth_, max_depth_);
-    }
-  }
+  barrelTree_ = fs->make<TTree>("SiPixelLorentzAngleTree_", "SiPixel LorentzAngle tree");
+  barrelTree_->Branch("module", &module_, "module/I");
+  barrelTree_->Branch("ladder", &ladder_, "ladder/I");
+  barrelTree_->Branch("layer", &layer_, "layer/I");
+  barrelTree_->Branch("isflipped", &isflipped_, "isflipped/I");
+  bookCommonBranches(barrelTree_);
 
-  // just for some expaining plots
-  h_cluster_shape_adc_ = new TH2F(
-      "h_cluster_shape_adc", "cluster shape with adc weight", hist_x_, min_x_, max_x_, hist_y_, min_y_, max_y_);
-  h_cluster_shape_noadc_ = new TH2F(
-      "h_cluster_shape_noadc", "cluster shape without adc weight", hist_x_, min_x_, max_x_, hist_y_, min_y_, max_y_);
-  h_cluster_shape_ = new TH2F("h_cluster_shape", "cluster shape", hist_x_, min_x_, max_x_, hist_y_, min_y_, max_y_);
-  h_cluster_shape_adc_rot_ = new TH2F(
-      "h_cluster_shape_adc_rot", "cluster shape with adc weight", hist_x_, min_x_, max_x_, hist_y_, -max_y_, -min_y_);
-  h_cluster_shape_noadc_rot_ = new TH2F("h_cluster_shape_noadc_rot",
-                                        "cluster shape without adc weight",
-                                        hist_x_,
-                                        min_x_,
-                                        max_x_,
-                                        hist_y_,
-                                        -max_y_,
-                                        -min_y_);
-  h_cluster_shape_rot_ =
-      new TH2F("h_cluster_shape_rot", "cluster shape", hist_x_, min_x_, max_x_, hist_y_, -max_y_, -min_y_);
-  h_tracks_ = new TH1F("h_tracks", "h_tracks", 2, 0., 2.);
-  event_counter_ = 0;
-  trackEventsCounter_ = 0;
-  // 	trackcounter_ = 0;
-  hitCounter_ = 0;
-  usedHitCounter_ = 0;
-  pixelTracksCounter_ = 0;
+  forwardTree_ = fs->make<TTree>("SiPixelLorentzAngleTreeForward_", "SiPixel LorentzAngle tree forward");
+  forwardTree_->Branch("side", &side_, "side/I");
+  forwardTree_->Branch("disk", &disk_, "disk/I");
+  forwardTree_->Branch("blade", &blade_, "blade/I");
+  forwardTree_->Branch("panel", &panel_, "panel/I");
+  forwardTree_->Branch("module", &module_, "module/I");
+  bookCommonBranches(forwardTree_);
 }
 
-// Functions that gets called by framework every event
-void SiPixelLorentzAngle::analyze(const edm::Event& e, const edm::EventSetup& es) {
-  //Retrieve tracker topology from geometry
-  edm::ESHandle<TrackerTopology> tTopoHandle = es.getHandle(trackerTopoToken_);
-  const TrackerTopology* const tTopo = tTopoHandle.product();
+void SiPixelLorentzAngle::bookCommonBranches(TTree* tree) {
+  tree->Branch("run", &hit_.run, "run/I");
+  tree->Branch("event", &hit_.event, "event/l");
+  tree->Branch("lumiblock", &hit_.lumiblock, "lumiblock/I");
+  tree->Branch("bx", &hit_.bx, "bx/I");
+  tree->Branch("orbit", &hit_.orbit, "orbit/I");
+  tree->Branch("pt", &hit_.pt, "pt/F");
+  tree->Branch("eta", &hit_.eta, "eta/F");
+  tree->Branch("phi", &hit_.phi, "phi/F");
+  tree->Branch("chi2", &hit_.chi2, "chi2/D");
+  tree->Branch("ndof", &hit_.ndof, "ndof/D");
 
-  event_counter_++;
-  // 	if(event_counter_ % 500 == 0) cout << "event number " << event_counter_ << endl;
-  cout << "event number " << event_counter_ << endl;
+  // sensor properties, local units are cm
+  tree->Branch("detid", &hit_.detId, "detid/i");
+  tree->Branch("thickness", &hit_.thickness, "thickness/F");
+  tree->Branch("pitchx", &hit_.pitchX, "pitchx/F");
+  tree->Branch("pitchy", &hit_.pitchY, "pitchy/F");
+  tree->Branch("nrows", &hit_.nrows, "nrows/I");
+  tree->Branch("ncols", &hit_.ncols, "ncols/I");
 
-  edm::ESHandle<TrackerGeometry> estracker = es.getHandle(trackerGeomToken_);
-  const TrackerGeometry* tracker = &(*estracker);
+  tree->Branch("trackhit", &hit_.trackhit, "x/F:y/F:alpha/D:beta/D:gamma_/D");
+  tree->Branch("simhit", &hit_.simhit, "x/F:y/F:alpha/D:beta/D:gamma_/D");
+  tree->Branch("clust",
+               &hit_.clust,
+               "x/F:y/F:charge/F:size_x/I:size_y/I:maxPixelCol/I:maxPixelRow/I:minPixelCol/I:minPixelRow/I");
+  // rechit and trackhit are in the flat reference plane used in tracking (bowing correction included in rechit).
+  // The "corr" ones have the bowing correction subtracted: they are on the real sensor, like xpix and ypix.
+  tree->Branch("rechit", &hit_.rechit, "x/F:y/F");
+  tree->Branch("rechit_corr", &hit_.rechitCorr, "x/F:y/F");
+  tree->Branch("trackhitcorr_x", &hit_.trackhitCorrX, "trackhitcorr_x/F");
+  tree->Branch("trackhitcorr_y", &hit_.trackhitCorrY, "trackhitcorr_y/F");
+  tree->Branch("qScale", &hit_.qScale, "qScale/F");
+  tree->Branch("rQmQt", &hit_.rQmQt, "rQmQt/F");
 
-  std::unique_ptr<TrackerHitAssociator> associate;
-  if (simData_)
-    associate = std::make_unique<TrackerHitAssociator>(e, trackerHitAssociatorConfig_);
-  // restet values
-  module_ = -1;
-  layer_ = -1;
-  ladder_ = -1;
-  isflipped_ = -1;
-  pt_ = -999;
-  eta_ = 999;
-  phi_ = 999;
-  pixinfo_.npix = 0;
+  // per-pixel branches: the vectors can move in memory when resized, so these addresses are only placeholders;
+  // setPixelAddresses() updates them before each Fill()
+  tree->Branch("npix", &hit_.npix, "npix/I");
+  tree->Branch("rowpix", hit_.row.data(), "row[npix]/F");
+  tree->Branch("colpix", hit_.col.data(), "col[npix]/F");
+  tree->Branch("adc", hit_.adc.data(), "adc[npix]/F");
+  tree->Branch("xpix", hit_.x.data(), "x[npix]/F");
+  tree->Branch("ypix", hit_.y.data(), "y[npix]/F");
+  tree->Branch("bigpix", hit_.isBig.data(), "bigpix[npix]/O");
+  tree->Branch("edgepix", hit_.isEdge.data(), "edgepix[npix]/O");
+}
 
-  run_ = e.id().run();
-  event_ = e.id().event();
+void SiPixelLorentzAngle::setPixelAddresses(TTree* tree) {
+  tree->SetBranchAddress("rowpix", hit_.row.data());
+  tree->SetBranchAddress("colpix", hit_.col.data());
+  tree->SetBranchAddress("adc", hit_.adc.data());
+  tree->SetBranchAddress("xpix", hit_.x.data());
+  tree->SetBranchAddress("ypix", hit_.y.data());
+  tree->SetBranchAddress("bigpix", reinterpret_cast<bool*>(hit_.isBig.data()));
+  tree->SetBranchAddress("edgepix", reinterpret_cast<bool*>(hit_.isEdge.data()));
+}
 
-  // get the association map between tracks and trajectories
-  edm::Handle<TrajTrackAssociationCollection> trajTrackCollectionHandle;
-  e.getByToken(t_trajTrack, trajTrackCollectionHandle);
-  if (!trajTrackCollectionHandle->empty()) {
-    trackEventsCounter_++;
-    for (TrajTrackAssociationCollection::const_iterator it = trajTrackCollectionHandle->begin();
-         it != trajTrackCollectionHandle->end();
-         ++it) {
-      const Track& track = *it->val;
-      const Trajectory& traj = *it->key;
+void SiPixelLorentzAngle::analyze(const edm::Event& event, const edm::EventSetup& setup) {
+  const auto& geometry = setup.getData(geomToken_);
+  const auto& topology = setup.getData(topoToken_);
+  const auto& templateDB = setup.getData(templateDBToken_);
+  SiPixelTemplate pixelTemplate(setup.getData(templateStoreToken_));
 
-      // get the trajectory measurements
-      std::vector<TrajectoryMeasurement> tmColl = traj.measurements();
-      // 			TrajectoryStateOnSurface tsos = tsoscomb( itTraj->forwardPredictedState(), itTraj->backwardPredictedState() );
-      pt_ = track.pt();
-      eta_ = track.eta();
-      phi_ = track.phi();
-      chi2_ = traj.chiSquared();
-      ndof_ = traj.ndof();
-      if (pt_ < ptmin_)
+  std::unique_ptr<const TrackerHitAssociator> associator;
+  if (associatorConfig_)
+    associator = std::make_unique<const TrackerHitAssociator>(event, *associatorConfig_);
+
+  hit_.run = event.id().run();
+  hit_.event = event.id().event();
+  hit_.lumiblock = event.luminosityBlock();
+  hit_.bx = event.bunchCrossing();
+  hit_.orbit = event.orbitNumber();
+
+  for (const auto& trajTrack : event.get(trajTrackToken_)) {
+    const Trajectory& traj = *trajTrack.key;
+    const reco::Track& track = *trajTrack.val;
+
+    if (track.pt() < ptMin_)
+      continue;
+
+    hit_.pt = track.pt();
+    hit_.eta = track.eta();
+    hit_.phi = track.phi();
+    hit_.chi2 = traj.chiSquared();
+    hit_.ndof = traj.ndof();
+
+    for (const auto& measurement : traj.measurements()) {
+      const TrajectoryStateOnSurface& tsos = measurement.updatedState();
+      const auto& recHit = measurement.recHit();
+      if (!tsos.isValid() || !recHit->isValid())
         continue;
-      // iterate over trajectory measurements
-      std::vector<PSimHit> matched;
-      h_tracks_->Fill(0);
-      bool pixeltrack = false;
-      for (std::vector<TrajectoryMeasurement>::const_iterator itTraj = tmColl.begin(); itTraj != tmColl.end();
-           itTraj++) {
-        if (!itTraj->updatedState().isValid())
-          continue;
-        TransientTrackingRecHit::ConstRecHitPointer recHit = itTraj->recHit();
-        if (!recHit->isValid() || recHit->geographicalId().det() != DetId::Tracker)
-          continue;
-        unsigned int subDetID = (recHit->geographicalId().subdetId());
-        if (subDetID == PixelSubdetector::PixelBarrel || subDetID == PixelSubdetector::PixelEndcap) {
-          if (!pixeltrack) {
-            h_tracks_->Fill(1);
-            pixelTracksCounter_++;
-          }
-          pixeltrack = true;
-        }
-        if (subDetID == PixelSubdetector::PixelBarrel) {
-          hitCounter_++;
 
-          DetId detIdObj = recHit->geographicalId();
-          const PixelGeomDetUnit* theGeomDet = dynamic_cast<const PixelGeomDetUnit*>(tracker->idToDet(detIdObj));
-          if (!theGeomDet)
-            continue;
+      const DetId detId = recHit->geographicalId();
+      if (detId.det() != DetId::Tracker)
+        continue;
+      const bool isBarrel = detId.subdetId() == PixelSubdetector::PixelBarrel;
+      if (!isBarrel && detId.subdetId() != PixelSubdetector::PixelEndcap)
+        continue;
 
-          const PixelTopology* topol = &(theGeomDet->specificTopology());
+      const auto* pixelDet = dynamic_cast<const PixelGeomDetUnit*>(geometry.idToDet(detId));
+      const auto* pixelHit = dynamic_cast<const SiPixelRecHit*>(recHit->hit());
+      if (!pixelDet || !pixelHit)
+        continue;
 
-          if (!topol)
-            continue;
+      const LocalVector trackDirection = tsos.localDirection();
+      if (trackDirection.z() == 0)
+        continue;
 
-          layer_ = tTopo->pxbLayer(detIdObj);
-          ladder_ = tTopo->pxbLadder(detIdObj);
-          module_ = tTopo->pxbModule(detIdObj);
-          float tmp1 = theGeomDet->surface().toGlobal(Local3DPoint(0., 0., 0.)).perp();
-          float tmp2 = theGeomDet->surface().toGlobal(Local3DPoint(0., 0., 1.)).perp();
-          if (tmp2 < tmp1)
-            isflipped_ = 1;
-          else
-            isflipped_ = 0;
-          const SiPixelRecHit* recHitPix = dynamic_cast<const SiPixelRecHit*>((*recHit).hit());
-          if (!recHitPix)
-            continue;
-          rechit_.x = recHitPix->localPosition().x();
-          rechit_.y = recHitPix->localPosition().y();
-          SiPixelRecHit::ClusterRef const& cluster = recHitPix->cluster();
+      // sensor
+      const PixelTopology& topol = pixelDet->specificTopology();
+      hit_.detId = detId.rawId();
+      hit_.thickness = pixelDet->surface().bounds().thickness();
+      std::tie(hit_.pitchX, hit_.pitchY) = topol.pitch();
+      hit_.nrows = topol.nrows();
+      hit_.ncols = topol.ncolumns();
 
-          // fill entries in clust_
-          clust_.x = (cluster)->x();
-          clust_.y = (cluster)->y();
-          clust_.charge = (cluster->charge()) / 1000.;
-          clust_.size_x = cluster->sizeX();
-          clust_.size_y = cluster->sizeY();
-          clust_.maxPixelCol = cluster->maxPixelCol();
-          clust_.maxPixelRow = cluster->maxPixelRow();
-          clust_.minPixelCol = cluster->minPixelCol();
-          clust_.minPixelRow = cluster->minPixelRow();
-          // fill entries in pixinfo_:
-          fillPix(*cluster, topol, pixinfo_);
-          // fill the trackhit info
-          TrajectoryStateOnSurface tsos = itTraj->updatedState();
-          if (!tsos.isValid()) {
-            cout << "tsos not valid" << endl;
-            continue;
-          }
-          LocalVector trackdirection = tsos.localDirection();
-          LocalPoint trackposition = tsos.localPosition();
+      // cluster and reconstructed hit
+      const SiPixelCluster& cluster = *pixelHit->cluster();
+      hit_.clust = {cluster.x(),
+                    cluster.y(),
+                    cluster.charge() / 1000.f,  // in units of 1000 e
+                    cluster.sizeX(),
+                    cluster.sizeY(),
+                    cluster.maxPixelCol(),
+                    cluster.maxPixelRow(),
+                    cluster.minPixelCol(),
+                    cluster.minPixelRow()};
+      fillPixels(cluster, topol);
+      const LocalPoint hitPosition = pixelHit->localPosition();
+      hit_.rechit = {hitPosition.x(), hitPosition.y()};
 
-          if (trackdirection.z() == 0)
-            continue;
-          // the local position and direction
-          trackhit_.alpha = atan2(trackdirection.z(), trackdirection.x());
-          trackhit_.beta = atan2(trackdirection.z(), trackdirection.y());
-          trackhit_.gamma = atan2(trackdirection.x(), trackdirection.y());
-          trackhit_.x = trackposition.x();
-          trackhit_.y = trackposition.y();
+      // track
+      const LocalPoint trackPosition = tsos.localPosition();
+      hit_.trackhit = {trackPosition.x(),
+                       trackPosition.y(),
+                       std::atan2(trackDirection.z(), trackDirection.x()),
+                       std::atan2(trackDirection.z(), trackDirection.y()),
+                       std::atan2(trackDirection.x(), trackDirection.y())};
 
-          // fill entries in simhit_:
-          if (simData_) {
-            matched.clear();
-            matched = associate->associateHit((*recHitPix));
-            float dr_start = 9999.;
-            for (std::vector<PSimHit>::iterator isim = matched.begin(); isim != matched.end(); ++isim) {
-              DetId simdetIdObj((*isim).detUnitId());
-              if (simdetIdObj == detIdObj) {
-                float sim_x1 = (*isim).entryPoint().x();  // width (row index, in col direction)
-                float sim_y1 = (*isim).entryPoint().y();  // length (col index, in row direction)
-                float sim_x2 = (*isim).exitPoint().x();
-                float sim_y2 = (*isim).exitPoint().y();
-                float sim_xpos = 0.5 * (sim_x1 + sim_x2);
-                float sim_ypos = 0.5 * (sim_y1 + sim_y2);
-                float sim_px = (*isim).momentumAtEntry().x();
-                float sim_py = (*isim).momentumAtEntry().y();
-                float sim_pz = (*isim).momentumAtEntry().z();
+      // positions on the real (bowed) sensor surface, i.e. with the surface deformation correction subtracted.
+      // The subtraction is done by pixel(point, trackAngles); localPosition() only converts back to cm
+      const auto& localParameters = tsos.localParameters();
+      const Topology::LocalTrackAngles trackAngles(localParameters.dxdz(), localParameters.dydz());
+      const auto corrected = [&](const LocalPoint& point) {
+        const auto& [row, col] = topol.pixel(point, trackAngles);
+        return topol.localPosition(MeasurementPoint(row, col));
+      };
+      const LocalPoint trackCorr = corrected(trackPosition);
+      const LocalPoint hitCorr = corrected(hitPosition);
+      hit_.trackhitCorrX = trackCorr.x();
+      hit_.trackhitCorrY = trackCorr.y();
+      hit_.rechitCorr = {hitCorr.x(), hitCorr.y()};
 
-                float dr = (sim_xpos - (recHitPix->localPosition().x())) * (sim_xpos - recHitPix->localPosition().x()) +
-                           (sim_ypos - recHitPix->localPosition().y()) * (sim_ypos - recHitPix->localPosition().y());
-                if (dr < dr_start) {
-                  simhit_.x = sim_xpos;
-                  simhit_.y = sim_ypos;
-                  simhit_.alpha = atan2(sim_pz, sim_px);
-                  simhit_.beta = atan2(sim_pz, sim_py);
-                  simhit_.gamma = atan2(sim_px, sim_py);
-                  dr_start = dr;
-                }
-              }
-            }  // end of filling simhit_
-          }
-          // is one pixel in cluster a large pixel ? (hit will be excluded)
-          bool large_pix = false;
-          for (int j = 0; j < pixinfo_.npix; j++) {
-            int colpos = static_cast<int>(pixinfo_.col[j]);
-            if (pixinfo_.row[j] == 0 || pixinfo_.row[j] == 79 || pixinfo_.row[j] == 80 || pixinfo_.row[j] == 159 ||
-                colpos % 52 == 0 || colpos % 52 == 51) {
-              large_pix = true;
-            }
-          }
+      fillTemplateInfo(
+          templateDB, pixelTemplate, trackDirection.x() / trackDirection.z(), trackDirection.y() / trackDirection.z());
 
-          double residual = TMath::Sqrt((trackhit_.x - rechit_.x) * (trackhit_.x - rechit_.x) +
-                                        (trackhit_.y - rechit_.y) * (trackhit_.y - rechit_.y));
+      hit_.simhit = {kUndefined, kUndefined, kUndefined, kUndefined, kUndefined};
+      if (associator)
+        fillSimHit(*associator, *pixelHit);
 
-          SiPixelLorentzAngleTree_->Fill();
-          if (!large_pix && (chi2_ / ndof_) < normChi2Max_ && cluster->sizeY() >= clustSizeYMin_ &&
-              residual < residualMax_ && (cluster->charge() < clustChargeMax_)) {
-            usedHitCounter_++;
-            // iterate over pixels in hit
-            for (int j = 0; j < pixinfo_.npix; j++) {
-              // use trackhits
-              float dx = (pixinfo_.x[j] - (trackhit_.x - width_ / 2. / TMath::Tan(trackhit_.alpha))) * 10000.;
-              float dy = (pixinfo_.y[j] - (trackhit_.y - width_ / 2. / TMath::Tan(trackhit_.beta))) * 10000.;
-              float depth = dy * tan(trackhit_.beta);
-              float drift = dx - dy * tan(trackhit_.gamma);
-              _h_drift_depth_adc_[module_ + (layer_ - 1) * 8]->Fill(drift, depth, pixinfo_.adc[j]);
-              _h_drift_depth_adc2_[module_ + (layer_ - 1) * 8]->Fill(drift, depth, pixinfo_.adc[j] * pixinfo_.adc[j]);
-              _h_drift_depth_noadc_[module_ + (layer_ - 1) * 8]->Fill(drift, depth);
-              if (layer_ == 3 && module_ == 1 && isflipped_) {
-                float dx_rot = dx * TMath::Cos(trackhit_.gamma) + dy * TMath::Sin(trackhit_.gamma);
-                float dy_rot = dy * TMath::Cos(trackhit_.gamma) - dx * TMath::Sin(trackhit_.gamma);
-                h_cluster_shape_adc_->Fill(dx, dy, pixinfo_.adc[j]);
-                h_cluster_shape_noadc_->Fill(dx, dy);
-                h_cluster_shape_adc_rot_->Fill(dx_rot, dy_rot, pixinfo_.adc[j]);
-                h_cluster_shape_noadc_rot_->Fill(dx_rot, dy_rot);
-              }
-            }
-          }
-        } else if (subDetID == PixelSubdetector::PixelEndcap) {
-          DetId detIdObj = recHit->geographicalId();
-          const PixelGeomDetUnit* theGeomDet = dynamic_cast<const PixelGeomDetUnit*>(tracker->idToDet(detIdObj));
-          if (!theGeomDet)
-            continue;
+      if (isBarrel) {
+        layer_ = topology.pxbLayer(detId);
+        ladder_ = topology.pxbLadder(detId);
+        module_ = topology.pxbModule(detId);
+        // a module is flipped if its local z axis points towards the beam line
+        const float rCenter = pixelDet->surface().toGlobal(Local3DPoint(0., 0., 0.)).perp();
+        const float rAbove = pixelDet->surface().toGlobal(Local3DPoint(0., 0., 1.)).perp();
+        isflipped_ = rAbove < rCenter;
+        setPixelAddresses(barrelTree_);
+        barrelTree_->Fill();
+      } else {
+        side_ = topology.pxfSide(detId);
+        disk_ = topology.pxfDisk(detId);
+        blade_ = topology.pxfBlade(detId);
+        panel_ = topology.pxfPanel(detId);
+        module_ = topology.pxfModule(detId);
+        setPixelAddresses(forwardTree_);
+        forwardTree_->Fill();
+      }
+    }  // measurements
+  }  // tracks
+}
 
-          const PixelTopology* topol = &(theGeomDet->specificTopology());
+void SiPixelLorentzAngle::resizePixels(size_t size) {
+  for (auto* values : {&hit_.row, &hit_.col, &hit_.adc, &hit_.x, &hit_.y})
+    values->resize(size);
+  for (auto* flags : {&hit_.isBig, &hit_.isEdge})
+    flags->resize(size);
+}
 
-          if (!topol)
-            continue;
-
-          sideF_ = tTopo->pxfSide(detIdObj);
-          diskF_ = tTopo->pxfDisk(detIdObj);
-          bladeF_ = tTopo->pxfBlade(detIdObj);
-          panelF_ = tTopo->pxfPanel(detIdObj);
-          moduleF_ = tTopo->pxfModule(detIdObj);
-          //float tmp1 = theGeomDet->surface().toGlobal(Local3DPoint(0.,0.,0.)).perp();
-          //float tmp2 = theGeomDet->surface().toGlobal(Local3DPoint(0.,0.,1.)).perp();
-          //if ( tmp2<tmp1 ) isflipped_ = 1;
-          //else isflipped_ = 0;
-          const SiPixelRecHit* recHitPix = dynamic_cast<const SiPixelRecHit*>((*recHit).hit());
-          if (!recHitPix)
-            continue;
-          rechitF_.x = recHitPix->localPosition().x();
-          rechitF_.y = recHitPix->localPosition().y();
-          SiPixelRecHit::ClusterRef const& cluster = recHitPix->cluster();
-
-          // fill entries in clust_
-          clustF_.x = (cluster)->x();
-          clustF_.y = (cluster)->y();
-          clustF_.charge = (cluster->charge()) / 1000.;
-          clustF_.size_x = cluster->sizeX();
-          clustF_.size_y = cluster->sizeY();
-          clustF_.maxPixelCol = cluster->maxPixelCol();
-          clustF_.maxPixelRow = cluster->maxPixelRow();
-          clustF_.minPixelCol = cluster->minPixelCol();
-          clustF_.minPixelRow = cluster->minPixelRow();
-          // fill entries in pixinfo_:
-          fillPix(*cluster, topol, pixinfoF_);
-          // fill the trackhit info
-          TrajectoryStateOnSurface tsos = itTraj->updatedState();
-          if (!tsos.isValid()) {
-            cout << "tsos not valid" << endl;
-            continue;
-          }
-          LocalVector trackdirection = tsos.localDirection();
-          LocalPoint trackposition = tsos.localPosition();
-
-          if (trackdirection.z() == 0)
-            continue;
-          // the local position and direction
-          trackhitF_.alpha = atan2(trackdirection.z(), trackdirection.x());
-          trackhitF_.beta = atan2(trackdirection.z(), trackdirection.y());
-          trackhitF_.gamma = atan2(trackdirection.x(), trackdirection.y());
-          trackhitF_.x = trackposition.x();
-          trackhitF_.y = trackposition.y();
-
-          // fill entries in simhit_:
-          if (simData_) {
-            matched.clear();
-            matched = associate->associateHit((*recHitPix));
-            float dr_start = 9999.;
-            for (std::vector<PSimHit>::iterator isim = matched.begin(); isim != matched.end(); ++isim) {
-              DetId simdetIdObj((*isim).detUnitId());
-              if (simdetIdObj == detIdObj) {
-                float sim_x1 = (*isim).entryPoint().x();  // width (row index, in col direction)
-                float sim_y1 = (*isim).entryPoint().y();  // length (col index, in row direction)
-                float sim_x2 = (*isim).exitPoint().x();
-                float sim_y2 = (*isim).exitPoint().y();
-                float sim_xpos = 0.5 * (sim_x1 + sim_x2);
-                float sim_ypos = 0.5 * (sim_y1 + sim_y2);
-                float sim_px = (*isim).momentumAtEntry().x();
-                float sim_py = (*isim).momentumAtEntry().y();
-                float sim_pz = (*isim).momentumAtEntry().z();
-
-                float dr = (sim_xpos - (recHitPix->localPosition().x())) * (sim_xpos - recHitPix->localPosition().x()) +
-                           (sim_ypos - recHitPix->localPosition().y()) * (sim_ypos - recHitPix->localPosition().y());
-                if (dr < dr_start) {
-                  simhitF_.x = sim_xpos;
-                  simhitF_.y = sim_ypos;
-                  simhitF_.alpha = atan2(sim_pz, sim_px);
-                  simhitF_.beta = atan2(sim_pz, sim_py);
-                  simhitF_.gamma = atan2(sim_px, sim_py);
-                  dr_start = dr;
-                }
-              }
-            }  // end of filling simhit_
-          }
-          SiPixelLorentzAngleTreeForward_->Fill();
-        }
-      }  //end iteration over trajectory measurements
-    }  //end iteration over trajectories
+void SiPixelLorentzAngle::fillPixels(const SiPixelCluster& cluster, const PixelTopology& topol) {
+  const auto& pixels = cluster.pixels();
+  hit_.npix = pixels.size();
+  resizePixels(hit_.npix);
+  for (int i = 0; i < hit_.npix; ++i) {
+    const auto& pixel = pixels[i];
+    const LocalPoint center = topol.localPosition(MeasurementPoint(pixel.x + 0.5, pixel.y + 0.5));
+    hit_.row[i] = pixel.x;
+    hit_.col[i] = pixel.y;
+    hit_.adc[i] = pixel.adc;
+    hit_.x[i] = center.x();
+    hit_.y[i] = center.y();
+    hit_.isBig[i] = topol.isItBigPixelInX(pixel.x) || topol.isItBigPixelInY(pixel.y);
+    hit_.isEdge[i] = topol.isItEdgePixelInX(pixel.x) || topol.isItEdgePixelInY(pixel.y);
   }
 }
 
-void SiPixelLorentzAngle::endJob() {
-  // produce histograms with the average adc counts
-  for (int i_ring = 1; i_ring <= 24; i_ring++) {
-    _h_drift_depth_[i_ring]->Divide(_h_drift_depth_adc_[i_ring], _h_drift_depth_noadc_[i_ring]);
-  }
-
-  h_drift_depth_adc_slice_ =
-      new TH1F("h_drift_depth_adc_slice", "slice of adc histogram", hist_drift_, min_drift_, max_drift_);
-
-  TF1* f1 = new TF1("f1", "[0] + [1]*x", 50., 235.);
-  f1->SetParName(0, "p0");
-  f1->SetParName(1, "p1");
-  f1->SetParameter(0, 0);
-  f1->SetParameter(1, 0.4);
-  ofstream fLorentzFit(filenameFit_.c_str(), ios::trunc);
-  cout.precision(4);
-  fLorentzFit << "module"
-              << "\t"
-              << "layer"
-              << "\t"
-              << "offset"
-              << "\t"
-              << "error"
-              << "\t"
-              << "slope"
-              << "\t"
-              << "error"
-              << "\t"
-                 "rel.err"
-              << "\t"
-                 "pull"
-              << "\t"
-              << "chi2"
-              << "\t"
-              << "prob" << endl;
-  //loop over modlues and layers to fit the lorentz angle
-  for (int i_layer = 1; i_layer <= 3; i_layer++) {
-    for (int i_module = 1; i_module <= 8; i_module++) {
-      //loop over bins in depth (z-local-coordinate) (in order to fit slices)
-      for (int i = 1; i <= hist_depth_; i++) {
-        findMean(i, (i_module + (i_layer - 1) * 8));
-      }  // end loop over bins in depth
-      _h_mean_[i_module + (i_layer - 1) * 8]->Fit(f1, "ERQ");
-      double p0 = f1->GetParameter(0);
-      double e0 = f1->GetParError(0);
-      double p1 = f1->GetParameter(1);
-      double e1 = f1->GetParError(1);
-      double chi2 = f1->GetChisquare();
-      double prob = f1->GetProb();
-      fLorentzFit << setprecision(4) << i_module << "\t" << i_layer << "\t" << p0 << "\t" << e0 << "\t" << p1
-                  << setprecision(3) << "\t" << e1 << "\t" << e1 / p1 * 100. << "\t" << (p1 - 0.424) / e1 << "\t"
-                  << chi2 << "\t" << prob << endl;
+// take the sim hit closest to the reconstructed one, among those on the same sensor
+void SiPixelLorentzAngle::fillSimHit(const TrackerHitAssociator& associator, const SiPixelRecHit& recHit) {
+  const LocalPoint position = recHit.localPosition();
+  float minDistance2 = std::numeric_limits<float>::max();
+  for (const PSimHit& simHit : associator.associateHit(recHit)) {
+    if (simHit.detUnitId() != recHit.geographicalId().rawId())
+      continue;
+    const LocalPoint simPosition = simHit.localPosition();
+    const float distance2 = (simPosition - position).perp2();
+    if (distance2 < minDistance2) {
+      minDistance2 = distance2;
+      const LocalVector momentum = simHit.momentumAtEntry();
+      hit_.simhit = {simPosition.x(),
+                     simPosition.y(),
+                     std::atan2(momentum.z(), momentum.x()),
+                     std::atan2(momentum.z(), momentum.y()),
+                     std::atan2(momentum.x(), momentum.y())};
     }
-  }  // end loop over modules and layers
-  fLorentzFit.close();
-  hFile_->cd();
-  for (int i_module = 1; i_module <= 8; i_module++) {
-    for (int i_layer = 1; i_layer <= 3; i_layer++) {
-      _h_drift_depth_adc_[i_module + (i_layer - 1) * 8]->Write();
-      _h_drift_depth_adc2_[i_module + (i_layer - 1) * 8]->Write();
-      _h_drift_depth_noadc_[i_module + (i_layer - 1) * 8]->Write();
-      _h_drift_depth_[i_module + (i_layer - 1) * 8]->Write();
-      _h_mean_[i_module + (i_layer - 1) * 8]->Write();
-    }
-  }
-  h_cluster_shape_adc_->Write();
-  h_cluster_shape_noadc_->Write();
-  h_cluster_shape_adc_rot_->Write();
-  h_cluster_shape_noadc_rot_->Write();
-  h_tracks_->Write();
-
-  hFile_->Write();
-  hFile_->Close();
-  cout << "events: " << event_counter_ << endl;
-  cout << "events with tracks: " << trackEventsCounter_ << endl;
-  cout << "events with pixeltracks: " << pixelTracksCounter_ << endl;
-  cout << "hits in the pixel: " << hitCounter_ << endl;
-  cout << "number of used Hits: " << usedHitCounter_ << endl;
-}
-
-inline void SiPixelLorentzAngle::fillPix(const SiPixelCluster& LocPix, const PixelTopology* topol, Pixinfo& pixinfo)
-
-{
-  const std::vector<SiPixelCluster::Pixel>& pixvector = LocPix.pixels();
-  pixinfo.npix = 0;
-  for (std::vector<SiPixelCluster::Pixel>::const_iterator itPix = pixvector.begin(); itPix != pixvector.end();
-       itPix++) {
-    // 	for(pixinfo.npix = 0; pixinfo.npix < static_cast<int>(pixvector.size()); ++pixinfo.npix) {
-    pixinfo.row[pixinfo.npix] = itPix->x;
-    pixinfo.col[pixinfo.npix] = itPix->y;
-    pixinfo.adc[pixinfo.npix] = itPix->adc;
-    LocalPoint lp = topol->localPosition(MeasurementPoint(itPix->x + 0.5, itPix->y + 0.5));
-    pixinfo.x[pixinfo.npix] = lp.x();
-    pixinfo.y[pixinfo.npix] = lp.y();
-    pixinfo.npix++;
   }
 }
 
-void SiPixelLorentzAngle::findMean(int i, int i_ring) {
-  double nentries = 0;
+void SiPixelLorentzAngle::fillTemplateInfo(const SiPixelTemplateDBObject& templateDB,
+                                           SiPixelTemplate& pixelTemplate,
+                                           float cotalpha,
+                                           float cotbeta) {
+  hit_.qScale = kUndefined;
+  hit_.rQmQt = kUndefined;
+  const auto& templateIDs = templateDB.getTemplateIDs();
+  const auto templateID = templateIDs.find(hit_.detId);
+  if (templateID == templateIDs.end())
+    return;
+  const float locBx = (cotbeta < 0.f) ? -1.f : 1.f;
+  const float locBz = (cotalpha < 0.f) ? -locBx : locBx;
+  pixelTemplate.interpolate(templateID->second, cotalpha, cotbeta, locBz, locBx);
+  hit_.qScale = pixelTemplate.qscale();
+  hit_.rQmQt = pixelTemplate.r_qMeas_qTrue();
+}
 
-  h_drift_depth_adc_slice_->Reset("ICE");
+void SiPixelLorentzAngle::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
+  edm::ParameterSetDescription desc;
+  desc.setComment("Writes the trees used for the offline SiPixel Lorentz angle measurement");
+  desc.add<edm::InputTag>("src", edm::InputTag("TrackRefitter"))->setComment("trajectory-track association map");
+  desc.add<double>("ptMin", 3.)->setComment("minimum track pT [GeV]");
+  desc.add<bool>("simData", false)->setComment("fill the simhit branch; needs the pixel digi-sim links and sim hits");
 
-  // determine sigma and sigma^2 of the adc counts and average adc counts
-  //loop over bins in drift width
-  for (int j = 1; j <= hist_drift_; j++) {
-    if (_h_drift_depth_noadc_[i_ring]->GetBinContent(j, i) >= 1) {
-      double adc_error2 =
-          (_h_drift_depth_adc2_[i_ring]->GetBinContent(j, i) - _h_drift_depth_adc_[i_ring]->GetBinContent(j, i) *
-                                                                   _h_drift_depth_adc_[i_ring]->GetBinContent(j, i) /
-                                                                   _h_drift_depth_noadc_[i_ring]->GetBinContent(j, i)) /
-          _h_drift_depth_noadc_[i_ring]->GetBinContent(j, i);
-      _h_drift_depth_adc_[i_ring]->SetBinError(j, i, sqrt(adc_error2));
-      double error2 = adc_error2 / (_h_drift_depth_noadc_[i_ring]->GetBinContent(j, i) - 1.);
-      _h_drift_depth_[i_ring]->SetBinError(j, i, sqrt(error2));
-    } else {
-      _h_drift_depth_[i_ring]->SetBinError(j, i, 0);
-      _h_drift_depth_adc_[i_ring]->SetBinError(j, i, 0);
-    }
-    h_drift_depth_adc_slice_->SetBinContent(j, _h_drift_depth_adc_[i_ring]->GetBinContent(j, i));
-    h_drift_depth_adc_slice_->SetBinError(j, _h_drift_depth_adc_[i_ring]->GetBinError(j, i));
-    nentries += _h_drift_depth_noadc_[i_ring]->GetBinContent(j, i);
-  }  // end loop over bins in drift width
-
-  double mean = h_drift_depth_adc_slice_->GetMean(1);
-  double error = 0;
-  if (nentries != 0) {
-    error = h_drift_depth_adc_slice_->GetRMS(1) / sqrt(nentries);
-  }
-
-  _h_mean_[i_ring]->SetBinContent(i, mean);
-  _h_mean_[i_ring]->SetBinError(i, error);
+  edm::ParameterSetDescription associator;
+  associator.add<bool>("associatePixel", true);
+  associator.add<bool>("associateStrip", false);
+  associator.add<bool>("usePhase2Tracker", false);
+  associator.add<bool>("associateRecoTracks", false);
+  associator.add<bool>("associateHitbySimTrack", false);
+  associator.add<edm::InputTag>("pixelSimLinkSrc", edm::InputTag("simSiPixelDigis"));
+  associator.add<std::vector<std::string>>("ROUList",
+                                           {"TrackerHitsPixelBarrelLowTof",
+                                            "TrackerHitsPixelBarrelHighTof",
+                                            "TrackerHitsPixelEndcapLowTof",
+                                            "TrackerHitsPixelEndcapHighTof"});
+  desc.add<edm::ParameterSetDescription>("associator", associator)
+      ->setComment("configuration of the rechit to simhit association, used only if simData = True");
+  descriptions.addWithDefaultLabel(desc);
 }
 
 DEFINE_FWK_MODULE(SiPixelLorentzAngle);
