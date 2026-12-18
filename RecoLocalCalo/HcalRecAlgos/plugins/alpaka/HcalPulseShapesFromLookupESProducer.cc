@@ -88,7 +88,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
       // The lookup table from the linearized channel numbers
       // into the pulse shapes. Initialize to an invalid value.
-      std::vector<int> shapeTypesTmp(htopo.ncells(), -1);
+      std::vector<int> shapeTypes(htopo.ncells(), -1);
 
       const HcalGeometry* hcalGeom =
           static_cast<const HcalGeometry*>(geom.getSubdetectorGeometry(DetId::Hcal, HcalBarrel));
@@ -107,19 +107,9 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           const int newShapeNumber = shapes.size();
           shapes.emplace_back(pulseKey.first, dt, makeShiftedPulse(pulse, dt, pulseShapeLength_));
           shapeNumberLookup[pulseKey] = newShapeNumber;
-          shapeTypesTmp.at(denseId) = newShapeNumber;
+          shapeTypes.at(denseId) = newShapeNumber;
         } else
-          shapeTypesTmp.at(denseId) = it->second;
-      }
-
-      // Remove all the invalid entries (shapeType == -1) before creating the lookup
-      std::vector<int> shapeTypes;
-      shapeTypes.reserve(shapeTypesTmp.size());
-      for (const int& shapeType : shapeTypesTmp) {
-        if (shapeType < 0) {
-          continue;
-        }
-        shapeTypes.emplace_back(shapeType);
+          shapeTypes.at(denseId) = it->second;
       }
 
       HcalPulseShapeLookup pulseShapeLookup(shapes, shapeTypes, &htopo);
