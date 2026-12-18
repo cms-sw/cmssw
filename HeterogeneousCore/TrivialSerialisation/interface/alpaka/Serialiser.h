@@ -16,6 +16,8 @@
 #include "HeterogeneousCore/AlpakaInterface/interface/CopyToDevice.h"
 #include "HeterogeneousCore/AlpakaInterface/interface/CopyToHost.h"
 #include "HeterogeneousCore/AlpakaInterface/interface/config.h"
+#include "HeterogeneousCore/TrivialSerialisation/interface/Reader.h"
+#include "HeterogeneousCore/TrivialSerialisation/interface/ReaderBase.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/Reader.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/SerialiserBase.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/Writer.h"
@@ -78,6 +80,12 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
     std::type_info const& productTypeID() const override { return typeid(detail::DeviceProductType<T>); }
 
     std::type_info const& hostProductTypeID() const override { return typeid(THost); }
+
+    std::unique_ptr<const ::ngt::ReaderBase> hostReader(edm::WrapperBase const& wrapper) const override {
+      return std::make_unique<::ngt::Reader<THost>>(dynamic_cast<edm::Wrapper<THost> const&>(wrapper));
+    }
+
+    std::unique_ptr<WriterBase> hostWriter() const override { return std::make_unique<HostWriter<THost>>(); }
 
     bool hasCopyToHost() const override { return HasCopyToHost<T, Queue>; }
 
