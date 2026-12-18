@@ -192,7 +192,7 @@ void Phase1L1TJetSumsProducer::fillDescriptions(edm::ConfigurationDescriptions& 
   desc.add<double>("mhtPtThreshold", 30);
   desc.add<double>("htAbsEtaCut", 3);
   desc.add<double>("mhtAbsEtaCut", 3);
-  desc.add<double>("ptlsb", 0.25), desc.add<string>("outputCollectionName", "Sums");
+  desc.add<double>("ptlsb", 0.25), desc.add<std::string>("outputCollectionName", "Sums");
   descriptions.add("Phase1L1TJetSumsProducer", desc);
 }
 

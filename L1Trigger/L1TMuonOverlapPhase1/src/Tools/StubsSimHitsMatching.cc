@@ -361,7 +361,7 @@ void StubsSimHitsMatcher::match(const edm::Event& iEvent, const FinalMuonPtr& fi
            *trackingParticleHandle.product()) {  //finding the trackingParticle corresponding to the matchedTrackInfo
         if (trackingParticle.eventId().event() == matchedTrackInfo.eventNum &&
             trackingParticle.g4Tracks().at(0).trackId() == matchedTrackInfo.trackId) {
-          allMatchedTracksPdgIds->Fill(to_string(trackingParticle.pdgId()).c_str(), 1);
+          allMatchedTracksPdgIds->Fill(std::to_string(trackingParticle.pdgId()).c_str(), 1);
           matchedPart = &trackingParticle;
 
           ostr << "trackingParticle: pdgId " << std::setw(3) << trackingParticle.pdgId() << " event " << std::setw(4)
@@ -396,7 +396,7 @@ void StubsSimHitsMatcher::match(const edm::Event& iEvent, const FinalMuonPtr& fi
         if (matchedTrackInfo.matchedDigiCnt[iLayer] > 0) {
           matchedStubsCnt++;
           if (matchedPart) {
-            string str = to_string(matchedPart->pdgId());
+            std::string str = std::to_string(matchedPart->pdgId());
             stubsInLayersCntByPdgId->Fill(str.c_str(), iLayer, 1);
           }
         }
@@ -409,7 +409,7 @@ void StubsSimHitsMatcher::match(const edm::Event& iEvent, const FinalMuonPtr& fi
       }
     }
     if (bestMatchedPart) {
-      string str = to_string(bestMatchedPart->pdgId());
+      std::string str = std::to_string(bestMatchedPart->pdgId());
 
       bestMatchedTracksPdgIds->Fill(str.c_str(), 1);
       firedLayersCntByPdgId->Fill(str.c_str(), gpResult.getFiredLayerCnt(), 1);

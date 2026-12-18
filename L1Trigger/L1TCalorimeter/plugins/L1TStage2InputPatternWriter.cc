@@ -245,7 +245,7 @@ void L1TStage2InputPatternWriter::endJob() {
     outFiles[itFile] << " Quad/Chan :  ";
     for (unsigned i = 0; i < nQuad_; ++i) {
       for (unsigned j = 0; j < nChan_; ++j) {
-        outFiles[itFile] << "  q" << setfill('0') << setw(2) << i << "c" << j << "    ";
+        outFiles[itFile] << "  q" << std::setfill('0') << std::setw(2) << i << "c" << j << "    ";
       }
     }
     outFiles[itFile] << std::endl;
@@ -254,7 +254,7 @@ void L1TStage2InputPatternWriter::endJob() {
     outFiles[itFile] << "      Link : ";
     for (unsigned i = 0; i < nQuad_; ++i) {
       for (unsigned j = 0; j < nChan_; ++j) {
-        outFiles[itFile] << "    " << setfill('0') << setw(2) << (i * nChan_) + j << "     ";
+        outFiles[itFile] << "    " << std::setfill('0') << std::setw(2) << (i * nChan_) + j << "     ";
       }
     }
 

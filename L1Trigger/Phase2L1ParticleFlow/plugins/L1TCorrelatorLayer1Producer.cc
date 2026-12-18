@@ -722,12 +722,12 @@ void L1TCorrelatorLayer1Producer::rawHgcalClusterEncode(ap_uint<256> &cwrd,
   // NOTE: this number is not consistent with the iPt interpretation nor with hoe.
   // hoe uses the total cluster em and had energies while eot computed in the showershapes only accounts for a
   // a max radius from the cluster center. This is the value used by the ID models
-  ap_uint<8> w_emfrac = std::min(round(c.eot() * 256), float(255.));
+  ap_uint<8> w_emfrac = std::min(float(round(c.eot() * 256)), float(255.));
 
   // NOTE II: we compute a second eot value to propagate the value of the total hadronic energy as in
   // the hoe computation
   float em_frac_tot = c.hOverE() < 0 ? 0. : 1. / (c.hOverE() + 1.);
-  ap_uint<8> w_emfrac_tot = std::min(round(em_frac_tot * 256), float(255.));
+  ap_uint<8> w_emfrac_tot = std::min(float(round(em_frac_tot * 256)), float(255.));
 
   // LSB defintions according to the HGC/Correlator interface document
   static constexpr float ETAPHI_LSB = M_PI / 720;
