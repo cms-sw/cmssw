@@ -25,15 +25,19 @@ def convert(graph):
             if not isinstance(module.get(key), expected):
                 raise ValueError(f"module '{label}' field '{key}' must be a {expected.__name__}")
 
-        nodes.append({"id": label, "label": label, "class": module["class"], "type": module["type"],
-                      "consumesUnresolved": module["consumesUnresolved"],
-                      "consumesProducts": module["consumesProducts"]})
+        node = {"id": label, "label": label, "class": module["class"], "type": module["type"],
+                "consumesUnresolved": module["consumesUnresolved"],
+                "consumesProducts": module["consumesProducts"]}
+        if module["type"] == "EDFilter":
+            node["shape"] = "box"
+            node["color"] = {"border": "#8b3fb2", "background": "#f1e3f8"}
+        nodes.append(node)
         for field, kind in (("consumes", "event"), ("consumesNonEvent", "nonEvent")):
             for producer in module[field]:
                 if not isinstance(producer, str) or producer not in modules:
                     raise ValueError(f"module '{label}' has unknown producer {producer!r} in '{field}'")
                 edges.append({"from": producer, "to": label, "arrows": "to",
-                              "kind": kind, "dashes": kind == "nonEvent"})
+                              "kind": kind, "dashes": kind == "nonEvent", "color": "#666666"})
 
     used_ids = set(modules)
     for field in ("paths", "endpaths"):
@@ -53,12 +57,16 @@ def convert(graph):
             nodes.append({"id": start_id, "label": start_label, "kind": "start",
                           "path": name, "pathKind": "path" if field == "paths" else "endpath"})
             ordered = labels + ([name] if name in modules and (not labels or labels[-1] != name) else [])
-            for previous, current in zip([start_id] + ordered, ordered):
-                edges.append({"from": previous, "to": current,
-                              "arrows": {"to": {"enabled": True, "type": "circle"}},
-                              "kind": "path" if field == "paths" else "endpath", "path": name,
-                              "color": "#8b3fb2" if field == "paths" else "#c15a1b",
-                              "dashes": False, "smooth": {"type": "curvedCW", "roundness": 0.25}})
+            gate = start_id
+            for current in ordered:
+                if gate != current:
+                    edges.append({"from": gate, "to": current,
+                                  "arrows": {"to": {"enabled": True, "type": "circle"}},
+                                  "kind": "path" if field == "paths" else "endpath", "path": name,
+                                  "color": "#8b3fb2" if field == "paths" else "#c15a1b",
+                                  "dashes": False, "smooth": {"type": "curvedCW", "roundness": 0.25}})
+                if modules[current]["type"] == "EDFilter":
+                    gate = current
             if (field == "paths" and name in modules and modules[name]["class"] == "PathStatusInserter"
                     and modules.get("TriggerResults", {}).get("class") == "TriggerResultInserter"):
                 edges.append({"from": name, "to": "TriggerResults",
@@ -96,6 +104,7 @@ def run_tests():
                             consumesProducts=[{"label": "a", "instance": "", "process": "OLD",
                                                "type": "edmtestIntProduct", "elementType": False}]),
                 "unscheduled": module(),
+                "gate": module("ModuloEventIDFilter", "EDFilter"),
             },
             "paths": {"p": ["a", "b", "a"], "other": ["a", "b"], "empty": []},
             "endpaths": {"e": ["b", "a"], "single": ["b"], "empty": []},
@@ -117,18 +126,23 @@ def run_tests():
                              {(kind, name) for field, kind in (("paths", "path"), ("endpaths", "endpath"))
                               for name in graph[field]})
             self.assertEqual(nodes["source"]["type"], "Source")
+            self.assertEqual(nodes["gate"]["shape"], "box")
+            self.assertEqual(nodes["gate"]["color"], {"border": "#8b3fb2", "background": "#f1e3f8"})
+            self.assertNotIn("shape", nodes["a"])
+            self.assertNotIn("color", nodes["a"])
+            self.assertTrue(all("shape" not in node for node in starts))
             self.assertEqual(nodes["b"]["consumesUnresolved"], ["a", "missing"])
             self.assertEqual(nodes["b"]["consumesProducts"], graph["modules"]["b"]["consumesProducts"])
             self.assertCountEqual([edge for edge in result["edges"] if edge["kind"] in ("event", "nonEvent")], [
-                {"from": "source", "to": "a", "arrows": "to", "kind": "event", "dashes": False},
-                {"from": "a", "to": "b", "arrows": "to", "kind": "event", "dashes": False},
-                {"from": "source", "to": "b", "arrows": "to", "kind": "nonEvent", "dashes": True},
+                {"from": "source", "to": "a", "arrows": "to", "kind": "event", "dashes": False, "color": "#666666"},
+                {"from": "a", "to": "b", "arrows": "to", "kind": "event", "dashes": False, "color": "#666666"},
+                {"from": "source", "to": "b", "arrows": "to", "kind": "nonEvent", "dashes": True, "color": "#666666"},
             ])
             scheduled = [edge for edge in result["edges"] if edge["kind"] in ("path", "endpath")]
             self.assertCountEqual([(edge["from"], edge["to"], edge["kind"], edge["path"]) for edge in scheduled], [
-                ("start_p", "a", "path", "p"), ("a", "b", "path", "p"), ("b", "a", "path", "p"),
-                ("start_other", "a", "path", "other"), ("a", "b", "path", "other"),
-                ("start_e", "b", "endpath", "e"), ("b", "a", "endpath", "e"),
+                ("start_p", "a", "path", "p"), ("start_p", "b", "path", "p"), ("start_p", "a", "path", "p"),
+                ("start_other", "a", "path", "other"), ("start_other", "b", "path", "other"),
+                ("start_e", "b", "endpath", "e"), ("start_e", "a", "endpath", "e"),
                 ("start_single", "b", "endpath", "single"),
             ])
             for edge in scheduled:
@@ -142,7 +156,48 @@ def run_tests():
             graph["endpaths"] = {}
             scheduled = [edge for edge in convert(graph)["edges"] if edge["kind"] == "path"]
             self.assertEqual([(edge["from"], edge["to"]) for edge in scheduled],
-                             [("start_p", "a"), ("a", "b"), ("b", "a"), ("a", "b")])
+                             [("start_p", "a"), ("start_p", "b"), ("start_p", "a"), ("start_p", "b")])
+
+        def test_filter_gates(self):
+            graph = example()
+            graph["modules"].update({"gate2": module("OtherFilter", "EDFilter"),
+                                     "p": module("PathStatusInserter"),
+                                     "e": module("EndPathStatusInserter")})
+            graph["paths"] = {"p": ["a", "b", "gate", "a", "b", "gate2", "unscheduled"]}
+            graph["endpaths"] = {"e": ["b", "gate2", "a", "gate", "unscheduled"]}
+            result = convert(graph)
+            scheduled = [(edge["from"], edge["to"], edge["kind"], edge["path"])
+                         for edge in result["edges"] if edge["kind"] in ("path", "endpath")]
+            self.assertCountEqual(scheduled, [
+                ("start_p", "a", "path", "p"), ("start_p", "b", "path", "p"),
+                ("start_p", "gate", "path", "p"), ("gate", "a", "path", "p"),
+                ("gate", "b", "path", "p"), ("gate", "gate2", "path", "p"),
+                ("gate2", "unscheduled", "path", "p"), ("gate2", "p", "path", "p"),
+                ("start_e", "b", "endpath", "e"), ("start_e", "gate2", "endpath", "e"),
+                ("gate2", "a", "endpath", "e"), ("gate2", "gate", "endpath", "e"),
+                ("gate", "unscheduled", "endpath", "e"), ("gate", "e", "endpath", "e"),
+            ])
+            self.assertIn({"from": "a", "to": "b", "arrows": "to", "kind": "event", "dashes": False,
+                           "color": "#666666"},
+                          result["edges"])
+
+        def test_filter_consumes_edge_color(self):
+            graph = example()
+            graph["modules"]["b"]["consumes"] = ["gate"]
+            graph["modules"]["b"]["consumesNonEvent"] = ["gate"]
+            consumes = [edge for edge in convert(graph)["edges"]
+                        if edge["from"] == "gate" and edge["to"] == "b"
+                        and edge["kind"] in ("event", "nonEvent")]
+            self.assertEqual({edge["kind"] for edge in consumes}, {"event", "nonEvent"})
+            self.assertTrue(all(edge["color"] == "#666666" for edge in consumes))
+
+        def test_repeated_filter_has_no_self_edge(self):
+            graph = example()
+            graph["paths"] = {"p": ["gate", "gate", "a"]}
+            graph["endpaths"] = {}
+            scheduled = [edge for edge in convert(graph)["edges"] if edge["kind"] == "path"]
+            self.assertEqual([(edge["from"], edge["to"]) for edge in scheduled],
+                             [("start_p", "gate"), ("gate", "a")])
 
         def test_start_id_collisions(self):
             graph = example()
@@ -169,16 +224,16 @@ def run_tests():
             scheduled = [(edge["from"], edge["to"], edge["kind"], edge["path"])
                          for edge in result["edges"] if edge["kind"] in ("path", "endpath")]
             self.assertCountEqual(scheduled, [
-                ("start_p", "a", "path", "p"), ("a", "b", "path", "p"), ("b", "p", "path", "p"),
+                ("start_p", "a", "path", "p"), ("start_p", "b", "path", "p"), ("start_p", "p", "path", "p"),
                 ("start_empty", "empty", "path", "empty"), ("start_already", "a", "path", "already"),
-                ("start_e", "b", "endpath", "e"), ("b", "e", "endpath", "e"),
+                ("start_e", "b", "endpath", "e"), ("start_e", "e", "endpath", "e"),
                 ("start_single", "a", "endpath", "single"),
             ])
             self.assertEqual(result["paths"], graph["paths"])
             graph["paths"]["p"] = ["a", "p"]
             edges = [edge for edge in convert(graph)["edges"] if edge.get("path") == "p"]
             self.assertEqual([(edge["from"], edge["to"]) for edge in edges],
-                             [("start_p", "a"), ("a", "p")])
+                             [("start_p", "a"), ("start_p", "p")])
 
         def test_trigger_results_dependencies(self):
             graph = example()
@@ -242,10 +297,11 @@ def run_tests():
                     "fromSource": module(consumes=["source"]), "runProducer": module(),
                     "runConsumer": module(consumesNonEvent=["runProducer"]),
                     "unknownLabel": module(consumesUnresolved=["noSuchModule"]),
+                    "gate": module("ModuloEventIDFilter", "EDFilter"),
                     "p": module("PathStatusInserter"), "e": module("EndPathStatusInserter"),
                     "TriggerResults": module("TriggerResultInserter"),
                 },
-                "paths": {"p": ["first", "second", "viaAlias"]},
+                "paths": {"p": ["first", "second", "gate", "viaAlias"]},
                 "endpaths": {"e": ["fromSource", "runConsumer"]},
             }
             test_dir = Path(os.environ["SCRAM_TEST_PATH"]) if os.environ.get("SCRAM_TEST_PATH") else script.parent.parent / "test"
@@ -280,7 +336,7 @@ def main():
     parser = argparse.ArgumentParser(
         description="Convert DumpDependencyGraph JSON to vis-network JSON; "
                     "consumes edges point from producer to consumer, and scheduling edges "
-                    "point from earlier to later modules."
+                    "point from path starts or preceding filters to scheduled modules."
     )
     parser.add_argument("input", nargs="?", help="DumpDependencyGraph JSON file, or - for stdin")
     parser.add_argument("-o", "--output", help="output JSON file (default: stdout)")
