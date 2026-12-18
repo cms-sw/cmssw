@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Module Dependencies</title>
+  <script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
+  <style>
+    body {
+      margin: 1rem;
+      font-family: sans-serif;
+    }
+    #network {
+      width: 100%;
+      height: 80vh;
+      min-height: 300px;
+      border: 1px solid #ccc;
+    }
+    #details {
+      max-height: 20rem;
+      overflow: auto;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 1rem;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h1>Module Dependencies</h1>
+  <label for="file">Choose a vis-network JSON file:</label>
+  <input type="file" id="file" accept=".json,application/json">
+  <fieldset>
+    <legend>Visible Dependencies</legend>
+    <label><input type="checkbox" id="show-consumes" checked> Consumes</label>
+    <label><input type="checkbox" id="show-scheduling" checked> Scheduling</label>
+  </fieldset>
+  <p id="status" role="status">Choose a file to display its graph.</p>
+  <div id="network"></div>
+  <h2>Selection Details</h2>
+  <pre id="details" aria-live="polite">Select a node or edge to see its details.</pre>
+
+  <script>
+    const status = document.getElementById("status");
+    const details = document.getElementById("details");
+    const noSelection = "Select a node or edge to see its details.";
+    const showConsumes = document.getElementById("show-consumes");
+    const showScheduling = document.getElementById("show-scheduling");
+    let network;
+    let graphData;
+    let initiallyHidden;
+    let selection = 0;
+
+    function updateEdgeVisibility() {
+      if (!network || !graphData) return;
+      const changes = [];
+      graphData.edges.forEach((edge) => {
+        const consumes = edge.kind === "event" || edge.kind === "nonEvent";
+        const scheduling = edge.kind === "path" || edge.kind === "endpath" || edge.kind === "triggerResults";
+        const hidden = initiallyHidden.has(edge.id) || (consumes && !showConsumes.checked) ||
+          (scheduling && !showScheduling.checked);
+        if (Boolean(edge.hidden) !== hidden) changes.push({ id: edge.id, hidden });
+      });
+      if (changes.length) graphData.edges.update(changes);
+
+      const selected = network.getSelection();
+      const visibleEdges = selected.edges.filter((id) => !graphData.edges.get(id)?.hidden);
+      if (visibleEdges.length !== selected.edges.length) {
+        network.setSelection({ nodes: selected.nodes, edges: visibleEdges }, { highlightEdges: false });
+        showSelection({ nodes: selected.nodes, edges: visibleEdges }, graphData);
+      }
+    }
+
+    showConsumes.addEventListener("change", updateEdgeVisibility);
+    showScheduling.addEventListener("change", updateEdgeVisibility);
+
+    function showSelection(params, data) {
+      let item;
+      let kind;
+      if (params.nodes.length) {
+        kind = "Node";
+        item = data.nodes.get(params.nodes[0]);
+      } else if (params.edges.length) {
+        kind = "Edge";
+        item = data.edges.get(params.edges[0]);
+        if (item) {
+          item = Object.fromEntries(["from", "to", "kind", "path"]
+            .filter((key) => Object.prototype.hasOwnProperty.call(item, key))
+            .map((key) => [key, item[key]]));
+        }
+      }
+      details.textContent = item ? `${kind}\n${JSON.stringify(item, null, 2)}` : noSelection;
+    }
+
+    function separateNodes(network, nodes) {
+      const padding = 20;
+      network.redraw();
+      const boxes = nodes.map(({ id }) => ({
+        id,
+        position: network.getPosition(id),
+        bounds: { ...network.getBoundingBox(id) }
+      })).sort((a, b) => a.bounds.left - b.bounds.left);
+      const placed = [];
+      for (const box of boxes) {
+        let shift = 0;
+        for (const other of placed) {
+          if (box.bounds.top < other.bottom + padding && box.bounds.bottom + padding > other.top) {
+            shift = Math.max(shift, other.right + padding - box.bounds.left);
+          }
+        }
+        if (shift > 0) {
+          network.moveNode(box.id, box.position.x + shift, box.position.y);
+        }
+        placed.push({ top: box.bounds.top, bottom: box.bounds.bottom, right: box.bounds.right + shift });
+      }
+      network.redraw();
+      if (nodes.length) network.fit();
+    }
+
+    document.getElementById("file").addEventListener("change", async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const currentSelection = ++selection;
+      details.textContent = noSelection;
+
+      try {
+        const graph = JSON.parse(await file.text());
+        if (currentSelection !== selection) return;
+        if (typeof vis === "undefined") {
+          throw new Error("vis-network could not be loaded; check your internet connection.");
+        }
+        if (!Array.isArray(graph.nodes) || !Array.isArray(graph.edges)) {
+          throw new Error("Expected a JSON object with nodes and edges arrays.");
+        }
+        const data = {
+          nodes: new vis.DataSet(graph.nodes),
+          edges: new vis.DataSet(graph.edges)
+        };
+        graphData = undefined;
+        if (network) network.destroy();
+        network = new vis.Network(document.getElementById("network"), data, {
+          layout: {
+            hierarchical: { enabled: true, direction: "UD", sortMethod: "directed", shakeTowards: "roots" }
+          },
+          physics: { enabled: false },
+          edges: { smooth: false },
+          interaction: { dragNodes: false },
+          nodes: {
+            labelHighlightBold: false,
+            chosen: { node: (values, id, selected) => {
+              if (selected) {
+                values.color = "#d2e5ff";
+                values.borderColor = "#164d91";
+              }
+            } }
+          }
+        });
+        network.on("click", (params) => showSelection(params, data));
+        separateNodes(network, graph.nodes);
+        // Keep the computed hierarchy fixed when edge visibility changes.
+        network.setOptions({ layout: { hierarchical: false }, physics: { enabled: false } });
+        graphData = data;
+        initiallyHidden = new Set(data.edges.get().filter((edge) => edge.hidden).map((edge) => edge.id));
+        updateEdgeVisibility();
+        status.textContent = `Process: ${graph.process || "unknown"}; ` +
+          `${graph.nodes.length} nodes, ${graph.edges.length} edges`;
+      } catch (error) {
+        if (currentSelection === selection) status.textContent = `Error: ${error.message}`;
+      }
+    });
+  </script>
+</body>
+</html>
