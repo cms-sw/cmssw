@@ -149,8 +149,9 @@
             labelHighlightBold: false,
             chosen: { node: (values, id, selected) => {
               if (selected) {
-                values.color = "#d2e5ff";
-                values.borderColor = "#164d91";
+                const isFilter = data.nodes.get(id)?.type === "EDFilter";
+                values.color = isFilter ? "#dfc4ed" : "#d2e5ff";
+                values.borderColor = isFilter ? "#6b208d" : "#164d91";
               }
             } }
           }

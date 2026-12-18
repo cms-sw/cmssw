@@ -24,6 +24,11 @@ expected_starts = {(kind, name) for field, kind in (("paths", "path"), ("endpath
                    for name in graph[field]}
 assert len(nodes) == len(vis["nodes"]), "vis node IDs should be unique"
 assert module_nodes == set(graph["modules"]), "vis nodes should match all modules"
+assert nodes["gate"].get("shape") == "box", "EDFilter should use a box shape"
+assert nodes["gate"].get("color") == {"border": "#8b3fb2", "background": "#f1e3f8"}, \
+    "EDFilter should use the path-colored style"
+assert "shape" not in nodes["first"], "EDProducer should keep the default shape"
+assert "color" not in nodes["first"], "EDProducer should keep the default color"
 assert set(starts) == expected_starts, "each path and endpath should have a start node"
 assert all(node["label"] == "start_" + name for (kind, name), node in starts.items()), \
     "start nodes should be labeled with the path name"

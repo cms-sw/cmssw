@@ -25,9 +25,13 @@ def convert(graph):
             if not isinstance(module.get(key), expected):
                 raise ValueError(f"module '{label}' field '{key}' must be a {expected.__name__}")
 
-        nodes.append({"id": label, "label": label, "class": module["class"], "type": module["type"],
-                      "consumesUnresolved": module["consumesUnresolved"],
-                      "consumesProducts": module["consumesProducts"]})
+        node = {"id": label, "label": label, "class": module["class"], "type": module["type"],
+                "consumesUnresolved": module["consumesUnresolved"],
+                "consumesProducts": module["consumesProducts"]}
+        if module["type"] == "EDFilter":
+            node["shape"] = "box"
+            node["color"] = {"border": "#8b3fb2", "background": "#f1e3f8"}
+        nodes.append(node)
         for field, kind in (("consumes", "event"), ("consumesNonEvent", "nonEvent")):
             for producer in module[field]:
                 if not isinstance(producer, str) or producer not in modules:
@@ -96,6 +100,7 @@ def run_tests():
                             consumesProducts=[{"label": "a", "instance": "", "process": "OLD",
                                                "type": "edmtestIntProduct", "elementType": False}]),
                 "unscheduled": module(),
+                "gate": module("ModuloEventIDFilter", "EDFilter"),
             },
             "paths": {"p": ["a", "b", "a"], "other": ["a", "b"], "empty": []},
             "endpaths": {"e": ["b", "a"], "single": ["b"], "empty": []},
@@ -117,6 +122,11 @@ def run_tests():
                              {(kind, name) for field, kind in (("paths", "path"), ("endpaths", "endpath"))
                               for name in graph[field]})
             self.assertEqual(nodes["source"]["type"], "Source")
+            self.assertEqual(nodes["gate"]["shape"], "box")
+            self.assertEqual(nodes["gate"]["color"], {"border": "#8b3fb2", "background": "#f1e3f8"})
+            self.assertNotIn("shape", nodes["a"])
+            self.assertNotIn("color", nodes["a"])
+            self.assertTrue(all("shape" not in node for node in starts))
             self.assertEqual(nodes["b"]["consumesUnresolved"], ["a", "missing"])
             self.assertEqual(nodes["b"]["consumesProducts"], graph["modules"]["b"]["consumesProducts"])
             self.assertCountEqual([edge for edge in result["edges"] if edge["kind"] in ("event", "nonEvent")], [
@@ -242,6 +252,7 @@ def run_tests():
                     "fromSource": module(consumes=["source"]), "runProducer": module(),
                     "runConsumer": module(consumesNonEvent=["runProducer"]),
                     "unknownLabel": module(consumesUnresolved=["noSuchModule"]),
+                    "gate": module("ModuloEventIDFilter", "EDFilter"),
                     "p": module("PathStatusInserter"), "e": module("EndPathStatusInserter"),
                     "TriggerResults": module("TriggerResultInserter"),
                 },

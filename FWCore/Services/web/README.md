@@ -19,8 +19,9 @@ last module, including for an otherwise empty path. An empty path without a
 matching module has an unconnected start node. These edges point from
 earlier to later and represent schedule order, not product
 dependencies. Purple edges also connect each path status inserter to
-`TriggerResults`; endpath status inserters are not connected to it. The service
-does not include EventSetup dependencies. Unresolved
+`TriggerResults`; endpath status inserters are not connected to it. 
+EDFilter modules use purple box-shaped nodes; other modules use the default style.
+The service does not include EventSetup dependencies. Unresolved
 labels are retained in the JSON but are not drawn as edges.
 
 Select a node or edge to inspect its JSON data in the Selection Details panel
