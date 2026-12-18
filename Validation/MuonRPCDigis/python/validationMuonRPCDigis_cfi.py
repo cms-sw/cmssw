@@ -17,3 +17,17 @@ fastSim.toModify(validationMuonRPCDigis, simHitTag = "MuonSimHits:MuonRPCHits")
 
 from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
 phase2_common.toModify(validationMuonRPCDigis, digiTime = True)
+
+# Phase2 RPC Digi validation (requires phase2_rpc_devel era)
+validationMuonRPCDigisPhase2 = DQMEDAnalyzer('RPCDigiPhase2Valid',
+    rpcDigiPhase2Tag = cms.untracked.InputTag("simMuonRPCDigisPhase2"),
+    simHitTag = cms.untracked.InputTag("g4SimHits", "MuonRPCHits"),
+)
+fastSim.toModify(validationMuonRPCDigisPhase2, simHitTag = "MuonSimHits:MuonRPCHits")
+
+# iRPC Digi validation (requires phase2_rpc_devel era)
+validationMuonIRPCDigis = DQMEDAnalyzer('IRPCDigiValid',
+    irpcDigiTag = cms.untracked.InputTag("simMuonIRPCDigis"),
+    simHitTag = cms.untracked.InputTag("g4SimHits", "MuonRPCHits"),
+)
+fastSim.toModify(validationMuonIRPCDigis, simHitTag = "MuonSimHits:MuonRPCHits")
