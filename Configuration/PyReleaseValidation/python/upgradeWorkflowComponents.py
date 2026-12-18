@@ -2386,6 +2386,91 @@ upgradeWFs['L1NGTScoutingWithNanoValid'].step2['--datatier'] += ',GEN-SIM-DIGI-R
 upgradeWFs['L1NGTScoutingWithNanoValid'].step2['--procModifiers'] += ',nano_l1_hlt'
 upgradeWFs['L1NGTScoutingWithNanoValid'].step2['--eventcontent'] += ',FEVTDEBUGHLT'
 
+# Phase-2 HLT-based tracker alignment PCL (SiPixelAliHLTHGCombined):
+# GEN-SIM -> DIGI+HLT -> ALCA:TkAlHLTTracks+TkAlHLTTracksZMuMu+PromptCalibProdSiPixelAliHLTHGC -> ALCAHARVEST
+# The ALCARECO paths and the PromptCalibProd run in the same process: the customise
+# selectOnALCARECOPathsOfThisProcess selects the events on the status of the ALCARECO paths.
+# The HLT products (hltGeneralTracks, hltPhase2L3Muons, clusters) are read from the step2 FEVTDEBUGHLT output.
+# The ALCA and ALCAHARVEST steps need an AlignPCLThresholdsHGRcd payload with the Phase-2 partitions
+# in the Phase-2 global tag (see CondFormats/PCLConfig/python/ThresholdsHG_cff.py, 'phase2').
+class UpgradeWorkflow_HLTAlCaPCLPhase2(UpgradeWorkflow):
+    def setup_(self, step, stepName, stepDict, k, properties):
+        if step == 'ALCAHarvestHLTPCL':
+            stepDict[stepName][k] = merge([self.stepHarvest,
+                                           {'--conditions': properties.get('GT'),
+                                            '--geometry': properties.get('Geom'),
+                                            '--era': properties.get('Era')}])
+        elif stepDict[step][k] is None:
+            return
+        elif step == 'ALCAPhase2':
+            stepDict[stepName][k] = merge([self.stepAlCa, stepDict[step][k]])
+        elif ('ALCA' in step) or ('Reco' in step) or ('HARVEST' in step) or ('HLT75e33' in step):
+            # offline RECO, its harvesting and the standard ALCARECOs are not needed
+            stepDict[stepName][k] = None
+        else:
+            stepDict[stepName][k] = merge([stepDict[step][k]])
+    conditionUsesStepList = True
+    def condition(self, fragment, stepList, key, hasHarvest):
+        selected = (fragment=='TTbar_14TeV' or fragment=='ZMM_14') and 'Run4' in key
+        if selected and stepList is not None:
+            # the PU workflows have no ALCA step by default: append it, then the harvesting
+            alca = 'ALCAPhase2'+self.suffix+'_'+key
+            harvest = 'ALCAHarvestHLTPCL'+self.suffix+'_'+key
+            if alca not in stepList:
+                stepList.append(alca)
+            if harvest not in stepList:
+                stepList.insert(stepList.index(alca)+1, harvest)
+        return selected
+
+upgradeWFs['HLTAlCaPCLPhase2'] = UpgradeWorkflow_HLTAlCaPCLPhase2(
+    steps = [
+        'Reco',
+        'RecoGlobal',
+        'RecoNano',
+        'ALCA',
+        'ALCAPhase2',
+        'ALCAHarvestHLTPCL',
+        'RecoGlobalFakeHLT',
+        'HLT75e33',
+        'HARVESTGlobal',
+        'HARVESTGlobalFakeHLT',
+    ],
+    PU = [
+        'Reco',
+        'RecoGlobal',
+        'RecoNano',
+        'RecoGlobalFakeHLT',
+        'HLT75e33',
+        'HARVESTGlobal',
+        'HARVESTGlobalFakeHLT',
+    ],
+    suffix = '_HLTAlCaPCL',
+    offset = 0.79,
+)
+upgradeWFs['HLTAlCaPCLPhase2'].stepAlCa = {
+    '-s': 'ALCA:TkAlHLTTracks+TkAlHLTTracksZMuMu+PromptCalibProdSiPixelAliHLTHGC',
+    '-n': '-1',
+    '--customise': 'Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.doNotFilterLS,'
+                   'Alignment/CommonAlignmentProducer/customizeSiPixelAliHLTForSameProcess.selectOnALCARECOPathsOfThisProcess',
+}
+upgradeWFs['HLTAlCaPCLPhase2'].stepHarvest = {
+    '-s': 'ALCAHARVEST:SiPixelAliHLTHGCombined',
+    '--mc': '',
+    '--scenario': 'pp',
+    '-n': '-1',
+    '--filein': 'file:PromptCalibProdSiPixelAliHLTHGC.root',
+    '--customise': 'Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.lowerHitsPerStructureHLT',
+}
+
+# same, for the low-granularity (half-barrels and half-cylinders) pixel alignment PCL with HLT tracks:
+# ALCA:TkAlHLTTracks+PromptCalibProdSiPixelAliHLT -> ALCAHARVEST:SiPixelAliHLT
+upgradeWFs['HLTAlCaPCLLGPhase2'] = deepcopy(upgradeWFs['HLTAlCaPCLPhase2'])
+upgradeWFs['HLTAlCaPCLLGPhase2'].suffix = '_HLTAlCaPCLLG'
+upgradeWFs['HLTAlCaPCLLGPhase2'].offset = 0.791
+upgradeWFs['HLTAlCaPCLLGPhase2'].stepAlCa['-s'] = 'ALCA:TkAlHLTTracks+PromptCalibProdSiPixelAliHLT'
+upgradeWFs['HLTAlCaPCLLGPhase2'].stepHarvest['-s'] = 'ALCAHARVEST:SiPixelAliHLT'
+upgradeWFs['HLTAlCaPCLLGPhase2'].stepHarvest['--filein'] = 'file:PromptCalibProdSiPixelAliHLT.root'
+
 class UpgradeWorkflow_HLTPhase2_WithNanoAndDQM(UpgradeWorkflow):
     def setup_(self, step, stepName, stepDict, k, properties):
         # skip ALCA and HLT-only steps
