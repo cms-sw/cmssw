@@ -14,6 +14,7 @@ RandomNumberGeneratorService dump
     restoreFileName_ = 
     enableChecking_ = 1
     eventSeedOffset_ = 0
+    seedingMode_ = stream
     verbose_ = 1
     restoreStateTag_ = InputTag:  label = , instance = , process = @skipCurrentProcess
     restoreStateBeginLumiTag_ = InputTag:  label = , instance = beginLumi, process = @skipCurrentProcess
