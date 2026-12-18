@@ -363,6 +363,7 @@ HLTDebugFEVT = cms.PSet(
         'keep *_hltHighPtTripletStepTrackSelectionHighPurity_*_*',
         'keep *_hltHoreco_*_*',
         'keep *_hltHpsPFTauDeepTauProducer_*_*',
+        'keep *_hltParticleFlowTmp*_*_*',
         'keep *_hltImpactParameterTagInfos_*_*',
         'keep *_hltInclusiveSecondaryVertexFinderTagInfos_*_*',
         'keep *_hltInitialStepTrackSelectionHighPurity_*_*',

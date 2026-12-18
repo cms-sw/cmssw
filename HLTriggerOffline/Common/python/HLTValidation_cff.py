@@ -41,6 +41,7 @@ hgcalHitCalibrationHLT = _hgcalHitCalibrationDefault.clone(
 # HGCAL validation
 from Validation.HGCalValidation.HLTHGCalValidator_cff import *
 from SimCalorimetry.TICLSimProducers.HLTSimTracksters_cff import *
+from Validation.RecoTau.ticlTauValidation_cff import *
 
 # offline dqm:
 # from DQMOffline.Trigger.DQMOffline_Trigger_cff.py import *
@@ -83,6 +84,7 @@ _phase2_hltassociation += hltTiclSimTrackstersSeq
 
 # Add gentau reference for validation
 _phase2_hltassociation += tauPreValidSeq
+_phase2_hltassociation += ticlGenVisTaus
 
 # Apply the modification
 phase2_common.toReplaceWith(hltassociation, _phase2_hltassociation)
