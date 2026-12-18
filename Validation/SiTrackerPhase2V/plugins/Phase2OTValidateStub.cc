@@ -821,7 +821,7 @@ void Phase2OTValidateStub::bookHistograms(DQMStore::IBooker& iBooker, edm::Run c
   }
 
   // 1D plots for stub efficiency vs pT
-  iBooker.setCurrentFolder(topFolderName_ + "/EfficiencyIngredients");
+  iBooker.setCurrentFolder(topFolderName_ + "/Efficiency/Ingredients");
 
   gen_clusters_barrel = book1DFromPS(iBooker, "gen_clusters_barrel", psEffic_pt, "p_{T} [GeV]", "# tracking particles");
   gen_clusters_if_stub_barrel =
