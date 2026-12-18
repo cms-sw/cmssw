@@ -22,6 +22,8 @@
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 
 #include "SimG4Core/Notification/interface/G4SimEvent.h"
+#include "SimG4Core/Notification/interface/TrackWithHistory.h"
+#include "SimG4Core/Notification/interface/TrackInformation.h"
 #include "SimG4Core/Notification/interface/SimActivityRegistry.h"
 #include "SimG4Core/Notification/interface/BeginOfJob.h"
 #include "SimG4Core/Notification/interface/CMSSteppingVerbose.h"
@@ -44,6 +46,8 @@
 
 #include "G4Timer.hh"
 #include "G4Event.hh"
+#include "G4Track.hh"
+#include "G4DynamicParticle.hh"
 #include "G4Run.hh"
 #include "G4SystemOfUnits.hh"
 #include "G4Threading.hh"
@@ -66,6 +70,13 @@ static std::once_flag applyOnce;
 
 // from https://hypernews.cern.ch/HyperNews/CMS/get/edmFramework/3302/2.html
 namespace {
+  template <class T>
+  void resetAllocator(G4Allocator<T>* alloc) {
+    if (alloc != nullptr) {
+      alloc->ResetStorage();
+    }
+  }
+
   std::atomic<int> thread_counter{0};
 
   int get_new_thread_index() { return thread_counter++; }
@@ -149,6 +160,7 @@ RunManagerMTWorker::RunManagerMTWorker(const edm::ParameterSet& iConfig, edm::Co
       m_nonBeam(iConfig.getParameter<bool>("NonBeamEvent")),
       m_pUseMagneticField(iConfig.getParameter<bool>("UseMagneticField")),
       m_LHCTransport(iConfig.getParameter<bool>("LHCTransport")),
+      m_resetG4Allocators(iConfig.getParameter<bool>("ResetG4AllocatorsPerEvent")),
       m_thread_index{get_new_thread_index()},
       m_EvtMgrVerbosity(iConfig.getUntrackedParameter<int>("G4EventManagerVerbosity", 0)),
       m_pField(iConfig.getParameter<edm::ParameterSet>("MagneticField")),
@@ -525,6 +537,15 @@ std::unique_ptr<G4SimEvent> RunManagerMTWorker::produce(const edm::Event& inpevt
 
   for (auto& sd : m_tls->sensCaloDets) {
     sd->reset();
+  }
+  // all objects of these per-thread pools are deleted at the end of the event, so the pools can be
+  // released; otherwise each thread keeps the memory of its largest event (e.g. many delta rays of
+  // highly charged particles); CaloG4Hit is not released, CaloSD reuses those hits across events
+  if (m_resetG4Allocators) {
+    resetAllocator(aTrackAllocator());
+    resetAllocator(pDynamicParticleAllocator());
+    resetAllocator(fpTrackWithHistoryAllocator);
+    resetAllocator(fpTrackInformationAllocator);
   }
   edm::LogVerbatim("SimG4CoreApplication") << "RunManagerMTWorker::produce: ended Event " << inpevt.id().event();
   m_simEvent = nullptr;
