@@ -39,3 +39,21 @@ You can also have all activities related to each module grouped by using the `-m
 The web data is is _chrome trace log_ format and can be read natively by the Chrome application. To so, load the data onto the same machine as Chrome will be running. After starting chrome, type `chrome://tracing/` into the search bar. This will startup the built in viewer. To choose the data file, click on the `load` button. The `?` button explains the various ways to interact with the trace.
 
 If one does not want to use Chrome, other open source software says it supports displaying that format. To find one try searching the term `chrome trace viewer`. The way supported directly by the chromium group can be found at `https://chromium.googlesource.com/catapult`. 
+
+# Using edmDumpDependencyGraphToVisJS.py
+
+Add the service to a cmsRun configuration:
+
+```python
+process.add_(cms.Service("DumpDependencyGraph",
+                         fileName=cms.untracked.string("dependency_graph.json")))
+```
+
+Run the configuration, then convert the resulting JSON:
+
+```sh
+cmsRun your_configuration.py
+edmDumpDependencyGraphToVisJS.py dependency_graph.json -o vis_graph.json
+```
+
+To view the generated JSON in a browser, see the [module dependency viewer instructions](../web/README.md).

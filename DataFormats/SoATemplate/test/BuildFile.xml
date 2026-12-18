@@ -1,6 +1,5 @@
 <iftool name="cuda-gcc-support">
   <bin file="SoALayoutAndView_t.cu" name="testCudaSoALayoutAndView_t">
-    <use name="boost"/>
     <use name="cuda"/>
     <use name="eigen"/>
     <use name="DataFormats/SoATemplate"/>
@@ -10,7 +9,6 @@
 
 <iftool name="rocm">
   <bin file="SoALayoutAndView_t.hip.cc" name="testRocmSoALayoutAndView_t">
-    <use name="boost"/>
     <use name="eigen"/>
     <use name="rocm"/>
     <use name="DataFormats/SoATemplate"/>
@@ -19,27 +17,23 @@
 </iftool>
 
 <bin file="SoAUnitTests.cc" name="SoAUnitTests">
-  <use name="boost"/>
   <use name="catch2"/>
   <use name="DataFormats/SoATemplate"/>
 </bin>
 
 <bin file="SoAGenericView_t.cc" name="SoAGenericView_t">
-  <use name="boost"/>
   <use name="catch2"/>
   <use name="eigen"/>
   <use name="DataFormats/SoATemplate"/>
 </bin>
 
 <bin file="SoACustomizedMethods_t.cc" name="SoACustomizedMethods_t">
-  <use name="boost"/>
   <use name="catch2"/>
   <use name="DataFormats/SoATemplate"/>
 </bin>
 
 <iftool name="cuda">
   <bin file="SoACustomizedMethods_t.cu" name="SoACustomizedMethodsCuda">
-    <use name="boost"/>
     <use name="catch2"/>
     <use name="cuda"/>
     <use name="DataFormats/SoATemplate"/>
@@ -48,7 +42,6 @@
 
 <iftool name="rocm">
   <bin file="SoACustomizedMethods_t.hip.cc" name="SoACustomizedMethodsHip">
-    <use name="boost"/>
     <use name="catch2"/>
     <use name="rocm"/>
     <use name="DataFormats/SoATemplate"/>
@@ -56,28 +49,24 @@
 </iftool>
 
 <bin file="SoABlocks_t.cc" name="SoABlocks_t">
-  <use name="boost"/>
   <use name="catch2"/>
   <use name="eigen"/>
   <use name="DataFormats/SoATemplate"/>
 </bin>
 
 <bin file="SoAGenericNestedBlocksView_t.cc" name="SoAGenericNestedBlocks_t">
-  <use name="boost"/>
   <use name="catch2"/>
   <use name="eigen"/>
   <use name="DataFormats/SoATemplate"/>
 </bin>
 
 <bin file="SoAGenericBlocksView_t.cc" name="SoAGenericBlocks_t">
-  <use name="boost"/>
   <use name="catch2"/>
   <use name="eigen"/>
   <use name="DataFormats/SoATemplate"/>
 </bin>
 
 <bin file="AssociationMapSoA_t.cc" name="SoAMap">
-  <use name="boost"/>
   <use name="catch2"/>
   <use name="eigen"/>
   <use name="DataFormats/SoATemplate"/>
@@ -85,7 +74,6 @@
 </bin>
 
 <bin file="SoAStreamInternal_t.cc" name="SoAStreamInternal_t">
-  <use name="boost"/>
   <use name="catch2"/>
   <use name="eigen"/>
   <use name="DataFormats/SoATemplate"/>
@@ -93,7 +81,6 @@
 
 <iftool name="cuda">
   <bin file="SoAMultiView_t.cu" name="SoAMultiViewCuda">
-    <use name="boost"/>
     <use name="catch2"/>
     <use name="eigen"/>
     <use name="cuda"/>
@@ -103,7 +90,6 @@
 
 <iftool name="rocm">
   <bin file="SoAMultiView_t.hip.cc" name="SoAMultiViewHip">
-    <use name="boost"/>
     <use name="catch2"/>
     <use name="eigen"/>
     <use name="rocm"/>

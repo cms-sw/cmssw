@@ -66,6 +66,20 @@ process.sender = cms.EDProducer("MPISenderPortable@alpaka",
             type = cms.string("std::vector<double>"),
             name = cms.InputTag("emptyVector"),
         ),
+        # host products with a portable serialiser, which the receiver allocates
+        # through its work queue
+        cms.PSet(
+            type = cms.string("portabletest::TestHostCollection"),
+            name = cms.InputTag("producePortableObjects", ""),
+        ),
+        cms.PSet(
+            type = cms.string("portabletest::TestHostCollection2"),
+            name = cms.InputTag("producePortableObjects", ""),
+        ),
+        cms.PSet(
+            type = cms.string("portabletest::TestHostCollection3"),
+            name = cms.InputTag("producePortableObjects", ""),
+        ),
     )
 )
 

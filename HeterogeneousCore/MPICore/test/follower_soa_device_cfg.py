@@ -22,7 +22,8 @@ process.source = MPISource(mode = 'CommWorld',
 process.maxEvents.input = -1
 
 # receive and validate a portable object, a portable collection, and some
-# portable multi-block collections as device products
+# portable multi-block collections as device products, and the same collections
+# as host products
 process.receiver = cms.EDProducer("MPIReceiverPortable@alpaka",
     upstream = cms.InputTag("source"),
     instance = cms.int32(42),
@@ -47,6 +48,20 @@ process.receiver = cms.EDProducer("MPIReceiverPortable@alpaka",
             type = cms.string("std::vector<double>"),
             label = cms.string(""),
         ),
+        # host products with a portable serialiser, allocated through the work
+        # queue
+        cms.PSet(
+            type = cms.string("portabletest::TestHostCollection"),
+            label = cms.string("hostPortable"),
+        ),
+        cms.PSet(
+            type = cms.string("portabletest::TestHostCollection2"),
+            label = cms.string("hostPortable"),
+        ),
+        cms.PSet(
+            type = cms.string("portabletest::TestHostCollection3"),
+            label = cms.string("hostPortable"),
+        ),
     )
 )
 
@@ -64,9 +79,15 @@ process.validateEmptyVector = cms.EDAnalyzer("edmtest::GlobalVectorAnalyzer",
     expected = cms.vdouble()
 )
 
+process.validateHostCollections = cms.EDAnalyzer("TestAlpakaAnalyzer",
+    source = cms.InputTag("receiver", "hostPortable"),
+    expectSize = cms.int32(42)
+)
+
 process.pathSoA = cms.Path(
     process.receiver +
     process.validatePortableCollections +
     process.validatePortableObject +
-    process.validateEmptyVector
+    process.validateEmptyVector +
+    process.validateHostCollections
 )
