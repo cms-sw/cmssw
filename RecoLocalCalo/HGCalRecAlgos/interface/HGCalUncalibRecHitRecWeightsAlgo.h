@@ -103,7 +103,7 @@ public:
       double edge = pow(geom_->getArea(scId), 0.5);
       double ly(HGCalSciNoiseMap::lyVsize(scId.type(), 0, edge, 9, overVoltage));
       assert(amplitude_ / gain < nTotalPx);
-      amplitude_ = -nTotalPx * log(1 - ((amplitude_ / gain) / nTotalPx)) / ly * 455. / 675.;
+      amplitude_ = -nTotalPx * log(1 - ((amplitude_ / gain) / nTotalPx)) / ly * mipMPVtoMipMean;
     } else {
       amplitude_ = amplitude_ / fCPerMIP_[thickness];
     }
@@ -121,6 +121,7 @@ public:
 
 private:
   static constexpr float c_cm_ns = CLHEP::c_light * CLHEP::ns / CLHEP::cm;
+  static constexpr float mipMPVtoMipMean = 455. / 675.;
   double adcLSB_, tdcLSB_, toaLSBToNS_, tdcOnsetfC_, tofDelay_;
   bool isSiFESim_;
   std::vector<double> fCPerMIP_;
