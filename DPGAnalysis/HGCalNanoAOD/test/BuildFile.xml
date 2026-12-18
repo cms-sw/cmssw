@@ -1,0 +1,8 @@
+<use name="DataFormats/HGCalReco"/>
+<use name="DataFormats/TrackReco"/>
+<use name="FWCore/Framework"/>
+<use name="FWCore/ParameterSet"/>
+<flags EDM_PLUGIN="1"/>
+<library file="TICLCandidateNanoTestProducer.cc" name="testDPGAnalysisHGCalNanoAOD">
+</library>
+<test name="testTICLCandidateExtraTable" command="test_TICLCandidateExtraTable.sh"/>
