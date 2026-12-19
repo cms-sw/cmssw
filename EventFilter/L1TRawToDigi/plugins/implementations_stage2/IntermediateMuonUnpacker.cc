@@ -108,7 +108,8 @@ namespace l1t {
         for (unsigned nWord = 0; nWord < nWords_; nWord += 2, ++muonCnt) {
           uint32_t raw_data_00_31 = payload[i++];
           uint32_t raw_data_32_63 = payload[i++];
-          LogDebug("L1T") << "raw_data_00_31 = 0x" << hex << raw_data_00_31 << " raw_data_32_63 = 0x" << raw_data_32_63;
+          LogDebug("L1T") << "raw_data_00_31 = 0x" << std::hex << raw_data_00_31 << " raw_data_32_63 = 0x"
+                          << raw_data_32_63;
           // skip empty muons (hwPt == 0)
           if (((raw_data_00_31 >> l1t::MuonRawDigiTranslator::ptShift_) & l1t::MuonRawDigiTranslator::ptMask_) == 0) {
             LogDebug("L1T") << "Muon hwPt zero. Skip.";

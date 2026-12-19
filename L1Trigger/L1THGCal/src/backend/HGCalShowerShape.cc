@@ -12,7 +12,7 @@ HGCalShowerShape::HGCalShowerShape(const edm::ParameterSet& conf)
 
 //Compute energy-weighted mean of any variable X in the cluster
 
-float HGCalShowerShape::meanX(const std::vector<pair<float, float>>& energy_X_tc) const {
+float HGCalShowerShape::meanX(const std::vector<std::pair<float, float>>& energy_X_tc) const {
   float Etot = 0;
   float X_sum = 0;
 

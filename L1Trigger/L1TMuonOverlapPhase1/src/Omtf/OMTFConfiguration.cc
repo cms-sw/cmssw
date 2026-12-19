@@ -237,7 +237,7 @@ void OMTFConfiguration::configureFromEdmParameterSet(const edm::ParameterSet &ed
   }
 
   if (edmParameterSet.exists("sorterType")) {
-    string sorterTypeStr = edmParameterSet.getParameter<std::string>("sorterType");
+    std::string sorterTypeStr = edmParameterSet.getParameter<std::string>("sorterType");
     if (sorterTypeStr == "byNhitsByLLH")
       sorterType = 0;
     if (sorterTypeStr == "byLLH")

@@ -43,9 +43,9 @@ private:
 
   edm::EDPutTokenT<l1t::RegionalMuonCandBxCollection> regionToken_;
   edm::EDPutTokenT<l1t::RegionalMuonCandBxCollection> unsortRegionToken_;
-  edm::EDPutTokenT<vector<L1MuBMTrack>> trackToken_;
-  edm::EDPutTokenT<vector<L1MuBMTrackSegPhi>> segPhiToken_;
-  edm::EDPutTokenT<vector<L1MuBMTrackSegEta>> segEtaToken_;
+  edm::EDPutTokenT<std::vector<L1MuBMTrack>> trackToken_;
+  edm::EDPutTokenT<std::vector<L1MuBMTrackSegPhi>> segPhiToken_;
+  edm::EDPutTokenT<std::vector<L1MuBMTrackSegEta>> segEtaToken_;
 };
 
 using namespace std;

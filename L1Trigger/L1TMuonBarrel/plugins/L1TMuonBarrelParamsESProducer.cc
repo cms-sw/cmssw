@@ -111,14 +111,14 @@ L1TMuonBarrelParamsESProducer::L1TMuonBarrelParamsESProducer(const edm::Paramete
   allBools["configFromXML"] = iConfig.getParameter<bool>("configFromXML");
   allBools["DisableNewAlgo"] = iConfig.getParameter<bool>("DisableNewAlgo");
 
-  allMasks["mask_phtf_st1"] = iConfig.getParameter<std::vector<string> >("mask_phtf_st1");
-  allMasks["mask_phtf_st2"] = iConfig.getParameter<std::vector<string> >("mask_phtf_st2");
-  allMasks["mask_phtf_st3"] = iConfig.getParameter<std::vector<string> >("mask_phtf_st3");
-  allMasks["mask_phtf_st4"] = iConfig.getParameter<std::vector<string> >("mask_phtf_st4");
+  allMasks["mask_phtf_st1"] = iConfig.getParameter<std::vector<std::string> >("mask_phtf_st1");
+  allMasks["mask_phtf_st2"] = iConfig.getParameter<std::vector<std::string> >("mask_phtf_st2");
+  allMasks["mask_phtf_st3"] = iConfig.getParameter<std::vector<std::string> >("mask_phtf_st3");
+  allMasks["mask_phtf_st4"] = iConfig.getParameter<std::vector<std::string> >("mask_phtf_st4");
 
-  allMasks["mask_ettf_st1"] = iConfig.getParameter<std::vector<string> >("mask_ettf_st1");
-  allMasks["mask_ettf_st2"] = iConfig.getParameter<std::vector<string> >("mask_ettf_st2");
-  allMasks["mask_ettf_st3"] = iConfig.getParameter<std::vector<string> >("mask_ettf_st3");
+  allMasks["mask_ettf_st1"] = iConfig.getParameter<std::vector<std::string> >("mask_ettf_st1");
+  allMasks["mask_ettf_st2"] = iConfig.getParameter<std::vector<std::string> >("mask_ettf_st2");
+  allMasks["mask_ettf_st3"] = iConfig.getParameter<std::vector<std::string> >("mask_ettf_st3");
 
   /*
        m_params.set_PT_Assignment_nbits_Phi(PT_Assignment_nbits_Phi);
@@ -231,7 +231,7 @@ L1TMuonBarrelParamsESProducer::L1TMuonBarrelParamsESProducer(const edm::Paramete
 
   m_params_helper.configFromPy(allInts, allBools, allMasks, fwVersion, AssLUTpath);
   if (configFromXML) {
-    cout << "Configuring BMTF Emulator from xml files.\n";
+    std::cout << "Configuring BMTF Emulator from xml files.\n";
     edm::FileInPath hwXmlFile(iConfig.getParameter<std::string>("hwXmlFile"));
     edm::FileInPath topCfgXmlFile(iConfig.getParameter<std::string>("topCfgXmlFile"));
     std::string xmlCfgKey = iConfig.getParameter<std::string>("xmlCfgKey");

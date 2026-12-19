@@ -24,7 +24,7 @@ DataROOTDumper2::DataROOTDumper2(const edm::ParameterSet& edmCfg,
                                  CandidateSimMuonMatcher* candidateSimMuonMatcher)
     : EmulationObserverBase(edmCfg, omtfConfig), candidateSimMuonMatcher(candidateSimMuonMatcher) {
   edm::LogVerbatim("l1tOmtfEventPrint") << " omtfConfig->nTestRefHits() " << omtfConfig->nTestRefHits()
-                                        << " event.omtfGpResultsPdfSum.num_elements() " << endl;
+                                        << " event.omtfGpResultsPdfSum.num_elements() " << std::endl;
   initializeTTree();
 
   if (edmCfg.exists("dumpKilledOmtfCands"))
@@ -352,13 +352,13 @@ void DataROOTDumper2::observeEventEnd(const edm::Event& iEvent, FinalMuons& fina
               << hit.deltaR
               //<<" getDistPhiBitShift "<<procMuon->getGoldenPatern()->getDistPhiBitShift(iLogicLayer, procMuon->getRefLayer())
               //<<" meanDistPhiValue   "<<procMuon->getGoldenPatern()->meanDistPhiValue(iLogicLayer, procMuon->getRefLayer())//<<(phiDist != hit.phiDist? "!!!!!!!<<<<<" : "")
-              << endl;
+              << std::endl;
 
           if (hit.phiDist > 504 || hit.phiDist < -512) {
             LogTrace("l1tOmtfEventPrint")
                 << " muonPt " << omtfEvent.muonPt << " omtfPt " << omtfEvent.omtfPt << " RefLayer "
                 << (int)omtfEvent.omtfRefLayer << " layer " << int(hit.layer) << " hit.phiDist " << hit.phiDist
-                << " valid " << stubResult.getValid() << " !!!!!!!!!!!!!!!!!!!!!!!!" << endl;
+                << " valid " << stubResult.getValid() << " !!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
           }
 
           /*DetId detId(stubResult.getMuonStub()->detId);
@@ -451,4 +451,4 @@ void DataROOTDumper2::observeEventEnd(const edm::Event& iEvent, FinalMuons& fina
   evntCnt++;
 }
 
-void DataROOTDumper2::endJob() { edm::LogVerbatim("l1tOmtfEventPrint") << " evntCnt " << evntCnt << endl; }
+void DataROOTDumper2::endJob() { edm::LogVerbatim("l1tOmtfEventPrint") << " evntCnt " << evntCnt << std::endl; }

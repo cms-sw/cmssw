@@ -121,11 +121,11 @@ const std::vector<const reco::GenParticle*> EmulationObserverBase::findGenMuon(c
         LogTrace("l1tOmtfEventPrint") << __FUNCTION__ << ":" << __LINE__ << " genParticle: pdgId " << genPart.pdgId()
                                       << " px " << genPart.px() << " py " << genPart.py() << " pz " << genPart.pz()
                                       << " pt " << genPart.pt() << " vx " << genPart.vx() << " vy " << genPart.vy()
-                                      << " vz " << genPart.vz() << " eta " << genPart.momentum().eta() << endl;
+                                      << " vz " << genPart.vz() << " eta " << genPart.momentum().eta() << std::endl;
 
         LogTrace("l1tOmtfEventPrint") << __FUNCTION__ << ":" << __LINE__ << " genParticle: pdgId " << genPart.pdgId()
                                       << " px " << genPart.px() / genPart.p() << " py " << genPart.py() / genPart.p()
-                                      << " pz " << genPart.pz() / genPart.p() << " pt " << genPart.pt() << endl;
+                                      << " pz " << genPart.pz() / genPart.p() << " pt " << genPart.pt() << std::endl;
         //<<" vx "<<genPart.vx()<<" vy "<<genPart.vy()<<" vz "<<genPart.vz()<<endl;
       }
     }

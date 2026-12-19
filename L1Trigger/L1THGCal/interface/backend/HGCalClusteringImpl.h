@@ -10,8 +10,8 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "L1Trigger/L1THGCal/interface/HGCalTriggerTools.h"
 
-inline bool distanceSorter(pair<edm::Ptr<l1t::HGCalTriggerCell>, float> i,
-                           pair<edm::Ptr<l1t::HGCalTriggerCell>, float> j) {
+inline bool distanceSorter(std::pair<edm::Ptr<l1t::HGCalTriggerCell>, float> i,
+                           std::pair<edm::Ptr<l1t::HGCalTriggerCell>, float> j) {
   return (i.second < j.second);
 }
 

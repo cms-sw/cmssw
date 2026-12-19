@@ -209,7 +209,7 @@ std::shared_ptr<L1TriggerJSONMonitoringData::run> L1TriggerJSONMonitoring::globa
   }
 
   // read the L1 trigger names from the EventSetup
-  std::vector<std::string> triggerNames(GlobalAlgBlk::maxPhysicsTriggers, ""s);
+  std::vector<std::string> triggerNames(GlobalAlgBlk::maxPhysicsTriggers, "");
   auto const& menuHandle = setup.getHandle(l1tUtmTriggerMenuRcdToken_);
   if (menuHandle.isValid()) {
     for (auto const& algo : menuHandle->getAlgorithmMap())
