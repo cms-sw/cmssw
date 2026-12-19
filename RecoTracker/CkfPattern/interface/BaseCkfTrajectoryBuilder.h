@@ -69,8 +69,12 @@ public:
   // Claims ownership of TrajectoryFilter pointers
   BaseCkfTrajectoryBuilder(const edm::ParameterSet& conf,
                            edm::ConsumesCollector iC,
+                           std::unique_ptr<TrajectoryFilter> filter);
+
+  BaseCkfTrajectoryBuilder(const edm::ParameterSet& conf,
+                           edm::ConsumesCollector iC,
                            std::unique_ptr<TrajectoryFilter> filter,
-                           std::unique_ptr<TrajectoryFilter> inOutFilter = nullptr);
+                           std::unique_ptr<TrajectoryFilter> inOutFilter);
   BaseCkfTrajectoryBuilder(const BaseCkfTrajectoryBuilder&) = delete;
   BaseCkfTrajectoryBuilder& operator=(const BaseCkfTrajectoryBuilder&) = delete;
   ~BaseCkfTrajectoryBuilder() override;
