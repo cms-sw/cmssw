@@ -43,6 +43,7 @@ namespace edm {
 
     void writeProcessBlockAsync(WaitingTaskHolder iTask,
                                 ProcessBlockPrincipal const&,
+                                PrincipalCache::ProcessBlockType,
                                 ProcessContext const*,
                                 ActivityRegistry*) noexcept override;
 

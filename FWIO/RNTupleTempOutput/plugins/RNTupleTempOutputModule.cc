@@ -1,5 +1,7 @@
 #include "FWCore/Framework/interface/EventForOutput.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
+#include "FWCore/Framework/interface/ProcessBlockForOutput.h"
+#include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
 #include "FWCore/Framework/interface/FileBlock.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
@@ -269,7 +271,11 @@ namespace edm::rntuple_temp {
   }
 
   void RNTupleTempOutputModule::writeProcessBlock(ProcessBlockForOutput const& pb) {
-    rootOutputFile_->writeProcessBlock(pb);
+    rootOutputFile_->writeProcessBlock(pb, pb.processName());
+  }
+
+  void RNTupleTempOutputModule::writeInputProcessBlock(InputProcessBlockForOutput const& pb) {
+    rootOutputFile_->writeProcessBlock(pb, pb.processName());
   }
 
   void RNTupleTempOutputModule::reallyCloseFile() {

@@ -16,6 +16,7 @@
 #include "FWCore/Framework/interface/global/EDAnalyzerBase.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/EventSetup.h"
@@ -79,10 +80,9 @@ namespace edm {
     }
 
     void EDAnalyzerBase::doAccessInputProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
-      ProcessBlock processBlock(pbp, moduleDescription_, mcc, false);
+      InputProcessBlock processBlock(pbp, moduleDescription_, mcc, false);
       processBlock.setConsumer(this);
-      ProcessBlock const& constProcessBlock = processBlock;
-      this->doAccessInputProcessBlock_(constProcessBlock);
+      this->doAccessInputProcessBlock_(processBlock);
     }
 
     void EDAnalyzerBase::doEndProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
@@ -211,7 +211,7 @@ namespace edm {
                                                             LuminosityBlock const& lbp,
                                                             EventSetup const& c) {}
     void EDAnalyzerBase::doBeginProcessBlock_(ProcessBlock const&) {}
-    void EDAnalyzerBase::doAccessInputProcessBlock_(ProcessBlock const&) {}
+    void EDAnalyzerBase::doAccessInputProcessBlock_(InputProcessBlock const&) {}
     void EDAnalyzerBase::doEndProcessBlock_(ProcessBlock const&) {}
     void EDAnalyzerBase::doBeginRun_(Run const& rp, EventSetup const& c) {}
     void EDAnalyzerBase::doEndRun_(Run const& rp, EventSetup const& c) {}

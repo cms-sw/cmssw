@@ -1,5 +1,6 @@
 #include "catch2/catch_all.hpp"
 
+#include "FWCore/Framework/interface/GetterOfProducts.h"
 #include "FWCore/Framework/interface/InputProcessBlockCacheImpl.h"
 #include "FWCore/Framework/interface/moduleAbilities.h"
 #include "FWCore/Framework/interface/stream/dummy_helpers.h"
@@ -11,6 +12,9 @@
 #include <type_traits>
 
 namespace edmtest {
+
+  template <typename Block, typename Token>
+  concept CanGet = requires(Block const& block, Token token) { block.get(token); };
 
   class TestAnalyzerWithInputProcessBlockAbility
       : public edm::stream::EDAnalyzer<edm::GlobalCache<int>, edm::InputProcessBlockCache<int, unsigned int, int>> {};
@@ -30,6 +34,17 @@ namespace edmtest {
 }  // namespace edmtest
 
 TEST_CASE("test InputProcessBlock", "[InputProcessBlock]") {
+  SECTION("test input facade and token types") {
+    using InputToken = edm::EDGetTokenT<int, edm::InputProcessBlock>;
+    using ProcessToken = edm::EDGetTokenT<int, edm::ProcessBlock>;
+    STATIC_REQUIRE(edm::BranchTypeForTransition_v<edm::InputProcessBlock> == edm::InProcess);
+    STATIC_REQUIRE(edm::BranchTypeForContainerType<edm::InputProcessBlock>::branchType == edm::InProcess);
+    STATIC_REQUIRE(edm::BranchTypeForContainerType<edm::InputProcessBlockForOutput>::branchType == edm::InProcess);
+    STATIC_REQUIRE(edmtest::CanGet<edm::InputProcessBlock, InputToken>);
+    STATIC_REQUIRE(!edmtest::CanGet<edm::InputProcessBlock, ProcessToken>);
+    STATIC_REQUIRE(edmtest::CanGet<edm::ProcessBlock, ProcessToken>);
+    STATIC_REQUIRE(!edmtest::CanGet<edm::ProcessBlock, InputToken>);
+  }
   SECTION("test HasAbility") {
     STATIC_REQUIRE(edmtest::TestAnalyzerWithInputProcessBlockAbility::HasAbility::kInputProcessBlockCache);
     STATIC_REQUIRE(!edmtest::TestAnalyzerWithoutInputProcessBlockAbility::HasAbility::kInputProcessBlockCache);

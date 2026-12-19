@@ -18,6 +18,7 @@
 #include "catch2/catch_all.hpp"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/ProductResolverIndexAndSkipBit.h"
 #include "FWCore/Framework/interface/TransitionsFwd.h"
 
@@ -35,9 +36,26 @@
 static_assert(edm::BranchTypeForTransition_v<edm::Event> == edm::InEvent);
 static_assert(edm::BranchTypeForTransition_v<edm::LuminosityBlock> == edm::InLumi);
 static_assert(edm::BranchTypeForTransition_v<edm::Run> == edm::InRun);
-static_assert(edm::BranchTypeForTransition_v<edm::ProcessBlock> == edm::InProcess);
+static_assert(edm::BranchTypeForTransition_v<edm::InputProcessBlock> == edm::InProcess);
 
 namespace {
+  class TestConsumer : public edm::EDConsumerBase {
+  public:
+    using edm::EDConsumerBase::consumes;
+  };
+
+  struct InvalidTransition {};
+
+  template <typename Consumer, typename Transition>
+  concept CanConsumeTyped = requires(Consumer& consumer, edm::InputTag const& tag) {
+    consumer.template consumes<int, Transition, edm::TransitionAction::EndRun>(tag);
+  };
+
+  template <typename Consumer, typename Transition>
+  concept CanConsumeUntyped = requires(Consumer& consumer, edm::TypeToGet const& type, edm::InputTag const& tag) {
+    consumer.template consumes<Transition, edm::TransitionAction::EndRun>(type, tag);
+  };
+
   class IntsConsumer : public edm::EDConsumerBase {
   public:
     IntsConsumer(std::vector<edm::InputTag> const& iTags) {
@@ -94,6 +112,21 @@ namespace {
 
 TEST_CASE("EDConsumerBase", "[Framework]") {
   constexpr const auto skipCurrentProcessLabel = edm::ProductResolverIndexHelper::skipCurrentProcessLabel();
+
+  SECTION("transition branch types") {
+    STATIC_REQUIRE((CanConsumeTyped<TestConsumer, edm::Run>));
+    STATIC_REQUIRE((CanConsumeUntyped<TestConsumer, edm::Run>));
+    STATIC_REQUIRE((CanConsumeTyped<TestConsumer, edm::LuminosityBlock>));
+    STATIC_REQUIRE((CanConsumeUntyped<TestConsumer, edm::LuminosityBlock>));
+    STATIC_REQUIRE((CanConsumeTyped<TestConsumer, edm::InputProcessBlock>));
+    STATIC_REQUIRE((CanConsumeUntyped<TestConsumer, edm::InputProcessBlock>));
+    STATIC_REQUIRE((!CanConsumeTyped<TestConsumer, InvalidTransition>));
+    STATIC_REQUIRE((!CanConsumeUntyped<TestConsumer, InvalidTransition>));
+    STATIC_REQUIRE((CanConsumeTyped<edm::ConsumesCollector, edm::Run>));
+    STATIC_REQUIRE((CanConsumeUntyped<edm::ConsumesCollector, edm::LuminosityBlock>));
+    STATIC_REQUIRE((!CanConsumeTyped<edm::ConsumesCollector, InvalidTransition>));
+    STATIC_REQUIRE((!CanConsumeUntyped<edm::ConsumesCollector, InvalidTransition>));
+  }
 
   SECTION("testRegularType") {
     edm::ProductResolverIndexHelper helper;

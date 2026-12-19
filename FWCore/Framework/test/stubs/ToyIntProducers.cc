@@ -20,6 +20,7 @@ Toy EDProducers of Ints for testing purposes only.
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/GetterOfProducts.h"
 #include "FWCore/Framework/interface/TypeMatch.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
@@ -769,7 +770,7 @@ namespace edmtest {
     void globalEndRunProduce(edm::Run& e, edm::EventSetup const&) const override;
     void globalBeginLuminosityBlockProduce(edm::LuminosityBlock& e, edm::EventSetup const&) const override;
     void globalEndLuminosityBlockProduce(edm::LuminosityBlock& e, edm::EventSetup const&) const override;
-    void accessInputProcessBlock(edm::ProcessBlock const&) override;
+    void accessInputProcessBlock(edm::InputProcessBlock const&) override;
 
     static void fillDescriptions(edm::ConfigurationDescriptions& conf) {
       edm::ParameterSetDescription desc;
@@ -809,7 +810,7 @@ namespace edmtest {
     edm::EDGetTokenT<IntProduct, edm::LuminosityBlock> elGet_;
     edm::EDGetTokenT<IntProduct, edm::Run> erGet_;
     edm::EDGetTokenT<IntProduct, edm::ProcessBlock> epbGet_;
-    edm::EDGetTokenT<IntProduct, edm::ProcessBlock> aipbGet_;
+    edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> aipbGet_;
     const int bpbExpect_;
     const int brExpect_;
     const int blExpect_;
@@ -842,7 +843,7 @@ namespace edmtest {
     }
     processBlock.emplace(epbToken_, value_);
   }
-  void NonEventIntProducer::accessInputProcessBlock(edm::ProcessBlock const& processBlock) {
+  void NonEventIntProducer::accessInputProcessBlock(edm::InputProcessBlock const& processBlock) {
     if (not aipbGet_.isUninitialized()) {
       check(processBlock.get(aipbGet_), aipbExpect_);
     }

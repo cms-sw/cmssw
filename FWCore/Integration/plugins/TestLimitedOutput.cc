@@ -1,6 +1,8 @@
 
 #include "FWCore/Framework/interface/limited/OutputModule.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
+#include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
+#include "FWCore/Framework/interface/ProcessBlockForOutput.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
@@ -24,6 +26,8 @@ namespace edm {
     void writeLuminosityBlock(LuminosityBlockForOutput const&) override;
     void writeRun(RunForOutput const&) override;
     void writeProcessBlock(ProcessBlockForOutput const&) override;
+    void writeInputProcessBlock(InputProcessBlockForOutput const&) override;
+    void checkProcessBlock();
 
     void respondToOpenInputFile(FileBlock const&) override;
     void respondToCloseInputFile(FileBlock const&) override;
@@ -67,7 +71,21 @@ namespace edm {
 
   void TestLimitedOutput::writeRun(RunForOutput const&) { LogAbsolute("TestLimitedOutput") << "limited writeRun"; }
 
-  void TestLimitedOutput::writeProcessBlock(ProcessBlockForOutput const&) {
+  void TestLimitedOutput::writeProcessBlock(ProcessBlockForOutput const& pb) {
+    if (pb.processName() != processName()) {
+      throw cms::Exception("TestFailure") << "TestLimitedOutput: present process block has wrong process name";
+    }
+    checkProcessBlock();
+  }
+
+  void TestLimitedOutput::writeInputProcessBlock(InputProcessBlockForOutput const& pb) {
+    if (pb.processName() == processName()) {
+      throw cms::Exception("TestFailure") << "TestLimitedOutput: input process block has current process name";
+    }
+    checkProcessBlock();
+  }
+
+  void TestLimitedOutput::checkProcessBlock() {
     LogAbsolute("TestLimitedOutput") << "limited writeProcessBlock";
     ++countWriteProcessBlockTransitions_;
     if (!expectedProcessesWithProcessBlockProducts_.empty()) {
