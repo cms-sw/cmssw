@@ -42,7 +42,7 @@ void L1TMuonBarrelParamsHelper::configFromPy(std::map<std::string, int>& allInts
   pta_lut.reserve(19);
   std::vector<int> pta_threshold(10);
   if (load_pt(pta_lut, pta_threshold, allInts["PT_Assignment_nbits_Phi"], AssLUTpath) != 0) {
-    cout << "Can not open files to load pt-assignment look-up tables for L1TMuonBarrelTrackProducer!" << endl;
+    std::cout << "Can not open files to load pt-assignment look-up tables for L1TMuonBarrelTrackProducer!" << std::endl;
   }
   setpta_lut(pta_lut);
   setpta_threshold(pta_threshold);
@@ -51,7 +51,8 @@ void L1TMuonBarrelParamsHelper::configFromPy(std::map<std::string, int>& allInts
   std::vector<LUT> phi_lut(0);
   phi_lut.reserve(2);
   if (load_phi(phi_lut, allInts["PHI_Assignment_nbits_Phi"], allInts["PHI_Assignment_nbits_PhiB"], AssLUTpath) != 0) {
-    cout << "Can not open files to load phi-assignment look-up tables for L1TMuonBarrelTrackProducer!" << endl;
+    std::cout << "Can not open files to load phi-assignment look-up tables for L1TMuonBarrelTrackProducer!"
+              << std::endl;
   }
   setphi_lut(phi_lut);
 
@@ -114,7 +115,7 @@ void L1TMuonBarrelParamsHelper::configFromPy(std::map<std::string, int>& allInts
   std::vector<L1TMuonBarrelParams::LUTParams::extLUT> ext_lut(0);
   ext_lut.reserve(12);
   if (load_ext(ext_lut, allInts["PHI_Assignment_nbits_Phi"], allInts["PHI_Assignment_nbits_PhiB"]) != 0) {
-    cout << "Can not open files to load extrapolation look-up tables for L1TMuonBarrelTrackProducer!" << endl;
+    std::cout << "Can not open files to load extrapolation look-up tables for L1TMuonBarrelTrackProducer!" << std::endl;
   }
   setext_lut(ext_lut);
 
@@ -152,7 +153,7 @@ void L1TMuonBarrelParamsHelper::configFromDB(l1t::TriggerSystem& trgSys) {
         set_DisableNewAlgo(disnewalgo);
       }
 
-      string masks[5] = {"mask_ctrl_N2", "mask_ctrl_N1", "mask_ctrl_0", "mask_ctrl_P1", "mask_ctrl_P2"};
+      std::string masks[5] = {"mask_ctrl_N2", "mask_ctrl_N1", "mask_ctrl_0", "mask_ctrl_P1", "mask_ctrl_P2"};
 
       for (int m = 0; m < 5; m++) {
         if (paths[row].find(masks[m]) != std::string::npos) {
@@ -162,7 +163,7 @@ void L1TMuonBarrelParamsHelper::configFromDB(l1t::TriggerSystem& trgSys) {
           ///All bits must be the same
           if (!(mask_all == 0x111111 || mask_all == 0x222222 || mask_all == 0x333333 || mask_all == 0x444444 ||
                 mask_all == 0x555555 || mask_all == 0x666666 || mask_all == 0x777777))
-            cerr << "BMTF: Cannot re-emulate properly. Individual link masking cannot be handled." << endl;
+            std::cerr << "BMTF: Cannot re-emulate properly. Individual link masking cannot be handled." << std::endl;
 
           if ((mask & 1) > 0) {
             for (int sec = 0; sec < 12; sec++) {
@@ -308,7 +309,7 @@ int L1TMuonBarrelParamsHelper::load_pt(std::vector<LUT>& pta_lut,
   };
 
   // get directory name
-  string pta_str = "";
+  std::string pta_str = "";
   // precision : in the look-up tables the following precision is used :
   // phi ...12 bits (address) and  pt ...5 bits
   // now convert phi and phib to the required precision
@@ -397,9 +398,9 @@ int L1TMuonBarrelParamsHelper::load_pt(std::vector<LUT>& pta_lut,
     }
 
     // assemble file name
-    const string& lutpath = AssLUTpath;
-    edm::FileInPath lut_f = edm::FileInPath(string(lutpath + pta_str + ".lut"));
-    const string& pta_file = lut_f.fullPath();
+    const std::string& lutpath = AssLUTpath;
+    edm::FileInPath lut_f = edm::FileInPath(std::string(lutpath + pta_str + ".lut"));
+    const std::string& pta_file = lut_f.fullPath();
 
     // open file
     L1TriggerLutFile file(pta_file);
@@ -431,7 +432,7 @@ int L1TMuonBarrelParamsHelper::load_pt(std::vector<LUT>& pta_lut,
       //cout<<pam<<"    "<<number<<"   "<<MAX_PTASSMETHA<<endl;
       if (adr != adr_old) {
         assert(number);
-        tmplut.insert(make_pair(adr_old, (sum_pt / number)));
+        tmplut.insert(std::make_pair(adr_old, (sum_pt / number)));
 
         adr_old = adr;
         number = 0;
@@ -460,7 +461,7 @@ int L1TMuonBarrelParamsHelper::load_phi(std::vector<LUT>& phi_lut,
   int sh_phi = 12 - nbit_phi;
   int sh_phib = 10 - nbit_phib;
 
-  string phi_str;
+  std::string phi_str;
   // loop over all phi-assignment methods
   for (int idx = 0; idx < 2; idx++) {
     switch (idx) {
@@ -475,8 +476,8 @@ int L1TMuonBarrelParamsHelper::load_phi(std::vector<LUT>& phi_lut,
     }
 
     // assemble file name
-    edm::FileInPath lut_f = edm::FileInPath(string(AssLUTpath + phi_str + ".lut"));
-    const string& phi_file = lut_f.fullPath();
+    edm::FileInPath lut_f = edm::FileInPath(std::string(AssLUTpath + phi_str + ".lut"));
+    const std::string& phi_file = lut_f.fullPath();
 
     // open file
     L1TriggerLutFile file(phi_file);
@@ -498,7 +499,7 @@ int L1TMuonBarrelParamsHelper::load_phi(std::vector<LUT>& phi_lut,
 
       if (adr != adr_old) {
         assert(number);
-        tmplut.insert(make_pair(adr_old, ((sum_phi / number) >> sh_phi)));
+        tmplut.insert(std::make_pair(adr_old, ((sum_phi / number) >> sh_phi)));
 
         adr_old = adr;
         number = 0;
@@ -545,9 +546,9 @@ int L1TMuonBarrelParamsHelper::load_ext(std::vector<L1TMuonBarrelParams::LUTPara
   enum Extrapolation { EX12, EX13, EX14, EX21, EX23, EX24, EX34, EX15, EX16, EX25, EX26, EX56 };
 
   // get directory name
-  string defaultPath = "L1Trigger/L1TMuon/data/bmtf_luts/";
-  string ext_dir = "LUTs_Ext/";
-  string ext_str = "";
+  std::string defaultPath = "L1Trigger/L1TMuon/data/bmtf_luts/";
+  std::string ext_dir = "LUTs_Ext/";
+  std::string ext_str = "";
 
   // precision : in the look-up tables the following precision is used :
   // phi ...12 bits (low, high), phib ...10 bits (address)
@@ -598,8 +599,8 @@ int L1TMuonBarrelParamsHelper::load_ext(std::vector<L1TMuonBarrelParams::LUTPara
     }
 
     // assemble file name
-    edm::FileInPath lut_f = edm::FileInPath(string(defaultPath + ext_dir + ext_str + ".lut"));
-    const string& ext_file = lut_f.fullPath();
+    edm::FileInPath lut_f = edm::FileInPath(std::string(defaultPath + ext_dir + ext_str + ".lut"));
+    const std::string& ext_file = lut_f.fullPath();
 
     // open file
     L1TriggerLutFile file(ext_file);

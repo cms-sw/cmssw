@@ -38,16 +38,16 @@ l1t::Stage2Layer2DemuxTauAlgoFirmwareImp1::~Stage2Layer2DemuxTauAlgoFirmwareImp1
 
 void l1t::Stage2Layer2DemuxTauAlgoFirmwareImp1::processEvent(const std::vector<l1t::Tau>& inputTaus,
                                                              std::vector<l1t::Tau>& outputTaus) {
-  vector<pair<int, double> > etaGT;
+  std::vector<std::pair<int, double> > etaGT;
   etaGT.reserve(115);
   for (int i = 0; i < 115; i++)
-    etaGT.push_back(make_pair(i, i * (0.087 / 2.)));
+    etaGT.push_back(std::make_pair(i, i * (0.087 / 2.)));
 
-  vector<pair<int, double> > phiGT;
+  std::vector<std::pair<int, double> > phiGT;
   phiGT.reserve(145);
   for (int i = 0; i < 145; i++)
-    phiGT.push_back(make_pair(i, i * (M_PI / 72.)));
-  phiGT[144] = make_pair(0, 2 * M_PI);  //2pi = 0
+    phiGT.push_back(std::make_pair(i, i * (M_PI / 72.)));
+  phiGT[144] = std::make_pair(0, 2 * M_PI);  //2pi = 0
 
   outputTaus = inputTaus;
 
@@ -58,7 +58,7 @@ void l1t::Stage2Layer2DemuxTauAlgoFirmwareImp1::processEvent(const std::vector<l
       phi += 2 * M_PI;
 
     double minDistance = 99999.;
-    pair<int, double> closestPoint = make_pair(0, 0.);
+    std::pair<int, double> closestPoint = std::make_pair(0, 0.);
 
     for (const auto& p : etaGT) {
       double distance = abs(abs(eta) - p.second);
@@ -72,7 +72,7 @@ void l1t::Stage2Layer2DemuxTauAlgoFirmwareImp1::processEvent(const std::vector<l
     double eta_GT = (eta > 0) ? closestPoint.second : -closestPoint.second;
 
     minDistance = 99999.;
-    closestPoint = make_pair(0, 0.);
+    closestPoint = std::make_pair(0, 0.);
 
     for (const auto& p : phiGT) {
       double distance = abs(phi - p.second);

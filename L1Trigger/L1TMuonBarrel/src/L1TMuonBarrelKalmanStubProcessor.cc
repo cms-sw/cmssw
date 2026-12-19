@@ -225,7 +225,7 @@ void L1TMuonBarrelKalmanStubProcessor::makeInputPattern(const L1MuDTChambPhConta
   else
     previousSector = sector - 1;
 
-  ostringstream os;
+  std::ostringstream os;
   os << "I " << sector << " ";
 
   bool hasStub = false;

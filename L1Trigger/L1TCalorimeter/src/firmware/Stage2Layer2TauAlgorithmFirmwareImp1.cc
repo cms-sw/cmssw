@@ -209,19 +209,19 @@ void l1t::Stage2Layer2TauAlgorithmFirmwareImp1::merging(const std::vector<l1t::C
       int neigEta[8] = {0, -1, 0, 1, -1, 0, 1, 0};
       int neigPhi[8] = {3, 2, 2, 2, -2, -2, -2, -3};
 
-      vector<pair<int, int>> TTPos(10);  // numbering of TT in cluster; <iEta, iPhi>
-      TTPos.at(0) = make_pair(-1, 1);    // SW
-      TTPos.at(1) = make_pair(0, 1);     // S
-      TTPos.at(2) = make_pair(1, 1);     // SE
-      TTPos.at(3) = make_pair(1, 0);     // E
-      TTPos.at(4) = make_pair(1, -1);    // NE
-      TTPos.at(5) = make_pair(0, -1);    // N
-      TTPos.at(6) = make_pair(-1, -1);   // NW
-      TTPos.at(7) = make_pair(-1, 0);    // W
-      TTPos.at(8) = make_pair(0, 2);     // SS
-      TTPos.at(9) = make_pair(0, -2);    // NN
+      std::vector<std::pair<int, int>> TTPos(10);  // numbering of TT in cluster; <iEta, iPhi>
+      TTPos.at(0) = std::make_pair(-1, 1);         // SW
+      TTPos.at(1) = std::make_pair(0, 1);          // S
+      TTPos.at(2) = std::make_pair(1, 1);          // SE
+      TTPos.at(3) = std::make_pair(1, 0);          // E
+      TTPos.at(4) = std::make_pair(1, -1);         // NE
+      TTPos.at(5) = std::make_pair(0, -1);         // N
+      TTPos.at(6) = std::make_pair(-1, -1);        // NW
+      TTPos.at(7) = std::make_pair(-1, 0);         // W
+      TTPos.at(8) = std::make_pair(0, 2);          // SS
+      TTPos.at(9) = std::make_pair(0, -2);         // NN
 
-      vector<CaloCluster::ClusterFlag> TTPosRemap(10);  // using geographical notation
+      std::vector<CaloCluster::ClusterFlag> TTPosRemap(10);  // using geographical notation
       TTPosRemap.at(0) = CaloCluster::INCLUDE_SW;
       TTPosRemap.at(1) = CaloCluster::INCLUDE_S;
       TTPosRemap.at(2) = CaloCluster::INCLUDE_SE;
@@ -250,9 +250,9 @@ void l1t::Stage2Layer2TauAlgorithmFirmwareImp1::merging(const std::vector<l1t::C
           //get this TT in the "frame" of the main
           int thisTTinMainEta = neigEta[secondaryClusterSite] + TTPos.at(iTT).first;
           int thisTTinMainPhi = neigPhi[secondaryClusterSite] + TTPos.at(iTT).second;
-          pair<int, int> thisTT = make_pair(thisTTinMainEta, thisTTinMainPhi);
+          std::pair<int, int> thisTT = std::make_pair(thisTTinMainEta, thisTTinMainPhi);
           // check if main cluster has this tower included; if true, switch it off
-          auto thisTTItr = find(TTPos.begin(), TTPos.end(), thisTT);
+          auto thisTTItr = std::find(TTPos.begin(), TTPos.end(), thisTT);
           if (thisTTItr != TTPos.end()) {
             int idx = thisTTItr - TTPos.begin();
             if (secondaryCluster->checkClusterFlag(TTPosRemap.at(iTT)))
@@ -578,7 +578,7 @@ std::vector<std::unique_ptr<l1t::CaloCluster>> l1t::Stage2Layer2TauAlgorithmFirm
   int iEtamain = mainCluster.hwEta();
   int iPhimain = mainCluster.hwPhi();
 
-  std::vector<unique_ptr<CaloCluster>> secClusters;
+  std::vector<std::unique_ptr<CaloCluster>> secClusters;
   for (unsigned int isite = 0; isite < sites.size(); isite++) {
     // build full cluster at this site
     const int siteNumber = sites.at(isite);

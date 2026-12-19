@@ -35,7 +35,7 @@ namespace l1t {
       auto res_ = static_cast<GTCollections*>(coll)->getAlgs();
       res_->setBXRange(firstBX, lastBX);
 
-      LogDebug("L1T") << "nBX = " << nBX << " first BX = " << firstBX << " lastBX = " << lastBX << endl;
+      LogDebug("L1T") << "nBX = " << nBX << " first BX = " << firstBX << " lastBX = " << lastBX << std::endl;
 
       // Loop over multiple BX and then number of EG cands filling collection
       int numBX = 0;  //positive int to count BX
@@ -66,8 +66,8 @@ namespace l1t {
 
         for (unsigned int wd = 0; wd < wdPerBX; wd++) {
           uint32_t raw_data = block.payload()[wd + numBX * wdPerBX];
-          LogDebug("L1T") << "BX " << bx << " payload word " << wd << " 0x" << hex << raw_data << " offset=" << dec
-                          << algOffset << std::endl;
+          LogDebug("L1T") << "BX " << bx << " payload word " << wd << " 0x" << std::hex << raw_data
+                          << " offset=" << std::dec << algOffset << std::endl;
 
           //parse these 32 bits into algorithm bits (perhaps needs a more efficient way of doing this?
           if ((block.header().getID() != initialBlkID + 4 && block.header().getID() != intermBlkID + 4 &&
@@ -109,11 +109,11 @@ namespace l1t {
               alg.setFinalORVeto(true);
             if ((raw_data & 0x1) >> 0)
               alg.setFinalORPreVeto(true);
-            LogDebug("L1T") << " Packing the FinalOR " << wd << " 0x" << hex << raw_data << endl;
+            LogDebug("L1T") << " Packing the FinalOR " << wd << " 0x" << std::hex << raw_data << std::endl;
           } else if (block.header().getID() == finalBlkID + 4 && wd == 5) {
             //This is the Prescale Column
             alg.setPreScColumn(raw_data & 0xFF);
-            LogDebug("L1T") << " Packing the Prescale Column " << wd << " 0x" << hex << raw_data << endl;
+            LogDebug("L1T") << " Packing the Prescale Column " << wd << " 0x" << std::hex << raw_data << std::endl;
           }
         }
 

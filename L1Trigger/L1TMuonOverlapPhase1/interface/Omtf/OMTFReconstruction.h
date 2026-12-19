@@ -53,7 +53,7 @@ public:
   std::unique_ptr<l1t::RegionalMuonCandBxCollection> reconstruct(const edm::Event&, const edm::EventSetup&);
 
   //takes the ownership of the inputMaker
-  void setInputMaker(unique_ptr<OMTFinputMaker> inputMaker) { this->inputMaker = std::move(inputMaker); }
+  void setInputMaker(std::unique_ptr<OMTFinputMaker> inputMaker) { this->inputMaker = std::move(inputMaker); }
 
   void virtual addObservers(const MuonGeometryTokens& muonGeometryTokens,
                             const edm::ESGetToken<MagneticField, IdealMagneticFieldRecord>& magneticFieldEsToken,
@@ -68,12 +68,12 @@ protected:
 
   ///OMTF objects
   //omtfParams are created only if they are read from the xml file in beginRun(). If the params goes from eventSetup, omtfParams are null
-  unique_ptr<L1TMuonOverlapParams> omtfParams;
-  unique_ptr<OMTFConfiguration> omtfConfig;
+  std::unique_ptr<L1TMuonOverlapParams> omtfParams;
+  std::unique_ptr<OMTFConfiguration> omtfConfig;
 
-  unique_ptr<OMTFinputMaker> inputMaker;
+  std::unique_ptr<OMTFinputMaker> inputMaker;
 
-  unique_ptr<IProcessorEmulator> omtfProc;
+  std::unique_ptr<IProcessorEmulator> omtfProc;
 
   OMTFConfigMaker* m_OMTFConfigMaker;
 

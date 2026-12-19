@@ -5,7 +5,7 @@
 HGCalMulticlusteringImpl::HGCalMulticlusteringImpl(const edm::ParameterSet& conf)
     : dr_(conf.getParameter<double>("dR_multicluster")),
       ptC3dThreshold_(conf.getParameter<double>("minPt_multicluster")),
-      multiclusterAlgoType_(conf.getParameter<string>("type_multicluster")),
+      multiclusterAlgoType_(conf.getParameter<std::string>("type_multicluster")),
       distDbscan_(conf.getParameter<double>("dist_dbscan_multicluster")),
       minNDbscan_(conf.getParameter<unsigned>("minN_dbscan_multicluster")) {
   edm::LogInfo("HGCalMulticlusterParameters") << "Multicluster dR for Near Neighbour search: " << dr_;

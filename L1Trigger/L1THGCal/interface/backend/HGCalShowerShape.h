@@ -60,11 +60,11 @@ public:
   void fillShapes(l1t::HGCalMulticluster&, const HGCalTriggerGeometryBase&) const;
 
 private:
-  float meanX(const std::vector<pair<float, float>>& energy_X_tc) const;
+  float meanX(const std::vector<std::pair<float, float>>& energy_X_tc) const;
   // Compute energy-weighted RMS of any variable X in the cluster
   // Delta(a,b) functor as template argument. Default is (a-b)
   template <typename Delta = std::minus<float>>
-  float varXX(const std::vector<pair<float, float>>& energy_X_tc, const float X_cluster) const {
+  float varXX(const std::vector<std::pair<float, float>>& energy_X_tc, const float X_cluster) const {
     Delta delta;
     float Etot = 0;
     float deltaX2_sum = 0;
@@ -78,20 +78,20 @@ private:
     return X_MSE;
   }
 
-  float sigmaXX(const std::vector<pair<float, float>>& energy_X_tc, const float X_cluster) const {
+  float sigmaXX(const std::vector<std::pair<float, float>>& energy_X_tc, const float X_cluster) const {
     float X_RMS = sqrt(varXX(energy_X_tc, X_cluster));
     return X_RMS;
   }
 
   // Special case of delta for phi
-  float sigmaPhiPhi(const std::vector<pair<float, float>>& energy_phi_tc, const float phi_cluster) const {
+  float sigmaPhiPhi(const std::vector<std::pair<float, float>>& energy_phi_tc, const float phi_cluster) const {
     return sqrt(varPhiPhi(energy_phi_tc, phi_cluster));
   }
   template <class T>
   struct DeltaPhi {
     T operator()(const T& x, const T& y) const { return deltaPhi(x, y); }
   };
-  float varPhiPhi(const std::vector<pair<float, float>>& energy_phi_tc, const float phi_cluster) const {
+  float varPhiPhi(const std::vector<std::pair<float, float>>& energy_phi_tc, const float phi_cluster) const {
     return varXX<DeltaPhi<float>>(energy_phi_tc, phi_cluster);
   }
 

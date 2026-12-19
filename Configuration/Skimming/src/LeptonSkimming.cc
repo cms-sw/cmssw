@@ -36,8 +36,8 @@ LeptonSkimming::LeptonSkimming(const edm::ParameterSet& iConfig)
       trgresultsToken_(consumes<edm::TriggerResults>(iConfig.getParameter<edm::InputTag>("triggerresults"))),
       trigobjectsToken_(consumes<trigger::TriggerEvent>(iConfig.getParameter<edm::InputTag>("triggerobjects"))),
       bFieldToken_(esConsumes()),
-      HLTFilter_(iConfig.getParameter<vector<string>>("HLTFilter")),
-      HLTPath_(iConfig.getParameter<vector<string>>("HLTPath")) {
+      HLTFilter_(iConfig.getParameter<vector<std::string>>("HLTFilter")),
+      HLTPath_(iConfig.getParameter<vector<std::string>>("HLTPath")) {
   edm::ParameterSet runParameters = iConfig.getParameter<edm::ParameterSet>("RunParameters");
   //mu matching with trigger
   MuTrgMatchCone = runParameters.getParameter<double>("MuTrgMatchCone");
@@ -89,7 +89,9 @@ LeptonSkimming::~LeptonSkimming() {
   // (e.g. close files, deallocate resources etc.)
 }
 
-bool LeptonSkimming::hltFired(const edm::Event& iEvent, const edm::EventSetup& iSetup, std::vector<string> HLTPath) {
+bool LeptonSkimming::hltFired(const edm::Event& iEvent,
+                              const edm::EventSetup& iSetup,
+                              std::vector<std::string> HLTPath) {
   using namespace std;
   using namespace edm;
   using namespace reco;
@@ -116,7 +118,7 @@ bool LeptonSkimming::hltFired(const edm::Event& iEvent, const edm::EventSetup& i
 
 std::array<float, 5> LeptonSkimming::hltObject(const edm::Event& iEvent,
                                                const edm::EventSetup& iSetup,
-                                               std::vector<string> Seed) {
+                                               std::vector<std::string> Seed) {
   using namespace std;
   using namespace edm;
   using namespace reco;
