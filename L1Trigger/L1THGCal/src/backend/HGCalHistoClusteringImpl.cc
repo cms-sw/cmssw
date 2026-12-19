@@ -12,7 +12,7 @@ HGCalHistoClusteringImpl::HGCalHistoClusteringImpl(const edm::ParameterSet& conf
                                    ? conf.getParameter<std::vector<double>>("dR_multicluster_byLayer_coefficientB")
                                    : std::vector<double>()),
       ptC3dThreshold_(conf.getParameter<double>("minPt_multicluster")),
-      cluster_association_input_(conf.getParameter<string>("cluster_association")),
+      cluster_association_input_(conf.getParameter<std::string>("cluster_association")),
       shape_(conf) {
   if (cluster_association_input_ == "NearestNeighbour") {
     cluster_association_strategy_ = NearestNeighbour;
@@ -52,7 +52,7 @@ std::vector<l1t::HGCalMulticluster> HGCalHistoClusteringImpl::clusterSeedMulticl
 
     double minDist = radiusCoefficientA + radiusCoefficientB * (kMidRadius_ - std::abs(clu->eta()));
 
-    std::vector<pair<int, double>> targetSeedsEnergy;
+    std::vector<std::pair<int, double>> targetSeedsEnergy;
 
     for (unsigned int iseed = 0; iseed < seeds.size(); iseed++) {
       GlobalPoint seedPosition = seeds[iseed].first;

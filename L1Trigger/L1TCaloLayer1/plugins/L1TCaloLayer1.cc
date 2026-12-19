@@ -134,13 +134,13 @@ L1TCaloLayer1::L1TCaloLayer1(const edm::ParameterSet& iConfig)
   // See UCTLayer1.hh for firmware version definitions
   layer1 = std::make_unique<UCTLayer1>(fwVersion);
 
-  vector<UCTCrate*> crates = layer1->getCrates();
+  std::vector<UCTCrate*> crates = layer1->getCrates();
   for (uint32_t crt = 0; crt < crates.size(); crt++) {
-    vector<UCTCard*> cards = crates[crt]->getCards();
+    std::vector<UCTCard*> cards = crates[crt]->getCards();
     for (uint32_t crd = 0; crd < cards.size(); crd++) {
-      vector<UCTRegion*> regions = cards[crd]->getRegions();
+      std::vector<UCTRegion*> regions = cards[crd]->getRegions();
       for (uint32_t rgn = 0; rgn < regions.size(); rgn++) {
-        vector<std::shared_ptr<UCTTower>> towers = regions[rgn]->getTowers();
+        std::vector<std::shared_ptr<UCTTower>> towers = regions[rgn]->getTowers();
         for (uint32_t twr = 0; twr < towers.size(); twr++) {
           twrList.push_back(towers[twr]);
         }
@@ -259,11 +259,11 @@ void L1TCaloLayer1::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) {
   iEvent.emplace(towerPutToken, std::move(towersColl));
 
   UCTGeometry g;
-  vector<UCTCrate*> crates = layer1->getCrates();
+  std::vector<UCTCrate*> crates = layer1->getCrates();
   for (uint32_t crt = 0; crt < crates.size(); crt++) {
-    vector<UCTCard*> cards = crates[crt]->getCards();
+    std::vector<UCTCard*> cards = crates[crt]->getCards();
     for (uint32_t crd = 0; crd < cards.size(); crd++) {
-      vector<UCTRegion*> regions = cards[crd]->getRegions();
+      std::vector<UCTRegion*> regions = cards[crd]->getRegions();
       for (uint32_t rgn = 0; rgn < regions.size(); rgn++) {
         uint32_t rawData = regions[rgn]->rawData();
         uint32_t regionData = rawData & 0x0000FFFF;

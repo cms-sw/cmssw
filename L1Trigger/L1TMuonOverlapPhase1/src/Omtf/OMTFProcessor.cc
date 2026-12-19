@@ -72,7 +72,7 @@ void OMTFProcessor<GoldenPatternType>::init(const edm::ParameterSet& edmCfg, edm
     edm::LogVerbatim("OMTFReconstruction") << "setting GhostBuster" << std::endl;
   }
 
-  edm::LogVerbatim("OMTFReconstruction") << "fwVersion 0x" << hex << this->myOmtfConfig->fwVersion() << std::endl;
+  edm::LogVerbatim("OMTFReconstruction") << "fwVersion 0x" << std::hex << this->myOmtfConfig->fwVersion() << std::endl;
 
   useStubQualInExtr = this->myOmtfConfig->useStubQualInExtr();
   useEndcapStubsRInExtr = this->myOmtfConfig->useEndcapStubsRInExtr();

@@ -122,8 +122,8 @@ private:
 
   Histogram fillHistoClusters(const std::vector<edm::Ptr<l1t::HGCalCluster>>& clustersPtrs);
 
-  Histogram fillSmoothHistoClusters(const Histogram&, const vector<double>&, Bin::Content);
-  Histogram fillSmoothPhiHistoClusters(const Histogram& histoClusters, const vector<unsigned>& binSums);
+  Histogram fillSmoothHistoClusters(const Histogram&, const std::vector<double>&, Bin::Content);
+  Histogram fillSmoothPhiHistoClusters(const Histogram& histoClusters, const std::vector<unsigned>& binSums);
   Histogram fillSmoothRPhiHistoClusters(const Histogram& histoClusters);
 
   void setSeedEnergyAndPosition(std::vector<std::pair<GlobalPoint, double>>& seedPositionsEnergy,

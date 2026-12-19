@@ -92,7 +92,7 @@ namespace lutNN {
 NNRegression::NNRegression(const edm::ParameterSet& edmCfg,
                            const OMTFConfiguration* omtfConfig,
                            const std::string& networkFile)
-    : MlModelBase(omtfConfig), lutNetworkFP(make_unique<lutNN::LutNetworkFP>()) {
+    : MlModelBase(omtfConfig), lutNetworkFP(std::make_unique<lutNN::LutNetworkFP>()) {
   edm::LogImportant("OMTFReconstruction")
       << " " << __FUNCTION__ << ":" << __LINE__ << " networkFile " << networkFile << std::endl;
 
@@ -187,7 +187,7 @@ bool omtfHitWithQualAndRToEventInput(OmtfHit& hit, std::vector<float>& inputs, u
       edm::LogImportant("OMTFReconstruction")  //<<" muonPt "<<omtfEvent.muonPt<<" omtfPt "<<omtfEvent.omtfPt
           << " RefLayer " << omtfRefLayer << " layer " << int(hit.layer) << " hit.phiDist " << hit.phiDist << " valid "
           << ((short)hit.valid) << " quality " << ((short)hit.quality)
-          << " hit.phiDist outside the range !!!!!!!!!!!!!!!!!!!!!!!!" << endl;
+          << " hit.phiDist outside the range !!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
     hit.phiDist = copysign((rangeSize / 2 - 1) * rangeFactor, hit.phiDist);
   }
 
@@ -199,16 +199,16 @@ bool omtfHitWithQualAndRToEventInput(OmtfHit& hit, std::vector<float>& inputs, u
 
   if (print || inputs.at(hit.layer) < 0) {
     edm::LogImportant("OMTFReconstruction")  //<<"rawData "<<hex<<setw(16)<<hit.rawData
-        << " layer " << dec << int(hit.layer) << " phiDist " << hit.phiDist << " inputVal " << inputs.at(hit.layer)
+        << " layer " << std::dec << int(hit.layer) << " phiDist " << hit.phiDist << " inputVal " << inputs.at(hit.layer)
         << " hit.z " << int(hit.z) << " valid " << ((short)hit.valid) << " quality " << (short)hit.quality
         << " omtfRefLayer " << omtfRefLayer << " offset " << offset;
     if (inputs.at(hit.layer) < 0)
-      edm::LogImportant("OMTFReconstruction") << " event->inputs.at(hit.layer) < 0 !!!!!!!!!!!!!!!!!" << endl;
+      edm::LogImportant("OMTFReconstruction") << " event->inputs.at(hit.layer) < 0 !!!!!!!!!!!!!!!!!" << std::endl;
   }
 
   if (inputs[hit.layer] >= lutSize) {  //TODO should be the size of the LUT of the first layer
     edm::LogImportant("OMTFReconstruction")
-        << " event->inputs[hit.layer] >= " << lutSize << " !!!!!!!!!!!!!!!!!" << endl;
+        << " event->inputs[hit.layer] >= " << lutSize << " !!!!!!!!!!!!!!!!!" << std::endl;
   }
   return true;
 }
@@ -271,7 +271,7 @@ bool omtfHitWithQualToEventInput(OmtfHit& hit, std::vector<float>& inputs, unsig
     edm::LogImportant("OMTFReconstruction")  //<<" muonPt "<<omtfEvent.muonPt<<" omtfPt "<<omtfEvent.omtfPt
         << " RefLayer " << omtfRefLayer << " layer " << int(hit.layer) << " hit.phiDist " << hit.phiDist << " valid "
         << ((short)hit.valid) << " quality " << ((short)hit.quality)
-        << " hit.phiDist outside the range !!!!!!!!!!!!!!!!!!!!!!!!" << endl;
+        << " hit.phiDist outside the range !!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
     hit.phiDist = copysign((rangeMiddle - 1) * rangeFactor, hit.phiDist);
   }
 
@@ -283,15 +283,15 @@ bool omtfHitWithQualToEventInput(OmtfHit& hit, std::vector<float>& inputs, unsig
 
   if (print || inputs.at(hit.layer) < 0) {
     edm::LogImportant("OMTFReconstruction")  //<<"rawData "<<hex<<setw(16)<<hit.rawData
-        << " layer " << dec << int(hit.layer) << " phiDist " << hit.phiDist << " inputVal " << inputs.at(hit.layer)
+        << " layer " << std::dec << int(hit.layer) << " phiDist " << hit.phiDist << " inputVal " << inputs.at(hit.layer)
         << " hit.z " << int(hit.z) << " valid " << ((short)hit.valid) << " quality " << (short)hit.quality
         << " omtfRefLayer " << omtfRefLayer << " offset " << offset;
     if (inputs.at(hit.layer) < 0)
-      edm::LogImportant("OMTFReconstruction") << " event->inputs.at(hit.layer) < 0 !!!!!!!!!!!!!!!!!" << endl;
+      edm::LogImportant("OMTFReconstruction") << " event->inputs.at(hit.layer) < 0 !!!!!!!!!!!!!!!!!" << std::endl;
   }
 
   if (inputs[hit.layer] >= 1024) {  //TODO should be the size of the LUT of the first layer
-    edm::LogImportant("OMTFReconstruction") << " event->inputs[hit.layer] >= 1024 !!!!!!!!!!!!!!!!!" << endl;
+    edm::LogImportant("OMTFReconstruction") << " event->inputs[hit.layer] >= 1024 !!!!!!!!!!!!!!!!!" << std::endl;
   }
   return true;
 }
@@ -319,7 +319,7 @@ bool omtfHitToEventInput(OmtfHit& hit, std::vector<float>& inputs, unsigned int 
     if (std::abs(hit.phiDist) >= (63 * rangeFactor)) {
       edm::LogImportant("OMTFReconstruction")  //<<" muonPt "<<omtfEvent.muonPt<<" omtfPt "<<omtfEvent.omtfPt
           << " RefLayer " << omtfRefLayer << " layer " << int(hit.layer) << " hit.phiDist " << hit.phiDist << " valid "
-          << ((short)hit.valid) << " !!!!!!!!!!!!!!!!!!!!!!!!" << endl;
+          << ((short)hit.valid) << " !!!!!!!!!!!!!!!!!!!!!!!!" << std::endl;
       hit.phiDist = copysign(63 * rangeFactor, hit.phiDist);
     }
 
@@ -331,15 +331,15 @@ bool omtfHitToEventInput(OmtfHit& hit, std::vector<float>& inputs, unsigned int 
 
     if (print || inputs.at(hit.layer) < 0) {
       edm::LogImportant("OMTFReconstruction")  //<<"rawData "<<hex<<setw(16)<<hit.rawData
-          << " layer " << dec << int(hit.layer) << " phiDist " << hit.phiDist << " inputVal " << inputs.at(hit.layer)
-          << " hit.z " << int(hit.z) << " valid " << ((short)hit.valid) << " quality " << (short)hit.quality
-          << " omtfRefLayer " << omtfRefLayer;
+          << " layer " << std::dec << int(hit.layer) << " phiDist " << hit.phiDist << " inputVal "
+          << inputs.at(hit.layer) << " hit.z " << int(hit.z) << " valid " << ((short)hit.valid) << " quality "
+          << (short)hit.quality << " omtfRefLayer " << omtfRefLayer;
       if (inputs.at(hit.layer) < 0)
-        edm::LogImportant("OMTFReconstruction") << " event->inputs.at(hit.layer) < 0 !!!!!!!!!!!!!!!!!" << endl;
+        edm::LogImportant("OMTFReconstruction") << " event->inputs.at(hit.layer) < 0 !!!!!!!!!!!!!!!!!" << std::endl;
     }
 
     if (inputs[hit.layer] >= 1024) {  //TODO should be the size of the LUT of the first layer
-      edm::LogImportant("OMTFReconstruction") << " event->inputs[hit.layer] >= 1024 !!!!!!!!!!!!!!!!!" << endl;
+      edm::LogImportant("OMTFReconstruction") << " event->inputs[hit.layer] >= 1024 !!!!!!!!!!!!!!!!!" << std::endl;
     }
     return true;
   }

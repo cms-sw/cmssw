@@ -662,38 +662,39 @@ PreTrackMatchedMuon TPSAlgorithm::processTrack(const ConvertedTTTrack& track,
     edm::LogInfo("TPSAlgo") << "Input converted track: " << std::flush;
     //q, pt, phi, eta, z0, d0, quality
     edm::LogInfo("TPSAlgo") << "    "
-                            << "q=" + to_string(ap_uint<1>(track.charge())) + ", "
-                            << "pt=" + to_string(ap_uint<BITSPT>(track.pt())) + ", "
-                            << "phi=" + to_string(ap_int<BITSPHI>(track.phi())) + ", "
-                            << "eta=" + to_string(ap_int<BITSETA>(track.eta())) + ", "
-                            << "z0=" + to_string(ap_int<BITSZ0>(track.z0())) + ", "
-                            << "d0=" + to_string(ap_int<BITSD0>(track.d0())) + ", "
-                            << "quality=" + to_string(ap_uint<1>(track.quality())) + ", " << "\n"
+                            << "q=" + std::to_string(ap_uint<1>(track.charge())) + ", "
+                            << "pt=" + std::to_string(ap_uint<BITSPT>(track.pt())) + ", "
+                            << "phi=" + std::to_string(ap_int<BITSPHI>(track.phi())) + ", "
+                            << "eta=" + std::to_string(ap_int<BITSETA>(track.eta())) + ", "
+                            << "z0=" + std::to_string(ap_int<BITSZ0>(track.z0())) + ", "
+                            << "d0=" + std::to_string(ap_int<BITSD0>(track.d0())) + ", "
+                            << "quality=" + std::to_string(ap_uint<1>(track.quality())) + ", " << "\n"
                             << std::flush;
 
     edm::LogInfo("TPSAlgo") << "Input stubs:" << std::flush;
 
     for (const auto& stub : stubs) {
       edm::LogInfo("TPSAlgo") << "    "
-                              << "layer=" + to_string(stub->tfLayer()) + ", "
-                              << "coord1=" + to_string(stub->coord1()) + ", "
-                              << "coord2=" + to_string(stub->coord2()) + ", "
-                              << "eta1=" + to_string(stub->eta1()) + ", " << "eta2=" + to_string(stub->eta2()) + ", "
-                              << "quality=" + to_string(stub->quality()) + ", "
-                              << "etaQuality=" + to_string(stub->etaQuality()) + ", "
-                              << "id=" + to_string(stub->address()) + ", " << std::flush;
+                              << "layer=" + std::to_string(stub->tfLayer()) + ", "
+                              << "coord1=" + std::to_string(stub->coord1()) + ", "
+                              << "coord2=" + std::to_string(stub->coord2()) + ", "
+                              << "eta1=" + std::to_string(stub->eta1()) + ", "
+                              << "eta2=" + std::to_string(stub->eta2()) + ", "
+                              << "quality=" + std::to_string(stub->quality()) + ", "
+                              << "etaQuality=" + std::to_string(stub->etaQuality()) + ", "
+                              << "id=" + std::to_string(stub->address()) + ", " << std::flush;
     }
 
     edm::LogInfo("TPSAlgo") << "End stubs\n" << std::flush;
 
     edm::LogInfo("TPSAlgo") << "Output PreTrackMatchedMuon: "
-                            << "valid=" + to_string(muon.valid()) + ", " << "q=" + to_string(muon.charge()) + ", "
-                            << "pt=" + to_string(muon.pt()) + ", " << "phi=" + to_string(muon.phi()) + ", "
-                            << "eta=" + to_string(muon.eta()) + ", " << "z0=" + to_string(muon.z0()) + ", "
-                            << "d0=" + to_string(muon.d0()) + ", "
-                            << "isGlobalMuon=" + to_string(muon.isGlobalMuon()) + ", "
-                            << "beta=" + to_string(muon.beta()) + ", " << "quality=" + to_string(muon.quality()) + ", "
-                            << "\n"
+                            << "valid=" + std::to_string(muon.valid()) + ", "
+                            << "q=" + std::to_string(muon.charge()) + ", " << "pt=" + std::to_string(muon.pt()) + ", "
+                            << "phi=" + std::to_string(muon.phi()) + ", " << "eta=" + std::to_string(muon.eta()) + ", "
+                            << "z0=" + std::to_string(muon.z0()) + ", " << "d0=" + std::to_string(muon.d0()) + ", "
+                            << "isGlobalMuon=" + std::to_string(muon.isGlobalMuon()) + ", "
+                            << "beta=" + std::to_string(muon.beta()) + ", "
+                            << "quality=" + std::to_string(muon.quality()) + ", " << "\n"
                             << std::flush;
 
     edm::LogInfo("TPSAlgo") << "Output PreTrackMatchedMuon matched stubs:" << std::flush;
@@ -701,15 +702,16 @@ PreTrackMatchedMuon TPSAlgorithm::processTrack(const ConvertedTTTrack& track,
     for (const auto& stub : muon.stubs()) {
       match_t tempmatch = propagateAndMatch(track, stub, 0);  //want to verify details of match as well as stub
       edm::LogInfo("TPSAlgo") << "    "
-                              << "layer=" + to_string(stub->tfLayer()) + ", "
-                              << "coord1=" + to_string(stub->coord1()) + ", "
-                              << "coord2=" + to_string(stub->coord2()) + ", "
-                              << "eta1=" + to_string(stub->eta1()) + ", " << "eta2=" + to_string(stub->eta2()) + ", "
-                              << "phiQuality=" + to_string(stub->quality()) + ", "
-                              << "etaQuality=" + to_string(stub->etaQuality()) + ", "
-                              << "id=" + to_string(stub->address()) + ", "
-                              << "quality=" + to_string(tempmatch.quality) + ", "
-                              << "valid=" + to_string(tempmatch.valid) + ", " << std::flush;
+                              << "layer=" + std::to_string(stub->tfLayer()) + ", "
+                              << "coord1=" + std::to_string(stub->coord1()) + ", "
+                              << "coord2=" + std::to_string(stub->coord2()) + ", "
+                              << "eta1=" + std::to_string(stub->eta1()) + ", "
+                              << "eta2=" + std::to_string(stub->eta2()) + ", "
+                              << "phiQuality=" + std::to_string(stub->quality()) + ", "
+                              << "etaQuality=" + std::to_string(stub->etaQuality()) + ", "
+                              << "id=" + std::to_string(stub->address()) + ", "
+                              << "quality=" + std::to_string(tempmatch.quality) + ", "
+                              << "valid=" + std::to_string(tempmatch.valid) + ", " << std::flush;
     }
 
     edm::LogInfo("TPSAlgo") << "End stubs\n\n" << std::flush;

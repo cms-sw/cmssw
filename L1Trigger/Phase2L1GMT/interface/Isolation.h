@@ -92,7 +92,7 @@ namespace Phase2L1GMT {
           convertphi -= 2 * M_PI;
         }
         dumpOutput << evto << " " << i << " " << mu.hwPt() * LSBpt << " " << mu.hwEta() * LSBeta << " " << convertphi
-                   << " " << mu.hwZ0() * LSBGTz0 << " " << mu.hwIso() << endl;
+                   << " " << mu.hwZ0() * LSBGTz0 << " " << mu.hwIso() << std::endl;
       }
     }
   }

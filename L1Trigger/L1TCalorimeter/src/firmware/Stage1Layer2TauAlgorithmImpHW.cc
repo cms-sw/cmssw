@@ -96,7 +96,7 @@ void l1t::Stage1Layer2TauAlgorithmImpHW::processEvent(const std::vector<l1t::Cal
       }
     }
 
-    string NESW = findNESW(regionEta, regionPhi, highestNeighborEta, highestNeighborPhi);
+    std::string NESW = findNESW(regionEta, regionPhi, highestNeighborEta, highestNeighborPhi);
 
     if ((tauEt > highestNeighborEt && (NESW == "isEast" || NESW == "isNorth")) ||
         (tauEt >= highestNeighborEt && (NESW == "isSouth" || NESW == "isWest")) || highestNeighborEt == 0) {
@@ -168,7 +168,7 @@ double l1t::Stage1Layer2TauAlgorithmImpHW::JetIsolation(int et,
 }
 
 //  Find if the neighbor with the highest Et is N, E, S, or W
-string l1t::Stage1Layer2TauAlgorithmImpHW::findNESW(int ieta, int iphi, int neta, int nphi) const {
+std::string l1t::Stage1Layer2TauAlgorithmImpHW::findNESW(int ieta, int iphi, int neta, int nphi) const {
   int deltaPhi = iphi - nphi;
   if (std::abs(deltaPhi) == L1CaloRegionDetId::N_PHI - 1)
     deltaPhi = -deltaPhi / std::abs(deltaPhi);  //18 regions in phi
