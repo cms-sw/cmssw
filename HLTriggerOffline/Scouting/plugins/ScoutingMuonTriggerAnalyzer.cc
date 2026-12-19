@@ -105,7 +105,7 @@ private:
 ScoutingMuonTriggerAnalyzer::ScoutingMuonTriggerAnalyzer(const edm::ParameterSet& iConfig)
     : outputInternalPath_{iConfig.getParameter<std::string>("OutputInternalPath")},
       triggerCache_{triggerExpression::Data(iConfig.getParameterSet("triggerConfiguration"), consumesCollector())},
-      vtriggerSelection_{iConfig.getParameter<vector<string>>("triggerSelection")},
+      vtriggerSelection_{iConfig.getParameter<std::vector<std::string>>("triggerSelection")},
       scoutingMuonCollection_{
           consumes<std::vector<Run3ScoutingMuon>>(iConfig.getParameter<edm::InputTag>("ScoutingMuonCollection"))},
       hltProcessName_(iConfig.getParameter<std::string>("hltProcessName")),
@@ -293,7 +293,7 @@ void ScoutingMuonTriggerAnalyzer::fillDescriptions(edm::ConfigurationDescription
   edm::ParameterSetDescription desc;
 
   desc.add<std::string>("OutputInternalPath", "MY_FOLDER");
-  desc.add<std::vector<string>>("triggerSelection", {});
+  desc.add<std::vector<std::string>>("triggerSelection", {});
   desc.add<std::string>("hltProcessName", {});
   desc.add<std::vector<std::string>>("special_HLT_Menus", {})
       ->setComment("list of HLT menus to use to clear the trigger selection");

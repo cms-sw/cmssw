@@ -339,7 +339,7 @@ void HLTMuonPlotter::findMatches(std::vector<MatchStruct> &matches,
   for (size_t i = 0; i < candsL1.size(); i++)
     indicesL1.insert(i);
 
-  std::vector<set<size_t>> indicesHlt(candsHlt.size());
+  std::vector<std::set<size_t>> indicesHlt(candsHlt.size());
   for (size_t i = 0; i < candsHlt.size(); i++)
     for (size_t j = 0; j < candsHlt[i].size(); j++)
       indicesHlt[i].insert(j);
