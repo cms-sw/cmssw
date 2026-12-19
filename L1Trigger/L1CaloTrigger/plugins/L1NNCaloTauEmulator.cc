@@ -947,11 +947,11 @@ ap_ufixed<W, I> L1NNCaloTauEmulator::ap_abs(ap_fixed<W, I, _AP_Q, _AP_O> x) {
 }
 
 float L1NNCaloTauEmulator::apfixedQuantizer(float inputF, float LSB, int nbits) {
-  return min(floor(inputF / LSB), float(pow(2, nbits) - 1)) * LSB;
+  return std::min(float(floor(inputF / LSB)), float(pow(2, nbits) - 1)) * LSB;
 }
 
 int L1NNCaloTauEmulator::apintQuantizer(float inputF, float LSB, int nbits) {
-  return min(floor(inputF / LSB), float(pow(2, nbits) - 1));
+  return std::min(float(floor(inputF / LSB)), float(pow(2, nbits) - 1));
 }
 
 float L1NNCaloTauEmulator::inputScaler(float inputF, std::string feature) {

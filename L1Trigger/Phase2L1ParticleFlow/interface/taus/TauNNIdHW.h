@@ -156,10 +156,10 @@ public:
 
   std::string fInput_;
   unsigned fNParticles_;
-  unique_ptr<pt_t[]> fPt_;
-  unique_ptr<etaphi_t[]> fEta_;
-  unique_ptr<etaphi_t[]> fPhi_;
-  unique_ptr<id_t[]> fId_;
+  std::unique_ptr<pt_t[]> fPt_;
+  std::unique_ptr<etaphi_t[]> fEta_;
+  std::unique_ptr<etaphi_t[]> fPhi_;
+  std::unique_ptr<id_t[]> fId_;
   //FILE *file_;
 
 private:

@@ -58,7 +58,7 @@ private:
   const bool fHW;
   const bool fEMSeed;
   const bool fDebug;
-  edm::EDGetTokenT<vector<l1t::PFCandidate>> fL1PFToken_;
+  edm::EDGetTokenT<std::vector<l1t::PFCandidate>> fL1PFToken_;
 
   hls4mlEmulator::ModelLoader loader_;
   std::shared_ptr<hls4mlEmulator::Model> model_;
@@ -75,7 +75,7 @@ L1NNTauProducer::L1NNTauProducer(const edm::ParameterSet& cfg, const tensorflow:
       fHW(cfg.getParameter<bool>("HW")),
       fEMSeed(cfg.getParameter<bool>("emseed")),
       fDebug(cfg.getParameter<bool>("debug")),
-      fL1PFToken_(consumes<vector<l1t::PFCandidate>>(cfg.getParameter<edm::InputTag>("L1PFObjects"))),
+      fL1PFToken_(consumes<std::vector<l1t::PFCandidate>>(cfg.getParameter<edm::InputTag>("L1PFObjects"))),
       loader_(hls4mlEmulator::ModelLoader(cfg.getParameter<std::string>("tauModelPath"))) {
   std::string lNNFile = cfg.getParameter<std::string>("NNFileName");  //,"L1Trigger/Phase2L1Taus/data/tau_3layer.pb");
   if (fHW) {
@@ -117,9 +117,9 @@ void L1NNTauProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSetup)
 }
 void L1NNTauProducer::process_SW(const l1t::PFCandidateCollection& parts,
                                  std::unique_ptr<l1t::PFTauCollection>& iTaus) {
-  std::vector<unique_ptr<l1t::PFCandidate>> pfChargedHadrons;
-  std::vector<unique_ptr<l1t::PFCandidate>> pfChargedHadrons_sort_v;
-  std::vector<unique_ptr<l1t::PFCandidate>> pfChargedHadrons_seeds_v;
+  std::vector<std::unique_ptr<l1t::PFCandidate>> pfChargedHadrons;
+  std::vector<std::unique_ptr<l1t::PFCandidate>> pfChargedHadrons_sort_v;
+  std::vector<std::unique_ptr<l1t::PFCandidate>> pfChargedHadrons_seeds_v;
   for (const auto& l1PFCand : parts)
     if ((l1PFCand.id() == l1t::PFCandidate::ChargedHadron || l1PFCand.id() == l1t::PFCandidate::Electron) &&
         std::abs(l1PFCand.eta()) < track_trigger_eta_max)

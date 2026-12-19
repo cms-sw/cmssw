@@ -215,7 +215,7 @@ void ProcessorBase<GoldenPatternType>::initPatternPtRange(bool firstPatFrom0) {
   }*/
 
   edm::LogTrace_("OMTFReconstruction") << __FUNCTION__ << ":" << __LINE__ << " patternPts.size() " << patternPts.size()
-                                       << endl;
+                                       << std::endl;
 }
 
 template <class GoldenPatternType>

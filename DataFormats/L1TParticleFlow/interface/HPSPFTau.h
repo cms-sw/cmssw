@@ -208,7 +208,7 @@ namespace l1t {
 /// print to stream
 std::ostream& operator<<(std::ostream& os, const l1t::HPSPFTau& l1PFTau);
 
-void printPFCand(ostream& os, const l1t::PFCandidate& l1PFCand, const l1t::VertexWordRef& primaryVertex);
-void printPFCand(ostream& os, const l1t::PFCandidate& l1PFCand, float primaryVertexZ);
+void printPFCand(std::ostream& os, const l1t::PFCandidate& l1PFCand, const l1t::VertexWordRef& primaryVertex);
+void printPFCand(std::ostream& os, const l1t::PFCandidate& l1PFCand, float primaryVertexZ);
 
 #endif

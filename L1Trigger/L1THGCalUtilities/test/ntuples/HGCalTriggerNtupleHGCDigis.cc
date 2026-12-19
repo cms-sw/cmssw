@@ -114,7 +114,7 @@ void HGCalTriggerNtupleHGCDigis::initialize(TTree& tree,
   tree.Branch("hgcdigi_z", &hgcdigi_z_);
   std::string bname;
   auto withBX([&bname](char const* vname, unsigned int bx) -> char const* {
-    bname = std::string(vname) + "_BX" + to_string(bx);
+    bname = std::string(vname) + "_BX" + std::to_string(bx);
     return bname.c_str();
   });
   for (unsigned int i = 0; i < digiBXselect_.size(); i++) {
