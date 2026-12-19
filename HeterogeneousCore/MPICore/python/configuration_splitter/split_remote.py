@@ -21,10 +21,10 @@ from HeterogeneousCore.MPICore.configuration_splitter.process_builders import (
     create_remote_process,
     create_sender,
     insert_path_state_capture_before,
-    is_device_product,
     delete_module,
     make_new_path,
 )
+from HeterogeneousCore.MPICore.configuration_splitter.process_dump import is_device_product
 
 
 def _flatten_all_to_module_list(process, user_args):
@@ -57,22 +57,42 @@ def _flatten_all_to_module_list(process, user_args):
     return module_list
 
 
+def _movable(consumed, portable):
+    """
+    The `ConsumedProduct`s whose data products the MPI modules can move.
+
+    MPISender and MPIReceiver cannot move Alpaka device products
+    (edm::DeviceProduct<T>), so the device products are left out, and their host
+    copies, which have the same label, are moved instead.
+
+    MPISenderPortable and MPIReceiverPortable can move a device product if a
+    serialiser exists for its type, and in that case annotate_portable_types()
+    has added a "portable_type" key to the product. Any other device product
+    raises an error.
+    """
+    if not portable:
+        return [c for c in consumed if not is_device_product(c.product)]
+
+    for c in consumed:
+        if is_device_product(c.product) and "portable_type" not in c.product:
+            raise RuntimeError(
+                f"the device product '{c.product['module']}:{c.product['product_instance']}' of type "
+                f"'{c.product['type']}' has to be moved between the processes, but no Alpaka serialiser is "
+                "registered for its type. Register one with DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN, or keep "
+                "its producer and its consumers in the same process. If a serialiser was registered after the "
+                "dumps were made, run without -c/--reuse-dumps."
+            )
+    return list(consumed)
+
+
 def _products_to_forward(consumed, process_name):
     """
-    turns the list of `ConsumedProduct`s (from the json dependency graph) into the distinct data products to send.
+    Turn a list of `ConsumedProduct`s into the distinct data products to send.
     """
     products = {}
     registered = {}
     for c in consumed:
         product = c.product
-        # Device products (edm::DeviceProduct<T>) cannot be sent by the
-        # MPISender. Under the same label and product instance, the host copy of
-        # these products should have been registered by the FW. Consumers on the
-        # other process receive the host copy, so the device product is skipped
-        # here. Sending device products (via the MPISenderPortable) will be
-        # supported soon.
-        if is_device_product(product):
-            continue
         if product["process"] != process_name:
             product = dict(product, sender_process=c.tag[2])
         key = (product["module"], product["product_instance"], product["friendly_type_name"], product.get("sender_process", ""))
@@ -80,14 +100,35 @@ def _products_to_forward(consumed, process_name):
             continue
 
         # a receiver can register a given type under a given product instance only once
-        branch = alias_entry(product, "", grouped=True)[:2]
+        branch = (product["friendly_type_name"], alias_entry(product, "", grouped=True)[1])
         if branch in registered:
             raise RuntimeError(
                 f"the data products {registered[branch]} and {key} would be registered twice by the same MPIReceiver"
             )
         registered[branch] = key
         products[key] = product
-    return list(products.values())
+
+    # If both a device product and its host copy are consumed, send only the
+    # device product.
+    device_products = {
+        (p["module"], p["product_instance"], p["portable_type"])
+        for p in products.values()
+        if is_device_product(p) and "portable_type" in p
+    }
+    to_forward = [
+        p
+        for p in products.values()
+        if is_device_product(p) or (p["module"], p["product_instance"], p.get("portable_type")) not in device_products
+    ]
+
+    # Sort the products, because their order in the product dump depends on the
+    # presence of a GPU, and the generated configurations must not depend on it.
+    return sorted(
+        to_forward,
+        key=lambda p: (
+            p["module"], p["product_instance"], p.get("portable_type", p["type"]), p.get("sender_process", "")
+        ),
+    )
 
 
 def split_remote(local_process, args, cpp_names_of_the_products, dependency_graph):
@@ -95,6 +136,10 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
     Split one remote process out of the local process. Edit `local_process` in
     place, and return the new remote process.
     """
+    # use MPISenderPortable/MPIReceiverPortable, which can also move Alpaka
+    # device products, instead of MPISender/MPIReceiver
+    portable = args.use_portable_mpi_modules
+
     # Convert the provided module lists to an ordered list of module labels.
     modules_to_offload = _flatten_all_to_module_list(local_process, args.remote_modules)
     modules_to_run_on_both = _flatten_all_to_module_list(local_process, args.duplicate_modules)
@@ -152,6 +197,7 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
     modules_to_send, modules_without_local_deps, consumed_back = analyzer.modules_to_send_back_by_group(
         groups, modules_to_run_on_both
     )
+    consumed_back = [_movable(consumed, portable) for consumed in consumed_back]
 
     if args.verbose:
         print("Offloaded modules whose products need to be sent: ", modules_to_send)
@@ -197,7 +243,7 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
             )
 
         # only the data products the offloaded modules read
-        consumed = [c for c in consumed_by_producer[local_dependency] if not is_device_product(c.product)]
+        consumed = _movable(consumed_by_producer[local_dependency], portable)
         products_for_dependency = _products_to_forward(consumed, analyzer.process_name)
 
         # the PathStateCapture whose token says the local paths reached those consumers
@@ -209,42 +255,35 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
                 products=products_for_dependency,
                 instance=instance,
                 upstream=controller_name,
-                activity=capture_name
+                activity=capture_name,
+                portable=portable,
             )
         sender_name = f"mpiSender{args.remote_process_name.title()}{local_dependency.title()}"
         add_new(local_process, sender_name, sender)
 
-        if local_dependency == SOURCE:
-            # "source" is a reserved cms.Source slot, so the receiver takes a label of its own and
-            # carries the data products of the Source and of the input together
-            receiver = create_receiver(
-                    products=products_for_dependency,
-                    instance=instance,
-                    upstream="source",
-                    activity=True,
-                    grouped=True,
-                )
-            receiver_name = f"mpiReceiver{args.remote_process_name.title()}{local_dependency.title()}"
-            add_new(remote_process, receiver_name, receiver)
-
-            # every label the offloaded modules ask for becomes an EDAlias of the receiver
-            for c in consumed:
-                remote_aliases[c.tag[0]][receiver_name].add(alias_entry(c.product, c.instance, grouped=True))
-        else:
-            # an ordinary producer: the receiver takes its module label over
-            receiver = create_receiver(
-                    products=products_for_dependency,
-                    instance=instance,
-                    upstream="source",
-                    activity=True,
-                )
-            receiver_name = local_dependency
-            add_new(remote_process, receiver_name, receiver)
-
-            # the labels of the EDAliases of the producer become EDAliases of the receiver
-            for c in consumed:
-                if c.tag[0] != local_dependency:
-                    remote_aliases[c.tag[0]][receiver_name].add(alias_entry(c.product, c.instance, grouped=False))
+        # The receiver of an ordinary producer takes its module label over, and the labels of the EDAliases
+        # of the producer become EDAliases of the receiver. "source" is a reserved cms.Source slot, so the
+        # receiver of the Source takes a label of its own, carries the data products of the Source and of
+        # the input together, and every label the offloaded modules ask for becomes an EDAlias of the
+        # receiver. The receivers of the portable MPI modules all do the same, because an EDAlias entry with
+        # the type "*" (see alias_entry()) would also cover the MPIToken and the edm::PathStateToken that a
+        # receiver puts under the product instance "", and two such entries would conflict.
+        grouped = portable or local_dependency == SOURCE
+        receiver = create_receiver(
+                products=products_for_dependency,
+                instance=instance,
+                upstream="source",
+                activity=True,
+                portable=portable,
+                grouped=grouped,
+            )
+        receiver_name = (
+            f"mpiReceiver{args.remote_process_name.title()}{local_dependency.title()}" if grouped else local_dependency
+        )
+        add_new(remote_process, receiver_name, receiver)
+        for c in consumed:
+            if grouped or c.tag[0] != local_dependency:
+                remote_aliases[c.tag[0]][receiver_name].add(alias_entry(c.product, c.instance, grouped=grouped))
 
         # create filter for the path state
         filter_name = f"activityFilterAfter{local_dependency.title()}"
@@ -281,7 +320,8 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
                 products=[],
                 instance=instance,
                 upstream=controller_name,
-                activity=capture_name
+                activity=capture_name,
+                portable=portable,
             )
         sender_name = f"mpiSender{args.remote_process_name.title()}Group{group_idx}Activity"
         add_new(local_process, sender_name, sender)
@@ -292,6 +332,7 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
                 instance=instance,
                 upstream="source",
                 activity=True,
+                portable=portable,
             )
         receiver_name = f"mpiReceiver{args.remote_process_name.title()}Group{group_idx}Activity"
         add_new(remote_process, receiver_name, receiver)
@@ -339,6 +380,7 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
             instance=instance,
             upstream=sender_upstream,
             activity=remote_capture_name,
+            portable=portable,
         )
         sender_name = f"mpiSender{args.remote_process_name.title()}Group{group_idx}"
         add_new(remote_process, sender_name, sender)
@@ -351,6 +393,7 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
             instance=instance,
             upstream=receiver_upstream,
             activity=True,
+            portable=portable,
             grouped=True,
         )
         receiver_name = f"mpiReceiver{args.remote_process_name.title()}Group{group_idx}"
@@ -391,7 +434,7 @@ def split_remote(local_process, args, cpp_names_of_the_products, dependency_grap
         # receiver, under the instance "member@instance". Record the entry that the EDAlias needs to
         # point at the receiver. The EDAlias itself is rewritten after the loop over the groups.
         for c in consumed_back[group_idx]:
-            if c.tag[0] != c.origin and not is_device_product(c.product):
+            if c.tag[0] != c.origin:
                 local_aliases[c.tag[0]][receiver_name].add(alias_entry(c.product, c.instance, grouped=True))
 
     # delete from the local process the offloaded modules whose products are not

@@ -11,7 +11,7 @@ HGCalClusteringImpl::HGCalClusteringImpl(const edm::ParameterSet& conf)
       scintillatorSeedThreshold_(conf.getParameter<double>("seeding_threshold_scintillator")),
       scintillatorTriggerCellThreshold_(conf.getParameter<double>("clustering_threshold_scintillator")),
       dr_(conf.getParameter<double>("dR_cluster")),
-      clusteringAlgorithmType_(conf.getParameter<string>("clusterType")),
+      clusteringAlgorithmType_(conf.getParameter<std::string>("clusterType")),
       calibSF_(conf.getParameter<double>("calibSF_cluster")),
       layerWeights_(conf.getParameter<std::vector<double>>("layerWeights")),
       applyLayerWeights_(conf.getParameter<bool>("applyLayerCalibration")) {
@@ -357,11 +357,11 @@ void HGCalClusteringImpl::removeUnconnectedTCinCluster(l1t::HGCalCluster& cluste
   Basic3DVector<float> seedCentre(constituents.at(cluster.detId())->position());
 
   /* distances from the seed */
-  vector<pair<edm::Ptr<l1t::HGCalTriggerCell>, float>> distances;
+  std::vector<std::pair<edm::Ptr<l1t::HGCalTriggerCell>, float>> distances;
   for (const auto& id_tc : constituents) {
     Basic3DVector<float> tcCentre(id_tc.second->position());
     float distance = (seedCentre - tcCentre).mag();
-    distances.push_back(pair<edm::Ptr<l1t::HGCalTriggerCell>, float>(id_tc.second, distance));
+    distances.push_back(std::pair<edm::Ptr<l1t::HGCalTriggerCell>, float>(id_tc.second, distance));
   }
 
   /* sorting (needed in order to be sure that we are skipping any tc) */
