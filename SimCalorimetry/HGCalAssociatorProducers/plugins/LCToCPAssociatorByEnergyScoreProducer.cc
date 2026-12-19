@@ -34,7 +34,7 @@ void LCToCPAssociatorByEnergyScoreProducerT<HIT, CLUSTER>::produce(edm::StreamID
           << "Hit RefProdVector not available. Producing empty associator.";
     }
 
-    const std::unordered_map<DetId, const unsigned int> hitMap;  // empty map
+    static const std::unordered_map<DetId, const unsigned int> hitMap;  // empty, outlives the associator
     const multiCollectionT hits;
     auto impl = std::make_unique<LCToCPAssociatorByEnergyScoreImplT<HIT, CLUSTER>>(
         iEvent.productGetter(), hardScatterOnly_, rhtools_, &hitMap, hits);
@@ -75,7 +75,7 @@ void LCToCPAssociatorByEnergyScoreProducerT<HIT, CLUSTER>::fillDescriptions(edm:
     desc.add<edm::InputTag>("hitMapTag", edm::InputTag("recHitMapProducer", "hgcalRecHitMap"));
     desc.add<edm::InputTag>("hits", edm::InputTag("recHitMapProducer", "RefProdVectorHGCRecHitCollection"));
   } else {
-    desc.add<edm::InputTag>("hitMapTag", edm::InputTag("recHitMapProducer", "barrelRecHitMap"));
+    desc.add<edm::InputTag>("hitMapTag", edm::InputTag("recHitMapProducer", "pfRecHitMap"));
     desc.add<edm::InputTag>("hits", edm::InputTag("recHitMapProducer", "RefProdVectorPFRecHitCollection"));
   }
   cfg.addWithDefaultLabel(desc);
