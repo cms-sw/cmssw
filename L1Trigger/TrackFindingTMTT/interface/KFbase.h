@@ -38,7 +38,7 @@ namespace tmtt {
     // Initialize configuration
     KFbase(const Settings *settings, const uint nHelixPar, const std::string &fitterName = "", const uint nMeas = 2);
 
-    ~KFbase() override { this->resetStates(); }
+    ~KFbase() override;
 
     KFbase(const KFbase &kf) = delete;  // Disable copy & move of this class.
     KFbase(KFbase &&kf) = delete;

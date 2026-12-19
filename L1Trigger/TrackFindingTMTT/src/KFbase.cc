@@ -33,6 +33,8 @@ namespace tmtt {
     numEtaRegions_ = settings->numEtaRegions();
   }
 
+  KFbase::~KFbase() { this->resetStates(); }
+
   /* Do track fit */
 
   L1fittedTrack KFbase::fit(const L1track3D &l1track3D) {
