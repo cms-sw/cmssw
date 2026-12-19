@@ -10,7 +10,7 @@ HGCalConcentratorSuperTriggerCellImpl::HGCalConcentratorSuperTriggerCellImpl(con
       calibrationHEsc_(conf.getParameterSet("superTCCalibration_hesc")),
       calibrationNose_(conf.getParameterSet("superTCCalibration_nose")),
       vfeCompression_(conf.getParameterSet("superTCCompression")) {
-  std::string energyType(conf.getParameter<string>("type_energy_division"));
+  std::string energyType(conf.getParameter<std::string>("type_energy_division"));
 
   if (energyType == "superTriggerCell") {
     energyDivisionType_ = superTriggerCell;

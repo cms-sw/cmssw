@@ -218,7 +218,7 @@ void EventCapture::observeEventEnd(const edm::Event& iEvent, FinalMuons& finalMu
                                         << iEvent.id() << " bx " << iEvent.bunchCrossing()
                                         << " #####################################################" << std::endl;
 
-  edm::LogVerbatim("l1tOmtfEventPrint") << ostr.str() << endl;  //printing sim muons
+  edm::LogVerbatim("l1tOmtfEventPrint") << ostr.str() << std::endl;  //printing sim muons
 
   edm::LogVerbatim("l1tOmtfEventPrint") << "finalCandidates " << std::endl;
   //for (int bx = finalCandidates->getFirstBX(); bx <= finalCandidates->getLastBX(); bx++)

@@ -23,9 +23,9 @@ private:
   std::vector<float> NNvectorVar_;
   std::string fInput_;
   int fNParticles_;
-  unique_ptr<float[]> fPt_;
-  unique_ptr<float[]> fEta_;
-  unique_ptr<float[]> fPhi_;
-  unique_ptr<int[]> fId_;
+  std::unique_ptr<float[]> fPt_;
+  std::unique_ptr<float[]> fEta_;
+  std::unique_ptr<float[]> fPhi_;
+  std::unique_ptr<int[]> fId_;
 };
 #endif

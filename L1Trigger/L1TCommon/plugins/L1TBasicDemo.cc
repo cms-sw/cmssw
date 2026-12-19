@@ -49,7 +49,7 @@ L1TBasicDemo::L1TBasicDemo(const edm::ParameterSet& iConfig) {
 }
 
 void L1TBasicDemo::analyze(edm::StreamID, edm::Event const& iEvent, edm::EventSetup const& iSetup) const {
-  cout << "INFO:  dumping EGamma BX collection:\n";
+  std::cout << "INFO:  dumping EGamma BX collection:\n";
   edm::Handle<l1t::EGammaBxCollection> eg;
   iEvent.getByToken(egToken_, eg);
   if (eg.isValid()) {
@@ -59,14 +59,15 @@ void L1TBasicDemo::analyze(edm::StreamID, edm::Event const& iEvent, edm::EventSe
       for (auto it = eg->begin(ibx); it != eg->end(ibx); it++) {
         if (it->et() == 0)
           continue;  // if you don't care about L1T candidates with zero ET.
-        cout << "bx:  " << ibx << "  et:  " << it->et() << "  eta:  " << it->eta() << "  phi:  " << it->phi() << "\n";
+        std::cout << "bx:  " << ibx << "  et:  " << it->et() << "  eta:  " << it->eta() << "  phi:  " << it->phi()
+                  << "\n";
       }
     }
   } else {
     edm::LogWarning("MissingProduct") << "L1Upgrade e-gamma bx collection not found." << std::endl;
   }
 
-  cout << "INFO:  dumping Tau BX collection:\n";
+  std::cout << "INFO:  dumping Tau BX collection:\n";
   edm::Handle<l1t::TauBxCollection> tau;
   iEvent.getByToken(tauToken_, tau);
   if (tau.isValid()) {
@@ -76,14 +77,15 @@ void L1TBasicDemo::analyze(edm::StreamID, edm::Event const& iEvent, edm::EventSe
       for (auto it = tau->begin(ibx); it != tau->end(ibx); it++) {
         if (it->et() == 0)
           continue;  // if you don't care about L1T candidates with zero ET.
-        cout << "bx:  " << ibx << "  et:  " << it->et() << "  eta:  " << it->eta() << "  phi:  " << it->phi() << "\n";
+        std::cout << "bx:  " << ibx << "  et:  " << it->et() << "  eta:  " << it->eta() << "  phi:  " << it->phi()
+                  << "\n";
       }
     }
   } else {
     edm::LogWarning("MissingProduct") << "L1Upgrade tau bx collection not found." << std::endl;
   }
 
-  cout << "INFO:  dumping Jet BX collection:\n";
+  std::cout << "INFO:  dumping Jet BX collection:\n";
   edm::Handle<l1t::JetBxCollection> jet;
   iEvent.getByToken(jetToken_, jet);
   if (jet.isValid()) {
@@ -93,29 +95,30 @@ void L1TBasicDemo::analyze(edm::StreamID, edm::Event const& iEvent, edm::EventSe
       for (auto it = jet->begin(ibx); it != jet->end(ibx); it++) {
         if (it->et() == 0)
           continue;  // if you don't care about L1T candidates with zero ET.
-        cout << "bx:  " << ibx << "  et:  " << it->et() << "  eta:  " << it->eta() << "  phi:  " << it->phi() << "\n";
+        std::cout << "bx:  " << ibx << "  et:  " << it->et() << "  eta:  " << it->eta() << "  phi:  " << it->phi()
+                  << "\n";
       }
     }
   } else {
     edm::LogWarning("MissingProduct") << "L1Upgrade jet bx collection not found." << std::endl;
   }
 
-  cout << "INFO:  dumping EtSum BX collection:\n";
+  std::cout << "INFO:  dumping EtSum BX collection:\n";
   edm::Handle<l1t::EtSumBxCollection> sum;
   iEvent.getByToken(sumToken_, sum);
   if (sum.isValid()) {
     l1t::EtSumHelper hsum(sum);
-    cout << "met:     " << hsum.MissingEt() << "\n";
-    cout << "met phi: " << hsum.MissingEtPhi() << "\n";
-    cout << "mht:     " << hsum.MissingHt() << "\n";
-    cout << "mht phi: " << hsum.MissingHtPhi() << "\n";
-    cout << "sum et:  " << hsum.TotalEt() << "\n";
-    cout << "sum ht:  " << hsum.TotalHt() << "\n";
+    std::cout << "met:     " << hsum.MissingEt() << "\n";
+    std::cout << "met phi: " << hsum.MissingEtPhi() << "\n";
+    std::cout << "mht:     " << hsum.MissingHt() << "\n";
+    std::cout << "mht phi: " << hsum.MissingHtPhi() << "\n";
+    std::cout << "sum et:  " << hsum.TotalEt() << "\n";
+    std::cout << "sum ht:  " << hsum.TotalHt() << "\n";
   } else {
     edm::LogWarning("MissingProduct") << "L1Upgrade sum bx collection not found." << std::endl;
   }
 
-  cout << "INFO:  dumping Muon BX collection:\n";
+  std::cout << "INFO:  dumping Muon BX collection:\n";
   edm::Handle<l1t::MuonBxCollection> muon;
   iEvent.getByToken(muonToken_, muon);
   if (muon.isValid()) {
@@ -125,7 +128,8 @@ void L1TBasicDemo::analyze(edm::StreamID, edm::Event const& iEvent, edm::EventSe
       for (auto it = muon->begin(ibx); it != muon->end(ibx); it++) {
         if (it->et() == 0)
           continue;  // if you don't care about L1T candidates with zero ET.
-        cout << "bx:  " << ibx << "  et:  " << it->et() << "  eta:  " << it->eta() << "  phi:  " << it->phi() << "\n";
+        std::cout << "bx:  " << ibx << "  et:  " << it->et() << "  eta:  " << it->eta() << "  phi:  " << it->phi()
+                  << "\n";
       }
     }
   } else {

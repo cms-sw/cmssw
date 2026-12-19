@@ -3,7 +3,6 @@
 // FIXME: these 3 lines are required by other packages
 #include <vector>
 #include <iostream>
-using namespace std;
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 

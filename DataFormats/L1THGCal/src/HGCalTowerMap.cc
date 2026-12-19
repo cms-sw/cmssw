@@ -15,14 +15,14 @@ const HGCalTowerMap& HGCalTowerMap::operator+=(const HGCalTowerMap& map) {
   if (nTowers() != map.nTowers()) {
     throw edm::Exception(edm::errors::StdException, "StdException")
         << "HGCalTowerMap: Trying to add HGCalTowerMaps with different bins: " << nTowers() << " and " << map.nTowers()
-        << endl;
+        << std::endl;
   }
 
   for (const auto& tower : map.towers()) {
     auto this_tower = towerMap_.find(tower.first);
     if (this_tower == towerMap_.end()) {
       throw edm::Exception(edm::errors::StdException, "StdException")
-          << "HGCalTowerMap: Trying to add HGCalTowerMaps but could not find bin: " << tower.first << endl;
+          << "HGCalTowerMap: Trying to add HGCalTowerMaps but could not find bin: " << tower.first << std::endl;
     } else {
       this_tower->second += tower.second;
     }

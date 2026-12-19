@@ -223,7 +223,7 @@ Phase2L1CaloJetEmulator::~Phase2L1CaloJetEmulator() {}
 // ------------ method called to produce the data  ------------
 void Phase2L1CaloJetEmulator::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) {
   using namespace edm;
-  std::unique_ptr<l1tp2::Phase2L1CaloJetCollection> jetCands(make_unique<l1tp2::Phase2L1CaloJetCollection>());
+  std::unique_ptr<l1tp2::Phase2L1CaloJetCollection> jetCands(std::make_unique<l1tp2::Phase2L1CaloJetCollection>());
 
   // Assign ETs to each eta-half of the barrel region (17x72 --> 18x72 to be able to make 3x3 super towers)
   edm::Handle<std::vector<l1tp2::CaloTower>> caloTowerCollection;
@@ -420,11 +420,11 @@ void Phase2L1CaloJetEmulator::produce(edm::Event& iEvent, const edm::EventSetup&
   // First create 3x3 super towers: 6x24 in barrel, endcap; 4x24 in forward
   // Then create up to 10 jets in each eta half of barrel, endcap, forward regions
 
-  vector<l1tp2::Phase2L1CaloJet> halfBarrelJets, halfHgcalJets, halfHfJets;
+  std::vector<l1tp2::Phase2L1CaloJet> halfBarrelJets, halfHgcalJets, halfHfJets;
   halfBarrelJets.clear();
   halfHgcalJets.clear();
   halfHfJets.clear();
-  vector<l1tp2::Phase2L1CaloJet> allJets;
+  std::vector<l1tp2::Phase2L1CaloJet> allJets;
   allJets.clear();
 
   for (int k = 0; k < 2; k++) {
@@ -648,7 +648,7 @@ void Phase2L1CaloJetEmulator::produce(edm::Event& iEvent, const edm::EventSetup&
 
     // Write 6 leading jets from each eta half
 
-    vector<l1tp2::Phase2L1CaloJet> halfAllJets;
+    std::vector<l1tp2::Phase2L1CaloJet> halfAllJets;
     halfAllJets.clear();
 
     std::sort(halfBarrelJets.begin(), halfBarrelJets.end(), gctobj::compareByEt);
@@ -802,101 +802,102 @@ void Phase2L1CaloJetEmulator::fillDescriptions(edm::ConfigurationDescriptions& d
   desc.add<edm::InputTag>("hcalDigis", edm::InputTag("simHcalTriggerPrimitiveDigis"));
 
   edm::ParameterSetDescription nHits_params_validator;
-  nHits_params_validator.add<string>("fit", "type");
-  nHits_params_validator.add<vector<double>>("nHits_params", {1., 1.});
+  nHits_params_validator.add<std::string>("fit", "type");
+  nHits_params_validator.add<std::vector<double>>("nHits_params", {1., 1.});
   std::vector<edm::ParameterSet> nHits_params_default;
   edm::ParameterSet nHits_params1;
-  nHits_params1.addParameter<string>("fit", "hgcalEM");
-  nHits_params1.addParameter<vector<double>>("nHits_params", {157.522, 0.090});
+  nHits_params1.addParameter<std::string>("fit", "hgcalEM");
+  nHits_params1.addParameter<std::vector<double>>("nHits_params", {157.522, 0.090});
   nHits_params_default.push_back(nHits_params1);
   edm::ParameterSet nHits_params2;
-  nHits_params2.addParameter<string>("fit", "hgcalHad");
-  nHits_params2.addParameter<vector<double>>("nHits_params", {159.295, 0.178});
+  nHits_params2.addParameter<std::string>("fit", "hgcalHad");
+  nHits_params2.addParameter<std::vector<double>>("nHits_params", {159.295, 0.178});
   nHits_params_default.push_back(nHits_params2);
   edm::ParameterSet nHits_params3;
-  nHits_params3.addParameter<string>("fit", "hf");
-  nHits_params3.addParameter<vector<double>>("nHits_params", {165.706, 0.153});
+  nHits_params3.addParameter<std::string>("fit", "hf");
+  nHits_params3.addParameter<std::vector<double>>("nHits_params", {165.706, 0.153});
   nHits_params_default.push_back(nHits_params3);
   desc.addVPSet("nHits_to_nvtx_params", nHits_params_validator, nHits_params_default);
 
   edm::ParameterSetDescription nvtx_params_validator;
-  nvtx_params_validator.add<string>("calo", "type");
-  nvtx_params_validator.add<string>("iEta", "etaregion");
-  nvtx_params_validator.add<vector<double>>("nvtx_params", {1., 1.});
+  nvtx_params_validator.add<std::string>("calo", "type");
+  nvtx_params_validator.add<std::string>("iEta", "etaregion");
+  nvtx_params_validator.add<std::vector<double>>("nvtx_params", {1., 1.});
   std::vector<edm::ParameterSet> nvtx_params_default;
   edm::ParameterSet nvtx_params1;
-  nvtx_params1.addParameter<string>("calo", "hgcalEM");
-  nvtx_params1.addParameter<string>("iEta", "er1p4to1p8");
-  nvtx_params1.addParameter<vector<double>>("nvtx_params", {-0.011772, 0.004142});
+  nvtx_params1.addParameter<std::string>("calo", "hgcalEM");
+  nvtx_params1.addParameter<std::string>("iEta", "er1p4to1p8");
+  nvtx_params1.addParameter<std::vector<double>>("nvtx_params", {-0.011772, 0.004142});
   nvtx_params_default.push_back(nvtx_params1);
   edm::ParameterSet nvtx_params2;
-  nvtx_params2.addParameter<string>("calo", "hgcalEM");
-  nvtx_params2.addParameter<string>("iEta", "er1p8to2p1");
-  nvtx_params2.addParameter<vector<double>>("nvtx_params", {-0.015488, 0.005410});
+  nvtx_params2.addParameter<std::string>("calo", "hgcalEM");
+  nvtx_params2.addParameter<std::string>("iEta", "er1p8to2p1");
+  nvtx_params2.addParameter<std::vector<double>>("nvtx_params", {-0.015488, 0.005410});
   nvtx_params_default.push_back(nvtx_params2);
   edm::ParameterSet nvtx_params3;
-  nvtx_params3.addParameter<string>("calo", "hgcalEM");
-  nvtx_params3.addParameter<string>("iEta", "er2p1to2p4");
-  nvtx_params3.addParameter<vector<double>>("nvtx_params", {-0.021150, 0.006078});
+  nvtx_params3.addParameter<std::string>("calo", "hgcalEM");
+  nvtx_params3.addParameter<std::string>("iEta", "er2p1to2p4");
+  nvtx_params3.addParameter<std::vector<double>>("nvtx_params", {-0.021150, 0.006078});
   nvtx_params_default.push_back(nvtx_params3);
   edm::ParameterSet nvtx_params4;
-  nvtx_params4.addParameter<string>("calo", "hgcalEM");
-  nvtx_params4.addParameter<string>("iEta", "er2p4to2p7");
-  nvtx_params4.addParameter<vector<double>>("nvtx_params", {-0.015705, 0.005339});
+  nvtx_params4.addParameter<std::string>("calo", "hgcalEM");
+  nvtx_params4.addParameter<std::string>("iEta", "er2p4to2p7");
+  nvtx_params4.addParameter<std::vector<double>>("nvtx_params", {-0.015705, 0.005339});
   nvtx_params_default.push_back(nvtx_params4);
   edm::ParameterSet nvtx_params5;
-  nvtx_params5.addParameter<string>("calo", "hgcalEM");
-  nvtx_params5.addParameter<string>("iEta", "er2p7to3p1");
-  nvtx_params5.addParameter<vector<double>>("nvtx_params", {-0.018492, 0.005620});
+  nvtx_params5.addParameter<std::string>("calo", "hgcalEM");
+  nvtx_params5.addParameter<std::string>("iEta", "er2p7to3p1");
+  nvtx_params5.addParameter<std::vector<double>>("nvtx_params", {-0.018492, 0.005620});
   nvtx_params_default.push_back(nvtx_params5);
   edm::ParameterSet nvtx_params6;
-  nvtx_params6.addParameter<string>("calo", "hgcalHad");
-  nvtx_params6.addParameter<string>("iEta", "er1p4to1p8");
-  nvtx_params6.addParameter<vector<double>>("nvtx_params", {0.005675, 0.000615});
+  nvtx_params6.addParameter<std::string>("calo", "hgcalHad");
+  nvtx_params6.addParameter<std::string>("iEta", "er1p4to1p8");
+  nvtx_params6.addParameter<std::vector<double>>("nvtx_params", {0.005675, 0.000615});
   nvtx_params_default.push_back(nvtx_params6);
   edm::ParameterSet nvtx_params7;
-  nvtx_params7.addParameter<string>("calo", "hgcalHad");
-  nvtx_params7.addParameter<string>("iEta", "er1p8to2p1");
-  nvtx_params7.addParameter<vector<double>>("nvtx_params", {0.004560, 0.001099});
+  nvtx_params7.addParameter<std::string>("calo", "hgcalHad");
+  nvtx_params7.addParameter<std::string>("iEta", "er1p8to2p1");
+  nvtx_params7.addParameter<std::vector<double>>("nvtx_params", {0.004560, 0.001099});
   nvtx_params_default.push_back(nvtx_params7);
   edm::ParameterSet nvtx_params8;
-  nvtx_params8.addParameter<string>("calo", "hgcalHad");
-  nvtx_params8.addParameter<string>("iEta", "er2p1to2p4");
-  nvtx_params8.addParameter<vector<double>>("nvtx_params", {0.000036, 0.001608});
+  nvtx_params8.addParameter<std::string>("calo", "hgcalHad");
+  nvtx_params8.addParameter<std::string>("iEta", "er2p1to2p4");
+  nvtx_params8.addParameter<std::vector<double>>("nvtx_params", {0.000036, 0.001608});
   nvtx_params_default.push_back(nvtx_params8);
   edm::ParameterSet nvtx_params9;
-  nvtx_params9.addParameter<string>("calo", "hgcalHad");
-  nvtx_params9.addParameter<string>("iEta", "er2p4to2p7");
-  nvtx_params9.addParameter<vector<double>>("nvtx_params", {0.000869, 0.001754});
+  nvtx_params9.addParameter<std::string>("calo", "hgcalHad");
+  nvtx_params9.addParameter<std::string>("iEta", "er2p4to2p7");
+  nvtx_params9.addParameter<std::vector<double>>("nvtx_params", {0.000869, 0.001754});
   nvtx_params_default.push_back(nvtx_params9);
   edm::ParameterSet nvtx_params10;
-  nvtx_params10.addParameter<string>("calo", "hgcalHad");
-  nvtx_params10.addParameter<string>("iEta", "er2p7to3p1");
-  nvtx_params10.addParameter<vector<double>>("nvtx_params", {-0.006574, 0.003134});
+  nvtx_params10.addParameter<std::string>("calo", "hgcalHad");
+  nvtx_params10.addParameter<std::string>("iEta", "er2p7to3p1");
+  nvtx_params10.addParameter<std::vector<double>>("nvtx_params", {-0.006574, 0.003134});
   nvtx_params_default.push_back(nvtx_params10);
   edm::ParameterSet nvtx_params11;
-  nvtx_params11.addParameter<string>("calo", "hf");
-  nvtx_params11.addParameter<string>("iEta", "er29to33");
-  nvtx_params11.addParameter<vector<double>>("nvtx_params", {-0.203291, 0.044096});
+  nvtx_params11.addParameter<std::string>("calo", "hf");
+  nvtx_params11.addParameter<std::string>("iEta", "er29to33");
+  nvtx_params11.addParameter<std::vector<double>>("nvtx_params", {-0.203291, 0.044096});
   nvtx_params_default.push_back(nvtx_params11);
   edm::ParameterSet nvtx_params12;
-  nvtx_params12.addParameter<string>("calo", "hf");
-  nvtx_params12.addParameter<string>("iEta", "er34to37");
-  nvtx_params12.addParameter<vector<double>>("nvtx_params", {-0.210922, 0.045628});
+  nvtx_params12.addParameter<std::string>("calo", "hf");
+  nvtx_params12.addParameter<std::string>("iEta", "er34to37");
+  nvtx_params12.addParameter<std::vector<double>>("nvtx_params", {-0.210922, 0.045628});
   nvtx_params_default.push_back(nvtx_params12);
   edm::ParameterSet nvtx_params13;
-  nvtx_params13.addParameter<string>("calo", "hf");
-  nvtx_params13.addParameter<string>("iEta", "er38to41");
-  nvtx_params13.addParameter<vector<double>>("nvtx_params", {-0.229562, 0.050560});
+  nvtx_params13.addParameter<std::string>("calo", "hf");
+  nvtx_params13.addParameter<std::string>("iEta", "er38to41");
+  nvtx_params13.addParameter<std::vector<double>>("nvtx_params", {-0.229562, 0.050560});
   nvtx_params_default.push_back(nvtx_params13);
   desc.addVPSet("nvtx_to_PU_sub_params", nvtx_params_validator, nvtx_params_default);
 
-  desc.add<vector<double>>("jetPtBins", {0.0,   5.0,   7.5,   10.0,  12.5,  15.0,  17.5,  20.0,  22.5,  25.0,  27.5,
-                                         30.0,  35.0,  40.0,  45.0,  50.0,  55.0,  60.0,  65.0,  70.0,  75.0,  80.0,
-                                         85.0,  90.0,  95.0,  100.0, 110.0, 120.0, 130.0, 140.0, 150.0, 160.0, 170.0,
-                                         180.0, 190.0, 200.0, 225.0, 250.0, 275.0, 300.0, 325.0, 400.0, 500.0});
-  desc.add<vector<double>>("absEtaBinsBarrel", {0.00, 0.30, 0.60, 1.00, 1.50});
-  desc.add<vector<double>>(
+  desc.add<std::vector<double>>(
+      "jetPtBins",
+      {0.0,   5.0,   7.5,   10.0,  12.5,  15.0,  17.5,  20.0,  22.5,  25.0,  27.5,  30.0,  35.0,  40.0,  45.0,
+       50.0,  55.0,  60.0,  65.0,  70.0,  75.0,  80.0,  85.0,  90.0,  95.0,  100.0, 110.0, 120.0, 130.0, 140.0,
+       150.0, 160.0, 170.0, 180.0, 190.0, 200.0, 225.0, 250.0, 275.0, 300.0, 325.0, 400.0, 500.0});
+  desc.add<std::vector<double>>("absEtaBinsBarrel", {0.00, 0.30, 0.60, 1.00, 1.50});
+  desc.add<std::vector<double>>(
       "jetCalibrationsBarrel",
       {2.459, 2.320, 2.239, 2.166, 2.100, 2.040, 1.986, 1.937, 1.892, 1.852, 1.816, 1.768, 1.714, 1.670, 1.633, 1.603,
        1.578, 1.557, 1.540, 1.525, 1.513, 1.502, 1.493, 1.486, 1.479, 1.470, 1.460, 1.452, 1.445, 1.439, 1.433, 1.427,
@@ -909,8 +910,8 @@ void Phase2L1CaloJetEmulator::fillDescriptions(edm::ConfigurationDescriptions& d
        3.211, 3.017, 2.851, 2.708, 2.585, 2.479, 2.388, 2.310, 2.243, 2.159, 2.072, 2.006, 1.956, 1.917, 1.887, 1.863,
        1.844, 1.828, 1.814, 1.802, 1.791, 1.782, 1.773, 1.760, 1.744, 1.729, 1.714, 1.699, 1.685, 1.670, 1.656, 1.641,
        1.627, 1.602, 1.566, 1.530, 1.494, 1.458, 1.386, 1.260});
-  desc.add<vector<double>>("absEtaBinsHGCal", {1.50, 1.90, 2.40, 3.00});
-  desc.add<vector<double>>(
+  desc.add<std::vector<double>>("absEtaBinsHGCal", {1.50, 1.90, 2.40, 3.00});
+  desc.add<std::vector<double>>(
       "jetCalibrationsHGCal",
       {5.604,   4.578,  4.061,  3.647, 3.314, 3.047, 2.832, 2.660, 2.521, 2.410, 2.320, 2.216, 2.120, 2.056,
        2.013,   1.983,  1.961,  1.945, 1.932, 1.922, 1.913, 1.905, 1.898, 1.891, 1.884, 1.874, 1.861, 1.848,
@@ -921,8 +922,8 @@ void Phase2L1CaloJetEmulator::fillDescriptions(edm::ConfigurationDescriptions& d
        562.891, 68.647, 17.648, 5.241, 2.223, 1.490, 1.312, 1.270, 1.260, 1.259, 1.259, 1.260, 1.263, 1.265,
        1.267,   1.269,  1.271,  1.273, 1.275, 1.277, 1.279, 1.281, 1.283, 1.285, 1.287, 1.290, 1.295, 1.299,
        1.303,   1.307,  1.311,  1.315, 1.319, 1.323, 1.328, 1.335, 1.345, 1.355, 1.366, 1.376, 1.397, 1.433});
-  desc.add<vector<double>>("absEtaBinsHF", {3.00, 3.60, 6.00});
-  desc.add<vector<double>>(
+  desc.add<std::vector<double>>("absEtaBinsHF", {3.00, 3.60, 6.00});
+  desc.add<std::vector<double>>(
       "jetCalibrationsHF",
       {8.169, 6.873, 6.155, 5.535, 5.001, 4.539, 4.141, 3.798, 3.501, 3.245, 3.024, 2.748, 2.463, 2.249,
        2.090, 1.971, 1.881, 1.814, 1.763, 1.725, 1.695, 1.673, 1.655, 1.642, 1.631, 1.618, 1.605, 1.596,
@@ -930,17 +931,18 @@ void Phase2L1CaloJetEmulator::fillDescriptions(edm::ConfigurationDescriptions& d
        2.788, 2.534, 2.388, 2.258, 2.141, 2.037, 1.945, 1.862, 1.788, 1.722, 1.664, 1.587, 1.503, 1.436,
        1.382, 1.339, 1.305, 1.277, 1.255, 1.237, 1.223, 1.211, 1.201, 1.193, 1.186, 1.178, 1.170, 1.164,
        1.159, 1.154, 1.151, 1.147, 1.144, 1.141, 1.138, 1.133, 1.126, 1.118, 1.111, 1.104, 1.090, 1.064});
-  desc.add<vector<double>>("tauPtBins", {0.0,  5.0,  7.5,  10.0, 12.5, 15.0, 20.0, 25.0,  30.0,  35.0,
-                                         40.0, 45.0, 50.0, 55.0, 60.0, 70.0, 80.0, 100.0, 150.0, 200.0});
-  desc.add<vector<double>>("tauAbsEtaBinsBarrel", {0.00, 0.30, 0.60, 1.00, 1.50});
-  desc.add<vector<double>>("tauCalibrationsBarrel",
-                           {1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067,
-                            1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106,
-                            1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.102,
-                            1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102,
-                            1.102, 1.102, 1.102, 1.102, 1.102, 1.139, 1.139, 1.139, 1.139, 1.139, 1.139, 1.139, 1.139});
-  desc.add<vector<double>>("tauAbsEtaBinsHGCal", {1.50, 1.90, 2.40, 3.00});
-  desc.add<vector<double>>(
+  desc.add<std::vector<double>>("tauPtBins", {0.0,  5.0,  7.5,  10.0, 12.5, 15.0, 20.0, 25.0,  30.0,  35.0,
+                                              40.0, 45.0, 50.0, 55.0, 60.0, 70.0, 80.0, 100.0, 150.0, 200.0});
+  desc.add<std::vector<double>>("tauAbsEtaBinsBarrel", {0.00, 0.30, 0.60, 1.00, 1.50});
+  desc.add<std::vector<double>>(
+      "tauCalibrationsBarrel",
+      {1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.067,
+       1.067, 1.067, 1.067, 1.067, 1.067, 1.067, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106,
+       1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.106, 1.102,
+       1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102, 1.102,
+       1.102, 1.102, 1.102, 1.102, 1.102, 1.139, 1.139, 1.139, 1.139, 1.139, 1.139, 1.139, 1.139});
+  desc.add<std::vector<double>>("tauAbsEtaBinsHGCal", {1.50, 1.90, 2.40, 3.00});
+  desc.add<std::vector<double>>(
       "tauCalibrationsHGCal",
       {1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384, 1.384,
        1.384, 1.384, 1.384, 1.384, 1.473, 1.473, 1.473, 1.473, 1.473, 1.473, 1.473, 1.473, 1.473, 1.473, 1.473,

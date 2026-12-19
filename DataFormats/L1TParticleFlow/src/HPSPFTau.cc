@@ -21,7 +21,7 @@ l1t::HPSPFTau::HPSPFTau()
 l1t::HPSPFTau::~HPSPFTau() {}
 
 // print to stream
-ostream& operator<<(ostream& os, const l1t::HPSPFTau& l1PFTau) {
+std::ostream& operator<<(std::ostream& os, const l1t::HPSPFTau& l1PFTau) {
   os << "pT = " << l1PFTau.pt() << ", eta = " << l1PFTau.eta() << ", phi = " << l1PFTau.phi()
      << " (type = " << l1PFTau.tauType() << ")" << std::endl;
   os << "lead. ChargedPFCand:" << std::endl;
@@ -60,12 +60,12 @@ ostream& operator<<(ostream& os, const l1t::HPSPFTau& l1PFTau) {
   return os;
 }
 
-void printPFCand(ostream& os, const l1t::PFCandidate& l1PFCand, const l1t::VertexWordRef& primaryVertex) {
+void printPFCand(std::ostream& os, const l1t::PFCandidate& l1PFCand, const l1t::VertexWordRef& primaryVertex) {
   float primaryVertexZ = (primaryVertex.isNonnull()) ? primaryVertex->z0() : 0.;
   printPFCand(os, l1PFCand, primaryVertexZ);
 }
 
-void printPFCand(ostream& os, const l1t::PFCandidate& l1PFCand, float primaryVertexZ) {
+void printPFCand(std::ostream& os, const l1t::PFCandidate& l1PFCand, float primaryVertexZ) {
   std::string typeString;
   if (l1PFCand.id() == l1t::PFCandidate::ChargedHadron)
     typeString = "PFChargedHadron";

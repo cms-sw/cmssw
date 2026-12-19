@@ -88,7 +88,7 @@ void L1TdeStage2uGT::analyze(const edm::Event& event, const edm::EventSetup& es)
   m_normalizationHisto->Fill(float(NFinalMismatchEmulNoData));
 
   for (int ibx = firstBx; ibx <= lastBx; ++ibx) {
-    ostringstream bxt;
+    std::ostringstream bxt;
     if (ibx == 0) {
       bxt << "CentralBX";
     } else {
@@ -110,7 +110,7 @@ void L1TdeStage2uGT::analyze(const edm::Event& event, const edm::EventSetup& es)
       // Fills algorithm bits histograms
       int numAlgs = it_data->getAlgoDecisionInitial().size();
       for (int algoBit = 0; algoBit < numAlgs; ++algoBit) {
-        string_view algoName = "xxx";
+        std::string_view algoName = "xxx";
         bool found = gtUtil_.getAlgNameFromBit(algoBit, algoName);
         if (not found)
           continue;
@@ -196,11 +196,11 @@ void L1TdeStage2uGT::bookHistograms(DQMStore::IBooker& ibooker, const edm::Run& 
   double xmin = -0.5;
   double xmax = nbins - 0.5;
 
-  string hname, htitle;
+  std::string hname, htitle;
 
   int ibx = (numBx_ + 1) / 2 - numBx_;
   for (int i = 0; i < numBx_; i++) {
-    ostringstream bxn, bxt;
+    std::ostringstream bxn, bxt;
 
     if (ibx == 0) {
       bxt << "CentralBX";

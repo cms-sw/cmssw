@@ -498,7 +498,7 @@ void Phase1L1TJetProducer::fillDescriptions(edm::ConfigurationDescriptions& desc
   desc.add<double>("seedPtThreshold", 5);
   desc.add<double>("ptlsb", 0.25), desc.add<double>("philsb", 0.0043633231), desc.add<double>("etalsb", 0.0043633231),
       desc.add<bool>("puSubtraction", false);
-  desc.add<string>("outputCollectionName", "UncalibratedPhase1L1TJetFromPfCandidates");
+  desc.add<std::string>("outputCollectionName", "UncalibratedPhase1L1TJetFromPfCandidates");
   desc.add<bool>("vetoZeroPt", true);
   desc.add<std::vector<double>>("etaRegions");
   desc.add<std::vector<double>>("phiRegions");

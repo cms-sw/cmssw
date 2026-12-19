@@ -841,7 +841,7 @@ int L1NNCaloTauProducer::endcap_ieta(float& eta) const {
 }
 
 float L1NNCaloTauProducer::inputQuantizer(float inputF, float LSB, int nbits) {
-  return min(floor(inputF / LSB), float(pow(2, nbits) - 1)) * LSB;
+  return std::min(float(floor(inputF / LSB)), float(pow(2, nbits) - 1)) * LSB;
 }
 
 float L1NNCaloTauProducer::inputScaler(float inputF, std::string feature) {

@@ -212,9 +212,9 @@ void MuonHLTSeedMVAClassifierPhase2::produce(edm::Event& iEvent, const edm::Even
       double logistic = 1 / (1 + std::exp(-mva));
 
       if (isB)
-        pairSeedIdxMvaScore_B.push_back(make_pair(i, logistic));
+        pairSeedIdxMvaScore_B.push_back(std::make_pair(i, logistic));
       else
-        pairSeedIdxMvaScore_E.push_back(make_pair(i, logistic));
+        pairSeedIdxMvaScore_E.push_back(std::make_pair(i, logistic));
     }
 
     std::partial_sort(pairSeedIdxMvaScore_B.begin(),

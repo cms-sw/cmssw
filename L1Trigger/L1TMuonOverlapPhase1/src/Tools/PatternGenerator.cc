@@ -22,16 +22,16 @@ PatternGenerator::PatternGenerator(const edm::ParameterSet& edmCfg,
       candidateSimMuonMatcher(candidateSimMuonMatcher),
       eventCntPerGp(gps.size(), 0) {
   edm::LogImportant("l1tOmtfEventPrint") << "constructing PatternGenerator, type: "
-                                         << edmCfg.getParameter<string>("patternGenerator") << std::endl;
+                                         << edmCfg.getParameter<std::string>("patternGenerator") << std::endl;
 
-  if (edmCfg.getParameter<string>("patternGenerator") == "patternGen" ||
-      edmCfg.getParameter<string>("patternGenerator") == "2DHists" ||
-      edmCfg.getParameter<string>("patternGenerator") == "deltaPhiVsPhiRef")
+  if (edmCfg.getParameter<std::string>("patternGenerator") == "patternGen" ||
+      edmCfg.getParameter<std::string>("patternGenerator") == "2DHists" ||
+      edmCfg.getParameter<std::string>("patternGenerator") == "deltaPhiVsPhiRef")
     initPatternGen();
 
   //2DHists are done for the displaced muons, then using the propagation for the matching is needed
-  if (edmCfg.getParameter<string>("patternGenerator") == "2DHists" ||
-      edmCfg.getParameter<string>("patternGenerator") == "deltaPhiVsPhiRef")
+  if (edmCfg.getParameter<std::string>("patternGenerator") == "2DHists" ||
+      edmCfg.getParameter<std::string>("patternGenerator") == "deltaPhiVsPhiRef")
     updateStatFunction = [this]() { updateStatUsingMatcher2(); };
 
   if (edmCfg.exists("simTracksTag") == false)
@@ -60,10 +60,10 @@ void PatternGenerator::initPatternGen() {
 
     int statBinsCnt2 = 1;  //for normal pattern generation
 
-    if (edmCfg.getParameter<string>("patternGenerator") == "2DHists")
+    if (edmCfg.getParameter<std::string>("patternGenerator") == "2DHists")
       statBinsCnt2 = 1024 * 2;
     //for 2D distribution, phiB vs phiDist, but if done for 8 ref layers, consumes too much memory
-    else if (edmCfg.getParameter<string>("patternGenerator") == "deltaPhiVsPhiRef")
+    else if (edmCfg.getParameter<std::string>("patternGenerator") == "deltaPhiVsPhiRef")
       statBinsCnt2 = omtfConfig->nPhiBins() / omtfConfig->nProcessors();
     //for 2D distribution, phiB vs phiDist, but if done for 8 ref layers, consumes too much memory
     //if(statBinsCnt2 > 10 && omtfConfig->nRefLayers() > 2)
@@ -129,7 +129,7 @@ void PatternGenerator::updateStat() {
   AlgoMuon* algoMuon = omtfCand.get();
   if (!algoMuon) {
     edm::LogImportant("l1tOmtfEventPrint") << ":" << __LINE__ << " algoMuon is null" << std::endl;
-    throw runtime_error("algoMuon is null");
+    throw std::runtime_error("algoMuon is null");
   }
 
   simMuEta->Fill(simMuon->momentum().eta());
@@ -207,7 +207,7 @@ void PatternGenerator::updateStatUsingMatcher2() {
       AlgoMuon* algoMuon = matchingResult.muonCand->getAlgoMuon().get();
       if (!algoMuon) {
         edm::LogImportant("l1tOmtfEventPrint") << ":" << __LINE__ << " algoMuon is null" << std::endl;
-        throw runtime_error("algoMuon is null");
+        throw std::runtime_error("algoMuon is null");
       }
 
       double ptSim = matchingResult.simTrack->momentum().pt();
@@ -264,7 +264,7 @@ void PatternGenerator::updateStatUsingMatcher2() {
 
           int refPhiBShifted = refPhiB + exptCandGp->getStatistics()[0][refLayer][0].size() / 2;
 
-          if (edmCfg.getParameter<string>("patternGenerator") == "deltaPhiVsPhiRef") {
+          if (edmCfg.getParameter<std::string>("patternGenerator") == "deltaPhiVsPhiRef") {
             refPhiBShifted = gpResult.getStubResults()[refLayerLogicNumber].getMuonStub()->phiHw;
           }
 
@@ -334,26 +334,26 @@ void PatternGenerator::observeEventEnd(const edm::Event& iEvent, FinalMuons& fin
 }
 
 void PatternGenerator::endJob() {
-  if (edmCfg.getParameter<string>("patternGenerator") == "modifyClassProb")
+  if (edmCfg.getParameter<std::string>("patternGenerator") == "modifyClassProb")
     modifyClassProb(1);
-  else if (edmCfg.getParameter<string>("patternGenerator") == "groupPatterns")
+  else if (edmCfg.getParameter<std::string>("patternGenerator") == "groupPatterns")
     groupPatterns();
-  else if (edmCfg.getParameter<string>("patternGenerator") == "patternGen") {
+  else if (edmCfg.getParameter<std::string>("patternGenerator") == "patternGen") {
     upadatePdfs();
     writeLayerStat = true;
-  } else if (edmCfg.getParameter<string>("patternGenerator") == "2DHists") {
+  } else if (edmCfg.getParameter<std::string>("patternGenerator") == "2DHists") {
     upadatePdfs();
     writeLayerStat = true;
-  } else if (edmCfg.getParameter<string>("patternGenerator") == "deltaPhiVsPhiRef") {
+  } else if (edmCfg.getParameter<std::string>("patternGenerator") == "deltaPhiVsPhiRef") {
     upadatePdfs();
     writeLayerStat = true;
-  } else if (edmCfg.getParameter<string>("patternGenerator") == "patternGenFromStat") {
+  } else if (edmCfg.getParameter<std::string>("patternGenerator") == "patternGenFromStat") {
     std::string rootFileName = edmCfg.getParameter<edm::FileInPath>("patternsROOTFile").fullPath();
     edm::LogImportant("l1tOmtfEventPrint") << "PatternGenerator::endJob() rootFileName " << rootFileName << std::endl;
     TFile inFile(rootFileName.c_str());
     TDirectory* curDir = (TDirectory*)inFile.Get("layerStats");
 
-    ostringstream ostrName;
+    std::ostringstream ostrName;
     for (auto& gp : goldenPatterns) {
       if (gp->key().thePt == 0)
         continue;
@@ -438,8 +438,8 @@ void PatternGenerator::upadatePdfs() {
     for (unsigned int iLayer = 0; iLayer < gp->getPdf().size(); ++iLayer) {
       for (unsigned int iRefLayer = 0; iRefLayer < gp->getPdf()[iLayer].size(); ++iRefLayer) {
         if (gp->getDistPhiBitShift(iLayer, iRefLayer)) {
-          throw runtime_error(
-              string(__FUNCTION__) + ":" + to_string(__LINE__) +
+          throw std::runtime_error(
+              std::string(__FUNCTION__) + ":" + std::to_string(__LINE__) +
               "gp->getDistPhiBitShift(iLayer, iRefLayer) != 0 -  cannot change DistPhiBitShift then!!!!");
         }
 
@@ -518,7 +518,7 @@ void PatternGenerator::upadatePdfs() {
           else
             edm::LogImportant("l1tOmtfEventPrint")
                 << __FUNCTION__ << ": " << __LINE__ << " " << gp->key() << " iLayer " << iLayer << " iRefLayer "
-                << iRefLayer << " count " << count << " meanDistPhi " << meanDistPhi << endl;
+                << iRefLayer << " count " << count << " meanDistPhi " << meanDistPhi << std::endl;
         }
         gp->setMeanDistPhiValue(round(meanDistPhi), iLayer, iRefLayer);
       }
@@ -584,7 +584,7 @@ void PatternGenerator::upadatePdfs() {
               edm::LogImportant("l1tOmtfEventPrint")
                   << __FUNCTION__ << ": " << __LINE__ << " iGroup " << iGroup << " numInGroup " << i << " " << gp->key()
                   << " iLayer " << iLayer << " iRefLayer " << iRefLayer << " meanDistPhi after averaging "
-                  << meanDistPhi << endl;
+                  << meanDistPhi << std::endl;
             }
           }
         }
@@ -636,7 +636,7 @@ void PatternGenerator::upadatePdfs() {
               edm::LogImportant("l1tOmtfEventPrint")
                   << __FUNCTION__ << ": " << __LINE__ << " " << gp->key() << "calculating pdf: iLayer " << iLayer
                   << " iRefLayer " << iRefLayer << " norm " << std::setw(5) << norm << " no hits cnt " << std::setw(5)
-                  << gp->getStatistics()[iLayer][iRefLayer][iBinStat][0] << " pdfVal " << pdfVal << endl;
+                  << gp->getStatistics()[iLayer][iRefLayer][iBinStat][0] << " pdfVal " << pdfVal << std::endl;
             }
 
             double minPdfValFactor = 1;
@@ -850,7 +850,7 @@ void PatternGenerator::groupPatterns() {
             edm::LogImportant("l1tOmtfEventPrint")
                 << __FUNCTION__ << ": " << __LINE__ << " iGroup " << iGroup << " numInGroup " << i << " " << gp->key()
                 << " iLayer " << iLayer << " iRefLayer " << iRefLayer << " old meanDistPhiValue "
-                << gp->meanDistPhiValue(iLayer, iRefLayer) << endl;
+                << gp->meanDistPhiValue(iLayer, iRefLayer) << std::endl;
           }
 
           if (mergedCnt) {
@@ -867,15 +867,15 @@ void PatternGenerator::groupPatterns() {
                     << __FUNCTION__ << ": " << __LINE__ << " iGroup " << iGroup << " numInGroup " << i << " "
                     << gp->key() << " iLayer " << iLayer << " iRefLayer " << iRefLayer
                     << " new meanDistPhi after averaging " << meanDistPhi << " old meanDistPhiValue "
-                    << gp->meanDistPhiValue(iLayer, iRefLayer) << " shift " << shift << endl;
+                    << gp->meanDistPhiValue(iLayer, iRefLayer) << " shift " << shift << std::endl;
 
                 if (shift < 0) {
                   for (int iBin = 1 - shift; iBin < pdfBins;
                        iBin++) {  //iBin = 0 i.e. no hit is included here, to have the proper norm
                     auto pdfVal = gp->pdfValue(iLayer, iRefLayer, iBin);
                     gp->setPdfValue(pdfVal, iLayer, iRefLayer, iBin + shift);
-                    edm::LogImportant("l1tOmtfEventPrint")
-                        << "     iBin " << iBin << "  iBin + shift " << iBin + shift << " pdfVal " << pdfVal << endl;
+                    edm::LogImportant("l1tOmtfEventPrint") << "     iBin " << iBin << "  iBin + shift " << iBin + shift
+                                                           << " pdfVal " << pdfVal << std::endl;
                   }
                   for (int iBin = pdfBins + shift; iBin < pdfBins; iBin++) {
                     gp->setPdfValue(0, iLayer, iRefLayer, iBin);
@@ -885,8 +885,8 @@ void PatternGenerator::groupPatterns() {
                        iBin--) {  //iBin = 0 i.e. no hit is included here, to have the proper norm
                     auto pdfVal = gp->pdfValue(iLayer, iRefLayer, iBin);
                     gp->setPdfValue(pdfVal, iLayer, iRefLayer, iBin + shift);
-                    edm::LogImportant("l1tOmtfEventPrint")
-                        << "     iBin " << iBin << "  iBin + shift " << iBin + shift << " pdfVal " << pdfVal << endl;
+                    edm::LogImportant("l1tOmtfEventPrint") << "     iBin " << iBin << "  iBin + shift " << iBin + shift
+                                                           << " pdfVal " << pdfVal << std::endl;
                   }
                   for (int iBin = shift; iBin > 0; iBin--) {
                     gp->setPdfValue(0, iLayer, iRefLayer, iBin);
