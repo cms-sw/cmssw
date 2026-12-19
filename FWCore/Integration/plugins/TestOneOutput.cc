@@ -3,6 +3,7 @@
 #include "FWCore/Framework/interface/one/OutputModule.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/Framework/interface/ProcessBlockForOutput.h"
+#include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
@@ -29,6 +30,8 @@ namespace edm {
     void writeLuminosityBlock(LuminosityBlockForOutput const&) override;
     void writeRun(RunForOutput const&) override;
     void writeProcessBlock(ProcessBlockForOutput const&) override;
+    void writeInputProcessBlock(InputProcessBlockForOutput const&) override;
+    void checkProcessBlock(std::string const&);
 
     void respondToOpenInputFile(FileBlock const&) override;
     void respondToCloseInputFile(FileBlock const&) override;
@@ -123,11 +126,25 @@ namespace edm {
   }
 
   void TestOneOutput::writeProcessBlock(ProcessBlockForOutput const& pb) {
+    if (pb.processName() != processName()) {
+      throw cms::Exception("TestFailure") << "TestOneOutput: present process block has wrong process name";
+    }
+    checkProcessBlock(pb.processName());
+  }
+
+  void TestOneOutput::writeInputProcessBlock(InputProcessBlockForOutput const& pb) {
+    if (pb.processName() == processName()) {
+      throw cms::Exception("TestFailure") << "TestOneOutput: input process block has current process name";
+    }
+    checkProcessBlock(pb.processName());
+  }
+
+  void TestOneOutput::checkProcessBlock(std::string const& processBlockName) {
     if (verbose_) {
       LogAbsolute("TestOneOutput") << "one writeProcessBlock";
     }
     if (countWriteProcessBlockTransitions_ < expectedProcessNamesAtWrite_.size()) {
-      if (expectedProcessNamesAtWrite_[countWriteProcessBlockTransitions_] != pb.processName()) {
+      if (expectedProcessNamesAtWrite_[countWriteProcessBlockTransitions_] != processBlockName) {
         throw cms::Exception("TestFailure") << "TestOneOutput::writeProcessBlock unexpected process name";
       }
     }

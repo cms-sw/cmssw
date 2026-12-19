@@ -19,6 +19,7 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/getProducerParameterSet.h"
 #include "FWCore/Framework/interface/GetterOfProducts.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/Framework/interface/moduleAbilities.h"
@@ -53,7 +54,7 @@ namespace edmtest {
     void beginRun(edm::Run const&, edm::EventSetup const&) override;
     void endRun(edm::Run const&, edm::EventSetup const&) override;
     void beginProcessBlock(edm::ProcessBlock const&) override;
-    void accessInputProcessBlock(edm::ProcessBlock const&) override;
+    void accessInputProcessBlock(edm::InputProcessBlock const&) override;
     void endProcessBlock(edm::ProcessBlock const&) override;
     void endJob() override;
 
@@ -87,7 +88,7 @@ namespace edmtest {
     std::vector<edm::EDGetTokenT<IntProduct, edm::LuminosityBlock>> tokensEndLumi_;
     std::vector<edm::EDGetTokenT<IntProduct, edm::Run>> tokensEndRun_;
     std::vector<edm::EDGetTokenT<IntProduct, edm::ProcessBlock>> tokensBeginProcessBlock_;
-    std::vector<edm::EDGetTokenT<IntProduct, edm::ProcessBlock>> tokensInputProcessBlock_;
+    std::vector<edm::EDGetTokenT<IntProduct, edm::InputProcessBlock>> tokensInputProcessBlock_;
     std::vector<edm::EDGetTokenT<IntProduct, edm::ProcessBlock>> tokensEndProcessBlock_;
     std::vector<edm::EDGetTokenT<IntProduct, edm::ProcessBlock>> tokensEndProcessBlock2_;
     std::vector<edm::EDGetTokenT<IntProduct, edm::ProcessBlock>> tokensEndProcessBlock3_;
@@ -166,7 +167,7 @@ namespace edmtest {
     }
     for (auto const& tag : inputTagsInputProcessBlock_) {
       tokensInputProcessBlock_.push_back(
-          consumes<IntProduct, edm::ProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag));
+          consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag));
     }
     for (auto const& tag : inputTagsEndProcessBlock_) {
       tokensEndProcessBlock_.push_back(
@@ -188,7 +189,7 @@ namespace edmtest {
     if (!tokensInputProcessBlock_.empty()) {
       registerProcessBlockCacheFiller<int>(
           tokensInputProcessBlock_[0],
-          [this](edm::ProcessBlock const& processBlock, std::shared_ptr<int> const& previousCache) {
+          [this](edm::InputProcessBlock const& processBlock, std::shared_ptr<int> const& previousCache) {
             auto returnValue = std::make_shared<int>(0);
             for (auto const& token : tokensInputProcessBlock_) {
               *returnValue += processBlock.get(token).value;
@@ -197,7 +198,7 @@ namespace edmtest {
           });
       registerProcessBlockCacheFiller<1>(
           tokensInputProcessBlock_[0],
-          [this](edm::ProcessBlock const& processBlock, std::shared_ptr<long long int> const& previousCache) {
+          [this](edm::InputProcessBlock const& processBlock, std::shared_ptr<long long int> const& previousCache) {
             auto returnValue = std::make_shared<long long int>(0);
             for (auto const& token : tokensInputProcessBlock_) {
               *returnValue += processBlock.get(token).value;
@@ -381,7 +382,7 @@ namespace edmtest {
     }
   }
 
-  void TestFindProduct::accessInputProcessBlock(edm::ProcessBlock const& processBlock) {
+  void TestFindProduct::accessInputProcessBlock(edm::InputProcessBlock const& processBlock) {
     for (auto const& token : tokensInputProcessBlock_) {
       int value = processBlock.get(token).value;
       sum_ += value;
