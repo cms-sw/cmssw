@@ -9,7 +9,7 @@
  *
  */
 #include "DataFormats/Candidate/interface/component.h"
-#include "DataFormats/Candidate/interface/const_iterator.h"
+#include "DataFormats/Candidate/interface/private/const_iterator.h"
 #include "DataFormats/Math/interface/Error.h"
 
 #include "DataFormats/Math/interface/Point3D.h"
@@ -305,8 +305,8 @@ namespace reco {
 
   namespace candidate {
 
-    const_iterator::reference const_iterator::operator*() const { return *(me->daughter(i)); }
-    iterator::reference iterator::operator*() const { return *(me->daughter(i)); }
+    inline const_iterator::reference const_iterator::operator*() const { return *(me->daughter(i)); }
+    inline iterator::reference iterator::operator*() const { return *(me->daughter(i)); }
 
   }  // namespace candidate
 
