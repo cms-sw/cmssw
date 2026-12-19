@@ -64,7 +64,7 @@ namespace edm::rntuple_temp {
     //void endFile();
     void writeLuminosityBlock(LuminosityBlockForOutput const& lb);
     void writeRun(RunForOutput const& r);
-    void writeProcessBlock(ProcessBlockForOutput const&);
+    void writeProcessBlock(OccurrenceForOutput const&, std::string const& processName);
     void writeParameterSetRegistry();
     void writeParentageRegistry();
     void writeMetaData(ProductRegistry const&);

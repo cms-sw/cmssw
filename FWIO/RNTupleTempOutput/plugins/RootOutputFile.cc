@@ -14,7 +14,6 @@
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/MergeableRunProductMetadata.h"
 #include "FWCore/Framework/interface/OccurrenceForOutput.h"
-#include "FWCore/Framework/interface/ProcessBlockForOutput.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
 #include "FWCore/MessageLogger/interface/JobReport.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
@@ -373,8 +372,7 @@ namespace edm::rntuple_temp {
     reportSvc->reportRunNumber(reportToken_, r.run());
   }
 
-  void RootOutputFile::writeProcessBlock(ProcessBlockForOutput const& pb) {
-    std::string const& processName = pb.processName();
+  void RootOutputFile::writeProcessBlock(OccurrenceForOutput const& pb, std::string const& processName) {
     std::vector<std::string> const& processesWithProcessBlockProducts =
         om_->outputProcessBlockHelper().processesWithProcessBlockProducts();
     std::vector<std::string>::const_iterator it =

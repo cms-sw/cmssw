@@ -66,6 +66,7 @@ namespace edm {
   template <typename T>
   void OutputModuleCommunicatorT<T>::writeProcessBlockAsync(WaitingTaskHolder iTask,
                                                             ProcessBlockPrincipal const& processBlockPrincipal,
+                                                            PrincipalCache::ProcessBlockType processBlockType,
                                                             ProcessContext const* processContext,
                                                             ActivityRegistry* activityRegistry) noexcept {
     auto token = ServiceRegistry::instance().presentToken();
@@ -77,6 +78,7 @@ namespace edm {
                                 processContext);
     auto t = [&mod = module(),
               &processBlockPrincipal,
+              processBlockType,
               globalContext,
               token,
               desc = &description(),
@@ -93,7 +95,11 @@ namespace edm {
           activityRegistry->postModuleWriteProcessBlockSignal_.emit(globalContext, mcc);
         });
         activityRegistry->preModuleWriteProcessBlockSignal_.emit(globalContext, mcc);
-        mod.doWriteProcessBlock(processBlockPrincipal, &mcc);
+        if (processBlockType == PrincipalCache::ProcessBlockType::Input) {
+          mod.doWriteInputProcessBlock(processBlockPrincipal, &mcc);
+        } else {
+          mod.doWriteProcessBlock(processBlockPrincipal, &mcc);
+        }
         sentry.succeeded();
       } catch (...) {
         ex = std::current_exception();

@@ -1917,8 +1917,11 @@ namespace edm {
   void EventProcessor::writeProcessBlockAsync(WaitingTaskHolder task, ProcessBlockType processBlockType) {
     ServiceRegistry::Operate op(serviceToken_);
     // Don't move task because the lifetime of the task should be greater than the lifetime of the Operate object
-    schedule_->writeProcessBlockAsync(
-        task, principalCache_.processBlockPrincipal(processBlockType), &processContext_, actReg_.get());
+    schedule_->writeProcessBlockAsync(task,
+                                      principalCache_.processBlockPrincipal(processBlockType),
+                                      processBlockType,
+                                      &processContext_,
+                                      actReg_.get());
   }
 
   void EventProcessor::clearRunPrincipal(RunProcessingStatus& iStatus) {

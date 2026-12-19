@@ -160,6 +160,7 @@ namespace edm::rntuple_temp {
     void writeLuminosityBlock(LuminosityBlockForOutput const&) override;
     void writeRun(RunForOutput const&) override;
     void writeProcessBlock(ProcessBlockForOutput const&) override;
+    void writeInputProcessBlock(InputProcessBlockForOutput const&) override;
     bool isFileOpen() const override;
     void reallyOpenFile();
     void reallyCloseFile() override;
