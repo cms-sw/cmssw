@@ -4,6 +4,8 @@
 
 #include "FWCore/Framework/interface/EventForOutput.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
+#include "FWCore/Framework/interface/ProcessBlockForOutput.h"
+#include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
 #include "FWCore/Framework/interface/FileBlock.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
@@ -350,7 +352,13 @@ namespace edm {
     rootOutputFile_->writeRun(r);
   }
 
-  void PoolOutputModule::writeProcessBlock(ProcessBlockForOutput const& pb) { rootOutputFile_->writeProcessBlock(pb); }
+  void PoolOutputModule::writeProcessBlock(ProcessBlockForOutput const& pb) {
+    rootOutputFile_->writeProcessBlock(pb, pb.processName());
+  }
+
+  void PoolOutputModule::writeInputProcessBlock(InputProcessBlockForOutput const& pb) {
+    rootOutputFile_->writeProcessBlock(pb, pb.processName());
+  }
 
   void PoolOutputModule::reallyCloseFile() {
     writeEventAuxiliary();

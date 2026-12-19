@@ -84,14 +84,14 @@ namespace edm {
         using CacheTypeT = typename std::tuple_element<N, std::tuple<CacheTypes...>>::type;
 
         template <std::size_t ICacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token,
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::InputProcessBlock> const& token,
                                              Func&& cacheFiller) {
           registerProcessBlockCacheFiller<ICacheType, CacheTypeT<ICacheType>, DataType, Func>(
               token, std::forward<Func>(cacheFiller));
         }
 
         template <typename CacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token,
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::InputProcessBlock> const& token,
                                              Func&& cacheFiller) {
           static_assert(edm::impl::countTypeInParameterPack<CacheType, CacheTypes...>() == 1u,
                         "If registerProcessBlockCacheFiller is called with a type template parameter\n"
@@ -120,13 +120,13 @@ namespace edm {
         // The next two functions exist so that it is optional whether modules
         // with this ability implement them.
 
-        static void accessInputProcessBlock(edm::ProcessBlock const&) {}
+        static void accessInputProcessBlock(edm::InputProcessBlock const&) {}
 
         template <typename GlobalCacheType>
-        static void accessInputProcessBlock(edm::ProcessBlock const&, GlobalCacheType*) {}
+        static void accessInputProcessBlock(edm::InputProcessBlock const&, GlobalCacheType*) {}
 
         template <std::size_t ICacheType, typename CacheType, typename DataType, typename Func>
-        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token,
+        void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::InputProcessBlock> const& token,
                                              Func&& cacheFiller) {
           if (!registrationInfo_) {
             registrationInfo_ = std::make_unique<RegistrationInfo>();
@@ -141,7 +141,7 @@ namespace edm {
           tokenInfos()[ICacheType] = edm::impl::TokenInfo{EDGetToken(token), TypeID(typeid(DataType))};
 
           std::get<ICacheType>(cacheFillers()).func_ =
-              std::function<std::shared_ptr<CacheType>(ProcessBlock const&, std::shared_ptr<CacheType> const&)>(
+              std::function<std::shared_ptr<CacheType>(InputProcessBlock const&, std::shared_ptr<CacheType> const&)>(
                   std::forward<Func>(cacheFiller));
         }
 

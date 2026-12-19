@@ -102,6 +102,8 @@ There are some variants for special cases
 #include "DataFormats/Provenance/interface/ProductDescription.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventForOutput.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
+#include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
@@ -147,6 +149,14 @@ namespace edm {
   };
   template <>
   struct BranchTypeForContainerType<ProcessBlockForOutput> {
+    static constexpr BranchType branchType = InProcess;
+  };
+  template <>
+  struct BranchTypeForContainerType<InputProcessBlock> {
+    static constexpr BranchType branchType = InProcess;
+  };
+  template <>
+  struct BranchTypeForContainerType<InputProcessBlockForOutput> {
     static constexpr BranchType branchType = InProcess;
   };
 

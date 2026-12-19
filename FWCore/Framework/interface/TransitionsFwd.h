@@ -8,6 +8,7 @@ namespace edm {
   class LuminosityBlock;
   class Run;
   class ProcessBlock;
+  class InputProcessBlock;
 
   template <>
   struct BranchTypeForTransition<Event> {
@@ -28,6 +29,12 @@ namespace edm {
   struct BranchTypeForTransition<ProcessBlock> {
     static constexpr BranchType value = InProcess;
   };
+
+  template <>
+  struct BranchTypeForTransition<InputProcessBlock> {
+    static constexpr BranchType value = InProcess;
+  };
+
 }  // namespace edm
 
 #endif  // FWCore_Framework_TransitionsFwd_h

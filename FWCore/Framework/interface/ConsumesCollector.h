@@ -54,8 +54,7 @@ namespace edm {
 
     // ---------- member functions ---------------------------
     template <typename ProductType, typename TR = gettoken::DefaultTransition>
-      requires(not std::is_same_v<TR, BranchType> and
-               (BranchTypeForTransition_v<TR> == InEvent || BranchTypeForTransition_v<TR> == InProcess))
+      requires(not std::is_same_v<TR, BranchType> and (BranchTypeForTransition_v<TR> == InEvent))
     EDGetTokenT<ProductType, TR> consumes(edm::InputTag const& tag) {
       return m_consumer->consumes<ProductType, TR>(tag);
     }

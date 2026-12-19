@@ -33,7 +33,7 @@ namespace edmtest {
     explicit TestModuleDeleteProducer(edm::ParameterSet const& p)
         : moduleLabel_{p.getParameter<std::string>("@module_label")} {
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginProcess")) {
-        consumes<IntProduct, edm::ProcessBlock>(tag);
+        consumes<IntProduct, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun")) {
         consumes<IntProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
@@ -69,7 +69,7 @@ namespace edmtest {
     explicit TestModuleDeleteInLumiProducer(edm::ParameterSet const& p)
         : moduleLabel_{p.getParameter<std::string>("@module_label")} {
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginProcess")) {
-        consumes<IntProduct, edm::ProcessBlock>(tag);
+        consumes<IntProduct, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun")) {
         consumes<IntProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
@@ -108,7 +108,7 @@ namespace edmtest {
     explicit TestModuleDeleteInRunProducer(edm::ParameterSet const& p)
         : moduleLabel_{p.getParameter<std::string>("@module_label")} {
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginProcess")) {
-        consumes<IntProduct, edm::ProcessBlock>(tag);
+        consumes<IntProduct, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
       }
       for (const auto& tag : p.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun")) {
         consumes<IntProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);

@@ -11,7 +11,7 @@
 #include "FWCore/Common/interface/ProcessBlockHelperBase.h"
 #include "FWCore/Framework/interface/CacheHandle.h"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
-#include "FWCore/Framework/interface/ProcessBlock.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/processBlockUtilities.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/EDMException.h"
@@ -70,7 +70,7 @@ namespace edm {
     template <typename CacheType>
     class CacheFiller {
     public:
-      std::function<std::shared_ptr<CacheType>(ProcessBlock const&, std::shared_ptr<CacheType> const&)> func_;
+      std::function<std::shared_ptr<CacheType>(InputProcessBlock const&, std::shared_ptr<CacheType> const&)> func_;
     };
 
     template <typename... CacheTypes>
@@ -130,13 +130,13 @@ namespace edm {
       using CacheTypeT = typename std::tuple_element<N, std::tuple<CacheTypes...>>::type;
 
       template <std::size_t ICacheType, typename DataType, typename Func>
-      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
+      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::InputProcessBlock> const& token, Func&& func) {
         registerProcessBlockCacheFiller<ICacheType, CacheTypeT<ICacheType>, DataType, Func>(token,
                                                                                             std::forward<Func>(func));
       }
 
       template <typename CacheType, typename DataType, typename Func>
-      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
+      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::InputProcessBlock> const& token, Func&& func) {
         static_assert(countTypeInParameterPack<CacheType, CacheTypes...>() == 1u,
                       "If registerProcessBlockCacheFiller is called with a type template parameter\n"
                       "then that type must appear exactly once in the template parameters of InputProcessBlockCache");
@@ -169,12 +169,12 @@ namespace edm {
       };
 
       template <std::size_t I>
-      typename std::enable_if<I == sizeof...(CacheTypes), void>::type fillCache(ProcessBlock const&,
+      typename std::enable_if<I == sizeof...(CacheTypes), void>::type fillCache(InputProcessBlock const&,
                                                                                 CacheTuple const&,
                                                                                 CacheTuple&) {}
 
       template <std::size_t I>
-          typename std::enable_if < I<sizeof...(CacheTypes), void>::type fillCache(ProcessBlock const& pb,
+          typename std::enable_if < I<sizeof...(CacheTypes), void>::type fillCache(InputProcessBlock const& pb,
                                                                                    CacheTuple const& previousCacheTuple,
                                                                                    CacheTuple& cacheTuple) {
         if (pb.processName() == processNames_[I]) {
@@ -184,7 +184,7 @@ namespace edm {
         fillCache<I + 1>(pb, previousCacheTuple, cacheTuple);
       }
 
-      void accessInputProcessBlock(ProcessBlock const& pb) {
+      void accessInputProcessBlock(InputProcessBlock const& pb) {
         if (sizeof...(CacheTypes) > 0 && !processNames_.empty()) {
           CacheTuple cacheTuple;
           if (caches_.empty()) {
@@ -203,7 +203,7 @@ namespace edm {
 
     private:
       template <std::size_t ICacheType, typename CacheType, typename DataType, typename Func>
-      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::ProcessBlock> const& token, Func&& func) {
+      void registerProcessBlockCacheFiller(EDGetTokenT<DataType, edm::InputProcessBlock> const& token, Func&& func) {
         static_assert(ICacheType < sizeof...(CacheTypes), "ICacheType out of range");
         processNames_.resize(sizeof...(CacheTypes));
         tokenInfos_.resize(sizeof...(CacheTypes));

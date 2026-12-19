@@ -54,6 +54,7 @@ namespace edm {
   class PreallocationConfiguration;
   class ActivityRegistry;
   class SignallingProductRegistryFiller;
+  class InputProcessBlockForOutput;
 
   template <typename T>
   class OutputModuleCommunicatorT;
@@ -198,6 +199,7 @@ namespace edm {
       void updateBranchIDListsWithKeptAliases();
 
       void doWriteProcessBlock(ProcessBlockPrincipal const&, ModuleCallingContext const*);
+      void doWriteInputProcessBlock(ProcessBlockPrincipal const&, ModuleCallingContext const*);
       void doWriteRun(RunPrincipal const& rp, ModuleCallingContext const*);
       void doWriteLuminosityBlock(LuminosityBlockPrincipal const& lbp, ModuleCallingContext const*);
       void doOpenFile(FileBlock const& fb);
@@ -230,6 +232,7 @@ namespace edm {
       virtual void writeLuminosityBlock(LuminosityBlockForOutput const&) = 0;
       virtual void writeRun(RunForOutput const&) = 0;
       virtual void writeProcessBlock(ProcessBlockForOutput const&) {}
+      virtual void writeInputProcessBlock(InputProcessBlockForOutput const&) {}
       virtual void openFile(FileBlock const&) {}
       virtual bool isFileOpen() const { return true; }
 

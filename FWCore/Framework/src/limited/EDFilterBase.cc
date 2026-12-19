@@ -18,6 +18,7 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventSetup.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/limited/EDFilterBase.h"
@@ -111,10 +112,9 @@ namespace edm {
     }
 
     void EDFilterBase::doAccessInputProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
-      ProcessBlock processBlock(pbp, moduleDescription_, mcc, false);
+      InputProcessBlock processBlock(pbp, moduleDescription_, mcc, false);
       processBlock.setConsumer(this);
-      ProcessBlock const& constProcessBlock = processBlock;
-      this->doAccessInputProcessBlock_(constProcessBlock);
+      this->doAccessInputProcessBlock_(processBlock);
     }
 
     void EDFilterBase::doEndProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
@@ -259,7 +259,7 @@ namespace edm {
                                                           EventSetup const& c) {}
 
     void EDFilterBase::doBeginProcessBlock_(ProcessBlock const&) {}
-    void EDFilterBase::doAccessInputProcessBlock_(ProcessBlock const&) {}
+    void EDFilterBase::doAccessInputProcessBlock_(InputProcessBlock const&) {}
     void EDFilterBase::doEndProcessBlock_(ProcessBlock const&) {}
     void EDFilterBase::doBeginRun_(Run const& rp, EventSetup const& c) {}
     void EDFilterBase::doEndRun_(Run const& rp, EventSetup const& c) {}
