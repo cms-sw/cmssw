@@ -38,6 +38,7 @@
  <class name="std::vector<std::vector<std::pair<int,double> > >"/>
  <class name="std::vector<std::vector<std::vector<int> > >"/>
  <class name="std::vector<std::vector<unsigned int> >"/>
+ <class name="std::vector<std::vector<unsigned long> >"/>
  <class name="std::vector<std::vector<unsigned short> >"/>
  <class name="std::vector<std::vector<unsigned char> >"/>
  <class name="std::vector<unsigned char>"/>
