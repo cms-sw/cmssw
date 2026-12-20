@@ -16,6 +16,13 @@ DATASET="/RelValTTbar_14TeV/CMSSW_20_1_0_pre4-PU_200X_mcRun4_realistic_v1_STD_D1
 EVENTS=1000
 THREADS=4
 
+# all the menus run on the v0p0_2026 L1 menu, as some of the development menu's paths
+# (e.g. HLT_Mu9_Barrel_IP6_FromL1TkMuon) are seeded by v0p0_2026-only algorithms;
+# the customisation re-wires the step1_2024 L1 seeds of the HLT menus to v0p0_2026
+# (same setup as the HLTDev75e33 relval workflow, .7504)
+L1_STEP="L1P2GT:v0p0_2026"
+L1_CUSTOMISE="HLTrigger/Configuration/customizeHLTforCMSSW.customizeHLTforL1P2GTv0p0_2026"
+
 ############################
 # Utility functions
 ############################
@@ -115,6 +122,7 @@ run_cmsdriver() {
         --geometry ExtendedRun4D128 \
         --era Phase2C26I13M9 \
         --customise SLHCUpgradeSimulations/Configuration/aging.customise_aging_1000 \
+        --customise ${L1_CUSTOMISE} \
         --eventcontent FEVTDEBUGHLT \
         --filein="${ALL_FILES}" \
         --mc \
@@ -174,7 +182,7 @@ run_benchmark() {
 run_wakeup() {
     run_cmsdriver \
         "Phase2" \
-        "L1P2GT,HLT:75e33_timing" \
+        "${L1_STEP},HLT:75e33_timing" \
         "HLTX" \
         "wakeup.py" \
         ""
@@ -185,7 +193,7 @@ run_phase2_gpu() {
 
     run_cmsdriver \
         "Phase2" \
-        "L1P2GT,HLT:75e33_timing" \
+        "${L1_STEP},HLT:75e33_timing" \
         "HLTX" \
         "Phase2_L1P2GT_HLT.py" \
         ""
@@ -203,7 +211,7 @@ run_phase2_cpu() {
 
     run_cmsdriver \
         "Phase2" \
-        "L1P2GT,HLT:75e33_timing" \
+        "${L1_STEP},HLT:75e33_timing" \
         "HLTX" \
         "Phase2_L1P2GT_HLT_OnCPU.py" \
         "--accelerators cpu"
@@ -213,11 +221,39 @@ run_phase2_cpu() {
         "resources_OnCPU.json"
 }
 
+run_phase2_dev_gpu() {
+
+    run_cmsdriver \
+        "Phase2" \
+        "${L1_STEP},HLT:75e33_dev" \
+        "HLTX" \
+        "Phase2_L1P2GT_HLT_dev.py" \
+        ""
+
+    run_benchmark \
+        "Phase2_L1P2GT_HLT_dev.py" \
+        "resources_dev.json"
+}
+
+run_phase2_dev_cpu() {
+
+    run_cmsdriver \
+        "Phase2" \
+        "${L1_STEP},HLT:75e33_dev" \
+        "HLTX" \
+        "Phase2_L1P2GT_HLT_dev_OnCPU.py" \
+        "--accelerators cpu"
+
+    run_benchmark \
+        "Phase2_L1P2GT_HLT_dev_OnCPU.py" \
+        "resources_dev_OnCPU.json"
+}
+
 run_ngt_scouting() {
 
     run_cmsdriver \
         "NGTScouting" \
-        "L1P2GT,HLT:NGTScouting" \
+        "${L1_STEP},HLT:NGTScouting" \
         "NLTX" \
         "NGTScouting_L1P2GT_HLT.py" \
         "--procModifiers alpaka,ngtScouting"
@@ -238,6 +274,8 @@ main() {
     run_wakeup
     run_phase2_gpu
     run_phase2_cpu
+    run_phase2_dev_gpu
+    run_phase2_dev_cpu
     run_ngt_scouting
 }
 

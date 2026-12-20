@@ -84,6 +84,14 @@ allTrackToTruthBranchAssociators = cms.EDProducer(
     **_truthSources,
     **_workingPointArgs,
 )
+truthBranchGsfTrackAssociators = cms.EDProducer(
+    "TruthBranchGsfTrackAssociatorsProducer",
+    recoCollections=_tags("gsfTracks"),
+    targetsSrc=cms.InputTag("truthBranchTargets", "selectedRoots"),
+    assignableTargetsSrc=cms.InputTag("truthBranchTargets", "assignableRoots"),
+    **_truthSources,
+    **_workingPointArgs,
+)
 
 # Constituent-based: a vertex has no hits of its own, its truth is aggregated from the
 # tracks it is built from, which the track associator has already matched.
@@ -130,6 +138,25 @@ truthBranchTracksterAssociators = cms.EDProducer(
     **_workingPointArgs,
 )
 
+# A layer cluster owns its HGCAL cells directly, so it is matched on shared energy like a
+# trackster, against the same candidate roots and with the same rechit weights, and
+# needs no layer-cluster collection to resolve. The barrel PFRecHits are left out: the
+# collection is endcap only, and every listed rechit collection is required.
+truthBranchLayerClusterAssociators = cms.EDProducer(
+    "TruthBranchLayerClusterAssociatorsProducer",
+    recoCollections=_tags("layerClusters"),
+    targetsSrc=cms.InputTag("truthBranchTargets", "selectedRoots"),
+    assignableTargetsSrc=cms.InputTag("truthBranchTargets", "assignableRoots"),
+    hgcalRecHits=cms.VInputTag(
+        cms.InputTag("HGCalRecHit", "HGCEERecHits"),
+        cms.InputTag("HGCalRecHit", "HGCHEFRecHits"),
+        cms.InputTag("HGCalRecHit", "HGCHEBRecHits"),
+    ),
+    pfRecHits=cms.VInputTag(),
+    denominatorDetectors=cms.vstring(*truthBranchDenominatorDetectors["layerClusters"]),
+    **_truthSources,
+    **_workingPointArgs,
+)
 # A TICL candidate is matched like one trackster made of the layer clusters of all its tracksters, on an HGCAL
 # denominator. Only the HGCAL rechits weight its cells, as no barrel cell is in that denominator.
 truthBranchCandidateAssociators = cms.EDProducer(
@@ -200,7 +227,9 @@ hltTruthBranchPFClusterHcalAssociators = truthBranchPFClusterHcalAssociators.clo
 truthGraphAssociatorsSequence = cms.Sequence(
     truthBranchTargets
     + allTrackToTruthBranchAssociators
+    + truthBranchGsfTrackAssociators
     + truthBranchTracksterAssociators
+    + truthBranchLayerClusterAssociators
     + truthBranchCandidateAssociators
     + truthBranchPFClusterEcalAssociators
     + truthBranchPFClusterHcalAssociators

@@ -14,8 +14,8 @@
 #include "FWCore/Framework/interface/EventSetup.h"
 
 #include "SimG4Core/Notification/interface/TrackInformation.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
+#include "SimG4Core/Physics/interface/ProcessTypeEnumerator.h"
 
 #include "G4Track.hh"
 #include "G4StepPoint.hh"
@@ -41,10 +41,10 @@ TkAccumulatingSensitiveDetector::TkAccumulatingSensitiveDetector(const std::stri
                                                                  const GeometricDet* pDD,
                                                                  const SensitiveDetectorCatalog& clg,
                                                                  edm::ParameterSet const& p,
-                                                                 const SimTrackManager* manager)
+                                                                 const SimTrackManager* /*manager*/)
     : SensitiveTkDetector(name, clg),
       pDD_(pDD),
-      theManager(manager),
+      //theManager(manager),
       rTracker(1200. * CLHEP::mm),
       zTracker(3000. * CLHEP::mm),
       mySimHit(nullptr),
@@ -95,11 +95,11 @@ TkAccumulatingSensitiveDetector::TkAccumulatingSensitiveDetector(const std::stri
   temp.push_back(slaveHighTof.get()->name());
   setNames(temp);
 
-  theG4ProcTypeEnumerator = std::make_unique<G4ProcessTypeEnumerator>();
+  theG4ProcTypeEnumerator = std::make_unique<ProcessTypeEnumerator>();
   theNumberingScheme = nullptr;
 }
 
-TkAccumulatingSensitiveDetector::~TkAccumulatingSensitiveDetector() {}
+TkAccumulatingSensitiveDetector::~TkAccumulatingSensitiveDetector() {};
 
 bool TkAccumulatingSensitiveDetector::ProcessHits(G4Step* aStep, G4TouchableHistory*) {
   LogDebug("TrackerSimDebug") << " Entering a new Step " << aStep->GetTotalEnergyDeposit() << " "
@@ -259,7 +259,7 @@ void TkAccumulatingSensitiveDetector::createHit(const G4Step* aStep) {
   float thePabs = preStepPoint->GetMomentum().mag() / CLHEP::GeV;
   float theTof = preStepPoint->GetGlobalTime() / CLHEP::nanosecond;
   float theEnergyLoss = aStep->GetTotalEnergyDeposit() / CLHEP::GeV;
-  int theParticleType = G4TrackToParticleID::particleID(theTrack);
+  int theParticleType = TrackToParticleID::particleID(theTrack);
   uint32_t theDetUnitId = setDetUnitId(aStep);
   int theTrackID = theTrack->GetTrackID();
   if (theDetUnitId == 0) {

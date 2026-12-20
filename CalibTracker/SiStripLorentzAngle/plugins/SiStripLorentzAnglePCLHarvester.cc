@@ -115,13 +115,13 @@ private:
 
 //------------------------------------------------------------------------------
 SiStripLorentzAnglePCLHarvester::SiStripLorentzAnglePCLHarvester(const edm::ParameterSet& iConfig)
-    : geomEsToken_(esConsumes<edm::Transition::BeginRun>()),
-      topoEsTokenBR_(esConsumes<edm::Transition::BeginRun>()),
-      topoEsTokenER_(esConsumes<edm::Transition::EndRun>()),
-      tkDetMapTokenER_(esConsumes<edm::Transition::EndRun>()),
-      latencyToken_(esConsumes<edm::Transition::BeginRun>()),
-      siStripLAEsToken_(esConsumes<edm::Transition::BeginRun>()),
-      magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()),
+    : geomEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      topoEsTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
+      topoEsTokenER_(esConsumes<edm::TransitionAction::EndRun>()),
+      tkDetMapTokenER_(esConsumes<edm::TransitionAction::EndRun>()),
+      latencyToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      siStripLAEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       mismatchedBField_{false},
       mismatchedLatency_{false},
       debug_(iConfig.getParameter<bool>("debugMode")),

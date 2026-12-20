@@ -134,11 +134,11 @@ L1GtHwValidation::L1GtHwValidation(const edm::ParameterSet& paramSet)
       consumes<L1GlobalTriggerEvmReadoutRecord>(paramSet.getParameter<edm::InputTag>("L1GtDataEvmInputTag"));
   m_l1GtEmulEvmInputToken_ =
       consumes<L1GlobalTriggerEvmReadoutRecord>(paramSet.getParameter<edm::InputTag>("L1GtEmulEvmInputTag"));
-  l1gtPrescaleTechToken_ = esConsumes<edm::Transition::BeginRun>();
-  l1gtPrescaleAlgoToken_ = esConsumes<edm::Transition::BeginRun>();
-  l1gtTrigmenuToken_ = esConsumes<edm::Transition::BeginRun>();
-  l1gtTrigmaskTechToken_ = esConsumes<edm::Transition::BeginRun>();
-  l1gtTrigmaskAlgoToken_ = esConsumes<edm::Transition::BeginRun>();
+  l1gtPrescaleTechToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  l1gtPrescaleAlgoToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  l1gtTrigmenuToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  l1gtTrigmaskTechToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  l1gtTrigmaskAlgoToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 // destructor

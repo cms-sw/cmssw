@@ -75,7 +75,7 @@ ME0DigiProducer::ME0DigiProducer(const edm::ParameterSet& ps)
   std::string collection_(ps.getParameter<std::string>("inputCollection"));
 
   cf_token = consumes<CrossingFrame<PSimHit> >(edm::InputTag(mix_, collection_));
-  geom_token_ = esConsumes<ME0Geometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  geom_token_ = esConsumes<ME0Geometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 ME0DigiProducer::~ME0DigiProducer() = default;

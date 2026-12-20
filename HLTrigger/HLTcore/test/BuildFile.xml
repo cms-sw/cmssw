@@ -22,6 +22,8 @@
   <use name="catch2"/>
 </bin>
 
+<test name="testHLTPrescaleRecorder" command="python3 $$SCRAM_TEST_PATH/testHLTPrescaleRecorder.py"/>
+
 <!-- test the HLTPrescaleExample plugin -->
 <!-- <test name="testHLTPrescaleExample" command="testHLTPrescaleExample.sh"/> COMMENT: reads old format file -->
 

@@ -183,7 +183,7 @@ FastTrackDeDxProducer::FastTrackDeDxProducer(const edm::ParameterSet& iConfig)
         << " neither pixel hits nor strips hits will be used to compute de/dx";
 
   if (useCalibration) {
-    tkGeomToken = esConsumes<edm::Transition::BeginRun>();
+    tkGeomToken = esConsumes<edm::TransitionAction::BeginRun>();
   }
 }
 

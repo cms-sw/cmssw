@@ -86,7 +86,10 @@
 	  <version ClassVersion="3" checksum="3122866318"/>
   </class>
   <class name="l1tp2::DigitizedCaloToCorrelatorCollectionTM18" />
-  <class name="edm::Wrapper<l1tp2::DigitizedCaloToCorrelatorCollectionTM18>" />
+  <!-- DigitizedCaloToCorrelatorCollectionTM18 uses std::variant that
+       can not be stored in TTree, therefore this class can not be
+       persisted currently -->
+  <class name="edm::Wrapper<l1tp2::DigitizedCaloToCorrelatorCollectionTM18>" persistent="false"/>
   
 </lcgdict>
 

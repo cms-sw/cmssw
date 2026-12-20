@@ -8,5 +8,7 @@ cmsRun ${SCRAM_TEST_PATH}/test_dumpDependencyGraph_cfg.py &> test_dumpDependency
 
 # 2. Do various checks on the generated dependency graph
 python3 ${SCRAM_TEST_PATH}/test_dumpDependencyGraph_check.py test_dumpDependencyGraph.json || die "Check of the dependency graph JSON" $?
+python3 ${SCRAM_TEST_PATH}/../scripts/edmDumpDependencyGraphToVisJS.py test_dumpDependencyGraph.json -o test_vis_graph.json || die "vis-network conversion" $?
+python3 ${SCRAM_TEST_PATH}/test_dumpDependencyGraphVisJS_check.py test_dumpDependencyGraph.json test_vis_graph.json || die "Check of the vis-network JSON" $?
 
 exit 0

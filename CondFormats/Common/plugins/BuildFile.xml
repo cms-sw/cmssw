@@ -1,4 +1,3 @@
-<use name="cppunit"/>
 <use name="CondFormats/Common"/>
 <use name="FWCore/Framework"/>
 <use name="FWCore/ParameterSet"/>

@@ -49,7 +49,7 @@ void gen::rmarin_(int*, int*, int*) { return; }
 
 TauolappInterface::TauolappInterface(const edm::ParameterSet& pset, edm::ConsumesCollector iCollector)
     : fPolarization(false),
-      fPDGTableToken(iCollector.esConsumes<edm::Transition::BeginLuminosityBlock>()),
+      fPDGTableToken(iCollector.esConsumes<edm::TransitionAction::BeginLuminosityBlock>()),
       fPSet(nullptr),
       fIsInitialized(false),
       fMDTAU(-1),

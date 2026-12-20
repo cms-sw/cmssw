@@ -37,9 +37,9 @@ private:
 
 GEMRecoIdealDBLoader::GEMRecoIdealDBLoader(const edm::ParameterSet& iC) {
   fromDD4hep_ = iC.getUntrackedParameter<bool>("fromDD4hep", false);  // set true for DD4hep
-  dd4HepCompactViewToken_ = esConsumes<edm::Transition::BeginRun>();
-  compactViewToken_ = esConsumes<edm::Transition::BeginRun>();
-  muonGeomConstantsToken_ = esConsumes<edm::Transition::BeginRun>();
+  dd4HepCompactViewToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  compactViewToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  muonGeomConstantsToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 void GEMRecoIdealDBLoader::beginRun(const edm::Run&, edm::EventSetup const& es) {

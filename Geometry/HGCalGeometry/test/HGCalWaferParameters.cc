@@ -60,7 +60,7 @@ private:
 
 HGCalWaferParameters::HGCalWaferParameters(const edm::ParameterSet &iC)
     : nameDetector_(iC.getParameter<std::string>("nameDetector")),
-      tok_hgcal_{esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tok_hgcal_{esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})} {
   edm::LogVerbatim("HGCGeom") << "Test HGCSilicon DetID for " << nameDetector_;
 }

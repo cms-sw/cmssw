@@ -149,8 +149,8 @@ L1TGlobalProducer::L1TGlobalProducer(const edm::ParameterSet& parSet)
   if (m_useMuonShowers)
     m_muShowerInputToken = consumes(m_muShowerInputTag);
   m_extInputToken = consumes(m_extInputTag);
-  m_l1GtStableParToken = esConsumes<edm::Transition::BeginRun>();
-  m_l1GtMenuToken = esConsumes<edm::Transition::BeginRun>();
+  m_l1GtStableParToken = esConsumes<edm::TransitionAction::BeginRun>();
+  m_l1GtMenuToken = esConsumes<edm::TransitionAction::BeginRun>();
 
   if (!(m_algorithmTriggersUnprescaled && m_algorithmTriggersUnmasked)) {
     m_l1GtPrescaleVetosToken = esConsumes();

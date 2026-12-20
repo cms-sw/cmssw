@@ -279,7 +279,7 @@ DTTrigPhase2Prod::DTTrigPhase2Prod(const ParameterSet& pset)
   mpaththetamatching_ = std::make_unique<MPThetaMatching>(pset);
   rpc_integrator_ = std::make_unique<RPCIntegrator>(pset, consumesColl);
 
-  dtGeomH = esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  dtGeomH = esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 DTTrigPhase2Prod::~DTTrigPhase2Prod() {

@@ -62,8 +62,8 @@ SiStripClassToMonitorCondData::SiStripClassToMonitorCondData(edm::ParameterSet c
   monitorHighThreshold_ = mPSet.getParameter<bool>("MonitorSiStripHighThreshold");
   monitorCabling_ = mPSet.getParameter<bool>("MonitorSiStripCabling");
 
-  tkDetMapToken_ = iC.esConsumes<edm::Transition::BeginRun>();
-  tTopoToken_ = iC.esConsumes<edm::Transition::BeginRun>();
+  tkDetMapToken_ = iC.esConsumes<edm::TransitionAction::BeginRun>();
+  tTopoToken_ = iC.esConsumes<edm::TransitionAction::BeginRun>();
   if (monitorPedestals_) {
     pedestalsToken_ = iC.esConsumes();
   }
@@ -71,9 +71,9 @@ SiStripClassToMonitorCondData::SiStripClassToMonitorCondData(edm::ParameterSet c
     noiseToken_ = iC.esConsumes();
     const auto& hPSet = iConfig.getParameter<edm::ParameterSet>("SiStripNoisesDQM_PSet");
     if (hPSet.getParameter<bool>("SimGainRenormalisation")) {
-      simGainToken_ = iC.esConsumes<edm::Transition::BeginRun>();
+      simGainToken_ = iC.esConsumes<edm::TransitionAction::BeginRun>();
     } else if (hPSet.getParameter<bool>("GainRenormalisation")) {
-      gainTokenForNoise_ = iC.esConsumes<edm::Transition::BeginRun>();
+      gainTokenForNoise_ = iC.esConsumes<edm::TransitionAction::BeginRun>();
     }
   }
   if (monitorQuality_) {

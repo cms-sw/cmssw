@@ -38,7 +38,7 @@ EcalURecHitHists::EcalURecHitHists(const edm::ParameterSet& iConfig)
       eeUncalibratedRecHitCollection_(iConfig.getParameter<edm::InputTag>("EEUncalibratedRecHitCollection")),
       ebUncalibRecHitsToken_(consumes<EcalUncalibratedRecHitCollection>(ebUncalibratedRecHitCollection_)),
       eeUncalibRecHitsToken_(consumes<EcalUncalibratedRecHitCollection>(eeUncalibratedRecHitCollection_)),
-      ecalMappingToken_(esConsumes<edm::Transition::BeginRun>()),
+      ecalMappingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       runNum_(-1),
       histRangeMax_(iConfig.getUntrackedParameter<double>("histogramMaxRange", 200.0)),
       histRangeMin_(iConfig.getUntrackedParameter<double>("histogramMinRange", -10.0)),

@@ -32,7 +32,7 @@ RPCEventSummary::RPCEventSummary(const edm::ParameterSet& ps) {
 
   offlineDQM_ = ps.getUntrackedParameter<bool>("OfflineDQM", true);
 
-  runInfoToken_ = esConsumes<edm::Transition::EndLuminosityBlock>();
+  runInfoToken_ = esConsumes<edm::TransitionAction::EndLuminosityBlock>();
 }
 
 RPCEventSummary::~RPCEventSummary() { edm::LogVerbatim("rpceventsummary") << "[RPCEventSummary]: Destructor "; }

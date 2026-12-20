@@ -77,7 +77,7 @@ private:
 };
 
 DQMDaqInfo::DQMDaqInfo(const edm::ParameterSet& iConfig)
-    : runInfoToken_{esConsumes<edm::Transition::BeginLuminosityBlock>()} {}
+    : runInfoToken_{esConsumes<edm::TransitionAction::BeginLuminosityBlock>()} {}
 
 void DQMDaqInfo::beginLuminosityBlock(const edm::LuminosityBlock& lumiBlock, const edm::EventSetup& iSetup) {
   edm::eventsetup::EventSetupRecordKey recordKey(edm::eventsetup::EventSetupRecordKey::TypeTag::findType("RunInfoRcd"));

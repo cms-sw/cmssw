@@ -29,7 +29,7 @@ using namespace std;
 using namespace CLHEP;
 
 BaseRandomtXiGunProducer::BaseRandomtXiGunProducer(const edm::ParameterSet& pset)
-    : fPDGTableToken(esConsumes<Transition::BeginRun>()), fEvt(nullptr) {
+    : fPDGTableToken(esConsumes<TransitionAction::BeginRun>()), fEvt(nullptr) {
   Service<RandomNumberGenerator> rng;
   if (!rng.isAvailable()) {
     throw cms::Exception("Configuration")
@@ -55,7 +55,7 @@ BaseRandomtXiGunProducer::BaseRandomtXiGunProducer(const edm::ParameterSet& pset
   fFireBackward = pset.getParameter<bool>("FireBackward");
   fFireForward = pset.getParameter<bool>("FireForward");
 
-  produces<GenRunInfoProduct, Transition::EndRun>();
+  produces<GenRunInfoProduct, TransitionAction::EndRun>();
 }
 
 BaseRandomtXiGunProducer::~BaseRandomtXiGunProducer() {}

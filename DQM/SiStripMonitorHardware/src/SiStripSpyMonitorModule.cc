@@ -144,7 +144,7 @@ SiStripSpyMonitorModule::SiStripSpyMonitorModule(const edm::ParameterSet& iConfi
       firstTrailerBit_(0),
       outfileNames_(iConfig.getUntrackedParameter<std::vector<std::string> >("OutputErrors")),
       writeCabling_(iConfig.getUntrackedParameter<bool>("WriteCabling", false)),
-      tkDetMapToken_(esConsumes<edm::Transition::BeginRun>()),
+      tkDetMapToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       fedCablingToken_(esConsumes<>()),
       cablingWatcher_(this, &SiStripSpyMonitorModule::updateFedCabling) {
   spyScopeRawDigisToken_ = consumes<edm::DetSetVector<SiStripRawDigi> >(spyScopeRawDigisTag_);

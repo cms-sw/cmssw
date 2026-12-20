@@ -6,7 +6,7 @@
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 
 #include "FWCore/Utilities/interface/EDPutToken.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
 
 #include "DataFormats/TestObjects/interface/ToyProducts.h"
@@ -30,7 +30,7 @@ namespace edmtest {
   };
   RandomIntProducer::RandomIntProducer(edm::ParameterSet const&)
       : evToken_{produces<IntProduct>()},
-        lumiToken_{produces<IntProduct, edm::Transition::BeginLuminosityBlock>("lumi")} {}
+        lumiToken_{produces<IntProduct, edm::TransitionAction::BeginLuminosityBlock>("lumi")} {}
 
   void RandomIntProducer::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {
     edm::ParameterSetDescription desc;

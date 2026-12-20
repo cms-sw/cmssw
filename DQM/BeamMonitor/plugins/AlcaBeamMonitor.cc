@@ -33,7 +33,7 @@ AlcaBeamMonitor::AlcaBeamMonitor(const ParameterSet& ps)
       primaryVertexLabel_(consumes<VertexCollection>(ps.getUntrackedParameter<InputTag>("PrimaryVertexLabel"))),
       trackLabel_(consumes<reco::TrackCollection>(ps.getUntrackedParameter<InputTag>("TrackLabel"))),
       scalerLabel_(consumes<BeamSpot>(ps.getUntrackedParameter<InputTag>("ScalerLabel"))),
-      beamSpotToken_(esConsumes<edm::Transition::BeginLuminosityBlock>()),
+      beamSpotToken_(esConsumes<edm::TransitionAction::BeginLuminosityBlock>()),
       perLSsaving_(ps.getUntrackedParameter<bool>("perLSsaving", false)),
       numberOfValuesToSave_(0) {
   if (!monitorName_.empty())

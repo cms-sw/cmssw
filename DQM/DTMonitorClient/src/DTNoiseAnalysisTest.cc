@@ -30,7 +30,7 @@ using namespace edm;
 using namespace std;
 
 DTNoiseAnalysisTest::DTNoiseAnalysisTest(const edm::ParameterSet& ps)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   LogTrace("DTDQM|DTMonitorClient|DTNoiseAnalysisTest") << "[DTNoiseAnalysisTest]: Constructor";
 
   // get the cfi parameters

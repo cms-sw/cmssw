@@ -18,7 +18,9 @@
 #include "catch2/catch_all.hpp"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/ProductResolverIndexAndSkipBit.h"
+#include "FWCore/Framework/interface/TransitionsFwd.h"
 
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/TypeToGet.h"
@@ -31,7 +33,29 @@
 
 #include "DataFormats/Common/interface/View.h"
 
+static_assert(edm::BranchTypeForTransition_v<edm::Event> == edm::InEvent);
+static_assert(edm::BranchTypeForTransition_v<edm::LuminosityBlock> == edm::InLumi);
+static_assert(edm::BranchTypeForTransition_v<edm::Run> == edm::InRun);
+static_assert(edm::BranchTypeForTransition_v<edm::InputProcessBlock> == edm::InProcess);
+
 namespace {
+  class TestConsumer : public edm::EDConsumerBase {
+  public:
+    using edm::EDConsumerBase::consumes;
+  };
+
+  struct InvalidTransition {};
+
+  template <typename Consumer, typename Transition>
+  concept CanConsumeTyped = requires(Consumer& consumer, edm::InputTag const& tag) {
+    consumer.template consumes<int, Transition, edm::TransitionAction::EndRun>(tag);
+  };
+
+  template <typename Consumer, typename Transition>
+  concept CanConsumeUntyped = requires(Consumer& consumer, edm::TypeToGet const& type, edm::InputTag const& tag) {
+    consumer.template consumes<Transition, edm::TransitionAction::EndRun>(type, tag);
+  };
+
   class IntsConsumer : public edm::EDConsumerBase {
   public:
     IntsConsumer(std::vector<edm::InputTag> const& iTags) {
@@ -74,10 +98,35 @@ namespace {
 
     std::vector<edm::EDGetTokenT<std::vector<int>>> m_tokens;
   };
+
+  class TransitionConsumer : public edm::EDConsumerBase {
+  public:
+    TransitionConsumer()
+        : runToken(consumes<int, edm::Run, edm::TransitionAction::Event>(edm::InputTag("runProduct"))),
+          lumiToken(consumesCollector().consumes<edm::TransitionAction::Event>(edm::InputTag("lumiProduct"))) {}
+
+    edm::EDGetTokenT<int, edm::Run> runToken;
+    edm::EDGetTokenT<int, edm::LuminosityBlock> lumiToken;
+  };
 }  // namespace
 
 TEST_CASE("EDConsumerBase", "[Framework]") {
   constexpr const auto skipCurrentProcessLabel = edm::ProductResolverIndexHelper::skipCurrentProcessLabel();
+
+  SECTION("transition branch types") {
+    STATIC_REQUIRE((CanConsumeTyped<TestConsumer, edm::Run>));
+    STATIC_REQUIRE((CanConsumeUntyped<TestConsumer, edm::Run>));
+    STATIC_REQUIRE((CanConsumeTyped<TestConsumer, edm::LuminosityBlock>));
+    STATIC_REQUIRE((CanConsumeUntyped<TestConsumer, edm::LuminosityBlock>));
+    STATIC_REQUIRE((CanConsumeTyped<TestConsumer, edm::InputProcessBlock>));
+    STATIC_REQUIRE((CanConsumeUntyped<TestConsumer, edm::InputProcessBlock>));
+    STATIC_REQUIRE((!CanConsumeTyped<TestConsumer, InvalidTransition>));
+    STATIC_REQUIRE((!CanConsumeUntyped<TestConsumer, InvalidTransition>));
+    STATIC_REQUIRE((CanConsumeTyped<edm::ConsumesCollector, edm::Run>));
+    STATIC_REQUIRE((CanConsumeUntyped<edm::ConsumesCollector, edm::LuminosityBlock>));
+    STATIC_REQUIRE((!CanConsumeTyped<edm::ConsumesCollector, InvalidTransition>));
+    STATIC_REQUIRE((!CanConsumeUntyped<edm::ConsumesCollector, InvalidTransition>));
+  }
 
   SECTION("testRegularType") {
     edm::ProductResolverIndexHelper helper;
@@ -123,7 +172,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
     {
       std::vector<edm::InputTag> vTags = {{"label", "instance", "process"}, {"labelC", "instanceC", "processC"}};
       IntsConsumer intConsumer{vTags};
-      intConsumer.updateLookup(edm::InEvent, helper, false);
+      intConsumer.updateLookup(edm::InEvent, helper);
 
       REQUIRE(intConsumer.m_tokens[0].index() == 0);
       REQUIRE(intConsumer.m_tokens[1].index() == 1);
@@ -141,15 +190,11 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(vint_c, false)));
       REQUIRE(indices.end() !=
               std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(vint_blank, false)));
-
-      std::vector<edm::ProductResolverIndexAndSkipBit> indicesMay;
-      intConsumer.itemsMayGet(edm::InEvent, indicesMay);
-      REQUIRE(0 == indicesMay.size());
     }
     {
       std::vector<edm::InputTag> vTags = {{"label", "instance", "process"}, {"labelC", "instanceC", "processC"}};
       IntsConsumesCollectorConsumer intConsumer{vTags};
-      intConsumer.updateLookup(edm::InEvent, helper, false);
+      intConsumer.updateLookup(edm::InEvent, helper);
 
       REQUIRE(intConsumer.m_tokens[0].index() == 0);
       REQUIRE(intConsumer.m_tokens[1].index() == 1);
@@ -167,15 +212,11 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(vint_c, false)));
       REQUIRE(indices.end() !=
               std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(vint_blank, false)));
-
-      std::vector<edm::ProductResolverIndexAndSkipBit> indicesMay;
-      intConsumer.itemsMayGet(edm::InEvent, indicesMay);
-      REQUIRE(0 == indicesMay.size());
     }
     {
       std::vector<edm::InputTag> vTagsRev = {{"labelC", "instanceC", "processC"}, {"label", "instance", "process"}};
       IntsConsumer intConsumerRev{vTagsRev};
-      intConsumerRev.updateLookup(edm::InEvent, helper, false);
+      intConsumerRev.updateLookup(edm::InEvent, helper);
 
       REQUIRE(intConsumerRev.m_tokens[0].index() == 0);
       REQUIRE(intConsumerRev.m_tokens[1].index() == 1);
@@ -193,15 +234,11 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(vint_c, false)));
       REQUIRE(indices.end() !=
               std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(vint_blank, false)));
-
-      std::vector<edm::ProductResolverIndexAndSkipBit> indicesMay;
-      intConsumerRev.itemsMayGet(edm::InEvent, indicesMay);
-      REQUIRE(0 == indicesMay.size());
     }
     {
       std::vector<edm::InputTag> vTagsRev = {{"labelC", "instanceC", "processC"}, {"label", "instance", "process"}};
       IntsConsumesCollectorConsumer intConsumerRev{vTagsRev};
-      intConsumerRev.updateLookup(edm::InEvent, helper, false);
+      intConsumerRev.updateLookup(edm::InEvent, helper);
 
       REQUIRE(intConsumerRev.m_tokens[0].index() == 0);
       REQUIRE(intConsumerRev.m_tokens[1].index() == 1);
@@ -219,16 +256,12 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(vint_c, false)));
       REQUIRE(indices.end() !=
               std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(vint_blank, false)));
-
-      std::vector<edm::ProductResolverIndexAndSkipBit> indicesMay;
-      intConsumerRev.itemsMayGet(edm::InEvent, indicesMay);
-      REQUIRE(0 == indicesMay.size());
     }
     {
       //test default process
       std::vector<edm::InputTag> vTags = {{"label", "instance"}, {"labelC", "instanceC", "@skipCurrentProcess"}};
       IntsConsumer intConsumer{vTags};
-      intConsumer.updateLookup(edm::InEvent, helper, false);
+      intConsumer.updateLookup(edm::InEvent, helper);
 
       REQUIRE(intConsumer.m_tokens[0].index() == 0);
       REQUIRE(intConsumer.m_tokens[1].index() == 1);
@@ -247,16 +280,12 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(indices.end() != std::find(indices.begin(),
                                          indices.end(),
                                          edm::ProductResolverIndexAndSkipBit(vint_blank_no_proc, false)));
-
-      std::vector<edm::ProductResolverIndexAndSkipBit> indicesMay;
-      intConsumer.itemsMayGet(edm::InEvent, indicesMay);
-      REQUIRE(0 == indicesMay.size());
     }
     {
       //Ask for something that doesn't exist
       std::vector<edm::InputTag> vTags = {{"notHere"}};
       IntsConsumer intConsumer{vTags};
-      intConsumer.updateLookup(edm::InEvent, helper, false);
+      intConsumer.updateLookup(edm::InEvent, helper);
 
       REQUIRE(intConsumer.m_tokens[0].index() == 0);
       REQUIRE(edm::ProductResolverIndexInvalid ==
@@ -272,7 +301,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       //Use an empty tag
       std::vector<edm::InputTag> vTags = {{}};
       IntsConsumer intConsumer{vTags};
-      intConsumer.updateLookup(edm::InEvent, helper, false);
+      intConsumer.updateLookup(edm::InEvent, helper);
 
       REQUIRE(intConsumer.m_tokens[0].index() == 0);
       REQUIRE(edm::ProductResolverIndexInvalid ==
@@ -333,7 +362,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
           {edm::TypeToGet::make<edm::View<edmtest::Simple>>(), {"labelC", "instanceC", "processC"}}};
       TypeToGetConsumer consumer{vT};
 
-      consumer.updateLookup(edm::InEvent, helper, false);
+      consumer.updateLookup(edm::InEvent, helper);
       REQUIRE(edm::ProductResolverIndexAndSkipBit(v_int, false) ==
               consumer.indexFrom(consumer.m_tokens[0], edm::InEvent, typeID_int));
       REQUIRE(edm::ProductResolverIndexAndSkipBit(v_simple, false) ==
@@ -348,10 +377,6 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
                 std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(v_int, false)));
         REQUIRE(indices.end() !=
                 std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(v_simple, false)));
-
-        std::vector<edm::ProductResolverIndexAndSkipBit> indicesMay;
-        consumer.itemsMayGet(edm::InEvent, indicesMay);
-        REQUIRE(0 == indicesMay.size());
       }
     }
 
@@ -361,7 +386,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
           {edm::TypeToGet::make<edm::View<edmtest::Simple>>(), {"labelC", "instanceC", "@skipCurrentProcess"}}};
       TypeToGetConsumer consumer{vT};
 
-      consumer.updateLookup(edm::InEvent, helper, false);
+      consumer.updateLookup(edm::InEvent, helper);
 
       REQUIRE(edm::ProductResolverIndexAndSkipBit(v_int_no_proc, false) ==
               consumer.indexFrom(consumer.m_tokens[0], edm::InEvent, typeID_int));
@@ -376,10 +401,6 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
                 std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(v_int_no_proc, false)));
         REQUIRE(indices.end() ==
                 std::find(indices.begin(), indices.end(), edm::ProductResolverIndexAndSkipBit(v_simple_skip, true)));
-
-        std::vector<edm::ProductResolverIndexAndSkipBit> indicesMay;
-        consumer.itemsMayGet(edm::InEvent, indicesMay);
-        REQUIRE(0 == indicesMay.size());
       }
     }
 
@@ -388,7 +409,7 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       std::vector<std::pair<edm::TypeToGet, edm::InputTag>> vT = {
           {edm::TypeToGet::make<edm::View<int>>(), {"notHere", ""}}};
       TypeToGetConsumer consumer{vT};
-      consumer.updateLookup(edm::InEvent, helper, false);
+      consumer.updateLookup(edm::InEvent, helper);
 
       REQUIRE(consumer.m_tokens[0].index() == 0);
       REQUIRE(edm::ProductResolverIndexInvalid ==
@@ -401,4 +422,28 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       }
     }
   }
+}
+
+TEST_CASE("Event-action run and lumi consumes", "[Framework][EDGetToken]") {
+  edm::ProductResolverIndexHelper runLookup;
+  edm::ProductResolverIndexHelper lumiLookup;
+  edm::TypeID type(typeid(int));
+  runLookup.insert(type, "runProduct", "", "TEST");
+  lumiLookup.insert(type, "lumiProduct", "", "TEST");
+  runLookup.setFrozen({"TEST"});
+  lumiLookup.setFrozen({"TEST"});
+
+  TransitionConsumer consumer;
+  consumer.updateLookup(edm::InRun, runLookup);
+  consumer.updateLookup(edm::InLumi, lumiLookup);
+  REQUIRE_FALSE(consumer.runToken.isUninitialized());
+  REQUIRE_FALSE(consumer.lumiToken.isUninitialized());
+  REQUIRE(consumer.indexFrom(consumer.runToken, edm::InRun, type).productResolverIndex() !=
+          edm::ProductResolverIndexInvalid);
+  REQUIRE(consumer.indexFrom(consumer.lumiToken, edm::InLumi, type).productResolverIndex() !=
+          edm::ProductResolverIndexInvalid);
+  REQUIRE(consumer.indexFrom(consumer.runToken, edm::InRun, type).productResolverIndex() ==
+          runLookup.index(edm::PRODUCT_TYPE, type, "runProduct", "", nullptr));
+  REQUIRE(consumer.indexFrom(consumer.lumiToken, edm::InLumi, type).productResolverIndex() ==
+          lumiLookup.index(edm::PRODUCT_TYPE, type, "lumiProduct", "", nullptr));
 }

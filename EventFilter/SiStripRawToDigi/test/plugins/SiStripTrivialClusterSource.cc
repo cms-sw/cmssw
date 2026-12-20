@@ -60,7 +60,7 @@ private:
 };
 
 SiStripTrivialClusterSource::SiStripTrivialClusterSource(const edm::ParameterSet& pset)
-    : esTokenCabling_(esConsumes<edm::Transition::BeginRun>()),
+    : esTokenCabling_(esConsumes<edm::TransitionAction::BeginRun>()),
       minocc_(pset.getUntrackedParameter<double>("MinOccupancy", 0.001)),
       maxocc_(pset.getUntrackedParameter<double>("MaxOccupancy", 0.03)),
       mincluster_(pset.getUntrackedParameter<unsigned int>("MinCluster", 4)),

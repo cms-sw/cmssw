@@ -26,7 +26,7 @@ private:
     float xS;
     float xQ;
 
-    bool operator<(BeamTrack& b2) { return (fabs(xS) < fabs(b2.xS)); }
+    bool operator<(const BeamTrack& b2) const { return (fabs(xS) < fabs(b2.xS)); }
 
     BeamTrack(float x0, float xs, float xq) : x(x0), xS(xs), xQ(xq) {}
 

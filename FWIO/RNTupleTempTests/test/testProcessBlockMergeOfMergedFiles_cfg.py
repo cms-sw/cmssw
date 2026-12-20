@@ -66,12 +66,13 @@ process.testOneOutput = cms.OutputModule("TestOneOutput",
     expectedTopAddedProcesses = cms.untracked.vstring('MERGEOFMERGED'),
     expectedProcessNamesAtWrite = cms.untracked.vstring('PROD1', 'PROD1', 'MERGE', 'PROD1', 'PROD1', 'MERGE', 'MERGEOFMERGED'),
     expectedWriteProcessBlockTransitions = cms.untracked.int32(7),
-    testTTreesInFileBlock = cms.untracked.bool(False),
     expectedCacheIndexSize = cms.untracked.vuint32(2, 2, 2, 4, 4, 4, 4),
     expectedNAddedProcesses = cms.untracked.uint32(1),
     expectedTopCacheIndices0 = cms.untracked.vuint32(0, 2, 1, 2),
     expectedTopCacheIndices1 = cms.untracked.vuint32(0, 2, 1, 2, 3, 5, 4, 5)
 )
+
+# TODO: Add an RNTuple-specific FileBlock notification test module.
 
 process.intProducerBeginProcessBlockMM = cms.EDProducer("IntProducerBeginProcessBlock", ivalue = cms.int32(304))
 

@@ -22,7 +22,7 @@
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include "FWCore/Framework/interface/EventSetup.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/ESGetToken.h"
 // Concurrency
 #include "FWCore/Utilities/interface/ReusableObjectHolder.h"

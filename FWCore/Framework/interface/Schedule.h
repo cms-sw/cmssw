@@ -63,6 +63,7 @@
 #include "FWCore/Framework/interface/ExceptionActions.h"
 #include "FWCore/Framework/interface/ExceptionHelpers.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
+#include "FWCore/Framework/interface/PrincipalCache.h"
 #include "FWCore/Framework/interface/maker/TransitionWorker.h"
 #include "FWCore/Framework/interface/GlobalSchedule.h"
 #include "FWCore/Framework/interface/StreamSchedule.h"
@@ -80,7 +81,7 @@
 #include "FWCore/Utilities/interface/StreamID.h"
 #include "FWCore/Utilities/interface/get_underlying_safe.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/Signal.h"
 
 #include <array>
@@ -177,6 +178,7 @@ namespace edm {
 
     void writeProcessBlockAsync(WaitingTaskHolder iTask,
                                 ProcessBlockPrincipal const&,
+                                PrincipalCache::ProcessBlockType,
                                 ProcessContext const*,
                                 ActivityRegistry*);
 

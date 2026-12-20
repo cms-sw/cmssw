@@ -27,13 +27,13 @@ L1TMuonOverlapPhase2TrackProducer::L1TMuonOverlapPhase2TrackProducer(const edm::
       muStubsPhase2InputTokens(
           {consumes<L1Phase2MuDTPhContainer>(edmParameterSet.getParameter<edm::InputTag>("srcDTPhPhase2")),
            consumes<L1Phase2MuDTThContainer>(edmParameterSet.getParameter<edm::InputTag>("srcDTThPhase2"))}),
-      omtfParamsEsToken(esConsumes<L1TMuonOverlapParams, L1TMuonOverlapParamsRcd, edm::Transition::BeginRun>()),
-      muonGeometryTokens({esConsumes<RPCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>(),
-                          esConsumes<CSCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>(),
-                          esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>()}),
+      omtfParamsEsToken(esConsumes<L1TMuonOverlapParams, L1TMuonOverlapParamsRcd, edm::TransitionAction::BeginRun>()),
+      muonGeometryTokens({esConsumes<RPCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>(),
+                          esConsumes<CSCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>(),
+                          esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>()}),
       //needed for pattern generation and RootDataDumper
-      magneticFieldEsToken(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>()),
-      propagatorEsToken(esConsumes<Propagator, TrackingComponentsRecord, edm::Transition::BeginRun>(
+      magneticFieldEsToken(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>()),
+      propagatorEsToken(esConsumes<Propagator, TrackingComponentsRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag("", "SteppingHelixPropagatorAlong"))),
       omtfEmulation(edmParameterSet, muStubsInputTokens, muStubsPhase2InputTokens) {
   produces<l1t::SAMuonCollection>("constrCands");

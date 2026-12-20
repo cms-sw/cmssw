@@ -23,11 +23,11 @@ TestTrackHits::TestTrackHits(const edm::ParameterSet& iConfig) : trackerHitAssoc
   tpName = iConfig.getParameter<std::string>("tpname");
   updatorName = iConfig.getParameter<std::string>("updator");
   out = iConfig.getParameter<std::string>("out");
-  theGToken = esConsumes<edm::Transition::BeginRun>();
-  theMFToken = esConsumes<edm::Transition::BeginRun>();
-  thePropagatorToken = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", propagatorName));
-  theBuilderToken = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", builderName));
-  theUpdatorToken = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", updatorName));
+  theGToken = esConsumes<edm::TransitionAction::BeginRun>();
+  theMFToken = esConsumes<edm::TransitionAction::BeginRun>();
+  thePropagatorToken = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", propagatorName));
+  theBuilderToken = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", builderName));
+  theUpdatorToken = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", updatorName));
   theTopoToken = esConsumes();
   //   ParameterSet cuts = iConfig.getParameter<ParameterSet>("RecoTracksCuts");
   //   selectRecoTracks = RecoTrackSelector(cuts.getParameter<double>("ptMin"),

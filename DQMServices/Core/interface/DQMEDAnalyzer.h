@@ -68,8 +68,8 @@ public:
 
   DQMEDAnalyzer() {
     // for whatever reason we need the explicit `template` keyword here.
-    runToken_ = this->template produces<DQMToken, edm::Transition::EndRun>("DQMGenerationRecoRun");
-    lumiToken_ = this->template produces<DQMToken, edm::Transition::EndLuminosityBlock>("DQMGenerationRecoLumi");
+    runToken_ = this->template produces<DQMToken, edm::TransitionAction::EndRun>("DQMGenerationRecoRun");
+    lumiToken_ = this->template produces<DQMToken, edm::TransitionAction::EndLuminosityBlock>("DQMGenerationRecoLumi");
     streamId_ = edm::StreamID::invalidStreamID().value();
   }
 

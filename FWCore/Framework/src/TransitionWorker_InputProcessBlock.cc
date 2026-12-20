@@ -69,7 +69,7 @@ namespace edm {
       ServiceToken const& token,
       ParentContext const& parentContext,
       InputProcessBlockTransitionInfo const& transitionInfo,
-      Transition iTransition) noexcept {
+      TransitionAction iTransition) noexcept {
     Principal const& principal = transitionInfo.principal();
 
     moduleCallingContext_.setContext(ModuleCallingContext::State::kPrefetching, parentContext, nullptr);
@@ -102,7 +102,7 @@ namespace edm {
                     token,
                     parentContext,
                     transitionInfo,
-                    Transition::AccessInputProcessBlock);
+                    TransitionAction::AccessInputProcessBlock);
     }
   }
 

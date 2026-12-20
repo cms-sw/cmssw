@@ -47,23 +47,23 @@ L1RCTProducer::L1RCTProducer(const edm::ParameterSet &conf)
       conditionsLabel(conf.getParameter<std::string>("conditionsLabel")),
       fedUpdatedMask(nullptr),
 
-      rctParamsToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", conditionsLabel))),
-      emScaleToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", conditionsLabel))),
-      ecalScaleToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", conditionsLabel))),
-      hcalScaleToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", conditionsLabel))),
+      rctParamsToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", conditionsLabel))),
+      emScaleToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", conditionsLabel))),
+      ecalScaleToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", conditionsLabel))),
+      hcalScaleToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", conditionsLabel))),
 
-      beginRunRunInfoToken_(esConsumes<edm::Transition::BeginRun>()),
+      beginRunRunInfoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
 
-      beginRunChannelMaskToken_(esConsumes<edm::Transition::BeginRun>()),
-      beginRunHotChannelMaskToken_(esConsumes<edm::Transition::BeginRun>()) {
+      beginRunChannelMaskToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      beginRunHotChannelMaskToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   produces<L1CaloEmCollection>();
   produces<L1CaloRegionCollection>();
 
   if (getFedsFromOmds) {
-    beginLumiChannelMaskToken_ = esConsumes<edm::Transition::BeginLuminosityBlock>();
-    beginLumiHotChannelMaskToken_ = esConsumes<edm::Transition::BeginLuminosityBlock>();
-    beginLumiRunInfoToken_ = esConsumes<edm::Transition::BeginLuminosityBlock>();
-    omdsRunInfoToken_ = esConsumes<edm::Transition::BeginLuminosityBlock>(edm::ESInputTag("", "OmdsFedVector"));
+    beginLumiChannelMaskToken_ = esConsumes<edm::TransitionAction::BeginLuminosityBlock>();
+    beginLumiHotChannelMaskToken_ = esConsumes<edm::TransitionAction::BeginLuminosityBlock>();
+    beginLumiRunInfoToken_ = esConsumes<edm::TransitionAction::BeginLuminosityBlock>();
+    omdsRunInfoToken_ = esConsumes<edm::TransitionAction::BeginLuminosityBlock>(edm::ESInputTag("", "OmdsFedVector"));
   }
 
   for (unsigned int ihc = 0; ihc < hcalDigis.size(); ihc++) {

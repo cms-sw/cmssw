@@ -19,7 +19,7 @@ RPCDCSSummary::RPCDCSSummary(const edm::ParameterSet& ps) {
   init_ = false;
   defaultValue_ = 1.;
 
-  runInfoToken_ = esConsumes<edm::Transition::EndLuminosityBlock>();
+  runInfoToken_ = esConsumes<edm::TransitionAction::EndLuminosityBlock>();
 }
 
 void RPCDCSSummary::beginJob() {}

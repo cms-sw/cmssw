@@ -41,7 +41,7 @@ MuonPathAssociator::MuonPathAssociator(const ParameterSet &pset,
     shiftinfo_[rawId] = shift;
   }
 
-  dtGeomH_ = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  dtGeomH_ = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
   globalcoordsobtainer_ = globalcoordsobtainer;
 }
 

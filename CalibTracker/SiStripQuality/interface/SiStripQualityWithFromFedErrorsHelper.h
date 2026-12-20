@@ -49,10 +49,10 @@ public:
     fedErrCutoff_ = float(fedErrConfig.getParameter<double>("Cutoff"));
     fedErrLegacyFile_ = fedErrConfig.getParameter<std::string>("LegacyDQMFile");
     fedErrFileRunNumber_ = fedErrConfig.getParameter<unsigned int>("FileRunNumber");
-    stripQualityToken_ = iC.esConsumes<edm::Transition::EndRun>(
+    stripQualityToken_ = iC.esConsumes<edm::TransitionAction::EndRun>(
         edm::ESInputTag{"", iConfig.getParameter<std::string>("StripQualityLabel")});
     if (addBadCompFromFedErr_) {
-      fedCablingToken_ = iC.esConsumes<edm::Transition::EndRun>();
+      fedCablingToken_ = iC.esConsumes<edm::TransitionAction::EndRun>();
     }
     // can be set if a copy should be made even if BadComponentsFromFedErrors is false
     // (e.g. for producing a new payloads)

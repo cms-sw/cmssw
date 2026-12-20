@@ -45,8 +45,8 @@ private:
   edm::EDGetTokenT<GenEventInfoProduct> genEventInfoToken_;
   edm::EDGetTokenT<GenEventInfoProduct> slimmedGenEventInfoToken_;
   edm::EDGetTokenT<GenWeightProduct> genWeightsToken_;
-  edm::EDGetTokenT<GenWeightInfoProduct> genWeightInfoToken_;
-  edm::EDGetTokenT<GenRunInfoProduct> genRunInfoToken_;
+  edm::EDGetTokenT<GenWeightInfoProduct, edm::LuminosityBlock> genWeightInfoToken_;
+  edm::EDGetTokenT<GenRunInfoProduct, edm::Run> genRunInfoToken_;
   edm::ESGetToken<HepPDT::ParticleDataTable, PDTRecord> pTable_;
 
   const double cmEnergy_;
@@ -75,9 +75,10 @@ GenParticles2HepMCConverter::GenParticles2HepMCConverter(const edm::ParameterSet
   if (pset.getParameter<edm::InputTag>("genEventInfo") == edm::InputTag("generator")) {
     slimmedGenEventInfoToken_ = consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
     genWeightsToken_ = consumes<GenWeightProduct>(edm::InputTag("genWeights"));
-    genWeightInfoToken_ = consumes<GenWeightInfoProduct, edm::InLumi>(edm::InputTag("genWeights"));
+    genWeightInfoToken_ =
+        consumes<GenWeightInfoProduct, edm::LuminosityBlock, edm::TransitionAction::Event>(edm::InputTag("genWeights"));
   }
-  genRunInfoToken_ = consumes<GenRunInfoProduct, edm::InRun, edm::Transition::BeginRun>(
+  genRunInfoToken_ = consumes<GenRunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(
       pset.getParameter<edm::InputTag>("genEventInfo"));
   pTable_ = esConsumes<HepPDT::ParticleDataTable, PDTRecord>();
 

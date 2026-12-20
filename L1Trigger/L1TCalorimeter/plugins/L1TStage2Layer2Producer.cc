@@ -112,7 +112,7 @@ L1TStage2Layer2Producer::L1TStage2Layer2Producer(const edm::ParameterSet& ps) {
 
   // register what you consume and keep token for later access:
   m_towerToken = consumes<CaloTowerBxCollection>(ps.getParameter<edm::InputTag>("towerToken"));
-  m_candidateToken = esConsumes<CaloParams, L1TCaloParamsRcd, edm::Transition::BeginRun>();
+  m_candidateToken = esConsumes<CaloParams, L1TCaloParamsRcd, edm::TransitionAction::BeginRun>();
 
   // placeholder for the parameters
   m_params = new CaloParamsHelper;
@@ -123,7 +123,7 @@ L1TStage2Layer2Producer::L1TStage2Layer2Producer(const edm::ParameterSet& ps) {
   // get static config flag
   m_useStaticConfig = ps.getParameter<bool>("useStaticConfig");
   if (!m_useStaticConfig) {
-    m_o2oProtoToken = esConsumes<CaloParams, L1TCaloParamsO2ORcd, edm::Transition::BeginRun>();
+    m_o2oProtoToken = esConsumes<CaloParams, L1TCaloParamsO2ORcd, edm::TransitionAction::BeginRun>();
   }
 
   //initialize

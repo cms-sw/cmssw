@@ -25,8 +25,8 @@ DTT0Analyzer::DTT0Analyzer(const ParameterSet& pset) {
   string rootFileName = pset.getUntrackedParameter<string>("rootFileName");
   theFile = new TFile(rootFileName.c_str(), "RECREATE");
   theFile->cd();
-  t0Token_ = esConsumes<edm::Transition::BeginRun>();
-  dtGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+  t0Token_ = esConsumes<edm::TransitionAction::BeginRun>();
+  dtGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 DTT0Analyzer::~DTT0Analyzer() { theFile->Close(); }

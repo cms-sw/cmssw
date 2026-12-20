@@ -25,7 +25,7 @@ DTBlockedROChannelsTest::DTBlockedROChannelsTest(const ParameterSet& ps)
       neventsPrev(0),
       prevNLumiSegs(0),
       prevTotalPerc(0),
-      mappingToken_(esConsumes<edm::Transition::BeginRun>()),
+      mappingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       hSystFractionVsLS(nullptr) {
   LogTrace("DTDQM|DTRawToDigi|DTMonitorClient|DTBlockedROChannelsTest") << "[DTBlockedROChannelsTest]: Constructor";
 

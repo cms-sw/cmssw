@@ -97,7 +97,7 @@ HcalSimHitCheck::HcalSimHitCheck(const edm::ParameterSet &ps)
       testNumber_(ps.getParameter<bool>("TestNumber")),
       hep17_(ps.getParameter<bool>("hep17")),
       tok_hits_(consumes<edm::PCaloHitContainer>(edm::InputTag(g4Label, hcalHits))),
-      tok_HRNDC_(esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>()) {
+      tok_HRNDC_(esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>()) {
   edm::LogVerbatim("HcalSim") << "Module Label: " << g4Label << "   Hits: " << hcalHits << " / " << checkHit_
                               << "   Output: " << outFile_;
 }

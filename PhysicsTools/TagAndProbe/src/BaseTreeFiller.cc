@@ -51,7 +51,8 @@ tnp::BaseTreeFiller::BaseTreeFiller(const char *name, const edm::ParameterSet &i
     if (src == edm::InputTag("generator")) {
       slimmedGenToken_ = iC.consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
       genWeightsToken_ = iC.consumes<GenWeightProduct>(edm::InputTag("genWeights"));
-      genWeightInfoToken_ = iC.consumes<GenWeightInfoProduct, edm::InLumi>(edm::InputTag("genWeights"));
+      genWeightInfoToken_ = iC.consumes<GenWeightInfoProduct, edm::LuminosityBlock, edm::TransitionAction::Event>(
+          edm::InputTag("genWeights"));
     }
     tree_->Branch("psWeight", &psWeight_, "psWeight[5]/F");
   } else {
@@ -70,7 +71,8 @@ tnp::BaseTreeFiller::BaseTreeFiller(const char *name, const edm::ParameterSet &i
         src == edm::InputTag("lheWeights")) {
       slimmedLheToken_ = iC.consumes<LHEEventProduct>(edm::InputTag("lheWeights"));
       lheWeightsToken_ = iC.consumes<GenWeightProduct>(edm::InputTag("lheWeights"));
-      lheWeightInfoToken_ = iC.consumes<GenWeightInfoProduct, edm::InRun>(edm::InputTag("lheWeights"));
+      lheWeightInfoToken_ =
+          iC.consumes<GenWeightInfoProduct, edm::Run, edm::TransitionAction::Event>(edm::InputTag("lheWeights"));
     }
     tree_->Branch("lheWeight", &lheWeight_, "lheWeight[9]/F");
     tree_->Branch("lhe_ht", &lhe_ht_, "lhe_ht/F");

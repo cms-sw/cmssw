@@ -25,9 +25,18 @@ process.producePortableObjects = cms.EDProducer("TestAlpakaProducer@alpaka",
     )
 )
 
+# Produce a product of type int, which has only a host serialiser
+process.produceInt = cms.EDProducer("edmtest::GlobalIntProducer",
+    value = cms.int32(42)
+)
+
 # Clone from host to host, registering the H->D transformation
 process.clonePortableObjectsHtoH = cms.EDProducer("ngt::GenericClonerPortable@alpaka",
     products = cms.VPSet(
+        cms.PSet(
+            src = cms.InputTag("produceInt"),
+            type = cms.string("int")
+        ),
         cms.PSet(
             src = cms.InputTag("producePortableObjects"),
             type = cms.string("portabletest::TestHostObject")
@@ -86,10 +95,18 @@ process.validatePortableObject = cms.EDAnalyzer("TestAlpakaObjectAnalyzer",
     source = cms.InputTag("clonePortableObjectsDtoD")
 )
 
+# Validate the int cloned through the host serialiser
+process.validateInt = cms.EDAnalyzer("edmtest::GlobalIntAnalyzer",
+    source = cms.InputTag("clonePortableObjectsHtoH"),
+    expected = cms.int32(42)
+)
+
 process.pathSoA = cms.Path(
+    process.produceInt +
     process.producePortableObjects +
     process.clonePortableObjectsHtoH +
     process.clonePortableObjectsDtoD +
     process.validatePortableCollections +
-    process.validatePortableObject
+    process.validatePortableObject +
+    process.validateInt
 )

@@ -27,7 +27,7 @@ DTTTrigAnalyzer::DTTTrigAnalyzer(const ParameterSet &pset) {
   //The k factor to compute ttrig
   //kfactor = pset.getUntrackedParameter<double>("kfactor",0);
   ttrigToken_ =
-      esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
+      esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
 }
 
 DTTTrigAnalyzer::~DTTTrigAnalyzer() { theFile->Close(); }

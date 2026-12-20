@@ -135,7 +135,7 @@ private:
 // constructors and destructor
 //
 SiStripCondVisualizer::SiStripCondVisualizer(const edm::ParameterSet& iConfig)
-    : topoToken_(esConsumes<edm::Transition::BeginRun>()),
+    : topoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       doNoise_(iConfig.getParameter<bool>("doNoise")),
       doPeds_(iConfig.getParameter<bool>("doPeds")),
       doG1_(iConfig.getParameter<bool>("doG1")),

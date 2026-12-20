@@ -138,7 +138,7 @@ Reco  MC
 }
 
 HcalPulseShapes::HcalPulseShapes(edm::ConsumesCollector iC) : HcalPulseShapes() {
-  theDbServiceToken = iC.esConsumes<edm::Transition::BeginRun>();
+  theDbServiceToken = iC.esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 HcalPulseShapes::~HcalPulseShapes() {}

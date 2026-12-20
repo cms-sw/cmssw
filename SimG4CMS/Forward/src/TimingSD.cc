@@ -9,8 +9,8 @@
 
 #include "SimG4CMS/Forward/interface/TimingSD.h"
 
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
+#include "SimG4Core/Physics/interface/ProcessTypeEnumerator.h"
 
 #include "SimDataFormats/SimHitMaker/interface/TrackingSlaveSD.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
@@ -53,7 +53,7 @@ TimingSD::TimingSD(const std::string& name, const SensitiveDetectorCatalog& clg,
       energyHistoryCut(1.e+9),
       hitClassID(0) {
   slave = new TrackingSlaveSD(name);
-  theEnumerator = new G4ProcessTypeEnumerator();
+  theEnumerator = new ProcessTypeEnumerator();
 }
 
 TimingSD::~TimingSD() {
@@ -169,7 +169,7 @@ void TimingSD::getStepInfo(const G4Step* aStep) {
   }
 
   edeposit *= invgev;
-  if (G4TrackToParticleID::isGammaElectronPositron(theTrack)) {
+  if (TrackToParticleID::isGammaElectronPositron(theTrack)) {
     edepositEM = edeposit;
     edepositHAD = 0.f;
   } else {

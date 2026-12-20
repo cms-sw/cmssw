@@ -188,7 +188,7 @@ l1t::MuonStubCollection L1TPhase2GMTBarrelStubProcessor::makeStubs(
     const L1Phase2MuDTExtPhiThetaPairContainer* pairContainer) {
   l1t::MuonStubCollection out;
   for (int bx = minBX_; bx <= maxBX_; bx++) {
-    ostringstream os;
+    std::ostringstream os;
     if (verbose_ == 2)
       os << "PATTERN ";
     for (const auto& pair : pairContainer->getContainer()) {

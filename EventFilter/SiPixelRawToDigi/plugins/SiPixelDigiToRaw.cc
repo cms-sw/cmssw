@@ -72,7 +72,7 @@ SiPixelDigiToRaw::SiPixelDigiToRaw(const edm::ParameterSet& pset)
     : tPixelDigi{consumes<edm::DetSetVector<PixelDigi>>(pset.getParameter<edm::InputTag>("InputLabel"))},
       theBadPixelFEDChannelsToken{consumes<PixelFEDChannelCollection>(pset.getParameter<edm::InputTag>("InputLabel"))},
       cabelingMapToken_(
-          esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::Transition::BeginLuminosityBlock>()),
+          esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::TransitionAction::BeginLuminosityBlock>()),
       putToken_{produces<FEDRawDataCollection>()},
       usePhase1{pset.getParameter<bool>("UsePhase1")} {
   // Define EDProduct type

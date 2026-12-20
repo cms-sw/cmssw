@@ -4,15 +4,16 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/ESInputTag.h"
 
 #include "DQMServices/Core/interface/DQMStore.h"
 
 HcalRecHitsDQMClient::HcalRecHitsDQMClient(const edm::ParameterSet &iConfig)
     : conf_(iConfig),
-      hcalDDDRecConstantsToken_{esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>()},
-      caloGeometryRunToken_{esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginRun>()} {
+      hcalDDDRecConstantsToken_{
+          esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>()},
+      caloGeometryRunToken_{esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginRun>()} {
   outputFile_ = iConfig.getUntrackedParameter<std::string>("outputFile", "myfile.root");
   debug_ = false;
   verbose_ = false;

@@ -94,7 +94,7 @@ private:
 //
 DuplicateRecHits::DuplicateRecHits(const edm::ParameterSet& iConfig)
     : m_trkcollToken(consumes<reco::TrackCollection>(iConfig.getParameter<edm::InputTag>("trackCollection"))),
-      m_builderToken(esConsumes<edm::Transition::BeginRun>(
+      m_builderToken(esConsumes<edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", iConfig.getParameter<std::string>("TTRHBuilder")})) {
   //now do what ever initialization is needed
 

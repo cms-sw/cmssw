@@ -25,7 +25,7 @@ HiggsValidation::HiggsValidation(const edm::ParameterSet& iPSet)
       particle_name(iPSet.getParameter<std::string>("particleName")) {
   monitoredDecays = new MonitoredDecays(iPSet);
   hepmcCollectionToken_ = consumes<HepMCProduct>(hepmcCollection_);
-  fPDGTableToken = esConsumes<edm::Transition::BeginRun>();
+  fPDGTableToken = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 HiggsValidation::~HiggsValidation() {}

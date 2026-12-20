@@ -15,7 +15,7 @@
 // Original Author: W. David Dagenhart
 //         Created: 11/14/2024
 
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <string_view>
 
@@ -40,7 +40,7 @@ namespace edm {
     std::string_view requestedModuleLabel_;
     std::string_view moduleType_;
     std::string_view moduleLabel_;
-    Transition transitionOfConsumer_;
+    TransitionAction transitionOfConsumer_;
     unsigned int produceMethodIDOfProducer_;
     bool isSource_;
     bool isLooper_;

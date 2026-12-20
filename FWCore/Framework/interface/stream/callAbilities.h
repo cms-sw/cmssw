@@ -34,6 +34,7 @@ namespace edm {
   class EventSetup;
   class LuminosityBlock;
   class ProcessBlock;
+  class InputProcessBlock;
   namespace stream {
     //********************************
     // CallGlobal
@@ -92,7 +93,7 @@ namespace edm {
       }
 
       static void accessInputProcessBlock(
-          edm::ProcessBlock const& processBlock,
+          edm::InputProcessBlock const& processBlock,
           typename T::GlobalCache* iGC,
           typename impl::choose_unique_ptr<typename T::InputProcessBlockCache>::type& iCaches) {
         iCaches->accessInputProcessBlock(processBlock);
@@ -125,7 +126,7 @@ namespace edm {
       }
 
       static void accessInputProcessBlock(
-          edm::ProcessBlock const& processBlock,
+          edm::InputProcessBlock const& processBlock,
           typename T::GlobalCache*,
           typename impl::choose_unique_ptr<typename T::InputProcessBlockCache>::type& iCaches) {
         iCaches->accessInputProcessBlock(processBlock);
@@ -146,7 +147,7 @@ namespace edm {
                                            EDConsumerBase const&) {}
 
       static void accessInputProcessBlock(
-          edm::ProcessBlock const&,
+          edm::InputProcessBlock const&,
           typename T::GlobalCache*,
           typename impl::choose_unique_ptr<typename T::InputProcessBlockCache>::type& iCaches) {}
 
@@ -161,7 +162,7 @@ namespace edm {
                                            ProcessBlockHelperBase const&,
                                            EDConsumerBase const&) {}
       static void accessInputProcessBlock(
-          edm::ProcessBlock const&,
+          edm::InputProcessBlock const&,
           typename T::GlobalCache*,
           typename impl::choose_unique_ptr<typename T::InputProcessBlockCache>::type& iCaches) {}
 

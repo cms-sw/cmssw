@@ -13,7 +13,7 @@
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/InputTag.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/MessageLogger/interface/MessageDrop.h"
@@ -176,7 +176,7 @@ void l1t::L1TGlobalUtil::retrieveL1Setup(const edm::EventSetup& evSetup, bool is
     if (size_t(algBit) < prescaleSet.size()) {
       (m_prescales[algBit]).second = prescaleSet[algBit];
     }
-    LogDebug("l1t|Global") << "Number of bunch crossings stored: " << (*m_triggerMaskAlgoTrig).size() << endl;
+    LogDebug("l1t|Global") << "Number of bunch crossings stored: " << (*m_triggerMaskAlgoTrig).size() << std::endl;
 
     const std::map<int, std::vector<int> >* triggerAlgoMaskAlgoTrig = m_triggerMaskAlgoTrig;
     std::map<int, std::vector<int> >::const_iterator it = triggerAlgoMaskAlgoTrig->begin();
@@ -275,7 +275,7 @@ void l1t::L1TGlobalUtil::retrieveL1Event(const edm::Event& iEvent,
       //cout << "Error empty AlgBlk recovered.\n";
     }
   } else {
-    //cout<< "Error no valid uGT Algorithm Data with Token provided " << endl;
+    //cout<< "Error no valid uGT Algorithm Data with Token provided " << endl::endl;
   }
 }
 
@@ -300,7 +300,7 @@ void l1t::L1TGlobalUtil::loadPrescalesAndMasks() {
         continue;
       //if( !line.compare(0, prefix2.size(), prefix2) ) continue;
 
-      istringstream split(line);
+      std::istringstream split(line);
       int value;
       int col = 0;
       char sep;
@@ -401,10 +401,11 @@ void l1t::L1TGlobalUtil::loadPrescalesAndMasks() {
 
 void l1t::L1TGlobalUtil::eventSetupConsumes(edm::ConsumesCollector& iC, UseEventSetupIn useEventSetupIn) {
   if (useEventSetupIn == UseEventSetupIn::Run || useEventSetupIn == UseEventSetupIn::RunAndEvent) {
-    m_L1TUtmTriggerMenuRunToken = iC.esConsumes<L1TUtmTriggerMenu, L1TUtmTriggerMenuRcd, edm::Transition::BeginRun>();
+    m_L1TUtmTriggerMenuRunToken =
+        iC.esConsumes<L1TUtmTriggerMenu, L1TUtmTriggerMenuRcd, edm::TransitionAction::BeginRun>();
     if (!m_readPrescalesFromFile) {
       m_L1TGlobalPrescalesVetosFractRunToken =
-          iC.esConsumes<L1TGlobalPrescalesVetosFract, L1TGlobalPrescalesVetosFractRcd, edm::Transition::BeginRun>();
+          iC.esConsumes<L1TGlobalPrescalesVetosFract, L1TGlobalPrescalesVetosFractRcd, edm::TransitionAction::BeginRun>();
     }
   }
   if (useEventSetupIn == UseEventSetupIn::Event || useEventSetupIn == UseEventSetupIn::RunAndEvent) {

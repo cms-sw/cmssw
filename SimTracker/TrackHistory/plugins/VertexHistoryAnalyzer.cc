@@ -61,7 +61,7 @@ private:
 };
 
 VertexHistoryAnalyzer::VertexHistoryAnalyzer(const edm::ParameterSet &config)
-    : pdtToken_(esConsumes<edm::Transition::BeginRun>()),
+    : pdtToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       vtxToken_(consumes<edm::View<reco::Vertex>>(config.getUntrackedParameter<edm::InputTag>("vertexProducer"))),
       classifier_(config, consumesCollector()) {}
 

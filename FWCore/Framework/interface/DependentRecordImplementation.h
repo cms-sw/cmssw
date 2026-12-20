@@ -132,11 +132,6 @@ namespace edm {
         }
       }
 
-      template <typename ProductT, typename DepRecordT>
-      ProductT const& get(ESGetToken<ProductT, DepRecordT>& iToken) const {
-        return get(const_cast<ESGetToken<ProductT, DepRecordT> const&>(iToken));
-      }
-
       // ---------- static member functions --------------------
 
       // ---------- member functions ---------------------------

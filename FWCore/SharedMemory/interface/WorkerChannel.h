@@ -26,7 +26,7 @@
 #include "boost/interprocess/sync/scoped_lock.hpp"
 
 // user include files
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/SharedMemory/interface/BufferInfo.h"
 
 // forward declarations
@@ -59,7 +59,7 @@ namespace edm::shared_memory {
     }
 
     /**Matches the ControllerChannel::doTransition calls.
-     iF is a function that takes as arguments a edm::Transition and unsigned long long
+     iF is a function that takes as arguments a edm::TransitionAction and unsigned long long
      */
     template <typename F>
     void handleTransitions(F&& iF) {
@@ -89,7 +89,7 @@ namespace edm::shared_memory {
     void waitForController() { cndFromController_.wait(lock_); }
 
     // ---------- const member functions ---------------------------
-    edm::Transition transition() const noexcept { return *transitionType_; }
+    edm::TransitionAction transition() const noexcept { return *transitionType_; }
     unsigned long long transitionID() const noexcept { return *transitionID_; }
     bool stopRequested() const noexcept { return *stop_; }
 
@@ -100,7 +100,7 @@ namespace edm::shared_memory {
     boost::interprocess::named_mutex mutex_;
     boost::interprocess::named_condition cndFromController_;
     bool* stop_;
-    edm::Transition* transitionType_;
+    edm::TransitionAction* transitionType_;
     unsigned long long* transitionID_;
     BufferInfo* toWorkerBufferInfo_;
     BufferInfo* fromWorkerBufferInfo_;

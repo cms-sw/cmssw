@@ -417,7 +417,33 @@
   <class name="btagbtvdeep::BoostedDoubleSVTagInfoFeatures" ClassVersion="3">
     <version ClassVersion="3" checksum="683471882"/>
   </class>
+  <class name="btagbtvdeep::LostTracksFeatures" ClassVersion="3">
+    <version ClassVersion="3" checksum="3589765637"/>
+  </class>
+  <class name="btagbtvdeep::UnifiedParticleTransformerAK4Features" ClassVersion="3">
+    <version ClassVersion="3" checksum="445255474"/>
+  </class>
+  <class name="HLTGlobalFeatures" ClassVersion="3">
+    <version ClassVersion="3" checksum="1354081551"/>
+  </class>
+  <class name="HLTCpfCandidateFeatures" ClassVersion="3">
+    <version ClassVersion="3" checksum="2972146454"/>
+  </class>
+  <class name="HLTVtxFeatures" ClassVersion="3">
+    <version ClassVersion="3" checksum="3501147999"/>
+  </class>
+  <class name="btagbtvdeep::HLTParticleTransformerAK4Features" ClassVersion="3">
+    <version ClassVersion="3" checksum="760148770"/>
+  </class>
 
+  <class name="std::vector<btagbtvdeep::SecondaryVertexFeatures>"/>
+  <class name="std::vector<btagbtvdeep::NeutralCandidateFeatures>"/>
+  <class name="std::vector<btagbtvdeep::ChargedCandidateFeatures>"/>
+  <class name="std::vector<btagbtvdeep::SeedingTrackFeatures>"/>
+  <class name="std::vector<btagbtvdeep::TrackPairFeatures>"/>
+  <class name="std::vector<btagbtvdeep::LostTracksFeatures>"/>
+  <class name="std::vector<HLTCpfCandidateFeatures>"/>
+  <class name="std::vector<HLTVtxFeatures>"/>
 
   <class name="reco::DeepFlavourTagInfo"/>
   <class name="reco::DeepFlavourTagInfoCollection"/>
@@ -466,8 +492,6 @@
   <class name="btagbtvdeep::DeepBoostedJetFeaturesRefProd"/>
   <class name="btagbtvdeep::DeepBoostedJetFeaturesRefVector"/>
   <class name="edm::Wrapper<btagbtvdeep::DeepBoostedJetFeaturesCollection>" persistent="false"/>
-
-  <class name="btagbtvdeep::LostTracksFeatures"/>
 
   <class name="reco::DeepBoostedJetTagInfo"/>
   <class name="reco::DeepBoostedJetTagInfoCollection"/>

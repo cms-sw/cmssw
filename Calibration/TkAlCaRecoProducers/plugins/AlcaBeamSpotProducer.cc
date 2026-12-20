@@ -54,7 +54,7 @@ AlcaBeamSpotProducer::AlcaBeamSpotProducer(const edm::ParameterSet &iConfig) {
   countLumi_ = 0;
   beginLumiOfBSFit_ = endLumiOfBSFit_ = -1;
 
-  produces<reco::BeamSpot, edm::Transition::EndLuminosityBlock>("alcaBeamSpot");
+  produces<reco::BeamSpot, edm::TransitionAction::EndLuminosityBlock>("alcaBeamSpot");
 }
 
 //--------------------------------------------------------------------------------------------------

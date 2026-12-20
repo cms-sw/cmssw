@@ -2,10 +2,11 @@
 #include "DataFormats/EcalDetId/interface/EcalSubdetector.h"
 #include "DataFormats/HcalDetId/interface/HcalDetId.h"
 #include "DataFormats/HcalDetId/interface/HcalSubdetector.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 CaloTowersAnalyzer::CaloTowersAnalyzer(edm::ParameterSet const &conf)
-    : hcalDDDRecConstantsToken_{esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>()} {
+    : hcalDDDRecConstantsToken_{
+          esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>()} {
   tok_towers_ = consumes<CaloTowerCollection>(conf.getUntrackedParameter<edm::InputTag>("CaloTowerCollectionLabel"));
   // DQM ROOT output
 

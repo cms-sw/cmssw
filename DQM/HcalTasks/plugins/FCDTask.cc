@@ -7,7 +7,7 @@ bool operator==(const FCDTask::FCDChannel& lhs, const FCDTask::FCDChannel& rhs) 
 }
 
 FCDTask::FCDTask(edm::ParameterSet const& ps)
-    : hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()) {
+    : hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()) {
   //	tags
   _tagQIE10 = ps.getUntrackedParameter<edm::InputTag>("tagQIE10", edm::InputTag("hcalDigis", "ZDC"));
   _tokQIE10 = consumes<QIE10DigiCollection>(_tagQIE10);

@@ -39,7 +39,7 @@ using namespace edm;
 using namespace std;
 
 DTTriggerEfficiencyTask::DTTriggerEfficiencyTask(const edm::ParameterSet& ps)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()), trigGeomUtils(nullptr) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()), trigGeomUtils(nullptr) {
   LogTrace("DTDQM|DTMonitorModule|DTTriggerEfficiencyTask") << "[DTTriggerEfficiencyTask]: Constructor" << endl;
 
   parameters = ps;

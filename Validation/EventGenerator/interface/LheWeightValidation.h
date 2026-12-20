@@ -87,8 +87,9 @@ private:
   const edm::EDGetTokenT<LHEEventProduct> lheEvtToken_;
   edm::EDGetTokenT<LHEEventProduct> slimmedLheToken_;
   edm::EDGetTokenT<GenWeightProduct> lheWeightsToken_;
-  edm::EDGetTokenT<GenWeightInfoProduct> lheWeightInfoToken_;
-  const edm::EDGetTokenT<LHERunInfoProduct> lheRunToken_;
+  edm::EDGetTokenT<GenWeightInfoProduct, edm::Run> lheWeightInfoBookingToken_;
+  edm::EDGetTokenT<GenWeightInfoProduct, edm::Run> lheWeightInfoToken_;
+  const edm::EDGetTokenT<LHERunInfoProduct, edm::Run> lheRunToken_;
   const edm::EDGetTokenT<reco::GenJetCollection> genJetToken_;
 
   const bool dumpLHEheader_;

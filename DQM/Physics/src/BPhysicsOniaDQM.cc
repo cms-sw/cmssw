@@ -29,7 +29,6 @@ BPhysicsOniaDQM::BPhysicsOniaDQM(const ParameterSet &parameters) {
   // Muon Collection Label
   vertex_ = consumes<reco::VertexCollection>(parameters.getParameter<InputTag>("vertex"));
   theMuonCollectionLabel_ = consumes<reco::MuonCollection>(parameters.getParameter<InputTag>("MuonCollection"));
-  lumiSummaryToken_ = consumes<LumiSummary, edm::InLumi>(parameters.getParameter<InputTag>("lumiSummary"));
 
   global_background = nullptr;
   diMuonMass_global = nullptr;

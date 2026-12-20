@@ -33,7 +33,7 @@
 class CaloTrkProcessingBuilder : public SensitiveDetectorMakerBase {
 public:
   explicit CaloTrkProcessingBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc)
-      : cspsToken_{cc.esConsumes<edm::Transition::BeginRun>()}, caloSimPar_{nullptr} {
+      : cspsToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()}, caloSimPar_{nullptr} {
     bool dd4hep = p.getParameter<bool>("g4GeometryDD4hepSource");
     addlevel_ = dd4hep ? 1 : 0;
     edm::ParameterSet csps = p.getParameter<edm::ParameterSet>("CaloTrkProcessing");

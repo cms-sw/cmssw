@@ -109,11 +109,11 @@ void OscarMTMasterThread::callConsumes(edm::ConsumesCollector&& iC) const {
     return;
   }
   if (m_pGeoFromDD4hep) {
-    m_DD4hep = iC.esConsumes<cms::DDCompactView, IdealGeometryRecord, edm::Transition::BeginRun>();
+    m_DD4hep = iC.esConsumes<cms::DDCompactView, IdealGeometryRecord, edm::TransitionAction::BeginRun>();
   } else {
-    m_DDD = iC.esConsumes<DDCompactView, IdealGeometryRecord, edm::Transition::BeginRun>();
+    m_DDD = iC.esConsumes<DDCompactView, IdealGeometryRecord, edm::TransitionAction::BeginRun>();
   }
-  m_PDT = iC.esConsumes<HepPDT::ParticleDataTable, PDTRecord, edm::Transition::BeginRun>();
+  m_PDT = iC.esConsumes<HepPDT::ParticleDataTable, PDTRecord, edm::TransitionAction::BeginRun>();
   m_hasToken = true;
 }
 

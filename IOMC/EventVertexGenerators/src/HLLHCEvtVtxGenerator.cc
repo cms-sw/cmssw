@@ -79,7 +79,7 @@ HLLHCEvtVtxGenerator::HLLHCEvtVtxGenerator(const edm::ParameterSet& p) : BaseEvt
     // NOTE: this is currently watching LS transitions, while it should watch Run transitions,
     // even though in reality there is no Run Dependent MC (yet) in CMS
     beamToken_ =
-        esConsumes<SimBeamSpotHLLHCObjects, SimBeamSpotHLLHCObjectsRcd, edm::Transition::BeginLuminosityBlock>();
+        esConsumes<SimBeamSpotHLLHCObjects, SimBeamSpotHLLHCObjectsRcd, edm::TransitionAction::BeginLuminosityBlock>();
   }
 }
 

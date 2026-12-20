@@ -17,12 +17,12 @@ namespace edmtest {
   class L1TriggerScalerESAnalyzer : public edm::one::EDAnalyzer<edm::one::WatchRuns> {
   public:
     explicit L1TriggerScalerESAnalyzer(edm::ParameterSet const& p)
-        : scaler1Token_(esConsumes<L1TriggerScaler, L1TriggerScalerRcd, edm::Transition::BeginRun>()),
+        : scaler1Token_(esConsumes<L1TriggerScaler, L1TriggerScalerRcd, edm::TransitionAction::BeginRun>()),
           scaler2Token_(esConsumes<L1TriggerScaler, L1TriggerScalerRcd>()) {
       edm::LogVerbatim("L1TriggerScaler") << "L1TriggerScalerESAnalyzer";
     }
     explicit L1TriggerScalerESAnalyzer(int i)
-        : scaler1Token_(esConsumes<L1TriggerScaler, L1TriggerScalerRcd, edm::Transition::BeginRun>()),
+        : scaler1Token_(esConsumes<L1TriggerScaler, L1TriggerScalerRcd, edm::TransitionAction::BeginRun>()),
           scaler2Token_(esConsumes<L1TriggerScaler, L1TriggerScalerRcd>()) {
       edm::LogVerbatim("L1TriggerScaler") << "L1TriggerScalerESAnalyzer " << i;
     }

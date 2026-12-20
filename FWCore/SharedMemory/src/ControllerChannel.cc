@@ -50,8 +50,8 @@ ControllerChannel::ControllerChannel(std::string const& iName, int id, unsigned 
   keepEvent_ = managed_sm_.construct<bool>(channel_names::kKeepEvent)(true);
   assert(keepEvent_);
 
-  transitionType_ =
-      managed_sm_.construct<edm::Transition>(channel_names::kTransitionType)(edm::Transition::NumberOfTransitions);
+  transitionType_ = managed_sm_.construct<edm::TransitionAction>(channel_names::kTransitionType)(
+      edm::TransitionAction::NumberOfTransitions);
   assert(transitionType_);
 
   transitionID_ = managed_sm_.construct<unsigned long long>(channel_names::kTransitionID)(0);
@@ -79,7 +79,9 @@ std::string ControllerChannel::uniqueName(std::string iBase) const {
   return iBase;
 }
 
-bool ControllerChannel::wait(scoped_lock<named_mutex>& lock, edm::Transition iTrans, unsigned long long iTransID) {
+bool ControllerChannel::wait(scoped_lock<named_mutex>& lock,
+                             edm::TransitionAction iTrans,
+                             unsigned long long iTransID) {
   *transitionType_ = iTrans;
   *transitionID_ = iTransID;
   //std::cout << id_ << " notifying" << std::endl;

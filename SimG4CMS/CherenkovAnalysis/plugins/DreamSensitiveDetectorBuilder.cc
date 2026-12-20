@@ -22,9 +22,9 @@ public:
   explicit DreamSensitiveDetectorBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc) {
     fromDD4hep_ = p.getParameter<bool>("g4GeometryDD4hepSource");
     if (fromDD4hep_)
-      cpvTokenDD4hep_ = cc.esConsumes<edm::Transition::BeginRun>();
+      cpvTokenDD4hep_ = cc.esConsumes<edm::TransitionAction::BeginRun>();
     else
-      cpvTokenDDD_ = cc.esConsumes<edm::Transition::BeginRun>();
+      cpvTokenDDD_ = cc.esConsumes<edm::TransitionAction::BeginRun>();
     edm::LogVerbatim("EcalSim") << "DreamSensitiveDetectorBuilder called  with dd4hep flag " << fromDD4hep_;
   }
 

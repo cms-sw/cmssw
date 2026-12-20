@@ -60,7 +60,7 @@ Double_t linearF(Double_t* x, Double_t* par) {
 // Constructor
 RPCRecHitReader::RPCRecHitReader(const edm::ParameterSet& pset) : _phi(0) {
   rpcGeomToken_ = esConsumes();
-  rpcGeomBRToken_ = esConsumes<edm::Transition::BeginRun>();
+  rpcGeomBRToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   // Get the various input parameters
   fOutputFileName = pset.getUntrackedParameter<std::string>("HistOutFile");
   recHitLabel1 = pset.getUntrackedParameter<std::string>("recHitLabel1");

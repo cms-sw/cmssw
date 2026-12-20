@@ -59,7 +59,7 @@ public:
   edm::InputTag lumiInputTag_;
   double lumiScale_;
 
-  edm::EDGetTokenT<LumiDetails> lumiDetailsToken_;
-  edm::EDGetTokenT<LumiSummary> lumiSummaryToken_;
+  edm::EDGetTokenT<LumiDetails, edm::LuminosityBlock> lumiDetailsEventToken_;
+  edm::EDGetTokenT<LumiSummary, edm::LuminosityBlock> lumiSummaryLumiToken_;
 };
 #endif

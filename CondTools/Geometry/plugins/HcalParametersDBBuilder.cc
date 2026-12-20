@@ -36,8 +36,8 @@ HcalParametersDBBuilder::HcalParametersDBBuilder(const edm::ParameterSet& ps)
   edm::LogVerbatim("HCalGeom") << "HcalParametersDBBuilder::HcalParametersDBBuilder called with dd4hep: "
                                << fromDD4hep_;
 #endif
-  dd4HepCompactViewToken_ = esConsumes<edm::Transition::BeginRun>();
-  compactViewToken_ = esConsumes<edm::Transition::BeginRun>();
+  dd4HepCompactViewToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  compactViewToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 void HcalParametersDBBuilder::fillDescriptions(edm::ConfigurationDescriptions& descriptions) {

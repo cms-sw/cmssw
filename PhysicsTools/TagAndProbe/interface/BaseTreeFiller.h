@@ -183,13 +183,13 @@ namespace tnp {
     edm::EDGetTokenT<GenEventInfoProduct> weightSrcToken_;
     edm::EDGetTokenT<GenEventInfoProduct> slimmedGenToken_;
     edm::EDGetTokenT<GenWeightProduct> genWeightsToken_;
-    edm::EDGetTokenT<GenWeightInfoProduct> genWeightInfoToken_;
+    edm::EDGetTokenT<GenWeightInfoProduct, edm::LuminosityBlock> genWeightInfoToken_;
     edm::EDGetTokenT<LHEEventProduct> _LHECollection;
     edm::EDGetTokenT<LHEEventProduct> slimmedLheToken_;
     edm::EDGetTokenT<GenWeightProduct> lheWeightsToken_;
-    edm::EDGetTokenT<GenWeightInfoProduct> lheWeightInfoToken_;
-    edm::EDGetTokenT<GenLumiInfoHeader> _genLumiInfoToken;
-    edm::EDGetTokenT<LHERunInfoProduct> _lheRunInfoToken;
+    edm::EDGetTokenT<GenWeightInfoProduct, edm::Run> lheWeightInfoToken_;
+    edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock> _genLumiInfoToken;
+    edm::EDGetTokenT<LHERunInfoProduct, edm::Run> _lheRunInfoToken;
     edm::EDGetTokenT<reco::GenParticleCollection> genParticlesToken_;
     edm::EDGetTokenT<double> PUweightSrcToken_;
     edm::EDGetTokenT<double> rhoToken_;

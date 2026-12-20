@@ -4,6 +4,8 @@
 
 #include "FWCore/Framework/interface/EventForOutput.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
+#include "FWCore/Framework/interface/ProcessBlockForOutput.h"
+#include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
 #include "FWCore/Framework/interface/RunForOutput.h"
 #include "FWCore/Framework/interface/FileBlock.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
@@ -19,6 +21,8 @@
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/TimeOfDay.h"
 #include "FWCore/Utilities/interface/WrappedClassName.h"
+
+#include "IOPool/Common/interface/TTreeFileBlock.h"
 
 #include "TTree.h"
 #include "TBranchElement.h"
@@ -282,6 +286,7 @@ namespace edm {
   }
 
   void PoolOutputModule::respondToOpenInputFile(FileBlock const& fb) {
+    auto const* treeFileBlock = dynamic_cast<TTreeFileBlock const*>(&fb);
     if (!initializedFromInput_) {
       std::vector<std::string> const& processesWithProcessBlockProducts =
           outputProcessBlockHelper().processesWithProcessBlockProducts();
@@ -293,8 +298,10 @@ namespace edm {
         BranchType branchType = static_cast<BranchType>(i);
         if (branchType != InProcess) {
           std::string processName;
-          TTree* theInputTree =
-              (branchType == InEvent ? fb.tree() : (branchType == InLumi ? fb.lumiTree() : fb.runTree()));
+          TTree* theInputTree = treeFileBlock ? (branchType == InEvent  ? treeFileBlock->eventTree()
+                                                 : branchType == InLumi ? treeFileBlock->lumiTree()
+                                                                        : treeFileBlock->runTree())
+                                              : nullptr;
           OutputItemList& outputItemList = selectedOutputItemList_[branchType];
           fillSelectedItemList(branchType, processName, theInputTree, outputItemList);
         } else {
@@ -302,7 +309,7 @@ namespace edm {
           for (unsigned int k = InProcess; k < numberOfTTrees; ++k) {
             OutputItemList& outputItemList = selectedOutputItemList_[k];
             std::string const& processName = processesWithProcessBlockProducts[k - InProcess];
-            TTree* theInputTree = fb.processBlockTree(processName);
+            TTree* theInputTree = treeFileBlock ? treeFileBlock->processBlockTree(processName) : nullptr;
             fillSelectedItemList(branchType, processName, theInputTree, outputItemList);
           }
         }
@@ -345,7 +352,13 @@ namespace edm {
     rootOutputFile_->writeRun(r);
   }
 
-  void PoolOutputModule::writeProcessBlock(ProcessBlockForOutput const& pb) { rootOutputFile_->writeProcessBlock(pb); }
+  void PoolOutputModule::writeProcessBlock(ProcessBlockForOutput const& pb) {
+    rootOutputFile_->writeProcessBlock(pb, pb.processName());
+  }
+
+  void PoolOutputModule::writeInputProcessBlock(InputProcessBlockForOutput const& pb) {
+    rootOutputFile_->writeProcessBlock(pb, pb.processName());
+  }
 
   void PoolOutputModule::reallyCloseFile() {
     writeEventAuxiliary();

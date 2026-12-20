@@ -22,7 +22,7 @@ DrellYanValidation::DrellYanValidation(const edm::ParameterSet& iPSet)
       _flavor(iPSet.getParameter<int>("decaysTo")),
       _name(iPSet.getParameter<std::string>("name")) {
   hepmcCollectionToken_ = consumes<HepMCProduct>(hepmcCollection_);
-  fPDGTableToken = esConsumes<edm::Transition::BeginRun>();
+  fPDGTableToken = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 DrellYanValidation::~DrellYanValidation() {}

@@ -296,7 +296,7 @@ namespace edm {
                                                ServiceToken const& token,
                                                ParentContext const& parentContext,
                                                TI const& transitionInfo,
-                                               Transition iTransition) noexcept {
+                                               TransitionAction iTransition) noexcept {
     Principal const& principal = transitionInfo.principal();
 
     moduleCallingContext_.setContext(ModuleCallingContext::State::kPrefetching, parentContext, nullptr);

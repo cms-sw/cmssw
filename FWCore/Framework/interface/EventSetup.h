@@ -35,7 +35,7 @@
 #include "FWCore/Framework/interface/NoRecordException.h"
 #include "FWCore/Framework/interface/IOVSyncValue.h"
 #include "FWCore/Framework/interface/data_default_record_trait.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/ESIndices.h"
 #include "FWCore/Utilities/interface/ESGetToken.h"
 
@@ -113,10 +113,6 @@ namespace edm {
       return this
           ->get<std::conditional_t<std::is_same_v<R, edm::DefaultRecord>, eventsetup::default_record_t<ESHandle<T>>, R>>()
           .get(iToken);
-    }
-    template <typename T, typename R>
-    T const& getData(ESGetToken<T, R>& iToken) const noexcept(false) {
-      return this->getData(const_cast<const ESGetToken<T, R>&>(iToken));
     }
 
     template <typename T, typename R>

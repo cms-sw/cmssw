@@ -45,7 +45,7 @@ class HLTMuonPlotter {
 public:
   typedef dqm::legacy::DQMStore DQMStore;
   typedef dqm::legacy::MonitorElement MonitorElement;
-  typedef L1MuonMatcherAlgoT<edm::Transition::BeginRun> L1MuonMatcherAlgoForDQM;
+  typedef L1MuonMatcherAlgoT<edm::TransitionAction::BeginRun> L1MuonMatcherAlgoForDQM;
 
   HLTMuonPlotter(const edm::ParameterSet &,
                  const std::string &,

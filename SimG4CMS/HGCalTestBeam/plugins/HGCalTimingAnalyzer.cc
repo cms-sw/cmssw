@@ -88,7 +88,7 @@ HGCalTimingAnalyzer::HGCalTimingAnalyzer(const edm::ParameterSet& iConfig)
       idBeams_((iConfig.getParameter<std::vector<int>>("IDBeams")).empty()
                    ? idBeamDef_
                    : (iConfig.getParameter<std::vector<int>>("IDBeams"))),
-      tokDDD_(esConsumes<HGCalTBDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tokDDD_(esConsumes<HGCalTBDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag("", detectorEE_))),
       labelGen_(iConfig.getParameter<edm::InputTag>("GeneratorSrc")),
       labelHitEE_(iConfig.getParameter<std::string>("CaloHitSrcEE")),

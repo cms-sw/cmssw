@@ -44,7 +44,7 @@ using namespace edm;
 //----------------------------------------------------------------------------------------------------
 
 PPSModifySingularModes::PPSModifySingularModes(const ParameterSet &ps)
-    : ps_(ps), tokenRealGeometry_(esConsumes<edm::Transition::BeginRun>()) {}
+    : ps_(ps), tokenRealGeometry_(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 //----------------------------------------------------------------------------------------------------
 

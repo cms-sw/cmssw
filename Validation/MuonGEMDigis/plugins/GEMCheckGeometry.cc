@@ -12,7 +12,7 @@ GEMCheckGeometry::GEMCheckGeometry(const edm::ParameterSet &gc) {
   minPhi_ = gc.getUntrackedParameter<double>("minPhi", -180.);
   maxPhi_ = gc.getUntrackedParameter<double>("maxPhi", +180.);
   detailPlot_ = gc.getParameter<bool>("detailPlot");
-  geomToken_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  geomToken_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 void GEMCheckGeometry::bookHistograms(DQMStore::IBooker &ibooker, edm::Run const &Run, edm::EventSetup const &iSetup) {

@@ -46,7 +46,7 @@ private:
 };
 
 OutputDD4hepToDDL::OutputDD4hepToDDL(const edm::ParameterSet &iConfig)
-    : cpvTokendd4hep_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "make-payload"))), m_fname() {
+    : cpvTokendd4hep_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "make-payload"))), m_fname() {
   m_fname = iConfig.getUntrackedParameter<std::string>("fileName");
   if (m_fname.empty()) {
     m_xos = &std::cout;

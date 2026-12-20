@@ -2,7 +2,7 @@
 
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include "L1Trigger/L1TMuonOverlap/plugins/OMTFPatternMaker.h"
 #include "L1Trigger/L1TMuonOverlap/interface/OMTFProcessor.h"
@@ -21,7 +21,7 @@
 OMTFPatternMaker::OMTFPatternMaker(const edm::ParameterSet& cfg)
     : theConfig(cfg),
       g4SimTrackSrc(cfg.getParameter<edm::InputTag>("g4SimTrackSrc")),
-      esTokenParams_(esConsumes<edm::Transition::BeginRun>()) {
+      esTokenParams_(esConsumes<edm::TransitionAction::BeginRun>()) {
   inputTokenDTPh = consumes<L1MuDTChambPhContainer>(theConfig.getParameter<edm::InputTag>("srcDTPh"));
   inputTokenDTTh = consumes<L1MuDTChambThContainer>(theConfig.getParameter<edm::InputTag>("srcDTTh"));
   inputTokenCSC = consumes<CSCCorrelatedLCTDigiCollection>(theConfig.getParameter<edm::InputTag>("srcCSC"));

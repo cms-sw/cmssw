@@ -86,7 +86,7 @@ private:
 HGCalRecHitStudy::HGCalRecHitStudy(const edm::ParameterSet& iConfig)
     : nameDetector_(iConfig.getParameter<std::string>("detectorName")),
       recHitSource_(consumes<HGCRecHitCollection>(iConfig.getParameter<edm::InputTag>("source"))),
-      tok_hgcaldd_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tok_hgcaldd_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})),
       tok_hgcGeom_(esConsumes<HGCalGeometry, IdealGeometryRecord>(edm::ESInputTag{"", nameDetector_})),
       ifNose_(iConfig.getUntrackedParameter<bool>("ifNose", false)),

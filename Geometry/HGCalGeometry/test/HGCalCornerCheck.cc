@@ -45,7 +45,8 @@ HGCalCornerCheck::HGCalCornerCheck(const edm::ParameterSet &iC)
       layerLast_{iC.getParameter<int32_t>("LayerLast")},
       nmax_{iC.getParameter<uint32_t>("NMax")},
       debug_{iC.getParameter<uint32_t>("Debug")},
-      tok_hgcal_{esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name_})},
+      tok_hgcal_{
+          esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(edm::ESInputTag{"", name_})},
       dets_(DetId::HGCalHSc) {
   edm::LogVerbatim("HGCalGeomX") << "Perform test for " << name_ << " Layers " << layerFirst_ << ":" << layerLast_
                                  << " NMax " << nmax_;

@@ -1,4 +1,6 @@
 <library name="DPGAnalysisMuonToolsPlugin" file="*.cc">
+  <use name="DataFormats/L1TMuonPhase2"/>
+  <use name="DataFormats/NanoAOD"/>
   <use name="DataFormats/RPCRecHit"/>
   <use name="DataFormats/TCDS"/>
   <use name="FWCore/Framework"/>

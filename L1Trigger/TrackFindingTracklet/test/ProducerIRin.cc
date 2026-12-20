@@ -59,8 +59,9 @@ namespace trklet {
     edGetTokenTTDTC_ = consumes<TTDTC>(inputTag);
     edPutTokenStubs_ = produces<tt::StreamsStub>(branchStubs);
     // book ES products
-    esGetTokenSetup_ = esConsumes<tt::Setup, tt::SetupRcd, edm::Transition::BeginRun>();
-    esGetTokenChannelAssignment_ = esConsumes<ChannelAssignment, ChannelAssignmentRcd, edm::Transition::BeginRun>();
+    esGetTokenSetup_ = esConsumes<tt::Setup, tt::SetupRcd, edm::TransitionAction::BeginRun>();
+    esGetTokenChannelAssignment_ =
+        esConsumes<ChannelAssignment, ChannelAssignmentRcd, edm::TransitionAction::BeginRun>();
     // initial ES products
     setup_ = nullptr;
   }

@@ -46,7 +46,7 @@ void PFNuclearProducer::fillDescriptions(edm::ConfigurationDescriptions& descrip
 using namespace std;
 using namespace edm;
 PFNuclearProducer::PFNuclearProducer(const ParameterSet& iConfig)
-    : pfTransformer_(nullptr), magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : pfTransformer_(nullptr), magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   produces<reco::PFRecTrackCollection>();
   produces<reco::PFNuclearInteractionCollection>();
 

@@ -31,10 +31,10 @@ using namespace std;
 
 // Contructor
 DTDigiTask::DTDigiTask(const edm::ParameterSet& ps)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()),
-      readOutMapToken_(esConsumes<edm::Transition::BeginRun>()),
-      TtrigToken_(esConsumes<edm::Transition::BeginRun>()),
-      T0Token_(esConsumes<edm::Transition::BeginRun>()),
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      readOutMapToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      TtrigToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      T0Token_(esConsumes<edm::TransitionAction::BeginRun>()),
       statusMapToken_(esConsumes()) {
   // switch for the verbosity
   LogTrace("DTDQM|DTMonitorModule|DTDigiTask") << "[DTDigiTask]: Constructor" << endl;

@@ -108,8 +108,8 @@ Phase2ITValidateCluster::Phase2ITValidateCluster(const edm::ParameterSet& iConfi
       clustersToken_(
           consumes<edmNew::DetSetVector<SiPixelCluster>>(config_.getParameter<edm::InputTag>("ClusterSource"))),
       pSimHitSrc_(config_.getParameter<std::vector<edm::InputTag>>("PSimHitSource")),
-      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()),
-      topoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>()) {
+      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
+      topoToken_(esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()) {
   edm::LogInfo("Phase2ITValidateCluster") << ">>> Construct Phase2ITValidateCluster ";
   for (const auto& itag : pSimHitSrc_)
     simHitTokens_.push_back(consumes<edm::PSimHitContainer>(itag));

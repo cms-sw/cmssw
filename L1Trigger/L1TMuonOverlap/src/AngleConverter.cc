@@ -3,7 +3,7 @@
 
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include "FWCore/Framework/interface/EventSetup.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include "L1Trigger/CSCTriggerPrimitives/interface/CSCPatternBank.h"
 
@@ -155,9 +155,9 @@ AngleConverter::AngleConverter(edm::ConsumesCollector &iC, bool getDuringEvent) 
     cscGeometryToken_ = iC.esConsumes<CSCGeometry, MuonGeometryRecord>();
     dtGeometryToken_ = iC.esConsumes<DTGeometry, MuonGeometryRecord>();
   } else {
-    rpcGeometryToken_ = iC.esConsumes<RPCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
-    cscGeometryToken_ = iC.esConsumes<CSCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
-    dtGeometryToken_ = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+    rpcGeometryToken_ = iC.esConsumes<RPCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
+    cscGeometryToken_ = iC.esConsumes<CSCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
+    dtGeometryToken_ = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
   }
 }
 ///////////////////////////////////////

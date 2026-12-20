@@ -210,7 +210,7 @@ namespace l1ttrackjet {
                                        float highpTJetThreshold_,
                                        int minTrkJetTrackMultiplicity_,
                                        float minTrkJetpT_) {
-    ofstream FirmwareGeometryFile;
+    std::ofstream FirmwareGeometryFile;
     FirmwareGeometryFile.open("./FirmwareGeometryFile.vh");
 
     //This loop converts eta bin centers of type glbeta_intern into unsigned ints that can be read

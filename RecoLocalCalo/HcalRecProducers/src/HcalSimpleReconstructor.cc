@@ -43,8 +43,8 @@ HcalSimpleReconstructor::HcalSimpleReconstructor(edm::ParameterSet const& conf)
 
   // ES tokens
   if (tsFromDB_) {
-    htopoToken_ = esConsumes<HcalTopology, HcalRecNumberingRecord, edm::Transition::BeginRun>();
-    paramsToken_ = esConsumes<HcalRecoParams, HcalRecoParamsRcd, edm::Transition::BeginRun>();
+    htopoToken_ = esConsumes<HcalTopology, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>();
+    paramsToken_ = esConsumes<HcalRecoParams, HcalRecoParamsRcd, edm::TransitionAction::BeginRun>();
   }
   conditionsToken_ = esConsumes<HcalDbService, HcalDbRecord>();
 }

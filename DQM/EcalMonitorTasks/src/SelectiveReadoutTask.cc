@@ -33,7 +33,7 @@ namespace ecaldqm {
   }
 
   void SelectiveReadoutTask::setTokens(edm::ConsumesCollector& _collector) {
-    hSr = _collector.esConsumes<edm::Transition::BeginRun>();
+    hSr = _collector.esConsumes<edm::TransitionAction::BeginRun>();
   }
 
   void SelectiveReadoutTask::addDependencies(DependencySet& _dependencies) {

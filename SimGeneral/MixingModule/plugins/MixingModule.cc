@@ -260,7 +260,7 @@ namespace edm {
 
     edm::ConsumesCollector iC(consumesCollector());
     if (globalConf->configFromDB_) {
-      configToken_ = esConsumes<edm::Transition::BeginLuminosityBlock>();
+      configToken_ = esConsumes<edm::TransitionAction::BeginLuminosityBlock>();
     }
     // Create and configure digitizers
     createDigiAccumulators(ps_mix, iC);

@@ -61,7 +61,8 @@ HGCGeometryCheck::HGCGeometryCheck(const edm::ParameterSet &cfg)
     : g4Token_(consumes<PHGCalValidInfo>(cfg.getParameter<edm::InputTag>("g4Source"))),
       geometrySource_(cfg.getUntrackedParameter<std::vector<std::string> >("geometrySource")),
       tok_hgcGeom_{edm::vector_transform(geometrySource_, [this](const std::string &name) {
-        return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name});
+        return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+            edm::ESInputTag{"", name});
       })} {
   usesResource(TFileService::kSharedResource);
 

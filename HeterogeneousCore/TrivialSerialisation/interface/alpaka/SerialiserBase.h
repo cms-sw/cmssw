@@ -9,6 +9,7 @@
 #include "DataFormats/AlpakaCommon/interface/alpaka/EDMetadata.h"
 #include "DataFormats/Common/interface/WrapperBase.h"
 #include "HeterogeneousCore/AlpakaInterface/interface/config.h"
+#include "HeterogeneousCore/TrivialSerialisation/interface/ReaderBase.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/ReaderBase.h"
 #include "HeterogeneousCore/TrivialSerialisation/interface/alpaka/WriterBase.h"
 
@@ -39,6 +40,13 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 
     // Return the type_info of the host-equivalent of T
     virtual std::type_info const& hostProductTypeID() const = 0;
+
+    // Return a reader for a product of the host-equivalent of T
+    virtual std::unique_ptr<const ::ngt::ReaderBase> hostReader(edm::WrapperBase const& wrapper) const = 0;
+
+    // Return a writer for the host-equivalent of T, which allocates the host
+    // product through a work queue
+    virtual std::unique_ptr<WriterBase> hostWriter() const = 0;
 
     virtual ~SerialiserBase() = default;
   };

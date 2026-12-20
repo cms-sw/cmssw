@@ -59,7 +59,7 @@ namespace edm {
     //void endFile();
     void writeLuminosityBlock(LuminosityBlockForOutput const& lb);
     void writeRun(RunForOutput const& r);
-    void writeProcessBlock(ProcessBlockForOutput const&);
+    void writeProcessBlock(OccurrenceForOutput const&, std::string const& processName);
     void writeFileFormatVersion();
     void writeFileIdentifier();
     void writeIndexIntoFile();

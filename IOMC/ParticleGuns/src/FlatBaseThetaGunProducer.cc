@@ -18,7 +18,7 @@
 using namespace edm;
 
 FlatBaseThetaGunProducer::FlatBaseThetaGunProducer(const edm::ParameterSet& pset)
-    : fPDGTableToken(esConsumes<Transition::BeginRun>()), fEvt(nullptr) {
+    : fPDGTableToken(esConsumes<TransitionAction::BeginRun>()), fEvt(nullptr) {
   edm::ParameterSet pgun_params = pset.getParameter<edm::ParameterSet>("PGunParameters");
 
   fPartIDs = pgun_params.getParameter<std::vector<int>>("PartID");
@@ -38,7 +38,7 @@ FlatBaseThetaGunProducer::FlatBaseThetaGunProducer(const edm::ParameterSet& pset
                                              "require it.";
   }
 
-  produces<GenRunInfoProduct, Transition::EndRun>();
+  produces<GenRunInfoProduct, TransitionAction::EndRun>();
 }
 
 FlatBaseThetaGunProducer::~FlatBaseThetaGunProducer() {}

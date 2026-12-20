@@ -29,8 +29,8 @@ MuonShowerDigiFiller::MuonShowerDigiFiller(const edm::ParameterSet& iConfig, edm
       m_dtDigisToken(iC.consumes<DTDigiCollection>(iConfig.getParameter<edm::InputTag>("dtDigiCollectionLabel"))),
       m_cscDigisToken(
           iC.consumes<CSCStripDigiCollection>(iConfig.getParameter<edm::InputTag>("cscDigiCollectionLabel"))),
-      m_dtGeometryToken(iC.esConsumes<edm::Transition::BeginRun>()),
-      m_cscGeometryToken(iC.esConsumes<edm::Transition::BeginRun>()) {}
+      m_dtGeometryToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
+      m_cscGeometryToken(iC.esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 //
 // member functions

@@ -89,7 +89,8 @@ private:
 
   // ----------member data ---------------------------
   const edm::EDGetTokenT<GenEventInfoProduct> srcToken_;
-  const edm::EDGetTokenT<GenLumiInfoHeader> genLumiInfoToken_;  // Hadronizer provenance when the event product is slimmed
+  const edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock>
+      genLumiInfoToken_;  // Hadronizer provenance when the event product is slimmed
   const edm::EDGetTokenT<reco::GenParticleCollection> particlesToken_;  // Input GenParticle collection
 
   std::string partonMode_;  // Parton selection mode
@@ -109,7 +110,8 @@ HadronAndPartonSelector::HadronAndPartonSelector(const edm::ParameterSet& iConfi
     :
 
       srcToken_(consumes<GenEventInfoProduct>(iConfig.getParameter<edm::InputTag>("src"))),
-      genLumiInfoToken_(consumes<GenLumiInfoHeader, edm::InLumi>(iConfig.getParameter<edm::InputTag>("src"))),
+      genLumiInfoToken_(consumes<GenLumiInfoHeader, edm::LuminosityBlock, edm::TransitionAction::Event>(
+          iConfig.getParameter<edm::InputTag>("src"))),
       particlesToken_(consumes<reco::GenParticleCollection>(iConfig.getParameter<edm::InputTag>("particles"))),
       partonMode_(iConfig.getParameter<std::string>("partonMode")),
       fullChainPhysPartons_(iConfig.getParameter<bool>("fullChainPhysPartons"))

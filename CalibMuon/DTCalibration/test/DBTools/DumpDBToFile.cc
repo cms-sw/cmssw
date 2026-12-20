@@ -39,7 +39,7 @@ DumpDBToFile::DumpDBToFile(const ParameterSet& pset) {
     throw cms::Exception("IncorrectSetup") << "Parameter format is not valid, check the cfg file" << endl;
 
   auto esConsumesWithLabel = [&](auto& token) {
-    token = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", dbLabel));
+    token = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", dbLabel));
   };
 
   if (dbToDump == "VDriftDB") {

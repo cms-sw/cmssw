@@ -1,6 +1,6 @@
 #include "SimG4Core/CheckSecondary/interface/CheckSecondary.h"
 #include "SimG4Core/CheckSecondary/interface/TreatSecondary.h"
-#include "SimG4Core/Physics/interface/G4ProcessTypeEnumerator.h"
+#include "SimG4Core/Physics/interface/ProcessTypeEnumerator.h"
 
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventSetup.h"
@@ -38,7 +38,7 @@ CheckSecondary::CheckSecondary(const edm::ParameterSet &p)
   edm::ParameterSet m_p = p.getParameter<edm::ParameterSet>("CheckSecondary");
   std::string saveFile = m_p.getUntrackedParameter<std::string>("SaveInFile", "None");
   treatSecondary = new TreatSecondary(m_p);
-  typeEnumerator = new G4ProcessTypeEnumerator();
+  typeEnumerator = new ProcessTypeEnumerator();
 
   nsec = new std::vector<int>();
   px = new std::vector<double>();

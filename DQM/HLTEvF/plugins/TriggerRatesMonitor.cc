@@ -155,7 +155,7 @@ void TriggerRatesMonitor::fillDescriptions(edm::ConfigurationDescriptions &descr
 
 TriggerRatesMonitor::TriggerRatesMonitor(edm::ParameterSet const &config)
     :  // module configuration
-      m_l1tMenu_token{esConsumes<edm::Transition::BeginRun>()},
+      m_l1tMenu_token{esConsumes<edm::TransitionAction::BeginRun>()},
       m_l1t_results_inputTag{config.getUntrackedParameter<edm::InputTag>("l1tResults")},
       m_l1t_results_token{consumes(m_l1t_results_inputTag)},
       m_hlt_results_token{consumes(config.getUntrackedParameter<edm::InputTag>("hltResults"))},

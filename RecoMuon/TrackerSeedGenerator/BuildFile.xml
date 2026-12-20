@@ -43,7 +43,6 @@
 <use name="SimTracker/Common"/>
 <use name="SimTracker/TrackAssociation"/>
 <use name="SimTracker/TrackerHitAssociation"/>
-<use name="SimTracker/TrackTriggerAssociation"/>
 <use name="SimDataFormats/Associations"/>
 <use name="SimDataFormats/TrackingAnalysis"/>
 <use name="SimGeneral/TrackingAnalysis"/>

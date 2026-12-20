@@ -84,7 +84,7 @@ private:
 PPSDiamondSampicTimingCalibrationPCLWorker::PPSDiamondSampicTimingCalibrationPCLWorker(const edm::ParameterSet& iConfig)
     : digiTags_(iConfig.getParameter<std::vector<edm::InputTag>>("totemTimingDigiTags")),
       RecHitTags_(iConfig.getParameter<std::vector<edm::InputTag>>("totemTimingRecHitTags")),
-      geomEsToken_(esConsumes<edm::Transition::BeginRun>()),
+      geomEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       folder_(iConfig.getParameter<std::string>("folder")) {
   for (auto& tag : digiTags_)
     totemTimingDigiTokens_.push_back(consumes<edm::DetSetVector<TotemTimingDigi>>(tag));

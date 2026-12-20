@@ -22,14 +22,14 @@ GeometryConsumer::GeometryConsumer(const edm::ParameterSet& cfg, edm::ConsumesCo
       useTrackerRecoGeometryRecord(cfg.getUntrackedParameter<bool>("useTrackerRecoGeometryRecord", true)),
       useMTDRecoGeometryRecord(cfg.getUntrackedParameter<bool>("useMTDRecoGeometryRecord", false)) {
   if (useTrackerRecoGeometryRecord) {
-    geometricSearchTrackerESToken = iC.esConsumes<edm::Transition::BeginRun>(
+    geometricSearchTrackerESToken = iC.esConsumes<edm::TransitionAction::BeginRun>(
         edm::ESInputTag("", cfg.getUntrackedParameter<std::string>("trackerAlignmentLabel", "")));
   }
   if (useMTDRecoGeometryRecord) {
-    mtdDetLayerGeometryESToken = iC.esConsumes<edm::Transition::BeginRun>();
+    mtdDetLayerGeometryESToken = iC.esConsumes<edm::TransitionAction::BeginRun>();
   }
   if (!useFixedMagneticFieldZ) {
-    magneticFieldESToken = iC.esConsumes<edm::Transition::BeginRun>();
+    magneticFieldESToken = iC.esConsumes<edm::TransitionAction::BeginRun>();
   }
 }
 

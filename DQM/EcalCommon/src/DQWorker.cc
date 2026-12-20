@@ -51,15 +51,15 @@ namespace ecaldqm {
   }
 
   void DQWorker::setTokens(edm::ConsumesCollector &_collector) {
-    elecMapHandle = _collector.esConsumes<edm::Transition::BeginRun>();
-    ttMapHandle = _collector.esConsumes<edm::Transition::BeginRun>();
-    geomHandle = _collector.esConsumes<edm::Transition::BeginRun>();
-    topoHandle = _collector.esConsumes<edm::Transition::BeginRun>();
+    elecMapHandle = _collector.esConsumes<edm::TransitionAction::BeginRun>();
+    ttMapHandle = _collector.esConsumes<edm::TransitionAction::BeginRun>();
+    geomHandle = _collector.esConsumes<edm::TransitionAction::BeginRun>();
+    topoHandle = _collector.esConsumes<edm::TransitionAction::BeginRun>();
 
-    elecMapHandleEndLumi = _collector.esConsumes<edm::Transition::EndLuminosityBlock>();
-    ttMapHandleEndLumi = _collector.esConsumes<edm::Transition::EndLuminosityBlock>();
-    geomHandleEndLumi = _collector.esConsumes<edm::Transition::EndLuminosityBlock>();
-    topoHandleEndLumi = _collector.esConsumes<edm::Transition::EndLuminosityBlock>();
+    elecMapHandleEndLumi = _collector.esConsumes<edm::TransitionAction::EndLuminosityBlock>();
+    ttMapHandleEndLumi = _collector.esConsumes<edm::TransitionAction::EndLuminosityBlock>();
+    geomHandleEndLumi = _collector.esConsumes<edm::TransitionAction::EndLuminosityBlock>();
+    topoHandleEndLumi = _collector.esConsumes<edm::TransitionAction::EndLuminosityBlock>();
   }
 
   void DQWorker::initialize(std::string const &_name, edm::ParameterSet const &_commonParams) {

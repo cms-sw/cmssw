@@ -16,6 +16,7 @@
 #include "FWCore/Framework/interface/one/EDFilterBase.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/EventSetup.h"
@@ -53,8 +54,10 @@ namespace edm {
       bool returnValue = true;
       e.setSharedResourcesAcquirer(&resourcesAcquirer_);
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::Event), esGetTokenIndices(Transition::Event), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::Event),
+                         esGetTokenIndices(TransitionAction::Event),
+                         parentC};
       returnValue = this->filter(e, c);
       commit_(e, &previousParentageId_);
       return returnValue;
@@ -115,10 +118,9 @@ namespace edm {
     }
 
     void EDFilterBase::doAccessInputProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
-      ProcessBlock processBlock(pbp, moduleDescription_, mcc, false);
+      InputProcessBlock processBlock(pbp, moduleDescription_, mcc, false);
       processBlock.setConsumer(this);
-      ProcessBlock const& constProcessBlock = processBlock;
-      this->doAccessInputProcessBlock_(constProcessBlock);
+      this->doAccessInputProcessBlock_(processBlock);
     }
 
     void EDFilterBase::doEndProcessBlock(ProcessBlockPrincipal const& pbp, ModuleCallingContext const* mcc) {
@@ -136,8 +138,10 @@ namespace edm {
       r.setConsumer(this);
       Run const& cnstR = r;
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::BeginRun), esGetTokenIndices(Transition::BeginRun), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::BeginRun),
+                         esGetTokenIndices(TransitionAction::BeginRun),
+                         parentC};
       this->doBeginRun_(cnstR, c);
       r.setProducer(this);
       this->doBeginRunProduce_(r, c);
@@ -149,8 +153,10 @@ namespace edm {
       r.setConsumer(this);
       Run const& cnstR = r;
       ESParentContext parentC(mcc);
-      const EventSetup c{
-          info, static_cast<unsigned int>(Transition::EndRun), esGetTokenIndices(Transition::EndRun), parentC};
+      const EventSetup c{info,
+                         static_cast<unsigned int>(TransitionAction::EndRun),
+                         esGetTokenIndices(TransitionAction::EndRun),
+                         parentC};
       this->doEndRun_(cnstR, c);
       r.setProducer(this);
       this->doEndRunProduce_(r, c);
@@ -163,8 +169,8 @@ namespace edm {
       LuminosityBlock const& cnstLb = lb;
       ESParentContext parentC(mcc);
       const EventSetup c{info,
-                         static_cast<unsigned int>(Transition::BeginLuminosityBlock),
-                         esGetTokenIndices(Transition::BeginLuminosityBlock),
+                         static_cast<unsigned int>(TransitionAction::BeginLuminosityBlock),
+                         esGetTokenIndices(TransitionAction::BeginLuminosityBlock),
                          parentC};
       this->doBeginLuminosityBlock_(cnstLb, c);
       lb.setProducer(this);
@@ -178,8 +184,8 @@ namespace edm {
       LuminosityBlock const& cnstLb = lb;
       ESParentContext parentC(mcc);
       const EventSetup c{info,
-                         static_cast<unsigned int>(Transition::EndLuminosityBlock),
-                         esGetTokenIndices(Transition::EndLuminosityBlock),
+                         static_cast<unsigned int>(TransitionAction::EndLuminosityBlock),
+                         esGetTokenIndices(TransitionAction::EndLuminosityBlock),
                          parentC};
       this->doEndLuminosityBlock_(cnstLb, c);
       lb.setProducer(this);
@@ -188,7 +194,7 @@ namespace edm {
     }
 
     void EDFilterBase::doBeginProcessBlock_(ProcessBlock const&) {}
-    void EDFilterBase::doAccessInputProcessBlock_(ProcessBlock const&) {}
+    void EDFilterBase::doAccessInputProcessBlock_(InputProcessBlock const&) {}
     void EDFilterBase::doEndProcessBlock_(ProcessBlock const&) {}
     void EDFilterBase::doBeginRun_(Run const& rp, EventSetup const& c) {}
     void EDFilterBase::doEndRun_(Run const& rp, EventSetup const& c) {}

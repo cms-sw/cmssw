@@ -12,10 +12,10 @@ namespace edmtest {
         noPut_(iConfig.getUntrackedParameter<bool>("noPut"))  // used for testing with missing products
   {
     evToken_ = produces<ThingCollection>();
-    blToken_ = produces<ThingCollection, edm::Transition::BeginLuminosityBlock>("beginLumi");
-    elToken_ = produces<ThingCollection, edm::Transition::EndLuminosityBlock>("endLumi");
-    brToken_ = produces<ThingCollection, edm::Transition::BeginRun>("beginRun");
-    erToken_ = produces<ThingCollection, edm::Transition::EndRun>("endRun");
+    blToken_ = produces<ThingCollection, edm::TransitionAction::BeginLuminosityBlock>("beginLumi");
+    elToken_ = produces<ThingCollection, edm::TransitionAction::EndLuminosityBlock>("endLumi");
+    brToken_ = produces<ThingCollection, edm::TransitionAction::BeginRun>("beginRun");
+    erToken_ = produces<ThingCollection, edm::TransitionAction::EndRun>("endRun");
   }
 
   // Virtual destructor needed.

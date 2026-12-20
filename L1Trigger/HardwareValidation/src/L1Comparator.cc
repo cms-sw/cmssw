@@ -31,7 +31,7 @@ namespace {
 L1Comparator::L1Comparator(const edm::ParameterSet& iConfig)
     : m_stage1_layer2_{iConfig.getParameter<bool>("stage1_layer2_")},
       verbose_{iConfig.getUntrackedParameter<int>("VerboseFlag", 0)},
-      tokenTriggerKey_{esConsumes<edm::Transition::BeginRun>()},
+      tokenTriggerKey_{esConsumes<edm::TransitionAction::BeginRun>()},
       m_doSys{fillDoSys(iConfig)},
       m_dumpFileName{iConfig.getUntrackedParameter<std::string>("DumpFile", "")},
       m_dumpMode{iConfig.getUntrackedParameter<int>("DumpMode", 0)},

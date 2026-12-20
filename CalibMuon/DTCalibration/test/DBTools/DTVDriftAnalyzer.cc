@@ -27,8 +27,8 @@ DTVDriftAnalyzer::DTVDriftAnalyzer(const ParameterSet& pset)
   string rootFileName = pset.getUntrackedParameter<string>("rootFileName");
   theFile = new TFile(rootFileName.c_str(), "RECREATE");
   theFile->cd();
-  mTimeMapToken_ = esConsumes<edm::Transition::BeginRun>();
-  vDriftMapToken_ = esConsumes<edm::Transition::BeginRun>();
+  mTimeMapToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  vDriftMapToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 DTVDriftAnalyzer::~DTVDriftAnalyzer() { theFile->Close(); }

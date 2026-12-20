@@ -39,6 +39,9 @@ using namespace Pythia8;
 //biased tau decayer
 #include "GeneratorInterface/Pythia8Interface/interface/BiasedTauDecayer.h"
 
+//exclusive eta/eta' decayer
+#include "GeneratorInterface/Pythia8Interface/interface/EtaDecayer.h"
+
 //decay filter hook
 #include "GeneratorInterface/Pythia8Interface/interface/ResonanceDecayFilterHook.h"
 #include "GeneratorInterface/Pythia8Interface/interface/ResonanceDecayFilterCounter.h"
@@ -202,6 +205,9 @@ private:
 
   // biased tau decayer
   std::shared_ptr<BiasedTauDecayer> fBiasedTauDecayer;
+
+  // exclusive eta/eta' decayer
+  std::shared_ptr<EtaDecayer> fEtaDecayer;
 
   //resonance decay filter hook
   std::shared_ptr<ResonanceDecayFilterHook> fResonanceDecayFilterHook;
@@ -610,6 +616,16 @@ bool Pythia8Hadronizer::initializeForInternalPartons() {
     fMasterGen->setDecayPtr(fBiasedTauDecayer, handledParticles);
   }
 
+  if (fMasterGen->settings.flag("EtaDecayer:filter")) {
+    if (biasedTauDecayer)
+      throw edm::Exception(edm::errors::Configuration, "Pythia8Interface")
+          << "EtaDecayer:filter and BiasedTauDecayer:filter cannot both be on: Pythia8 has a single DecayHandler";
+    if (!fEtaDecayer.get())
+      fEtaDecayer = std::make_shared<EtaDecayer>(fMasterGen.get(), &(fMasterGen->settings));
+    std::vector<int> handledParticles = {fMasterGen->settings.mode("EtaDecayer:parent")};
+    fMasterGen->setDecayPtr(fEtaDecayer, handledParticles);
+  }
+
   bool resonanceDecayFilter = fMasterGen->settings.flag("ResonanceDecayFilter:filter");
   ResonanceDecayFilterCounter::getInstance().setFilterBool(resonanceDecayFilter);
   if (resonanceDecayFilter) {
@@ -682,6 +698,22 @@ bool Pythia8Hadronizer::initializeForExternalPartons() {
   edm::LogInfo("Pythia8Interface") << "Initializing for external partons";
 
   bool status = false, status1 = false;
+
+  // If the photon flux parameters are defined while using external partons,
+  // apply the flux params same as for internal partons.
+  if (!photonFluxParams.empty()) {
+    const auto &beamTypeA = photonFluxParams.getParameter<int>("beamTypeA");
+    const auto &beamTypeB = photonFluxParams.getParameter<int>("beamTypeB");
+    const auto &radiusA = photonFluxParams.getUntrackedParameter<double>("radiusA", -1.0);
+    const auto &radiusB = photonFluxParams.getUntrackedParameter<double>("radiusB", -1.0);
+    const auto &zA = photonFluxParams.getUntrackedParameter<int>("zA", -1);
+    const auto &zB = photonFluxParams.getUntrackedParameter<int>("zB", -1);
+    Pythia8::PDFPtr photonFluxA =
+        fMasterGen->settings.flag("PDF:beamA2gamma") ? make_shared<Nucleus2gamma2>(beamTypeA, radiusA, zA) : nullptr;
+    Pythia8::PDFPtr photonFluxB =
+        fMasterGen->settings.flag("PDF:beamB2gamma") ? make_shared<Nucleus2gamma2>(beamTypeB, radiusB, zB) : nullptr;
+    fMasterGen->setPhotonFluxPtr(photonFluxA, photonFluxB);
+  }
 
   if (!fUserHooksVector.get())
     fUserHooksVector = std::make_shared<UserHooksVector>();
@@ -784,6 +816,16 @@ bool Pythia8Hadronizer::initializeForExternalPartons() {
     std::vector<int> handledParticles;
     handledParticles.push_back(15);
     fMasterGen->setDecayPtr(fBiasedTauDecayer, handledParticles);
+  }
+
+  if (fMasterGen->settings.flag("EtaDecayer:filter")) {
+    if (biasedTauDecayer)
+      throw edm::Exception(edm::errors::Configuration, "Pythia8Interface")
+          << "EtaDecayer:filter and BiasedTauDecayer:filter cannot both be on: Pythia8 has a single DecayHandler";
+    if (!fEtaDecayer.get())
+      fEtaDecayer = std::make_shared<EtaDecayer>(fMasterGen.get(), &(fMasterGen->settings));
+    std::vector<int> handledParticles = {fMasterGen->settings.mode("EtaDecayer:parent")};
+    fMasterGen->setDecayPtr(fEtaDecayer, handledParticles);
   }
 
   bool resonanceDecayFilter = fMasterGen->settings.flag("ResonanceDecayFilter:filter");
@@ -940,6 +982,11 @@ bool Pythia8Hadronizer::generatePartonsAndHadronize() {
     nMEFiltered = fJetMatchingPy8InternalHook->nMEpartons().second;
   }
 
+  if (fEtaDecayer.get() && !fEtaDecayer->decayOnePerEvent()) {
+    event().reset();
+    return false;
+  }
+
   if (evtgenDecays.get())
     evtgenDecays->decay();
 
@@ -1057,6 +1104,11 @@ bool Pythia8Hadronizer::hadronize() {
   // update LHE matching statistics
   //
   lheEvent()->count(lhef::LHERunInfo::kAccepted, 1.0, mergeweight);
+
+  if (fEtaDecayer.get() && !fEtaDecayer->decayOnePerEvent()) {
+    event().reset();
+    return false;
+  }
 
   if (evtgenDecays.get())
     evtgenDecays->decay();

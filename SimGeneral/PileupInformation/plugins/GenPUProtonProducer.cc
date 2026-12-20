@@ -174,7 +174,7 @@ GenPUProtonProducer::GenPUProtonProducer(const ParameterSet& cfg)
   produces<GenParticleCollection>();
   mixToken_ =
       consumes<CrossingFrame<HepMCProduct> >(InputTag(cfg.getParameter<std::string>("mix"), "generatorSmeared"));
-  pdtToken_ = esConsumes<HepPDT::ParticleDataTable, edm::DefaultRecord, edm::Transition::BeginRun>();
+  pdtToken_ = esConsumes<HepPDT::ParticleDataTable, edm::DefaultRecord, edm::TransitionAction::BeginRun>();
 }
 
 GenPUProtonProducer::~GenPUProtonProducer() {}

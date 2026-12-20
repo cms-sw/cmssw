@@ -154,7 +154,7 @@ CentralityBinProducer::CentralityBinProducer(const edm::ParameterSet& iConfig) :
   }
   centralityLabel_ = centralityVariable_ + centralityMC_;
   inputDBToken_ =
-      esConsumes<CentralityTable, HeavyIonRcd, edm::Transition::BeginRun>(edm::ESInputTag("", centralityLabel_));
+      esConsumes<CentralityTable, HeavyIonRcd, edm::TransitionAction::BeginRun>(edm::ESInputTag("", centralityLabel_));
 
   produces<int>(centralityVariable_);
 }

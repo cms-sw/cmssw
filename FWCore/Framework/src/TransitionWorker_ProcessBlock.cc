@@ -157,7 +157,7 @@ namespace edm {
       ServiceToken const& token,
       ParentContext const& parentContext,
       ProcessBlockTransitionInfo const& transitionInfo,
-      Transition iTransition) noexcept {
+      TransitionAction iTransition) noexcept {
     Principal const& principal = transitionInfo.principal();
 
     moduleCallingContext_.setContext(ModuleCallingContext::State::kPrefetching, parentContext, nullptr);
@@ -187,11 +187,11 @@ namespace edm {
       WaitingTask* moduleTask =
           new RunModuleTask<E>(this, transitionInfo, token, streamID, parentContext, context, task.group());
       auto group = task.group();
-      Transition transition;
+      TransitionAction transition;
       if constexpr (E == TransitionEdge::kBegin) {
-        transition = Transition::BeginProcessBlock;
+        transition = TransitionAction::BeginProcessBlock;
       } else {
-        transition = Transition::EndProcessBlock;
+        transition = TransitionAction::EndProcessBlock;
       }
       prefetchAsync(WaitingTaskHolder(*group, moduleTask), token, parentContext, transitionInfo, transition);
     }

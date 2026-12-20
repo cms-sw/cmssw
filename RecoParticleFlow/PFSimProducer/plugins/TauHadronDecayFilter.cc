@@ -66,7 +66,7 @@ void TauHadronDecayFilter::fillDescriptions(edm::ConfigurationDescriptions& desc
 }
 
 TauHadronDecayFilter::TauHadronDecayFilter(const edm::ParameterSet& iConfig)
-    : tokPdt_(esConsumes<edm::Transition::BeginRun>()),
+    : tokPdt_(esConsumes<edm::TransitionAction::BeginRun>()),
       simtracksToken_(consumes<std::vector<SimTrack>>(edm::InputTag("g4SimHits"))),
       simvertexToken_(consumes<std::vector<SimVertex>>(edm::InputTag("g4SimHits"))) {
   particleFilter_ = iConfig.getParameter<edm::ParameterSet>("ParticleFilter");

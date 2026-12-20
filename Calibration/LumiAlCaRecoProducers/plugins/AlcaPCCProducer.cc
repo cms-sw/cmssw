@@ -46,7 +46,7 @@ private:
 AlcaPCCProducer::AlcaPCCProducer(const edm::ParameterSet& iConfig)
     : pixelToken_(consumes(iConfig.getParameter<edm::InputTag>("pixelClusterLabel"))),
       //specifies the trigger Rand or ZeroBias
-      putToken_(produces<reco::PixelClusterCounts, edm::Transition::EndLuminosityBlock>(
+      putToken_(produces<reco::PixelClusterCounts, edm::TransitionAction::EndLuminosityBlock>(
           iConfig.getUntrackedParameter<std::string>("trigstring", "alcaPCC"))) {}
 
 //--------------------------------------------------------------------------------------------------

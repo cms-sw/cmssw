@@ -16,7 +16,7 @@ CSCOverlapsAlignmentAlgorithm::CSCOverlapsAlignmentAlgorithm(const edm::Paramete
       m_errorFromRMS(iConfig.getParameter<bool>("errorFromRMS")),
       m_minTracksPerOverlap(iConfig.getParameter<int>("minTracksPerOverlap")),
       m_makeHistograms(iConfig.getParameter<bool>("makeHistograms")),
-      m_cscGeometryToken(iC.esConsumes<edm::Transition::BeginRun>()),
+      m_cscGeometryToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
       m_propToken(iC.esConsumes(edm::ESInputTag(
           "",
           m_slopeFromTrackRefit

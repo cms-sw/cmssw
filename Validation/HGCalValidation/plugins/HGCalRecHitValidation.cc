@@ -84,7 +84,7 @@ HGCalRecHitValidation::HGCalRecHitValidation(const edm::ParameterSet& iConfig)
     : nameDetector_(iConfig.getParameter<std::string>("DetectorName")),
       verbosity_(iConfig.getUntrackedParameter<int>("Verbosity", 0)),
       geometry_token_(esConsumes(edm::ESInputTag("", nameDetector_))),
-      geometry_beginRun_token_(esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(
+      geometry_beginRun_token_(esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag("", nameDetector_))),
       recHitSource_(consumes(iConfig.getParameter<edm::InputTag>("RecHitSource"))),
       firstLayer_(1) {}

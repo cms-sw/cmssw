@@ -18,14 +18,16 @@ GetLumi::GetLumi(const edm::InputTag& lumiInputTag, double lumiScale)
     : lumiInputTag_(lumiInputTag), lumiScale_(lumiScale) {}
 
 GetLumi::GetLumi(const edm::ParameterSet& iConfig, edm::ConsumesCollector& iC) : GetLumi(iConfig) {
-  lumiDetailsToken_ = iC.consumes<LumiDetails>(lumiInputTag_);
-  lumiSummaryToken_ = iC.consumes<LumiSummary, edm::InLumi>(lumiInputTag_);
+  lumiDetailsEventToken_ = iC.consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::Event>(lumiInputTag_);
+  lumiSummaryLumiToken_ =
+      iC.consumes<LumiSummary, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(lumiInputTag_);
 }
 
 GetLumi::GetLumi(const edm::InputTag& lumiInputTag, double lumiScale, edm::ConsumesCollector& iC)
     : GetLumi(lumiInputTag, lumiScale) {
-  lumiDetailsToken_ = iC.consumes<LumiDetails>(lumiInputTag_);
-  lumiSummaryToken_ = iC.consumes<LumiSummary, edm::InLumi>(lumiInputTag_);
+  lumiDetailsEventToken_ = iC.consumes<LumiDetails, edm::LuminosityBlock, edm::TransitionAction::Event>(lumiInputTag_);
+  lumiSummaryLumiToken_ =
+      iC.consumes<LumiSummary, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(lumiInputTag_);
 }
 
 GetLumi::~GetLumi() = default;
@@ -35,10 +37,10 @@ double GetLumi::getRawValue(const edm::Event& iEvent) {
   // DPGAnalysis/SiStripTools/src/DigiLumiCorrHistogramMaker.cc
   // the scale factor 6.37 should follow the lumi prescriptions
   edm::Handle<LumiDetails> lumi;
-  iEvent.getLuminosityBlock().getByToken(lumiSummaryToken_, lumi);
+  iEvent.getLuminosityBlock().getByToken(lumiDetailsEventToken_, lumi);
 
   double bxlumi = -1.;
-  if (lumi->isValid()) {
+  if (lumi.isValid() && lumi->isValid()) {
     bxlumi = lumi->lumiValue(LumiDetails::kOCC1, iEvent.bunchCrossing());
   }
 
@@ -58,7 +60,7 @@ double GetLumi::getRawValue(edm::LuminosityBlock const& lumiBlock, edm::EventSet
   // accumulate HF data at every LS as it is closed.
   // note: lumi unit from DIPLumiSummary and Detail is microbarns
   edm::Handle<LumiSummary> lumiSummary_;
-  lumiBlock.getByToken(lumiSummaryToken_, lumiSummary_);
+  lumiBlock.getByToken(lumiSummaryLumiToken_, lumiSummary_);
   if (lumiSummary_->isValid()) {
     lumi = lumiSummary_->avgInsDelLumi();
     intDelLumi = lumiSummary_->intgDelLumi();

@@ -409,7 +409,7 @@ HBHEPhase1Reconstructor::HBHEPhase1Reconstructor(const edm::ParameterSet& conf)
           << "Invalid HBHEPhase1Reconstructor \"algoConfigClass\" parameter value \"" << algoConfigClass_ << '"'
           << std::endl;
     }
-    recoConfigToken_ = esConsumes<edm::Transition::BeginRun>();
+    recoConfigToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
 
   // Configure the status bit setters that have been turned on
@@ -449,9 +449,9 @@ HBHEPhase1Reconstructor::HBHEPhase1Reconstructor(const edm::ParameterSet& conf)
   if (setNegativeFlagsQIE8_ || setNegativeFlagsQIE11_)
     negToken_ = esConsumes<HBHENegativeEFilter, HBHENegativeEFilterRcd>();
   if (setNoiseFlagsQIE8_ || setNoiseFlagsQIE11_)
-    feMapToken_ = esConsumes<HcalFrontEndMap, HcalFrontEndMapRcd, edm::Transition::BeginRun>();
+    feMapToken_ = esConsumes<HcalFrontEndMap, HcalFrontEndMapRcd, edm::TransitionAction::BeginRun>();
   if (useChannelShapes_)
-    pulseShapesToken_ = esConsumes<HcalPulseShapeLookup, HcalPulseShapeLookupRcd, edm::Transition::BeginRun>(
+    pulseShapesToken_ = esConsumes<HcalPulseShapeLookup, HcalPulseShapeLookupRcd, edm::TransitionAction::BeginRun>(
         edm::ESInputTag("", channelShapesLabel_));
 }
 

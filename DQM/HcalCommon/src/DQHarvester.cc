@@ -7,10 +7,10 @@ namespace hcaldqm {
   DQHarvester::DQHarvester(edm::ParameterSet const &ps)
       : DQModule(ps),
         _totalLS(0),
-        hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()),
-        runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::Transition::BeginRun>()),
+        hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()),
+        runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::TransitionAction::BeginRun>()),
         hcalChannelQualityToken_(
-            esConsumes<HcalChannelQuality, HcalChannelQualityRcd, edm::Transition::BeginLuminosityBlock>(
+            esConsumes<HcalChannelQuality, HcalChannelQualityRcd, edm::TransitionAction::BeginLuminosityBlock>(
                 edm::ESInputTag("", "withTopo"))) {}
 
   void DQHarvester::beginRun(edm::Run const &r, edm::EventSetup const &es) {

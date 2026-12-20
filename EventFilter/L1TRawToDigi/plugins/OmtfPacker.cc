@@ -96,9 +96,9 @@ namespace omtf {
     theSkipCsc = pset.getParameter<bool>("skipCsc");
 
     if (!theSkipRpc) {
-      theRPCEMapToken = esConsumes<edm::Transition::BeginRun>();
+      theRPCEMapToken = esConsumes<edm::TransitionAction::BeginRun>();
       if (not theConfig.getParameter<bool>("useRpcConnectionFile")) {
-        theAmcMappingToken = esConsumes<edm::Transition::BeginRun>();
+        theAmcMappingToken = esConsumes<edm::TransitionAction::BeginRun>();
       }
     }
   }

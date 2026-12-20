@@ -24,8 +24,8 @@ ________________________________________________________________**/
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 
 AlcaBeamSpotFromDB::AlcaBeamSpotFromDB(const edm::ParameterSet &iConfig)
-    : beamSpotToken_(esConsumes<BeamSpotObjects, BeamSpotObjectsRcd, edm::Transition::EndLuminosityBlock>()) {
-  produces<reco::BeamSpot, edm::Transition::EndLuminosityBlock>("alcaBeamSpot");
+    : beamSpotToken_(esConsumes<BeamSpotObjects, BeamSpotObjectsRcd, edm::TransitionAction::EndLuminosityBlock>()) {
+  produces<reco::BeamSpot, edm::TransitionAction::EndLuminosityBlock>("alcaBeamSpot");
 }
 
 AlcaBeamSpotFromDB::~AlcaBeamSpotFromDB() {}

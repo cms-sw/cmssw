@@ -434,9 +434,9 @@ namespace l1t {
     //Input
     //Each egamma: RCT isolation, RCT order, phi index, eta index
 
-    vector<l1t::L1Candidate> iso_egamma_array_p,
+    std::vector<l1t::L1Candidate> iso_egamma_array_p,
         iso_egamma_array_m;  //reusing objects.  should probably rename to something like "object"
-    vector<l1t::L1Candidate> noniso_egamma_array_p, noniso_egamma_array_m;
+    std::vector<l1t::L1Candidate> noniso_egamma_array_p, noniso_egamma_array_m;
 
     for (int k = 0; k < 2 * N_INPUT_EGAMMAS * FIBER_PAIRS; k++) {
       l1t::L1Candidate dummyJet;

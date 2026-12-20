@@ -135,13 +135,13 @@ ConvBremSeedProducer::ConvBremSeedProducer(const ParameterSet& iConfig)
       layerMap_(56, static_cast<const DetLayer*>(nullptr)),
       negLayerOffset_(27),
       magFieldToken_(esConsumes()),
-      geomSearchTrackerToken_(esConsumes<edm::Transition::BeginRun>()),
-      geometryToken_(esConsumes<edm::Transition::BeginRun>()),
-      trackerToken_(esConsumes<edm::Transition::BeginRun>()),
-      magFieldToken_beginRun_(esConsumes<edm::Transition::BeginRun>()),
-      magFieldMapToken_(esConsumes<edm::Transition::BeginRun>()),
-      hitBuilderToken_(
-          esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", iConfig.getParameter<string>("TTRHBuilder")))) {
+      geomSearchTrackerToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      geometryToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      trackerToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      magFieldToken_beginRun_(esConsumes<edm::TransitionAction::BeginRun>()),
+      magFieldMapToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      hitBuilderToken_(esConsumes<edm::TransitionAction::BeginRun>(
+          edm::ESInputTag("", iConfig.getParameter<string>("TTRHBuilder")))) {
   produces<ConvBremSeedCollection>();
 }
 

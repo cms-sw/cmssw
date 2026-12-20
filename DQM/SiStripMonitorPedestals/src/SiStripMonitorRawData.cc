@@ -38,7 +38,7 @@ SiStripMonitorRawData::SiStripMonitorRawData(edm::ParameterSet const &iConfig)
     : BadFedNumber(nullptr),
       dqmStore_(edm::Service<DQMStore>().operator->()),
       conf_(iConfig),
-      detCablingToken_(esConsumes<edm::Transition::BeginRun>())
+      detCablingToken_(esConsumes<edm::TransitionAction::BeginRun>())
 
 {
   // retrieve producer name of input StripDigiCollection

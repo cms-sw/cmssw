@@ -109,7 +109,7 @@ HGCalSimHitValidation::HGCalSimHitValidation(const edm::ParameterSet& iConfig)
       caloHitSource_(iConfig.getParameter<std::string>("CaloHitSource")),
       times_(iConfig.getParameter<std::vector<double> >("TimeSlices")),
       verbosity_(iConfig.getUntrackedParameter<int>("Verbosity", 0)),
-      tok_hgcal_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tok_hgcal_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})),
       tok_hepMC_(consumes<edm::HepMCProduct>(edm::InputTag("generatorSmeared"))),
       tok_hits_(consumes<edm::PCaloHitContainer>(edm::InputTag("g4SimHits", caloHitSource_))),

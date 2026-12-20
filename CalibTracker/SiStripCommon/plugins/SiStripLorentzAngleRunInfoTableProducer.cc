@@ -22,11 +22,11 @@ public:
       : m_name{params.getParameter<std::string>("name")},
         m_magFieldName{params.getParameter<std::string>("magFieldName")},
         m_doc{params.existsAs<std::string>("doc") ? params.getParameter<std::string>("doc") : ""},
-        m_tkGeomToken{esConsumes<edm::Transition::BeginRun>()},
-        m_magFieldToken{esConsumes<edm::Transition::BeginRun>()},
-        m_lorentzAngleToken{esConsumes<edm::Transition::BeginRun>()} {
-    produces<nanoaod::FlatTable, edm::Transition::BeginRun>();
-    produces<nanoaod::FlatTable, edm::Transition::BeginRun>("magField");
+        m_tkGeomToken{esConsumes<edm::TransitionAction::BeginRun>()},
+        m_magFieldToken{esConsumes<edm::TransitionAction::BeginRun>()},
+        m_lorentzAngleToken{esConsumes<edm::TransitionAction::BeginRun>()} {
+    produces<nanoaod::FlatTable, edm::TransitionAction::BeginRun>();
+    produces<nanoaod::FlatTable, edm::TransitionAction::BeginRun>("magField");
   }
 
   void produce(edm::StreamID, edm::Event&, edm::EventSetup const&) const override {}

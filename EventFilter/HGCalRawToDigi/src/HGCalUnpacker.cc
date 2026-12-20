@@ -16,8 +16,10 @@
 #include "EventFilter/HGCalRawToDigi/interface/UnpackerTools.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Utilities/interface/Exception.h"
+#include "SimCalorimetry/HGCalSimAlgos/interface/alpaka/HGCROCChannelFramer.h"
 
 using namespace hgcal;
+namespace hgcaldigi_acc = ALPAKA_ACCELERATOR_NAMESPACE::hgcaldigi;
 
 uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
                                      const RawFragmentWrapper& fed_data,
@@ -195,6 +197,9 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
                                   << ", econdIdx = " << econdIdx << ", globalECONDIdx = " << (int)globalECONDIdx
                                   << ", econd_pkt_status = " << econd_pkt_status;
       hasActiveCBFlags |= (econd_pkt_status != backend::ECONDPacketStatus::Normal);
+      econdPacketInfo.view()[ECONDdenseIdx].CBBX() = BXCaptureBlock;
+      econdPacketInfo.view()[ECONDdenseIdx].CBL1A() = L1ACaptureBlock;
+      econdPacketInfo.view()[ECONDdenseIdx].CBOrbit() = OrbitCaptureBlock;
 
       //check if packet survived BE selection
       bool pkt_exists =
@@ -219,9 +224,6 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
       econdPacketInfo.view()[ECONDdenseIdx].BX() = BXECOND;
       econdPacketInfo.view()[ECONDdenseIdx].L1A() = L1AECOND;
       econdPacketInfo.view()[ECONDdenseIdx].Orbit() = OrbitECOND;
-      econdPacketInfo.view()[ECONDdenseIdx].CBBX() = BXCaptureBlock;
-      econdPacketInfo.view()[ECONDdenseIdx].CBL1A() = L1ACaptureBlock;
-      econdPacketInfo.view()[ECONDdenseIdx].CBOrbit() = OrbitCaptureBlock;
       LogDebug("[HGCalUnpacker]") << "ECON-D BX number:" << std::dec << BXECOND << ", L1A number:" << std::dec
                                   << (int)L1AECOND << ", Orbit number:" << std::dec << (int)OrbitECOND;
       // sanity check
@@ -350,7 +352,7 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
             digis.view()[denseIdx].tctp() = tctp_[code];
             digis.view()[denseIdx].adcm1() = (temp >> adcm1Shift_[code]) & adcm1Mask_[code];
             digis.view()[denseIdx].adc() = (temp >> adcShift_[code]) & adcMask_[code];
-            digis.view()[denseIdx].tot() = decompressToT((temp >> totShift_[code]) & totMask_[code]);
+            digis.view()[denseIdx].tot() = hgcaldigi_acc::unpackTOT(temp);
             digis.view()[denseIdx].toa() = (temp >> toaShift_[code] & toaMask_[code]);
             digis.view()[denseIdx].flags() = 0;
             iBit += erxBodyBits_[code];
@@ -409,28 +411,22 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
             if (((erxHeader >> channelIdx) & 1) == 0) {
               continue;
             }
+
+            digis.view()[denseIdx].tctp() = hgcaldigi_acc::unpackTcTp(econd_payload[iword]);
+            digis.view()[denseIdx].toa() = hgcaldigi_acc::unpackTOA(econd_payload[iword]);
+
             // check if in characterization mode
             if (fedConfig.econds[globalECONDIdx].rocs[erxIdx / 2].charMode) {
               //characterization mode
-              digis.view()[denseIdx].tctp() = (econd_payload[iword] >> 30) & 0b11;
               digis.view()[denseIdx].adcm1() = 0;
-              digis.view()[denseIdx].adc() = (econd_payload[iword] >> 20) & 0b1111111111;
-              digis.view()[denseIdx].tot() = decompressToT((econd_payload[iword] >> 10) & 0b1111111111);
-              digis.view()[denseIdx].toa() = econd_payload[iword] & 0b1111111111;
+              digis.view()[denseIdx].adc() = hgcaldigi_acc::unpackADC_charMode(econd_payload[iword]);
+              digis.view()[denseIdx].tot() = hgcaldigi_acc::unpackTOT_charMode(econd_payload[iword]);
               digis.view()[denseIdx].flags() = hgcal::DIGI_FLAG::Characterization;
             } else {
               //not characteristic mode
-              digis.view()[denseIdx].tctp() = (econd_payload[iword] >> 30) & 0b11;
-
-              digis.view()[denseIdx].adcm1() = (econd_payload[iword] >> 20) & 0b1111111111;
-              if (econd_payload[iword] >> 31 & 0b1) {
-                digis.view()[denseIdx].adc() = 0;
-                digis.view()[denseIdx].tot() = decompressToT((econd_payload[iword] >> 10) & 0b1111111111);
-              } else {
-                digis.view()[denseIdx].adc() = (econd_payload[iword] >> 10) & 0b1111111111;
-                digis.view()[denseIdx].tot() = 0;
-              }
-              digis.view()[denseIdx].toa() = econd_payload[iword] & 0b1111111111;
+              digis.view()[denseIdx].adcm1() = hgcaldigi_acc::unpackADCm1(econd_payload[iword]);
+              digis.view()[denseIdx].tot() = hgcaldigi_acc::unpackTOT(econd_payload[iword]);
+              digis.view()[denseIdx].adc() = hgcaldigi_acc::unpackADC(econd_payload[iword]);
               digis.view()[denseIdx].flags() = hgcal::DIGI_FLAG::Normal;
             }
             iword += 1;

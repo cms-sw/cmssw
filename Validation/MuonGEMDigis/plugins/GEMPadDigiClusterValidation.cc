@@ -15,7 +15,7 @@ GEMPadDigiClusterValidation::GEMPadDigiClusterValidation(const edm::ParameterSet
 
   pad_cluster_token_ = consumes<GEMPadDigiClusterCollection>(pad_cluster_tag);
   geomToken_ = esConsumes<GEMGeometry, MuonGeometryRecord>();
-  geomTokenBeginRun_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  geomTokenBeginRun_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 void GEMPadDigiClusterValidation::bookHistograms(DQMStore::IBooker& booker,

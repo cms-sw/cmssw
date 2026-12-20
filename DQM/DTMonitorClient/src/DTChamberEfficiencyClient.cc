@@ -26,7 +26,7 @@ using namespace std;
 //while "Qual" histograms are those for segments with at least 12 hits
 
 DTChamberEfficiencyClient::DTChamberEfficiencyClient(const ParameterSet& pSet)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   LogVerbatim("DTDQM|DTMonitorClient|DTChamberEfficiencyClient") << "DTChamberEfficiencyClient: Constructor called";
 
   prescaleFactor = pSet.getUntrackedParameter<int>("diagnosticPrescale", 1);

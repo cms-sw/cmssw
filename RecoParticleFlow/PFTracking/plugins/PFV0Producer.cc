@@ -49,7 +49,7 @@ using namespace std;
 using namespace edm;
 using namespace reco;
 PFV0Producer::PFV0Producer(const ParameterSet& iConfig)
-    : pfTransformer_(), magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : pfTransformer_(), magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   produces<reco::PFV0Collection>();
   produces<reco::PFRecTrackCollection>();
 

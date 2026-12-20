@@ -96,7 +96,8 @@ SiPixelEDAClient::SiPixelEDAClient(const edm::ParameterSet &ps) {
   sipixelDataQuality_ = new SiPixelDataQuality(offlineXMLfile_);
 
   inputSourceToken_ = consumes<FEDRawDataCollection>(ps.getUntrackedParameter<string>("inputSource", "source"));
-  cablingMapToken_ = esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::Transition::EndLuminosityBlock>();
+  cablingMapToken_ =
+      esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::TransitionAction::EndLuminosityBlock>();
   // cout<<"...leaving  SiPixelEDAClient::SiPixelEDAClient. "<<endl;
 }
 

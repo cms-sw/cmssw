@@ -97,19 +97,21 @@ EcalEBTrigPrimPhase2Producer::EcalEBTrigPrimPhase2Producer(const edm::ParameterS
   tokenEBdigi_ = consumes<EBDigiCollectionPh2>(iConfig.getParameter<edm::InputTag>("barrelEcalDigis"));
 
   theEcalTPGPedestals_Token_ =
-      esConsumes<EcalLiteDTUPedestalsMap, EcalLiteDTUPedestalsRcd, edm::Transition::BeginRun>();
+      esConsumes<EcalLiteDTUPedestalsMap, EcalLiteDTUPedestalsRcd, edm::TransitionAction::BeginRun>();
   theEcalEBPhase2TPGPedestals_Token_ =
-      esConsumes<EcalEBPhase2TPGPedestalsMap, EcalEBPhase2TPGPedestalsRcd, edm::Transition::BeginRun>();
+      esConsumes<EcalEBPhase2TPGPedestalsMap, EcalEBPhase2TPGPedestalsRcd, edm::TransitionAction::BeginRun>();
 
   theEcalTPGCrystalStatus_Token_ =
-      esConsumes<EcalTPGCrystalStatus, EcalTPGCrystalStatusRcd, edm::Transition::BeginRun>();
-  theEcalEBPhase2TPGLinearization_Token_ =
-      esConsumes<EcalEBPhase2TPGLinearizationConst, EcalEBPhase2TPGLinearizationConstRcd, edm::Transition::BeginRun>();
+      esConsumes<EcalTPGCrystalStatus, EcalTPGCrystalStatusRcd, edm::TransitionAction::BeginRun>();
+  theEcalEBPhase2TPGLinearization_Token_ = esConsumes<EcalEBPhase2TPGLinearizationConst,
+                                                      EcalEBPhase2TPGLinearizationConstRcd,
+                                                      edm::TransitionAction::BeginRun>();
   theEcalEBTPGAmplWeightIdMap_Token_ =
-      esConsumes<EcalEBPhase2TPGAmplWeightIdMap, EcalEBPhase2TPGAmplWeightIdMapRcd, edm::Transition::BeginRun>();
+      esConsumes<EcalEBPhase2TPGAmplWeightIdMap, EcalEBPhase2TPGAmplWeightIdMapRcd, edm::TransitionAction::BeginRun>();
   theEcalEBTPGTimeWeightIdMap_Token_ =
-      esConsumes<EcalEBPhase2TPGTimeWeightIdMap, EcalEBPhase2TPGTimeWeightIdMapRcd, edm::Transition::BeginRun>();
-  theEcalTPGWeightGroup_Token_ = esConsumes<EcalTPGWeightGroup, EcalTPGWeightGroupRcd, edm::Transition::BeginRun>();
+      esConsumes<EcalEBPhase2TPGTimeWeightIdMap, EcalEBPhase2TPGTimeWeightIdMapRcd, edm::TransitionAction::BeginRun>();
+  theEcalTPGWeightGroup_Token_ =
+      esConsumes<EcalTPGWeightGroup, EcalTPGWeightGroupRcd, edm::TransitionAction::BeginRun>();
 
   //register your products
   produces<EcalEBPhase2TrigPrimDigiCollection>();

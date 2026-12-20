@@ -6,9 +6,9 @@
 #include "TCanvas.h"
 
 SiStripCorrelateNoise::SiStripCorrelateNoise(const edm::ParameterSet &iConfig)
-    : noiseToken_{esConsumes<edm::Transition::BeginRun>()},
-      gainToken_{esConsumes<edm::Transition::BeginRun>()},
-      tTopoToken_{esConsumes<edm::Transition::BeginRun>()},
+    : noiseToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      gainToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      tTopoToken_{esConsumes<edm::TransitionAction::BeginRun>()},
       refNoise(nullptr),
       oldGain(nullptr),
       newGain(nullptr) {

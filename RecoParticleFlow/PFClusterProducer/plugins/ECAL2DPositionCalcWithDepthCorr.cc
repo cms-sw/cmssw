@@ -36,7 +36,7 @@ public:
         _esGeom(nullptr),
         _esPlus(false),
         _esMinus(false),
-        _geomToken(cc.esConsumes<edm::Transition::BeginRun>()) {
+        _geomToken(cc.esConsumes<edm::TransitionAction::BeginRun>()) {
     _timeResolutionCalc.reset(nullptr);
     const auto& timeResConf = conf.getParameterSet("timeResolutionCalc");
     if (!timeResConf.empty())

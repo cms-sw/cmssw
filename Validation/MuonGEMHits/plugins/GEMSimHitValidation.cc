@@ -10,7 +10,7 @@ GEMSimHitValidation::GEMSimHitValidation(const edm::ParameterSet& pset)
 
   tof_range_ = pset.getUntrackedParameter<std::vector<Double_t> >("TOFRange");
   geomToken_ = esConsumes<GEMGeometry, MuonGeometryRecord>();
-  geomTokenBeginRun_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  geomTokenBeginRun_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 GEMSimHitValidation::~GEMSimHitValidation() {}

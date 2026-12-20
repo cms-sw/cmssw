@@ -31,7 +31,7 @@ using namespace edm;
 using namespace std;
 
 DTSegmentAnalysisTask::DTSegmentAnalysisTask(const edm::ParameterSet& pset)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()), statusMapToken_(esConsumes()), nevents(0) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()), statusMapToken_(esConsumes()), nevents(0) {
   edm::LogVerbatim("DTDQM|DTMonitorModule|DTSegmentAnalysisTask") << "[DTSegmentAnalysisTask] Constructor called!";
 
   // switch for detailed analysis

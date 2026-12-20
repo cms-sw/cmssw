@@ -91,7 +91,7 @@ using namespace std;
 
 KineExample::KineExample(const edm::ParameterSet& iConfig)
     : estoken_ttk(esConsumes(edm::ESInputTag("", "TransientTrackBuilder"))),
-      estoken_mf(esConsumes<edm::Transition::BeginRun>()) {
+      estoken_mf(esConsumes<edm::TransitionAction::BeginRun>()) {
   token_tracks = consumes<TrackCollection>(iConfig.getParameter<string>("TrackLabel"));
   outputFile_ = iConfig.getUntrackedParameter<std::string>("outputFile");
   kvfPSet = iConfig.getParameter<edm::ParameterSet>("KVFParameters");

@@ -788,6 +788,7 @@ namespace edm {
 
   void Schedule::writeProcessBlockAsync(WaitingTaskHolder task,
                                         ProcessBlockPrincipal const& pbp,
+                                        PrincipalCache::ProcessBlockType processBlockType,
                                         ProcessContext const* processContext,
                                         ActivityRegistry* activityRegistry) {
     auto token = ServiceRegistry::instance().presentToken();
@@ -805,7 +806,7 @@ namespace edm {
       CMS_SA_ALLOW try { activityRegistry->preWriteProcessBlockSignal_.emit(globalContext); } catch (...) {
       }
       for (auto& c : all_output_communicators_) {
-        c->writeProcessBlockAsync(nextTask, pbp, processContext, activityRegistry);
+        c->writeProcessBlockAsync(nextTask, pbp, processBlockType, processContext, activityRegistry);
       }
     }) | chain::then(doCleanup([activityRegistry, globalContext, token]() {
       //services can depend on other services

@@ -74,7 +74,7 @@ constexpr float MagneticFieldFilter::constantTermCurrentToField_;
 // constructor
 //
 MagneticFieldFilter::MagneticFieldFilter(const edm::ParameterSet& iConfig)
-    : runInfoToken_(esConsumes<edm::Transition::BeginRun>()),
+    : runInfoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       magneticField_(iConfig.getUntrackedParameter<int>("magneticField")),
       magneticFieldCurrentRun_(-10000) {}
 

@@ -26,7 +26,7 @@ GEMRecHitProducer::GEMRecHitProducer(const ParameterSet& config)
                                                   config.getParameter<ParameterSet>("recAlgoConfig"))},
       maskSource_(MaskSource::EventSetup),
       deadSource_(MaskSource::EventSetup),
-      gemGeomToken_(esConsumes<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun>()) {
+      gemGeomToken_(esConsumes<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>()) {
   produces<GEMRecHitCollection>();
 
   // GE2/1 rec hits are saved in a separate container in Run 3
@@ -70,10 +70,10 @@ GEMRecHitProducer::GEMRecHitProducer(const ParameterSet& config)
       inputFile.close();
     }
     if (maskSource_ == MaskSource::EventSetup) {
-      maskedStripsToken_ = esConsumes<GEMMaskedStrips, GEMMaskedStripsRcd, edm::Transition::BeginRun>();
+      maskedStripsToken_ = esConsumes<GEMMaskedStrips, GEMMaskedStripsRcd, edm::TransitionAction::BeginRun>();
     }
     if (deadSource_ == MaskSource::EventSetup) {
-      deadStripsToken_ = esConsumes<GEMDeadStrips, GEMDeadStripsRcd, edm::Transition::BeginRun>();
+      deadStripsToken_ = esConsumes<GEMDeadStrips, GEMDeadStripsRcd, edm::TransitionAction::BeginRun>();
     }
   }
 }

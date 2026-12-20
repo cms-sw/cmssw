@@ -28,7 +28,7 @@ using namespace edm;
 using namespace std;
 
 DTEfficiencyTest::DTEfficiencyTest(const edm::ParameterSet& ps)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   edm::LogVerbatim("efficiency") << "[DTEfficiencyTest]: Constructor";
 
   parameters = ps;

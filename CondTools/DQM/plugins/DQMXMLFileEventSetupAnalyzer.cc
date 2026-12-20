@@ -32,8 +32,8 @@ namespace edmtest {
   };
 
   DQMXMLFileEventSetupAnalyzer::DQMXMLFileEventSetupAnalyzer(const edm::ParameterSet& ps)
-      : fileBlobToken_(
-            esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", ps.getParameter<std::string>("labelToGet")))),
+      : fileBlobToken_(esConsumes<edm::TransitionAction::BeginRun>(
+            edm::ESInputTag("", ps.getParameter<std::string>("labelToGet")))),
         labelToGet_(ps.getParameter<std::string>("labelToGet")) {
     init_ = false;
     edm::LogPrint("DQMXMLFileEventSetupAnalyzer")

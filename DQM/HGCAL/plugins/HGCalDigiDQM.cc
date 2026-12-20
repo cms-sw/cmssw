@@ -68,8 +68,8 @@ HGCalDigiDQM::HGCalDigiDQM(const edm::ParameterSet& iConfig)
     : digisTkn_(consumes<hgcaldigi::HGCalDigiHost>(iConfig.getParameter<edm::InputTag>("Digis"))),
       econdTkn_(consumes<hgcaldigi::HGCalECONDPacketInfoHost>(iConfig.getParameter<edm::InputTag>("Econd"))),
       denseIndexInfoTkn_(esConsumes()),
-      moduleIdxTkn_(esConsumes<edm::Transition::BeginRun>()),
-      moduleInfoTkn_(esConsumes<edm::Transition::BeginRun>()),
+      moduleIdxTkn_(esConsumes<edm::TransitionAction::BeginRun>()),
+      moduleInfoTkn_(esConsumes<edm::TransitionAction::BeginRun>()),
       minEvents_(iConfig.getParameter<unsigned int>("MinimumEvents")),
       prescaleFactor_(std::max(1u, iConfig.getParameter<unsigned int>("PrescaleFactor"))),
       nProcessed_(0) {}

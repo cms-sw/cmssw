@@ -193,7 +193,7 @@ public:
   uint32_t maxModulesCount() const { return maxModulesCount_; }
 
   /// max number of main buffers/capture blocks per FED
-  constexpr static uint32_t maxCBperFED_ = 10;
+  constexpr static uint32_t maxCBperFED_ = 18;
   /// max number of ECON-Ds processed by a main buffer/capture block
   constexpr static uint32_t maxECONDperCB_ = 12;
 

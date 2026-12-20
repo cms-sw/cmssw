@@ -259,7 +259,7 @@ EcalRawToDigi::EcalRawToDigi(edm::ParameterSet const& conf)
   if (REGIONAL_) {
     fedsToken_ = consumes<EcalListOfFEDS>(fedsLabel);
   }
-  chStatusToken_ = esConsumes<EcalChannelStatusMap, EcalChannelStatusRcd, edm::Transition::BeginRun>();
+  chStatusToken_ = esConsumes<EcalChannelStatusMap, EcalChannelStatusRcd, edm::TransitionAction::BeginRun>();
   ecalMappingToken_ = esConsumes<EcalElectronicsMapping, EcalMappingRcd>();
 
   // Build a new Electronics mapper and parse default map file

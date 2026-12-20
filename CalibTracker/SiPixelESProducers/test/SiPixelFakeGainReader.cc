@@ -69,7 +69,8 @@ namespace cms {
 namespace cms {
   SiPixelFakeGainReader::SiPixelFakeGainReader(const edm::ParameterSet& conf)
       : trackerGeomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord>()),
-        trackerGeomTokenBeginRun_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()),
+        trackerGeomTokenBeginRun_(
+            esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()),
         SiPixelGainCalibrationService_(conf, consumesCollector()),
         filename_(conf.getParameter<std::string>("fileName")) {}
 

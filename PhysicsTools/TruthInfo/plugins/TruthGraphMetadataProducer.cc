@@ -132,7 +132,7 @@ public:
         generatorName_(cfg.getParameter<std::string>("generatorName")),
         generatorVersion_(cfg.getParameter<std::string>("generatorVersion")),
         generatorFragment_(cfg.getParameter<std::string>("generatorFragment")) {
-    produces<truth::GraphMetadata, edm::Transition::BeginRun>();
+    produces<truth::GraphMetadata, edm::TransitionAction::BeginRun>();
     // The product type of each graph producer.
     std::vector<std::pair<std::string, std::string>> const products{{rawGraphProducer_, "TruthGraph"},
                                                                     {graphProducer_, "truth::Graph"},

@@ -45,8 +45,8 @@ private:
   gen::LHEWeightHelper weightHelper_;
   const std::vector<std::string> lheLabels_;
   std::vector<edm::EDGetTokenT<LHEEventProduct>> lheEventTokens_;
-  std::vector<edm::EDGetTokenT<LHERunInfoProduct>> lheRunInfoTokens_;
-  std::vector<edm::EDGetTokenT<GenWeightInfoProduct>> weightInfoTokens_;
+  std::vector<edm::EDGetTokenT<LHERunInfoProduct, edm::Run>> lheRunInfoTokens_;
+  std::vector<edm::EDGetTokenT<GenWeightInfoProduct, edm::Run>> weightInfoTokens_;
   edm::EDPutTokenT<GenWeightInfoProduct> groupPutToken_;
   edm::EDPutTokenT<LHEEventProduct> lheCopyPutToken_;
   bool allowUnassociated_;
@@ -56,12 +56,17 @@ LHEWeightProductProducer::LHEWeightProductProducer(const edm::ParameterSet& iCon
     : lheLabels_(iConfig.getParameter<std::vector<std::string>>("lheSourceLabels")),
       lheEventTokens_(
           edm::vector_transform(lheLabels_, [this](const std::string& tag) { return consumes<LHEEventProduct>(tag); })),
-      lheRunInfoTokens_(edm::vector_transform(
-          lheLabels_, [this](const std::string& tag) { return consumes<LHERunInfoProduct, edm::InRun>(tag); })),
-      weightInfoTokens_(edm::vector_transform(
-          iConfig.getParameter<std::vector<edm::InputTag>>("weightProductLabels"),
-          [this](const edm::InputTag& tag) { return consumes<GenWeightInfoProduct, edm::InRun>(tag); })),
-      groupPutToken_(produces<GenWeightInfoProduct, edm::Transition::BeginRun>()),
+      lheRunInfoTokens_(
+          edm::vector_transform(lheLabels_,
+                                [this](const std::string& tag) {
+                                  return consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
+                                })),
+      weightInfoTokens_(
+          edm::vector_transform(iConfig.getParameter<std::vector<edm::InputTag>>("weightProductLabels"),
+                                [this](const edm::InputTag& tag) {
+                                  return consumes<GenWeightInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
+                                })),
+      groupPutToken_(produces<GenWeightInfoProduct, edm::TransitionAction::BeginRun>()),
       allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights")) {
   produces<GenWeightProduct>();
   if (iConfig.getParameter<bool>("produceLHEEventCopy"))

@@ -69,10 +69,13 @@ And that is all you need in most cases. In the above example,
 "YourDataType" is the type of the product you want to get.
 There are some variants for special cases
 
-  - Use an extra argument to the constructor for products
-  in a Run, LuminosityBlock or ProcessBlock For example:
+  - For products in a Run, LuminosityBlock, or ProcessBlock, specify the
+  record type and transition action in the getter type, and pass the matching
+  branch type to the constructor. For example, for a run product:
 
-    getterOfProducts_ = edm::GetterOfProducts<Thing>(edm::ProcessMatch(processName_), this, edm::InRun);
+    edm::GetterOfProducts<Thing, edm::Run, edm::TransitionAction::BeginRun> getterOfProducts_;
+    getterOfProducts_ = edm::GetterOfProducts<Thing, edm::Run, edm::TransitionAction::BeginRun>(
+        edm::ProcessMatch(processName_), this, edm::InRun);
 
   - You can use multiple GetterOfProducts's in the same module. The
   only tricky part is to use a lambda as follows to register the
@@ -99,6 +102,8 @@ There are some variants for special cases
 #include "DataFormats/Provenance/interface/ProductDescription.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventForOutput.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
+#include "FWCore/Framework/interface/InputProcessBlockForOutput.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/LuminosityBlockForOutput.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
@@ -107,7 +112,7 @@ There are some variants for special cases
 #include "FWCore/Framework/interface/RunForOutput.h"
 #include "FWCore/Framework/interface/WillGetIfMatch.h"
 #include "FWCore/Utilities/interface/BranchType.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/TypeID.h"
 
@@ -146,16 +151,26 @@ namespace edm {
   struct BranchTypeForContainerType<ProcessBlockForOutput> {
     static constexpr BranchType branchType = InProcess;
   };
+  template <>
+  struct BranchTypeForContainerType<InputProcessBlock> {
+    static constexpr BranchType branchType = InProcess;
+  };
+  template <>
+  struct BranchTypeForContainerType<InputProcessBlockForOutput> {
+    static constexpr BranchType branchType = InProcess;
+  };
 
-  template <typename T, edm::Transition Tr = edm::Transition::Event>
+  template <typename T,
+            typename TR = edm::gettoken::DefaultTransition,
+            edm::TransitionAction TA = edm::TransitionAction::Event>
   class GetterOfProducts {
   public:
     GetterOfProducts() : branchType_(edm::InEvent) {}
 
     template <typename U, typename M>
     GetterOfProducts(U const& match, M* module, edm::BranchType branchType = edm::InEvent)
-        : matcher_(WillGetIfMatch<T, Tr>(match, module)),
-          tokens_(new std::vector<edm::EDGetTokenT<T>>),
+        : matcher_(WillGetIfMatch<T, TA, TR>(match, module)),
+          tokens_(new std::vector<edm::EDGetTokenT<T, TR>>()),
           branchType_(branchType) {}
 
     void operator()(edm::ProductDescription const& productDescription) {
@@ -183,14 +198,14 @@ namespace edm {
       }
     }
 
-    std::vector<edm::EDGetTokenT<T>> const& tokens() const { return *tokens_; }
+    std::vector<edm::EDGetTokenT<T, TR>> const& tokens() const { return *tokens_; }
     edm::BranchType branchType() const { return branchType_; }
 
   private:
-    std::function<EDGetTokenT<T>(ProductDescription const&)> matcher_;
+    std::function<EDGetTokenT<T, TR>(ProductDescription const&)> matcher_;
     // A shared pointer is needed because objects of this type get assigned
     // to std::function's and we want the copies in those to share the same vector.
-    std::shared_ptr<std::vector<edm::EDGetTokenT<T>>> tokens_;
+    std::shared_ptr<std::vector<edm::EDGetTokenT<T, TR>>> tokens_;
     edm::BranchType branchType_;
   };
 }  // namespace edm

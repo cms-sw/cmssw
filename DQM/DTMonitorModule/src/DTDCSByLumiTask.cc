@@ -20,7 +20,7 @@
 #include "DQMServices/Core/interface/DQMStore.h"
 #include "FWCore/Framework/interface/EventSetupRecord.h"
 #include "FWCore/Framework/interface/EventSetupRecordKey.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <iostream>
 
@@ -30,8 +30,8 @@ using namespace std;
 DTDCSByLumiTask::DTDCSByLumiTask(const edm::ParameterSet& ps)
     : theEvents(0),
       theLumis(0),
-      dtGeometryToken_(esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>()),
-      dtHVStatusToken_(esConsumes<DTHVStatus, DTHVStatusRcd, edm::Transition::EndLuminosityBlock>()) {
+      dtGeometryToken_(esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>()),
+      dtHVStatusToken_(esConsumes<DTHVStatus, DTHVStatusRcd, edm::TransitionAction::EndLuminosityBlock>()) {
   LogTrace("DTDQM|DTMonitorModule|DTDCSByLumiTask") << "[DTDCSByLumiTask]: Constructor" << endl;
 
   // If needed put getParameter here

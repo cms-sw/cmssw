@@ -30,12 +30,12 @@ TestSmoothHits::TestSmoothHits(const edm::ParameterSet& iConfig) : trackerHitAss
   mineta = iConfig.getParameter<double>("mineta");
   maxeta = iConfig.getParameter<double>("maxeta");
 
-  theGToken = esConsumes<edm::Transition::BeginRun>();
-  theMFToken = esConsumes<edm::Transition::BeginRun>();
-  thePropagatorToken = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", propagatorName));
-  theBuilderToken = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", builderName));
-  fitToken = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", fname));
-  smoothToken = esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", sname));
+  theGToken = esConsumes<edm::TransitionAction::BeginRun>();
+  theMFToken = esConsumes<edm::TransitionAction::BeginRun>();
+  thePropagatorToken = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", propagatorName));
+  theBuilderToken = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", builderName));
+  fitToken = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", fname));
+  smoothToken = esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", sname));
   tTopoToken = esConsumes();
 
   theTCCollectionToken = consumes(edm::InputTag(srcName));

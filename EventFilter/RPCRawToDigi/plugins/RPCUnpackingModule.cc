@@ -39,7 +39,7 @@ RPCUnpackingModule::RPCUnpackingModule(const edm::ParameterSet& pset)
     : dataLabel_(pset.getParameter<edm::InputTag>("InputLabel")),
       doSynchro_(pset.getParameter<bool>("doSynchro")),
       eventCounter_(0),
-      theReadoutMappingToken(esConsumes<edm::Transition::BeginRun>()),
+      theReadoutMappingToken(esConsumes<edm::TransitionAction::BeginRun>()),
       theCabling(nullptr) {
   produces<RPCDigiCollection>();
   produces<RPCRawDataCounts>();

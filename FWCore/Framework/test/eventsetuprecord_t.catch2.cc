@@ -154,7 +154,7 @@ namespace {
     explicit DummyDataConsumer(ESInputTag const& iTag) : m_token{esConsumes(iTag)} {}
 
     void prefetch(eventsetup::EventSetupRecordImpl const& iRec) const {
-      auto const& resolvers = this->esGetTokenIndicesVector(edm::Transition::Event);
+      auto const& resolvers = this->esGetTokenIndicesVector(edm::TransitionAction::Event);
       for (size_t i = 0; i != resolvers.size(); ++i) {
         oneapi::tbb::task_group group;
         edm::FinalWaitingTask waitTask{group};
@@ -172,7 +172,7 @@ namespace {
         : m_token{esConsumes<>(eventsetup::EventSetupRecordKey::makeKey<DummyRecord>(), iKey)} {}
 
     void prefetch(eventsetup::EventSetupRecordImpl const& iRec) const {
-      auto const& resolvers = this->esGetTokenIndicesVector(edm::Transition::Event);
+      auto const& resolvers = this->esGetTokenIndicesVector(edm::TransitionAction::Event);
       for (size_t i = 0; i != resolvers.size(); ++i) {
         oneapi::tbb::task_group group;
         edm::FinalWaitingTask waitTask{group};
@@ -226,7 +226,8 @@ namespace {
 
     DummyRecord makeRecord() {
       DummyRecord ret;
-      ret.setImpl(&dummyRecordImpl, 0, consumer.esGetTokenIndices(edm::Transition::Event), &eventSetupImpl_, &pc_);
+      ret.setImpl(
+          &dummyRecordImpl, 0, consumer.esGetTokenIndices(edm::TransitionAction::Event), &eventSetupImpl_, &pc_);
       return ret;
     }
   };
@@ -472,7 +473,7 @@ TEST_CASE("EventSetupRecord", "[Framework][EventSetup]") {
 
     edm::ESConsumesInfo consumesInfo;
     edm::ESConsumesCollectorT<DummyRecord> cc = testEventsetupRecord::makeCollector<DummyRecord>(
-        &consumesInfo, static_cast<unsigned int>(edm::Transition::Event));
+        &consumesInfo, static_cast<unsigned int>(edm::TransitionAction::Event));
     auto token = cc.consumes<Dummy>();
     std::vector<edm::ESResolverIndex> getTokenIndices{ESResolverIndex::noResolverConfigured()};
 
@@ -692,7 +693,7 @@ TEST_CASE("EventSetupRecord", "[Framework][EventSetup]") {
 
     edm::ESConsumesInfo consumesInfo;
     edm::ESConsumesCollectorT<DummyRecord> cc = testEventsetupRecord::makeCollector<DummyRecord>(
-        &consumesInfo, static_cast<unsigned int>(edm::Transition::Event));
+        &consumesInfo, static_cast<unsigned int>(edm::TransitionAction::Event));
     auto token = cc.consumes<Dummy>();
     std::vector<edm::ESResolverIndex> getTokenIndices{edm::ESResolverIndex(0)};
 
@@ -749,7 +750,7 @@ TEST_CASE("EventSetupRecord", "[Framework][EventSetup]") {
 
     edm::ESConsumesInfo consumesInfo;
     edm::ESConsumesCollectorT<DummyRecord> cc = testEventsetupRecord::makeCollector<DummyRecord>(
-        &consumesInfo, static_cast<unsigned int>(edm::Transition::Event));
+        &consumesInfo, static_cast<unsigned int>(edm::TransitionAction::Event));
     auto token = cc.consumes<Dummy>();
     std::vector<edm::ESResolverIndex> getTokenIndices{edm::ESResolverIndex(0)};
 

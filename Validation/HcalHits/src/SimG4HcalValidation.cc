@@ -166,7 +166,7 @@ SimG4HcalValidation::~SimG4HcalValidation() {
 }
 
 void SimG4HcalValidation::registerConsumes(edm::ConsumesCollector cc) {
-  ddconsToken_ = cc.esConsumes<HcalDDDSimConstants, HcalSimNumberingRecord, edm::Transition::BeginRun>();
+  ddconsToken_ = cc.esConsumes<HcalDDDSimConstants, HcalSimNumberingRecord, edm::TransitionAction::BeginRun>();
   edm::LogVerbatim("ValidHcal") << "SimG4HcalValidation::Initialize ESGetToken for HcalDDDSimConstants";
 }
 

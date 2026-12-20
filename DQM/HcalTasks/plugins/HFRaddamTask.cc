@@ -6,7 +6,7 @@ using namespace hcaldqm::constants;
 using namespace hcaldqm::filter;
 
 HFRaddamTask::HFRaddamTask(edm::ParameterSet const& ps)
-    : DQTask(ps), hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()) {
+    : DQTask(ps), hcalDbServiceToken_(esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()) {
   //	List all the DetIds
   _vDetIds.push_back(HcalDetId(HcalForward, -30, 35, 1));
   _vDetIds.push_back(HcalDetId(HcalForward, -30, 71, 1));

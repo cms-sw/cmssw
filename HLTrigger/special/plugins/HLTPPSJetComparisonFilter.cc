@@ -112,11 +112,11 @@ std::shared_ptr<float> HLTPPSJetComparisonFilter::globalBeginLuminosityBlock(con
 void HLTPPSJetComparisonFilter::globalEndLuminosityBlock(const edm::LuminosityBlock &, const edm::EventSetup &) const {}
 
 HLTPPSJetComparisonFilter::HLTPPSJetComparisonFilter(const edm::ParameterSet &iConfig)
-    : lhcInfoToken_(esConsumes<LHCInfo, LHCInfoRcd, edm::Transition::BeginLuminosityBlock>(
+    : lhcInfoToken_(esConsumes<LHCInfo, LHCInfoRcd, edm::TransitionAction::BeginLuminosityBlock>(
           edm::ESInputTag("", iConfig.getParameter<std::string>("lhcInfoLabel")))),
-      lhcInfoPerLSToken_(esConsumes<LHCInfoPerLS, LHCInfoPerLSRcd, edm::Transition::BeginLuminosityBlock>(
+      lhcInfoPerLSToken_(esConsumes<LHCInfoPerLS, LHCInfoPerLSRcd, edm::TransitionAction::BeginLuminosityBlock>(
           edm::ESInputTag("", iConfig.getParameter<std::string>("lhcInfoPerLSLabel")))),
-      lhcInfoPerFillToken_(esConsumes<LHCInfoPerFill, LHCInfoPerFillRcd, edm::Transition::BeginLuminosityBlock>(
+      lhcInfoPerFillToken_(esConsumes<LHCInfoPerFill, LHCInfoPerFillRcd, edm::TransitionAction::BeginLuminosityBlock>(
           edm::ESInputTag("", iConfig.getParameter<std::string>("lhcInfoPerFillLabel")))),
       useNewLHCInfo_(iConfig.getParameter<bool>("useNewLHCInfo")),
 

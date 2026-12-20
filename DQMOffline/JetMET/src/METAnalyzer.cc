@@ -181,7 +181,7 @@ METAnalyzer::METAnalyzer(const edm::ParameterSet& pSet) {
 
   FolderName_ = parameters.getUntrackedParameter<std::string>("FolderName");
 
-  l1gtTrigMenuToken_ = esConsumes<edm::Transition::BeginRun>();
+  l1gtTrigMenuToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 // ***********************************************************

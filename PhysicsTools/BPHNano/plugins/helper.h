@@ -4,6 +4,7 @@
 #define PhysicsTools_BPHNano_helpers
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 #include <memory>
 #include <vector>
@@ -25,8 +26,6 @@
 #include "TrackingTools/TransientTrack/interface/TransientTrack.h"
 
 typedef std::vector<reco::TransientTrack> TransientTrackCollection;
-
-using namespace std;
 
 namespace bph {
 
@@ -73,7 +72,7 @@ namespace bph {
     GlobalError err = fitter.fitted_vtx_uncertainty();
     auto bs_pos = bs.position(point.z());
     GlobalPoint delta(point.x() - bs_pos.x(), point.y() - bs_pos.y(), 0.);
-    return {delta.perp(), sqrt(err.rerr(delta))};
+    return {delta.perp(), std::sqrt(err.rerr(delta))};
   }
 
   /*

@@ -99,8 +99,8 @@ private:
 //__________________________________________________________________________________________________
 SiPhase2BadStripChannelBuilder::SiPhase2BadStripChannelBuilder(const edm::ParameterSet& iConfig)
     : ConditionDBWriter<SiStripBadStrip>(iConfig),
-      topoToken_(esConsumes<edm::Transition::BeginRun>()),
-      geomToken_(esConsumes<edm::Transition::BeginRun>()),
+      topoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      geomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       printdebug_(iConfig.getUntrackedParameter<bool>("printDebug", false)),
       popConAlgo_(iConfig.getParameter<unsigned int>("popConAlgo")),
       badComponentsFraction_(iConfig.getParameter<double>("badComponentsFraction")) {

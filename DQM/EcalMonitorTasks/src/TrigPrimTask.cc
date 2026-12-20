@@ -183,8 +183,8 @@ namespace ecaldqm {
 
   void TrigPrimTask::setTokens(edm::ConsumesCollector& _collector) {
     lhcStatusInfoRecordToken_ = _collector.consumes<TCDSRecord>(lhcStatusInfoCollectionTag_);
-    TTStatusRcd_ = _collector.esConsumes<edm::Transition::BeginRun>();
-    StripStatusRcd_ = _collector.esConsumes<edm::Transition::BeginRun>();
+    TTStatusRcd_ = _collector.esConsumes<edm::TransitionAction::BeginRun>();
+    StripStatusRcd_ = _collector.esConsumes<edm::TransitionAction::BeginRun>();
     severityToken_ = _collector.esConsumes();
   }
 

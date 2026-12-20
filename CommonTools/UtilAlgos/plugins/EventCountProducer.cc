@@ -46,7 +46,7 @@ using namespace edm;
 using namespace std;
 
 EventCountProducer::EventCountProducer(const edm::ParameterSet& iConfig) {
-  produces<edm::MergeableCounter, edm::Transition::EndLuminosityBlock>();
+  produces<edm::MergeableCounter, edm::TransitionAction::EndLuminosityBlock>();
 }
 
 EventCountProducer::~EventCountProducer() {}

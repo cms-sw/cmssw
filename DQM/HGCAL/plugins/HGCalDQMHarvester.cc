@@ -13,7 +13,7 @@
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
 #include "FWCore/Utilities/interface/ESGetToken.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include "DQMServices/Core/interface/DQMEDHarvester.h"
 #include "DQMServices/Core/interface/DQMStore.h"
@@ -83,11 +83,11 @@ namespace {
 }  // namespace
 
 HGCalDQMHarvester::HGCalDQMHarvester(edm::ParameterSet const& ps)
-    : moduleIdxTkn_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      moduleIdxTriggerTkn_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      moduleInfoTkn_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      moduleInfoTriggerTkn_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      moduleConfigTkn_(esConsumes<edm::Transition::EndLuminosityBlock>()),
+    : moduleIdxTkn_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      moduleIdxTriggerTkn_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      moduleInfoTkn_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      moduleInfoTriggerTkn_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      moduleConfigTkn_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
       geometry_(
           std::make_unique<hgcal::dqm::HGCalDQMGeometry>(ps.getParameter<std::string>("TemplateFiles"),
                                                          "/" + ps.getParameter<std::string>("GeometryTemplate"),

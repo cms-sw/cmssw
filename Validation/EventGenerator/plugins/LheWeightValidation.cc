@@ -9,7 +9,7 @@ LheWeightValidation::LheWeightValidation(const edm::ParameterSet& iPSet)
     : lheLabel_(iPSet.getParameter<edm::InputTag>("lheProduct")),
       genParticleToken_(consumes<reco::GenParticleCollection>(iPSet.getParameter<edm::InputTag>("genParticles"))),
       lheEvtToken_(consumes<LHEEventProduct>(lheLabel_)),
-      lheRunToken_(consumes<LHERunInfoProduct, edm::InRun, edm::Transition::EndRun>(lheLabel_)),
+      lheRunToken_(consumes<LHERunInfoProduct, edm::Run, edm::TransitionAction::EndRun>(lheLabel_)),
       genJetToken_(consumes<reco::GenJetCollection>(iPSet.getParameter<edm::InputTag>("genJets"))),
       dumpLHEheader_(iPSet.getParameter<bool>("dumpLHEheader")),
       leadLepPtNbin_(iPSet.getParameter<int>("leadLepPtNbin")),
@@ -31,7 +31,10 @@ LheWeightValidation::LheWeightValidation(const edm::ParameterSet& iPSet)
       lheLabel_ == edm::InputTag("lheWeights")) {
     slimmedLheToken_ = consumes<LHEEventProduct>(edm::InputTag("lheWeights"));
     lheWeightsToken_ = consumes<GenWeightProduct>(edm::InputTag("lheWeights"));
-    lheWeightInfoToken_ = consumes<GenWeightInfoProduct, edm::InRun>(edm::InputTag("lheWeights"));
+    lheWeightInfoBookingToken_ =
+        consumes<GenWeightInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(edm::InputTag("lheWeights"));
+    lheWeightInfoToken_ =
+        consumes<GenWeightInfoProduct, edm::Run, edm::TransitionAction::Event>(edm::InputTag("lheWeights"));
   }
 }
 
@@ -42,7 +45,8 @@ void LheWeightValidation::bookHistograms(DQMStore::IBooker& iBook, edm::Run cons
   iRun.getByLabel(lheLabel_, lheInfo);
 
   nEvt_ = nullptr;
-  if (!lheInfo.isValid() && (lheWeightInfoToken_.isUninitialized() || !iRun.getHandle(lheWeightInfoToken_).isValid()))
+  if (!lheInfo.isValid() &&
+      (lheWeightInfoBookingToken_.isUninitialized() || !iRun.getHandle(lheWeightInfoBookingToken_).isValid()))
     return;
 
   ///Setting the DQM top directories

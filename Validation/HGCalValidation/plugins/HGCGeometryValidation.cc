@@ -72,7 +72,8 @@ HGCGeometryValidation::HGCGeometryValidation(const edm::ParameterSet &cfg)
       geometrySource_(cfg.getUntrackedParameter<std::vector<std::string>>("geometrySource")),
       verbosity_(cfg.getUntrackedParameter<int>("verbosity", 0)),
       geomToken_{edm::vector_transform(geometrySource_, [this](const std::string &name) {
-        return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(edm::ESInputTag{"", name});
+        return esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
+            edm::ESInputTag{"", name});
       })} {}
 
 void HGCGeometryValidation::fillDescriptions(edm::ConfigurationDescriptions &descriptions) {

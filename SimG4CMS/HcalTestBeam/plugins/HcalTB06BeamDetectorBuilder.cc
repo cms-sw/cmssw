@@ -17,7 +17,7 @@
 class HcalTB06BeamDetectorBuilder : public SensitiveDetectorMakerBase {
 public:
   explicit HcalTB06BeamDetectorBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc)
-      : hcParToken_{cc.esConsumes<edm::Transition::BeginRun>()}, hcPar_{nullptr} {}
+      : hcParToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()}, hcPar_{nullptr} {}
 
   void beginRun(const edm::EventSetup& es) final { hcPar_ = &es.getData(hcParToken_); }
 

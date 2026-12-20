@@ -39,9 +39,9 @@
 SiStripMonitorQuality::SiStripMonitorQuality(edm::ParameterSet const &iConfig)
     : dqmStore_(edm::Service<DQMStore>().operator->()),
       conf_(iConfig),
-      tTopoToken_(esConsumes<edm::Transition::BeginRun>()),
-      detCablingToken_(esConsumes<edm::Transition::BeginRun>()),
-      qualityToken_(esConsumes<edm::Transition::BeginRun>(
+      tTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      detCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      qualityToken_(esConsumes<edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", iConfig.getParameter<std::string>("StripQualityLabel")})) {
   edm::LogInfo("SiStripMonitorQuality") << "SiStripMonitorQuality  "
                                         << " Constructing....... ";

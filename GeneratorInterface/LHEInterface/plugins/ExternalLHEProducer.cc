@@ -160,10 +160,10 @@ ExternalLHEProducer::ExternalLHEProducer(const edm::ParameterSet& iConfig)
     }
   }
 
-  xmlPutToken_ = produces<LHEXMLStringProduct, edm::Transition::BeginRun>("LHEScriptOutput");
+  xmlPutToken_ = produces<LHEXMLStringProduct, edm::TransitionAction::BeginRun>("LHEScriptOutput");
 
   eventPutToken_ = produces<LHEEventProduct>();
-  beginRunPutToken_ = produces<LHERunInfoProduct, edm::Transition::BeginRun>();
+  beginRunPutToken_ = produces<LHERunInfoProduct, edm::TransitionAction::BeginRun>();
 }
 
 //

@@ -21,13 +21,12 @@
 class EndOfEvent;
 class EventAction;
 class MuonSubDetector;
-class SimTrackManager;
 
 class MuonSlaveSD : public TrackingSlaveSD {
 public:
   typedef std::vector<PSimHit> Collection;
   typedef Collection::const_iterator const_iterator;
-  MuonSlaveSD(MuonSubDetector*, const SimTrackManager*);
+  MuonSlaveSD(MuonSubDetector*);
   ~MuonSlaveSD() override;
   virtual void clearHits();
   bool format() override;
@@ -39,8 +38,6 @@ protected:
 
 private:
   MuonSubDetector* detector;
-
-  const SimTrackManager* m_trackManager;
 };
 
 class FormatBarrelHits {

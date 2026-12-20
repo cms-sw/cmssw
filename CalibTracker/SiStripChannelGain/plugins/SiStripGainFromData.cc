@@ -308,9 +308,9 @@ SiStripGainFromData::SiStripGainFromData(const edm::ParameterSet& iConfig)
 
   dqmStore_ = edm::Service<DQMStore>().operator->();
 
-  tTopoToken_ = esConsumes<edm::Transition::BeginRun>();
-  tkGeomToken_ = esConsumes<edm::Transition::BeginRun>();
-  gainToken_ = esConsumes<edm::Transition::BeginRun>();
+  tTopoToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  tkGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  gainToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 
   //if( OutputHistos!="" )
   //  dqmStore_->open(OutputHistos.c_str(), true);

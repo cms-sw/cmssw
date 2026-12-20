@@ -88,7 +88,8 @@ namespace edm {
 
       if (not restoreStateTag_.label().empty()) {
         restoreStateBeginLumiToken_ =
-            consumes<RandomEngineStates, InLumi, edm::Transition::BeginLuminosityBlock>(restoreStateBeginLumiTag_);
+            consumes<RandomEngineStates, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+                restoreStateBeginLumiTag_);
         restoreStateToken_ = consumes<RandomEngineStates>(restoreStateTag_);
       }
 

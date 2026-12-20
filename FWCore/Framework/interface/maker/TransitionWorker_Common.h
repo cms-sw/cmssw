@@ -57,7 +57,7 @@ the worker is reset().
 #include "FWCore/Utilities/interface/propagate_const.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 #include "FWCore/Utilities/interface/ESIndices.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/make_sentry.h"
 #include "FWCore/Utilities/interface/SignalSentry.h"
 
@@ -95,19 +95,19 @@ namespace edm {
   struct TransitionTrait;
   template <>
   struct TransitionTrait<RunTransitionInfo, TransitionEdge::kBegin> {
-    static constexpr Transition value = Transition::BeginRun;
+    static constexpr TransitionAction value = TransitionAction::BeginRun;
   };
   template <>
   struct TransitionTrait<RunTransitionInfo, TransitionEdge::kEnd> {
-    static constexpr Transition value = Transition::EndRun;
+    static constexpr TransitionAction value = TransitionAction::EndRun;
   };
   template <>
   struct TransitionTrait<LumiTransitionInfo, TransitionEdge::kBegin> {
-    static constexpr Transition value = Transition::BeginLuminosityBlock;
+    static constexpr TransitionAction value = TransitionAction::BeginLuminosityBlock;
   };
   template <>
   struct TransitionTrait<LumiTransitionInfo, TransitionEdge::kEnd> {
-    static constexpr Transition value = Transition::EndLuminosityBlock;
+    static constexpr TransitionAction value = TransitionAction::EndLuminosityBlock;
   };
 
   template <typename TI, typename TP>
@@ -181,7 +181,8 @@ namespace edm {
     template <TransitionEdge E>
     bool runModule(TI const&, StreamID, ParentContext const&, GlobalContext const*);
 
-    void prefetchAsync(WaitingTaskHolder, ServiceToken const&, ParentContext const&, TI const&, Transition) noexcept;
+    void prefetchAsync(
+        WaitingTaskHolder, ServiceToken const&, ParentContext const&, TI const&, TransitionAction) noexcept;
 
     void emitPostModuleGlobalPrefetchingSignal();
 

@@ -1,5 +1,6 @@
 #include "FWCore/Framework/interface/global/EDProducer.h"
 #include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "DataFormats/NanoAOD/interface/FlatTable.h"
@@ -135,12 +136,12 @@ public:
 
 protected:
   const std::vector<edm::EDGetTokenT<GenWeightProduct>> lheWeightTokens_;
-  const std::vector<edm::EDGetTokenT<GenWeightInfoProduct>> lheWeightInfoTokens_;
+  const std::vector<edm::EDGetTokenT<GenWeightInfoProduct, edm::Run>> lheWeightInfoTokens_;
   const std::vector<edm::EDGetTokenT<GenWeightProduct>> genWeightTokens_;
-  const std::vector<edm::EDGetTokenT<GenWeightInfoProduct>> genWeightInfoTokens_;
+  const std::vector<edm::EDGetTokenT<GenWeightInfoProduct, edm::LuminosityBlock>> genWeightInfoTokens_;
   const edm::EDGetTokenT<GenEventInfoProduct> genEventInfoToken_;
   const edm::EDGetTokenT<GenEventInfoProduct> slimmedGenEventInfoToken_;
-  const edm::EDGetTokenT<GenLumiInfoHeader> genLumiInfoHeadTag_;
+  const edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock> genLumiInfoHeadTag_;
   const std::vector<gen::WeightType> weightgroups_;
   const std::vector<std::string> outputnames_;
   const std::vector<int> maxGroupsPerType_;
@@ -163,17 +164,23 @@ GenWeightsTableProducer::GenWeightsTableProducer(edm::ParameterSet const& params
                                 [this](const edm::InputTag& tag) { return consumes<GenWeightProduct>(tag); })),
       lheWeightInfoTokens_(edm::vector_transform(
           params.getParameter<std::vector<edm::InputTag>>("lheWeights"),
-          [this](const edm::InputTag& tag) { return consumes<GenWeightInfoProduct, edm::InRun>(tag); })),
+          [this](const edm::InputTag& tag) {
+            return consumes<GenWeightInfoProduct, edm::Run, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          })),
       genWeightTokens_(
           edm::vector_transform(params.getParameter<std::vector<edm::InputTag>>("genWeights"),
                                 [this](const edm::InputTag& tag) { return consumes<GenWeightProduct>(tag); })),
       genWeightInfoTokens_(edm::vector_transform(
           params.getParameter<std::vector<edm::InputTag>>("genWeights"),
-          [this](const edm::InputTag& tag) { return consumes<GenWeightInfoProduct, edm::InLumi>(tag); })),
+          [this](const edm::InputTag& tag) {
+            return consumes<GenWeightInfoProduct, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+                tag);
+          })),
       genEventInfoToken_(consumes<GenEventInfoProduct>(params.getParameter<edm::InputTag>("genEvent"))),
       slimmedGenEventInfoToken_(consumes<GenEventInfoProduct>(params.getParameter<edm::InputTag>("slimmedGenEvent"))),
       genLumiInfoHeadTag_(
-          consumes<GenLumiInfoHeader, edm::InLumi>(params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
+          consumes<GenLumiInfoHeader, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+              params.getParameter<edm::InputTag>("genLumiInfoHeader"))),
       weightgroups_(edm::vector_transform(params.getParameter<std::vector<std::string>>("weightgroups"),
                                           [](auto& c) { return gen::WeightType(c.at(0)); })),
       outputnames_(params.getParameter<std::vector<std::string>>("outputNames")),
@@ -195,7 +202,7 @@ GenWeightsTableProducer::GenWeightsTableProducer(edm::ParameterSet const& params
         std::to_string(outputnames_.size()));
 
   produces<nanoaod::FlatTable>("GENWeight");
-  produces<nanoaod::MergeableCounterTable, edm::Transition::EndRun>();
+  produces<nanoaod::MergeableCounterTable, edm::TransitionAction::EndRun>();
   produces<std::string>("genModel");
   produces<std::vector<nanoaod::FlatTable>>("LHEWeightTableVec");
 }

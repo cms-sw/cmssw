@@ -195,8 +195,8 @@ HcalDigiStudy::HcalDigiStudy(const edm::ParameterSet& iConfig) {
   tok_qie10_hf_ = consumes<QIE10DigiCollection>(QIE10inputTag_);
   tok_qie11_hbhe_ = consumes<QIE11DigiCollection>(QIE11inputTag_);
 
-  tok_HRNDC_ = esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::Transition::BeginRun>();
-  tok_Geom_ = esConsumes<CaloGeometry, CaloGeometryRecord, edm::Transition::BeginRun>();
+  tok_HRNDC_ = esConsumes<HcalDDDRecConstants, HcalRecNumberingRecord, edm::TransitionAction::BeginRun>();
+  tok_Geom_ = esConsumes<CaloGeometry, CaloGeometryRecord, edm::TransitionAction::BeginRun>();
   tok_Decoder_ = esConsumes<CaloTPGTranscoder, CaloTPGRecord>();
   tok_TPGeom_ = esConsumes<HcalTrigTowerGeometry, CaloGeometryRecord>();
   tok_Topo_ = esConsumes<HcalTopology, HcalRecNumberingRecord>();

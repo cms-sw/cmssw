@@ -56,7 +56,7 @@ the worker is reset().
 #include "FWCore/Utilities/interface/propagate_const.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 #include "FWCore/Utilities/interface/ESIndices.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/make_sentry.h"
 #include "FWCore/Utilities/interface/SignalSentry.h"
 
@@ -216,8 +216,11 @@ namespace edm {
                                               ModuleCallingContext const& moduleCallingContext,
                                               Principal const& iPrincipal) const noexcept = 0;
 
-    void prefetchAsync(
-        WaitingTaskHolder, ServiceToken const&, ParentContext const&, EventTransitionInfo const&, Transition) noexcept;
+    void prefetchAsync(WaitingTaskHolder,
+                       ServiceToken const&,
+                       ParentContext const&,
+                       EventTransitionInfo const&,
+                       TransitionAction) noexcept;
 
     void emitPostModuleEventPrefetchingSignal() {
       actReg_->postModuleEventPrefetchingSignal_.emit(*moduleCallingContext_.getStreamContext(), moduleCallingContext_);

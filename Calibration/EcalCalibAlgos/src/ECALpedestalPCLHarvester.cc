@@ -20,9 +20,9 @@ ECALpedestalPCLHarvester::ECALpedestalPCLHarvester(const edm::ParameterSet& ps)
       threshDiffEB_(ps.getParameter<double>("threshDiffEB")),
       threshDiffEE_(ps.getParameter<double>("threshDiffEE")),
       threshChannelsAnalyzed_(ps.getParameter<double>("threshChannelsAnalyzed")),
-      channelsStatusToken_(esConsumes<edm::Transition::EndRun>()),
-      pedestalsToken_(esConsumes<edm::Transition::EndRun>()),
-      g6g1PedestalsToken_(esConsumes<edm::Transition::EndRun>(edm::ESInputTag("", labelG6G1_))),
+      channelsStatusToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      pedestalsToken_(esConsumes<edm::TransitionAction::EndRun>()),
+      g6g1PedestalsToken_(esConsumes<edm::TransitionAction::EndRun>(edm::ESInputTag("", labelG6G1_))),
       currentPedestals_(nullptr),
       g6g1Pedestals_(nullptr),
       channelStatus_(nullptr) {

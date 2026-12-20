@@ -181,7 +181,7 @@ private:
 HGCalMTRecoStudy::HGCalMTRecoStudy(const edm::ParameterSet &iConfig)
     : nameDetector_(iConfig.getParameter<std::string>("detectorName")),
       recHitSource_(consumes<HGCRecHitCollection>(iConfig.getParameter<edm::InputTag>("source"))),
-      tok_hgcaldd_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tok_hgcaldd_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})),
       tok_hgcGeom_(esConsumes<HGCalGeometry, IdealGeometryRecord>(edm::ESInputTag{"", nameDetector_})),
       layers_(iConfig.getParameter<std::string>("layerList")) {

@@ -1,5 +1,7 @@
 #include "FWCore/Framework/interface/stream/EDProducer.h"
 #include "FWCore/Framework/interface/one/EDProducer.h"
+#include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/Run.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
@@ -883,7 +885,7 @@ public:
         skipNonExistingSrc_(
 
             params.existsAs<bool>("skipNonExistingSrc") ? params.getParameter<bool>("skipNonExistingSrc") : false),
-        src_(consumes<TProd, edm::InLumi, edm::Transition::EndLuminosityBlock>(
+        src_(consumes<TProd, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
             params.getParameter<edm::InputTag>("src"))) {
     edm::ParameterSet const &varsPSet = params.getParameter<edm::ParameterSet>("variables");
     for (const std::string &vname : varsPSet.getParameterNamesForType<edm::ParameterSet>()) {
@@ -901,7 +903,7 @@ public:
         throw cms::Exception("Configuration", "unsupported type " + type + " for variable " + vname);
     }
 
-    produces<nanoaod::FlatTable, edm::Transition::EndLuminosityBlock>();
+    produces<nanoaod::FlatTable, edm::TransitionAction::EndLuminosityBlock>();
   }
 
   ~SimpleFlatTableProducerBaseLumi() override {}
@@ -936,7 +938,7 @@ protected:
   const std::string doc_;
   const bool extension_;
   const bool skipNonExistingSrc_;
-  const edm::EDGetTokenT<TProd> src_;
+  const edm::EDGetTokenT<TProd, edm::LuminosityBlock> src_;
 
   typedef FuncVariable<T, StringObjectFunction<T>, int> IntVar;
   typedef FuncVariable<T, StringObjectFunction<T>, float> FloatVar;
@@ -1026,7 +1028,7 @@ public:
         skipNonExistingSrc_(
 
             params.existsAs<bool>("skipNonExistingSrc") ? params.getParameter<bool>("skipNonExistingSrc") : false),
-        src_(consumes<TProd, edm::InRun, edm::Transition::EndRun>(params.getParameter<edm::InputTag>("src"))) {
+        src_(consumes<TProd, edm::Run, edm::TransitionAction::EndRun>(params.getParameter<edm::InputTag>("src"))) {
     edm::ParameterSet const &varsPSet = params.getParameter<edm::ParameterSet>("variables");
     for (const std::string &vname : varsPSet.getParameterNamesForType<edm::ParameterSet>()) {
       const auto &varPSet = varsPSet.getParameter<edm::ParameterSet>(vname);
@@ -1043,7 +1045,7 @@ public:
         throw cms::Exception("Configuration", "unsupported type " + type + " for variable " + vname);
     }
 
-    produces<nanoaod::FlatTable, edm::Transition::EndRun>();
+    produces<nanoaod::FlatTable, edm::TransitionAction::EndRun>();
   }
 
   ~SimpleFlatTableProducerBaseRun() override {}
@@ -1074,7 +1076,7 @@ protected:
   const std::string doc_;
   const bool extension_;
   const bool skipNonExistingSrc_;
-  const edm::EDGetTokenT<TProd> src_;
+  const edm::EDGetTokenT<TProd, edm::Run> src_;
 
   typedef FuncVariable<T, StringObjectFunction<T>, int> IntVar;
   typedef FuncVariable<T, StringObjectFunction<T>, float> FloatVar;

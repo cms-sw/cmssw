@@ -96,8 +96,8 @@ private:
     void getData(const edm::LuminosityBlock &iLumi, edm::Handle<Product> &handle) const;
 
   private:
-    edm::EDGetTokenT<Product> runToken;
-    edm::EDGetTokenT<Product> lumiToken;
+    edm::EDGetTokenT<Product, edm::Run> runToken;
+    edm::EDGetTokenT<Product, edm::LuminosityBlock> lumiToken;
   };
 
   std::tuple<Tokens<TH1F>,
@@ -130,8 +130,8 @@ template <typename T>
 void EDMtoMEConverter::Tokens<T>::set(const edm::InputTag &runInputTag,
                                       const edm::InputTag &lumiInputTag,
                                       edm::ConsumesCollector &iC) {
-  runToken = iC.consumes<MEtoEDM<T>, edm::InRun>(runInputTag);
-  lumiToken = iC.consumes<MEtoEDM<T>, edm::InLumi>(lumiInputTag);
+  runToken = iC.consumes<MEtoEDM<T>, edm::Run, edm::TransitionAction::EndRun>(runInputTag);
+  lumiToken = iC.consumes<MEtoEDM<T>, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(lumiInputTag);
 }
 
 template <typename T>
@@ -458,8 +458,8 @@ EDMtoMEConverter::EDMtoMEConverter(const edm::ParameterSet &iPSet) : verbosity(0
   assert(sizeof(int64_t) == sizeof(long long));
   usesResource("DQMStore");
 
-  dqmLumiToken_ = produces<DQMToken, edm::Transition::EndLuminosityBlock>("endLumi");
-  dqmRunToken_ = produces<DQMToken, edm::Transition::EndRun>("endRun");
+  dqmLumiToken_ = produces<DQMToken, edm::TransitionAction::EndLuminosityBlock>("endLumi");
+  dqmRunToken_ = produces<DQMToken, edm::TransitionAction::EndRun>("endRun");
 }  // end constructor
 
 void EDMtoMEConverter::endRunProduce(edm::Run &iRun, edm::EventSetup const &iSetup) {

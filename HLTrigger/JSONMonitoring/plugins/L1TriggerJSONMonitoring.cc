@@ -167,7 +167,7 @@ constexpr const std::array<const char*, 16> L1TriggerJSONMonitoring::tcdsTrigger
 L1TriggerJSONMonitoring::L1TriggerJSONMonitoring(edm::ParameterSet const& config)
     : level1Results_(config.getParameter<edm::InputTag>("L1Results")),
       level1ResultsToken_(consumes<GlobalAlgBlkBxCollection>(level1Results_)),
-      l1tUtmTriggerMenuRcdToken_(esConsumes<edm::Transition::BeginRun>()) {
+      l1tUtmTriggerMenuRcdToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   if (edm::Service<evf::EvFDaqDirector>().isAvailable()) {
     //output initemp file. This lets hltd know number of streams early
     std::string initFileName = edm::Service<evf::EvFDaqDirector>()->getInitTempFilePath("streamL1Rates");
@@ -209,7 +209,7 @@ std::shared_ptr<L1TriggerJSONMonitoringData::run> L1TriggerJSONMonitoring::globa
   }
 
   // read the L1 trigger names from the EventSetup
-  std::vector<std::string> triggerNames(GlobalAlgBlk::maxPhysicsTriggers, ""s);
+  std::vector<std::string> triggerNames(GlobalAlgBlk::maxPhysicsTriggers, "");
   auto const& menuHandle = setup.getHandle(l1tUtmTriggerMenuRcdToken_);
   if (menuHandle.isValid()) {
     for (auto const& algo : menuHandle->getAlgorithmMap())

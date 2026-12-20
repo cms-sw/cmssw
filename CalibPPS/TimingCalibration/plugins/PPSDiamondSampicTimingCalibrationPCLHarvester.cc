@@ -67,13 +67,13 @@ private:
 
 PPSDiamondSampicTimingCalibrationPCLHarvester::PPSDiamondSampicTimingCalibrationPCLHarvester(
     const edm::ParameterSet& iConfig)
-    : geomEsToken_(esConsumes<edm::Transition::BeginRun>()),
+    : geomEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       dqmDir_(iConfig.getParameter<std::string>("dqmDir")),
       min_entries_(iConfig.getParameter<unsigned int>("minEntries")),
       jsonCalibFile_(iConfig.getParameter<std::string>("jsonCalibFile")),
       jsonOutputPath_(iConfig.getParameter<std::string>("jsonOutputPath")) {
   if (jsonCalibFile_.empty())
-    timingCalibrationToken_ = esConsumes<edm::Transition::BeginRun>(
+    timingCalibrationToken_ = esConsumes<edm::TransitionAction::BeginRun>(
         edm::ESInputTag(iConfig.getParameter<std::string>("timingCalibrationTag")));
 }
 

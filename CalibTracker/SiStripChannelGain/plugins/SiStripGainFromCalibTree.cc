@@ -469,11 +469,11 @@ SiStripGainFromCalibTree::SiStripGainFromCalibTree(const edm::ParameterSet& iCon
       consumes<std::vector<unsigned int>>(edm::InputTag(label, TrackPrefix_ + "hitsvalid" + TrackSuffix_));
   trackalgo_token_ = consumes<std::vector<int>>(edm::InputTag(label, TrackPrefix_ + "algo" + TrackSuffix_));
 
-  tTopoToken_ = esConsumes<edm::Transition::BeginRun>();
-  tkGeomToken_ = esConsumes<edm::Transition::BeginRun>();
-  runInfoToken_ = esConsumes<edm::Transition::BeginRun>();
-  gainToken_ = esConsumes<edm::Transition::BeginRun>();
-  qualityToken_ = esConsumes<edm::Transition::BeginRun>();
+  tTopoToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  tkGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  runInfoToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  gainToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  qualityToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 void SiStripGainFromCalibTree::bookDQMHistos(const char* dqm_dir, const char* tag) {

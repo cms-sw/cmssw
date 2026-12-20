@@ -30,7 +30,7 @@ EcalDigiDisplay::EcalDigiDisplay(const edm::ParameterSet& ps)
       ebDigiToken_(consumes<EBDigiCollection>(edm::InputTag(digiProducer_, ebDigiCollection_))),
       eeDigiToken_(consumes<EEDigiCollection>(edm::InputTag(digiProducer_, eeDigiCollection_))),
       pnDiodeDigiToken_(consumes<EcalPnDiodeDigiCollection>(edm::InputTag(digiProducer_))),
-      ecalMappingToken_(esConsumes<edm::Transition::BeginRun>()) {
+      ecalMappingToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   //=========================================================================
   requestedFeds_ = ps.getUntrackedParameter<std::vector<int> >("requestedFeds");
   requestedEbs_ = ps.getUntrackedParameter<std::vector<std::string> >("requestedEbs");

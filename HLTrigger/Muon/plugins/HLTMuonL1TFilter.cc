@@ -34,7 +34,7 @@ HLTMuonL1TFilter::HLTMuonL1TFilter(const edm::ParameterSet& iConfig)
       centralBxOnly_(iConfig.getParameter<bool>("CentralBxOnly")) {
   //set the quality bit mask
   qualityBitMask_ = 0;
-  vector<int> selectQualities = iConfig.getParameter<vector<int> >("SelectQualities");
+  std::vector<int> selectQualities = iConfig.getParameter<std::vector<int> >("SelectQualities");
   for (int selectQualitie : selectQualities) {
     //     if(selectQualities[i] > 7){  // FIXME: this will be updated once we have info from L1
     //       throw edm::Exception(edm::errors::Configuration) << "QualityBits must be smaller than 8!";
@@ -48,18 +48,18 @@ HLTMuonL1TFilter::HLTMuonL1TFilter(const edm::ParameterSet& iConfig)
   }
   // dump parameters for debugging
   if (edm::isDebugEnabled()) {
-    ostringstream ss;
-    ss << "Constructed with parameters:" << endl;
-    ss << "    CandTag = " << candTag_.encode() << endl;
-    ss << "    PreviousCandTag = " << previousCandTag_.encode() << endl;
-    ss << "    MaxEta = " << maxEta_ << endl;
-    ss << "    MinPt = " << minPt_ << endl;
+    std::ostringstream ss;
+    ss << "Constructed with parameters:" << std::endl;
+    ss << "    CandTag = " << candTag_.encode() << std::endl;
+    ss << "    PreviousCandTag = " << previousCandTag_.encode() << std::endl;
+    ss << "    MaxEta = " << maxEta_ << std::endl;
+    ss << "    MinPt = " << minPt_ << std::endl;
     ss << "    SelectQualities =";
     //     for(size_t i = 0; i < 8; i++){
     //       if((qualityBitMask_>>i) % 2) ss << " " << i;
     //     }
-    ss << endl;
-    ss << "    MinN = " << minN_ << endl;
+    ss << std::endl;
+    ss << "    MinN = " << minN_ << std::endl;
     ss << "    saveTags= " << saveTags();
     LogDebug("HLTMuonL1TFilter") << ss.str();
   }

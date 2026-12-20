@@ -11,7 +11,7 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "Geometry/Records/interface/IdealGeometryRecord.h"
-#include "SimG4Core/Notification/interface/G4TrackToParticleID.h"
+#include "SimG4Core/Notification/interface/TrackToParticleID.h"
 #include "SimG4CMS/Forward/interface/ZdcNumberingScheme.h"
 
 #include "G4SDManager.hh"
@@ -102,7 +102,7 @@ bool ZdcSD::ProcessHits(G4Step* aStep, G4TouchableHistory*) {
       energy *= wt2;
     }
 
-    if (G4TrackToParticleID::isGammaElectronPositron(theTrack)) {
+    if (TrackToParticleID::isGammaElectronPositron(theTrack)) {
       edepositEM = energy;
       edepositHAD = 0;
     } else {

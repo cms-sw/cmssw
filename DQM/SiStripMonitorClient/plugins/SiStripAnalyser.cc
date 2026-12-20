@@ -97,13 +97,13 @@ SiStripAnalyser::SiStripAnalyser(edm::ParameterSet const& ps)
       globalStatusFilling_{ps.getUntrackedParameter<int>("GlobalStatusFilling", 1)},
       shiftReportFrequency_{ps.getUntrackedParameter<int>("ShiftReportFrequency", 1)},
       rawDataToken_{consumes<FEDRawDataCollection>(ps.getUntrackedParameter<edm::InputTag>("RawDataTag"))},
-      detCablingToken_(esConsumes<edm::Transition::BeginRun>()),
+      detCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       tTopoToken_(esConsumes()),
-      tTopoTokenELB_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      tTopoTokenBR_(esConsumes<edm::Transition::BeginRun>()),
+      tTopoTokenELB_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      tTopoTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
       tkDetMapToken_(esConsumes()),
-      tkDetMapTokenELB_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      tkDetMapTokenBR_(esConsumes<edm::Transition::BeginRun>()),
+      tkDetMapTokenELB_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      tkDetMapTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
       printFaultyModuleList_{ps.getUntrackedParameter<bool>("PrintFaultyModuleList", true)} {
   usesResource("DQMStore");
   std::string const localPath{"DQM/SiStripMonitorClient/test/loader.html"};

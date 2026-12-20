@@ -39,8 +39,8 @@
 //
 TrackingAnalyser::TrackingAnalyser(edm::ParameterSet const& ps)
     : verbose_(ps.getUntrackedParameter<bool>("verbose", false)),
-      fedCablingToken_(esConsumes<SiStripFedCabling, SiStripFedCablingRcd, edm::Transition::BeginRun>()),
-      detCablingToken_(esConsumes<SiStripDetCabling, SiStripDetCablingRcd, edm::Transition::BeginRun>()) {
+      fedCablingToken_(esConsumes<SiStripFedCabling, SiStripFedCablingRcd, edm::TransitionAction::BeginRun>()),
+      detCablingToken_(esConsumes<SiStripDetCabling, SiStripDetCablingRcd, edm::TransitionAction::BeginRun>()) {
   edm::LogInfo("TrackingAnalyser") << "Creating TrackingAnalyser ";
 
   // Get TkMap ParameterSet

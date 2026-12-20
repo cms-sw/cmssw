@@ -33,27 +33,29 @@ const GeometryInterface::Value GeometryInterface::UNDEFINED = 999999999.9f;
 
 GeometryInterface::GeometryInterface(const edm::ParameterSet& conf,
                                      edm::ConsumesCollector&& iC,
-                                     edm::Transition transition)
+                                     edm::TransitionAction transition)
     : iConfig(conf), cablingMapLabel_{conf.getParameter<std::string>("CablingMapLabel")} {
-  if (transition == edm::Transition::BeginRun) {
-    trackerGeometryToken_ = iC.esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>();
-    trackerTopologyToken_ = iC.esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>();
+  if (transition == edm::TransitionAction::BeginRun) {
+    trackerGeometryToken_ =
+        iC.esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>();
+    trackerTopologyToken_ = iC.esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>();
     siPixelFedCablingMapToken_ =
-        iC.esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::Transition::BeginRun>();
+        iC.esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::TransitionAction::BeginRun>();
     if (!cablingMapLabel_.empty()) {
       labeledSiPixelFedCablingMapToken_ =
-          iC.esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::Transition::BeginRun>(
+          iC.esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::TransitionAction::BeginRun>(
               edm::ESInputTag("", cablingMapLabel_));
     }
   } else {
     trackerGeometryToken_ =
-        iC.esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::EndLuminosityBlock>();
-    trackerTopologyToken_ = iC.esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::EndLuminosityBlock>();
+        iC.esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::EndLuminosityBlock>();
+    trackerTopologyToken_ =
+        iC.esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::EndLuminosityBlock>();
     siPixelFedCablingMapToken_ =
-        iC.esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::Transition::EndLuminosityBlock>();
+        iC.esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::TransitionAction::EndLuminosityBlock>();
     if (!cablingMapLabel_.empty()) {
       labeledSiPixelFedCablingMapToken_ =
-          iC.esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::Transition::EndLuminosityBlock>(
+          iC.esConsumes<SiPixelFedCablingMap, SiPixelFedCablingMapRcd, edm::TransitionAction::EndLuminosityBlock>(
               edm::ESInputTag("", cablingMapLabel_));
     }
   }

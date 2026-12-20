@@ -22,7 +22,7 @@ class G4Track;
 class G4VPhysicalVolume;
 class TrackingSlaveSD;
 class SimTrackManager;
-class G4ProcessTypeEnumerator;
+class ProcessTypeEnumerator;
 
 //-------------------------------------------------------------------
 
@@ -76,7 +76,7 @@ private:
   void storeHit(BscG4Hit*);
 
   TrackingSlaveSD* slave;
-  G4ProcessTypeEnumerator* theEnumerator;
+  ProcessTypeEnumerator* theEnumerator;
 
   const SimTrackManager* theManager;
   BscG4HitCollection* theHC;

@@ -70,9 +70,9 @@ private:
 };
 
 SiStripDaqInfo::SiStripDaqInfo(edm::ParameterSet const&)
-    : fedCablingToken_{esConsumes<edm::Transition::BeginRun>()},
-      tTopoToken_{esConsumes<edm::Transition::BeginRun>()},
-      runInfoToken_{esConsumes<edm::Transition::BeginRun>()} {
+    : fedCablingToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      tTopoToken_{esConsumes<edm::TransitionAction::BeginRun>()},
+      runInfoToken_{esConsumes<edm::TransitionAction::BeginRun>()} {
   usesResource("DQMStore");
   edm::LogInfo("SiStripDaqInfo") << "SiStripDaqInfo::Deleting SiStripDaqInfo ";
 }

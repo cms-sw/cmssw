@@ -53,25 +53,28 @@ EcalEBTrigPrimProducer::EcalEBTrigPrimProducer(const edm::ParameterSet& iConfig)
       binOfMaximum_(iConfig.getParameter<int>("binOfMaximum")) {
   tokenEBdigi_ = consumes<EBDigiCollection>(iConfig.getParameter<edm::InputTag>("barrelEcalDigis"));
   theEcalTPGLinearization_Token_ =
-      esConsumes<EcalTPGLinearizationConst, EcalTPGLinearizationConstRcd, edm::Transition::BeginRun>();
-  theEcalTPGPedestals_Token_ = esConsumes<EcalTPGPedestals, EcalTPGPedestalsRcd, edm::Transition::BeginRun>();
+      esConsumes<EcalTPGLinearizationConst, EcalTPGLinearizationConstRcd, edm::TransitionAction::BeginRun>();
+  theEcalTPGPedestals_Token_ = esConsumes<EcalTPGPedestals, EcalTPGPedestalsRcd, edm::TransitionAction::BeginRun>();
   theEcalTPGCrystalStatus_Token_ =
-      esConsumes<EcalTPGCrystalStatus, EcalTPGCrystalStatusRcd, edm::Transition::BeginRun>();
-  theEcalTPGWEightIdMap_Token_ = esConsumes<EcalTPGWeightIdMap, EcalTPGWeightIdMapRcd, edm::Transition::BeginRun>();
-  theEcalTPGWEightGroup_Token_ = esConsumes<EcalTPGWeightGroup, EcalTPGWeightGroupRcd, edm::Transition::BeginRun>();
+      esConsumes<EcalTPGCrystalStatus, EcalTPGCrystalStatusRcd, edm::TransitionAction::BeginRun>();
+  theEcalTPGWEightIdMap_Token_ =
+      esConsumes<EcalTPGWeightIdMap, EcalTPGWeightIdMapRcd, edm::TransitionAction::BeginRun>();
+  theEcalTPGWEightGroup_Token_ =
+      esConsumes<EcalTPGWeightGroup, EcalTPGWeightGroupRcd, edm::TransitionAction::BeginRun>();
   theEcalTPGSlidingWindow_Token_ =
-      esConsumes<EcalTPGSlidingWindow, EcalTPGSlidingWindowRcd, edm::Transition::BeginRun>();
-  theEcalTPGLutGroup_Token_ = esConsumes<EcalTPGLutGroup, EcalTPGLutGroupRcd, edm::Transition::BeginRun>();
-  theEcalTPGLutIdMap_Token_ = esConsumes<EcalTPGLutIdMap, EcalTPGLutIdMapRcd, edm::Transition::BeginRun>();
-  theEcalTPGTowerStatus_Token_ = esConsumes<EcalTPGTowerStatus, EcalTPGTowerStatusRcd, edm::Transition::BeginRun>();
-  theEcalTPGSpike_Token_ = esConsumes<EcalTPGSpike, EcalTPGSpikeRcd, edm::Transition::BeginRun>();
+      esConsumes<EcalTPGSlidingWindow, EcalTPGSlidingWindowRcd, edm::TransitionAction::BeginRun>();
+  theEcalTPGLutGroup_Token_ = esConsumes<EcalTPGLutGroup, EcalTPGLutGroupRcd, edm::TransitionAction::BeginRun>();
+  theEcalTPGLutIdMap_Token_ = esConsumes<EcalTPGLutIdMap, EcalTPGLutIdMapRcd, edm::TransitionAction::BeginRun>();
+  theEcalTPGTowerStatus_Token_ =
+      esConsumes<EcalTPGTowerStatus, EcalTPGTowerStatusRcd, edm::TransitionAction::BeginRun>();
+  theEcalTPGSpike_Token_ = esConsumes<EcalTPGSpike, EcalTPGSpikeRcd, edm::TransitionAction::BeginRun>();
   //register your products
   produces<EcalEBTrigPrimDigiCollection>();
   if (tcpFormat_)
     produces<EcalEBTrigPrimDigiCollection>("formatTCP");
   if (not barrelOnly_) {
-    eTTmapToken_ = esConsumes<edm::Transition::BeginRun>();
-    theGeometryToken_ = esConsumes<edm::Transition::BeginRun>();
+    eTTmapToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+    theGeometryToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
 }
 

@@ -29,8 +29,8 @@ L1TGMT::L1TGMT(const ParameterSet& ps)
       trsrc_old_(0) {
   if (verbose_)
     cout << "L1TGMT: constructor...." << endl;
-  l1muTrigscaleToken_ = esConsumes<edm::Transition::BeginRun>();
-  l1TrigptscaleToken_ = esConsumes<edm::Transition::BeginRun>();
+  l1muTrigscaleToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  l1TrigptscaleToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 L1TGMT::~L1TGMT() {}

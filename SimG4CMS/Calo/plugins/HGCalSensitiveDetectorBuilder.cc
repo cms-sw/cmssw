@@ -24,8 +24,8 @@
 class HGCalSensitiveDetectorBuilder : public SensitiveDetectorMakerBase {
 public:
   explicit HGCalSensitiveDetectorBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc)
-      : hgcEEToken_{cc.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag{"", "HGCalEESensitive"})},
-        hgcHEToken_{cc.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag{"", "HGCalHESiliconSensitive"})} {
+      : hgcEEToken_{cc.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag{"", "HGCalEESensitive"})},
+        hgcHEToken_{cc.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag{"", "HGCalHESiliconSensitive"})} {
     edm::ParameterSet m_HGC = p.getParameter<edm::ParameterSet>("HGCSD");
     int num = m_HGC.getUntrackedParameter<int>("UseDetector");
     doEE_ = ((num % 2) == 1);

@@ -80,10 +80,10 @@ private:
 
 PFCandidateRecalibrator::PFCandidateRecalibrator(const edm::ParameterSet& iConfig)
     : pfcandidates_(consumes<reco::PFCandidateCollection>(iConfig.getParameter<edm::InputTag>("pfcandidates"))),
-      gtCondToken_(esConsumes<edm::Transition::BeginRun>()),
-      htopoToken_(esConsumes<edm::Transition::BeginRun>()),
-      buggedCondToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "bugged"))),
-      calogeomTokenRun_(esConsumes<edm::Transition::BeginRun>()),
+      gtCondToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      htopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      buggedCondToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "bugged"))),
+      calogeomTokenRun_(esConsumes<edm::TransitionAction::BeginRun>()),
       calogeomTokenEvent_(esConsumes()),
       shortFibreThr_(iConfig.getParameter<double>("shortFibreThr")),
       longFibreThr_(iConfig.getParameter<double>("longFibreThr")) {

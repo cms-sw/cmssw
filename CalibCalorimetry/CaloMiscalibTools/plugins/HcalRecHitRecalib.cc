@@ -11,7 +11,7 @@ HcalRecHitRecalib::HcalRecHitRecalib(const edm::ParameterSet& iConfig)
     : tok_hbhe_(consumes<HBHERecHitCollection>(iConfig.getParameter<edm::InputTag>("hbheInput"))),
       tok_ho_(consumes<HORecHitCollection>(iConfig.getParameter<edm::InputTag>("hoInput"))),
       tok_hf_(consumes<HFRecHitCollection>(iConfig.getParameter<edm::InputTag>("hfInput"))),
-      topologyToken_(esConsumes<edm::Transition::BeginRun>()),
+      topologyToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       recalibHBHEHits_(iConfig.getParameter<std::string>("RecalibHBHEHitCollection")),
       recalibHFHits_(iConfig.getParameter<std::string>("RecalibHFHitCollection")),
       recalibHOHits_(iConfig.getParameter<std::string>("RecalibHOHitCollection")),

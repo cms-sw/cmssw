@@ -62,7 +62,7 @@ GEMPadDigiProducer::GEMPadDigiProducer(const edm::ParameterSet& ps) : use16GE21_
   digis_ = ps.getParameter<edm::InputTag>("InputCollection");
 
   digi_token_ = consumes<GEMDigiCollection>(digis_);
-  geom_token_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  geom_token_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 
   produces<GEMPadDigiCollection>();
   consumes<GEMDigiCollection>(digis_);

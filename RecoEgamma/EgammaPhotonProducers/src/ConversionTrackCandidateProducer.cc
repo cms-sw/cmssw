@@ -153,7 +153,7 @@ ConversionTrackCandidateProducer::ConversionTrackCandidateProducer(const edm::Pa
       endcapecalCollection_{consumes(config.getParameter<edm::InputTag>("endcapEcalRecHitCollection"))},
       measurementTrkEvtToken_{consumes(edm::InputTag("MeasurementTrackerEvent"))},
 
-      navToken_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "SimpleNavigationSchool"))),
+      navToken_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "SimpleNavigationSchool"))),
       theCaloGeomToken_(esConsumes()),
       sevlvToken_(esConsumes()),
       ecalPFRechitThresholdsToken_{esConsumes()},
@@ -171,7 +171,8 @@ ConversionTrackCandidateProducer::ConversionTrackCandidateProducer(const edm::Pa
 
   cutsFromDB = config.getParameter<bool>("usePFThresholdsFromDB");
   if (cutsFromDB) {
-    hcalCutsToken_ = esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::Transition::BeginRun>(edm::ESInputTag("", "withTopo"));
+    hcalCutsToken_ =
+        esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::TransitionAction::BeginRun>(edm::ESInputTag("", "withTopo"));
   }
   hOverEConeSize_ = config.getParameter<double>("hOverEConeSize");
   maxHOverE_ = config.getParameter<double>("maxHOverE");

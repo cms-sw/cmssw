@@ -31,15 +31,15 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 
 L1GetHistLimits::Tokens::Tokens(edm::ConsumesCollector iC, bool doEtaOrPhi)
-    : m_muPTScaleToken(iC.esConsumes<edm::Transition::BeginRun>()),
-      m_etScaleToken(iC.esConsumes<edm::Transition::BeginRun>()),
-      m_jetScaleToken(iC.esConsumes<edm::Transition::BeginRun>()),
-      m_jetFinderParamsToken(iC.esConsumes<edm::Transition::BeginRun>()),
-      m_htMissScaleToken(iC.esConsumes<edm::Transition::BeginRun>()),
-      m_hfRingEtScaleToken(iC.esConsumes<edm::Transition::BeginRun>()) {
+    : m_muPTScaleToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
+      m_etScaleToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
+      m_jetScaleToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
+      m_jetFinderParamsToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
+      m_htMissScaleToken(iC.esConsumes<edm::TransitionAction::BeginRun>()),
+      m_hfRingEtScaleToken(iC.esConsumes<edm::TransitionAction::BeginRun>()) {
   if (doEtaOrPhi) {
-    m_muScalesToken = iC.esConsumes<edm::Transition::BeginRun>();
-    m_caloGeomESHToken = iC.esConsumes<edm::Transition::BeginRun>();
+    m_muScalesToken = iC.esConsumes<edm::TransitionAction::BeginRun>();
+    m_caloGeomESHToken = iC.esConsumes<edm::TransitionAction::BeginRun>();
   }
 }
 

@@ -33,8 +33,8 @@ TrackingCertificationInfo::TrackingCertificationInfo(edm::ParameterSet const& pS
       nFEDConnected_(0),
       allPixelFEDConnected_(true),
       m_cacheID_(0),
-      runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::Transition::BeginRun>()),
-      detCablingToken_(esConsumes<SiStripDetCabling, SiStripDetCablingRcd, edm::Transition::BeginRun>()) {
+      runInfoToken_(esConsumes<RunInfo, RunInfoRcd, edm::TransitionAction::BeginRun>()),
+      detCablingToken_(esConsumes<SiStripDetCabling, SiStripDetCablingRcd, edm::TransitionAction::BeginRun>()) {
   // Create MessageSender
   edm::LogInfo("TrackingCertificationInfo") << "TrackingCertificationInfo::Deleting TrackingCertificationInfo ";
 

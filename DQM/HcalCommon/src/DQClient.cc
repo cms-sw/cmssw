@@ -10,10 +10,10 @@ namespace hcaldqm {
         _taskname(taskname),
         _totalLS(0),
         _maxProcessedLS(0),
-        hcalDbServiceToken_(iC.esConsumes<HcalDbService, HcalDbRecord, edm::Transition::BeginRun>()),
-        runInfoToken_(iC.esConsumes<RunInfo, RunInfoRcd, edm::Transition::BeginRun>()),
+        hcalDbServiceToken_(iC.esConsumes<HcalDbService, HcalDbRecord, edm::TransitionAction::BeginRun>()),
+        runInfoToken_(iC.esConsumes<RunInfo, RunInfoRcd, edm::TransitionAction::BeginRun>()),
         hcalChannelQualityToken_(
-            iC.esConsumes<HcalChannelQuality, HcalChannelQualityRcd, edm::Transition::BeginLuminosityBlock>(
+            iC.esConsumes<HcalChannelQuality, HcalChannelQualityRcd, edm::TransitionAction::BeginLuminosityBlock>(
                 edm::ESInputTag("", "withTopo"))) {
     //	- SET THE TASK NAME YOU REFER TO
     //	- SET THE CLIENT'S NAME AS WELL - RUN SUMMARY PLOTS

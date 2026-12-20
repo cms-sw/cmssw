@@ -209,9 +209,9 @@ namespace edm {
       this->template produces<HepMCProduct>("unsmeared");
       this->template produces<GenEventInfoProduct>();
     }
-    this->template produces<GenLumiInfoHeader, edm::Transition::BeginLuminosityBlock>();
-    this->template produces<GenLumiInfoProduct, edm::Transition::EndLuminosityBlock>();
-    this->template produces<GenRunInfoProduct, edm::Transition::EndRun>();
+    this->template produces<GenLumiInfoHeader, edm::TransitionAction::BeginLuminosityBlock>();
+    this->template produces<GenLumiInfoProduct, edm::TransitionAction::EndLuminosityBlock>();
+    this->template produces<GenRunInfoProduct, edm::TransitionAction::EndRun>();
   }
 
   template <class HAD, class DEC>

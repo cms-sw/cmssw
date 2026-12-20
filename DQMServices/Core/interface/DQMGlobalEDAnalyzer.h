@@ -24,7 +24,7 @@ public:
   // framework calls in the order of invocation
   DQMGlobalEDAnalyzerBase() {
     // for whatever reason we need the explicit `template` keyword here.
-    runToken_ = this->template produces<DQMToken, edm::Transition::EndRun>("DQMGenerationRecoRun");
+    runToken_ = this->template produces<DQMToken, edm::TransitionAction::EndRun>("DQMGenerationRecoRun");
     dqmstore_ = edm::Service<DQMStore>().operator->();
   }
 

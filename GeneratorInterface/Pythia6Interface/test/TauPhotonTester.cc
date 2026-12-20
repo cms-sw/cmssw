@@ -50,7 +50,7 @@ using namespace std;
 TauPhotonTester::TauPhotonTester(const ParameterSet& pset)
     : fTauPhotonCounter(0), fTauDecPhotonCounter(0), fTauPhotonVtxCounter(0), fVerbosity(0) {
   fVerbosity = pset.getUntrackedParameter<int>("Verbosity", 0);
-  fPDGTableToken = esConsumes<edm::Transition::BeginRun>();
+  fPDGTableToken = esConsumes<edm::TransitionAction::BeginRun>();
   consumes<HepMCProduct>(edm::InputTag("VtxSmeared"));
   usesResource(TFileService::kSharedResource);
 }

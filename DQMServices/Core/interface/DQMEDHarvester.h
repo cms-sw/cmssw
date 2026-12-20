@@ -9,6 +9,7 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventSetup.h"
 #include "FWCore/Framework/interface/LuminosityBlock.h"
+#include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/InputTagMatch.h"
 #include "FWCore/Framework/interface/GetterOfProducts.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
@@ -57,9 +58,9 @@ public:
 
 protected:
   DQMStore *dqmstore_;
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndProcessBlock> jobmegetter_;
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndRun> runmegetter_;
-  edm::GetterOfProducts<DQMToken, edm::Transition::EndLuminosityBlock> lumimegetter_;
+  edm::GetterOfProducts<DQMToken, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock> jobmegetter_;
+  edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun> runmegetter_;
+  edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock> lumimegetter_;
   edm::EDPutTokenT<DQMToken> lumiToken_;
   edm::EDPutTokenT<DQMToken> runToken_;
   edm::EDPutTokenT<DQMToken> jobToken_;
@@ -82,9 +83,9 @@ public:
     auto outputgeneration = iConfig.getUntrackedParameter<std::string>("outputGeneration", "DQMGenerationHarvesting");
 
     // TODO: Run/Lumi suffix should not be needed, complain to CMSSW core in case.
-    lumiToken_ = produces<DQMToken, edm::Transition::EndLuminosityBlock>(outputgeneration + "Lumi");
-    runToken_ = produces<DQMToken, edm::Transition::EndRun>(outputgeneration + "Run");
-    jobToken_ = produces<DQMToken, edm::Transition::EndProcessBlock>(outputgeneration + "Job");
+    lumiToken_ = produces<DQMToken, edm::TransitionAction::EndLuminosityBlock>(outputgeneration + "Lumi");
+    runToken_ = produces<DQMToken, edm::TransitionAction::EndRun>(outputgeneration + "Run");
+    jobToken_ = produces<DQMToken, edm::TransitionAction::EndProcessBlock>(outputgeneration + "Job");
 
     // Use explicitly specified inputs, but if there are none...
     auto inputtags =
@@ -95,11 +96,11 @@ public:
       inputtags.push_back(edm::InputTag("", inputgeneration + "Run"));
       inputtags.push_back(edm::InputTag("", inputgeneration + "Lumi"));
     }
-    jobmegetter_ = edm::GetterOfProducts<DQMToken, edm::Transition::EndProcessBlock>(
+    jobmegetter_ = edm::GetterOfProducts<DQMToken, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(
         edm::VInputTagMatch(inputtags), this, edm::InProcess);
-    runmegetter_ =
-        edm::GetterOfProducts<DQMToken, edm::Transition::EndRun>(edm::VInputTagMatch(inputtags), this, edm::InRun);
-    lumimegetter_ = edm::GetterOfProducts<DQMToken, edm::Transition::EndLuminosityBlock>(
+    runmegetter_ = edm::GetterOfProducts<DQMToken, edm::Run, edm::TransitionAction::EndRun>(
+        edm::VInputTagMatch(inputtags), this, edm::InRun);
+    lumimegetter_ = edm::GetterOfProducts<DQMToken, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
         edm::VInputTagMatch(inputtags), this, edm::InLumi);
     callWhenNewProductsRegistered([this](edm::ProductDescription const &bd) {
       jobmegetter_(bd);

@@ -356,7 +356,7 @@ ShortenedTrackValidation::ShortenedTrackValidation(const edm::ParameterSet &ps)
           tracksRerecoTag_, [this](edm::InputTag const &tag) { return consumes<std::vector<reco::Track>>(tag); })),
       beamspotToken_(consumes<reco::BeamSpot>(BeamSpotTag_)),
       vertexToken_(consumes<reco::VertexCollection>(VerticesTag_)),
-      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::Transition::BeginRun>()) {
+      geomToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord, edm::TransitionAction::BeginRun>()) {
   usesResource(TFileService::kSharedResource);
   histsPtRatioAll_.clear();
   histsPtDiffAll_.clear();

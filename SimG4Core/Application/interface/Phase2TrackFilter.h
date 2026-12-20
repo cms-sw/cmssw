@@ -43,6 +43,7 @@ private:
   bool savePDandCinTracker, savePDandCinCalo;
   bool savePDandCinMuon, saveFirstSecondary;
   bool savePDandCinAll;
+  bool quirkTracking;
   bool killInCalo{false};
   bool killInCaloEfH{false};
   bool killHeavy, trackNeutrino, killDeltaRay;

@@ -260,10 +260,10 @@ int main(int argc, char* argv[]) {
       presentState = "waiting for transition";
       if (verbose)
         std::cerr << uniqueID << " process: waiting " << counter << " " << formattedTime().data() << std::endl;
-      communicationChannel.handleTransitions([&](edm::Transition iTransition, unsigned long long iTransitionID) {
+      communicationChannel.handleTransitions([&](edm::TransitionAction iTransition, unsigned long long iTransitionID) {
         ++counter;
         switch (iTransition) {
-          case edm::Transition::BeginRun: {
+          case edm::TransitionAction::BeginRun: {
             presentState = "beginRun transition";
             if (verbose)
               std::cerr << uniqueID << " process: start beginRun " << formattedTime().data() << std::endl;
@@ -272,7 +272,7 @@ int main(int argc, char* argv[]) {
 
             break;
           }
-          case edm::Transition::BeginLuminosityBlock: {
+          case edm::TransitionAction::BeginLuminosityBlock: {
             presentState = "begin lumi";
             if (verbose)
               std::cerr << uniqueID << " process: start beginLumi " << formattedTime().data() << std::endl;
@@ -295,7 +295,7 @@ int main(int argc, char* argv[]) {
                         << std::endl;
             break;
           }
-          case edm::Transition::Event: {
+          case edm::TransitionAction::Event: {
             presentState = "begin event";
             if (verbose)
               std::cerr << uniqueID << " process: event " << counter << " " << formattedTime().data() << std::endl;
@@ -318,7 +318,7 @@ int main(int argc, char* argv[]) {
             //usleep(10000000);
             break;
           }
-          case edm::Transition::EndLuminosityBlock: {
+          case edm::TransitionAction::EndLuminosityBlock: {
             presentState = "begin end lumi";
             if (verbose)
               std::cerr << uniqueID << " process: start endLumi " << formattedTime().data() << std::endl;
@@ -332,7 +332,7 @@ int main(int argc, char* argv[]) {
 
             break;
           }
-          case edm::Transition::EndRun: {
+          case edm::TransitionAction::EndRun: {
             presentState = "begin end run";
             if (verbose)
               std::cerr << uniqueID << " process: start endRun " << formattedTime().data() << std::endl;

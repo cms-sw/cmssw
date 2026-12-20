@@ -4,7 +4,7 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/EventSetup.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include "L1Trigger/L1TMuonOverlap/interface/OMTFProcessor.h"
 #include "L1Trigger/L1TMuonOverlap/interface/OMTFinput.h"
@@ -21,7 +21,7 @@
 OMTFReconstruction::OMTFReconstruction(const edm::ParameterSet& theConfig, edm::ConsumesCollector&& iC)
     : m_Config(theConfig),
       l1TMuonOverlapParamsToken_(
-          iC.esConsumes<L1TMuonOverlapParams, L1TMuonOverlapParamsRcd, edm::Transition::BeginRun>()),
+          iC.esConsumes<L1TMuonOverlapParams, L1TMuonOverlapParamsRcd, edm::TransitionAction::BeginRun>()),
       m_OMTFConfig(nullptr),
       m_InputMaker(iC, false),
       m_OMTF(nullptr),

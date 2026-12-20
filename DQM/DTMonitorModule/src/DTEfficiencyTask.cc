@@ -31,7 +31,7 @@ using namespace edm;
 using namespace std;
 
 DTEfficiencyTask::DTEfficiencyTask(const ParameterSet& pset)
-    : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()), dtGeomToken_(esConsumes()) {
+    : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()), dtGeomToken_(esConsumes()) {
   debug = pset.getUntrackedParameter<bool>("debug", false);
   // the name of the 4D rec hits collection
   recHits4DToken_ =

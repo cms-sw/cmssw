@@ -3,7 +3,6 @@
 <use name="DataFormats/Math"/>
 <use name="rootcling"/>
 <use name="clhep"/>
-<use name="expat"/>
 <export>
   <lib name="1"/>
 </export>

@@ -39,9 +39,9 @@ private:
 
 PGeometricDetBuilder::PGeometricDetBuilder(const edm::ParameterSet& iConfig) {
   fromDD4hep_ = iConfig.getParameter<bool>("fromDD4hep");
-  dd4HepCompactViewToken_ = esConsumes<edm::Transition::BeginRun>();
-  compactViewToken_ = esConsumes<edm::Transition::BeginRun>();
-  geometricDetToken_ = esConsumes<edm::Transition::BeginRun>();
+  dd4HepCompactViewToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  compactViewToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  geometricDetToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 void PGeometricDetBuilder::beginRun(const edm::Run&, edm::EventSetup const& es) {

@@ -97,7 +97,7 @@ private:
 
   /// Handles to geometry, detector and specialized objects
   /// CSC Geometry
-  nano_mu::ESTokenHandle<CSCGeometry, MuonGeometryRecord, edm::Transition::BeginRun> m_cscGeometry;
+  nano_mu::ESTokenHandle<CSCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun> m_cscGeometry;
 
   /// Muon service proxy
   std::unique_ptr<MuonServiceProxy> m_muonSP;

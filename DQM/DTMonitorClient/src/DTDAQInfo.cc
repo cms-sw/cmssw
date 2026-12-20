@@ -27,8 +27,8 @@ using namespace std;
 using namespace edm;
 
 DTDAQInfo::DTDAQInfo(const ParameterSet& pset)
-    : mappingToken_(esConsumes<edm::Transition::EndLuminosityBlock>()),
-      runInfoToken_(esConsumes<edm::Transition::EndLuminosityBlock>()) {
+    : mappingToken_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
+      runInfoToken_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()) {
   bookingdone = false;
   checkUros = pset.getUntrackedParameter<bool>("checkUros", true);
 }

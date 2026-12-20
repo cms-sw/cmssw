@@ -12,7 +12,7 @@
 #include "FWCore/ServiceRegistry/interface/Service.h"
 #include "FWCore/Utilities/interface/ESGetToken.h"
 #include "FWCore/Utilities/interface/ESInputTag.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 class L1MuonOverlapParamsDBProducer : public edm::one::EDAnalyzer<edm::one::WatchRuns> {
 public:
@@ -27,7 +27,7 @@ private:
 };
 
 L1MuonOverlapParamsDBProducer::L1MuonOverlapParamsDBProducer(const edm::ParameterSet&)
-    : esTokenParams_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "params"))) {}
+    : esTokenParams_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "params"))) {}
 ///////////////////////////////////////////////////////////////
 ///////////////////////////////////////////////////////////////
 void L1MuonOverlapParamsDBProducer::beginRun(edm::Run const&, edm::EventSetup const& iSetup) {

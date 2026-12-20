@@ -13,10 +13,10 @@
 producesCollector() method. This instance can then be passed to helper classes in order to register
 the data the helper will put into the Event, LuminosityBlock or Run.
 
-    Note this only supports use of the Transition enum. The produce template functions using
+    Note this only supports use of the TransitionAction enum. The produce template functions using
 the BranchType enum are not supported by this class. We still support the BranchType enum in
 ProducerBase for backward compatibility reasons, but even there they are deprecated and we
-are trying to migrate client code to use the template functions using the Transition enum.
+are trying to migrate client code to use the template functions using the TransitionAction enum.
 
      WARNING: The ProducesCollector should be used during the time that modules are being
 constructed. It should not be saved and used later. It will not work if it is used to call
@@ -31,7 +31,7 @@ a functor passed to the Framework with a call to callWhenNewProductsRegistered.
 
 #include "FWCore/Framework/interface/ProductRegistryHelper.h"
 #include "FWCore/Utilities/interface/propagate_const.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <string>
 #include <utility>
@@ -39,7 +39,7 @@ a functor passed to the Framework with a call to callWhenNewProductsRegistered.
 namespace edm {
 
   class TypeID;
-  template <Transition B>
+  template <TransitionAction B>
   class ProducesCollectorAdaptor;
 
   class ProducesCollector {
@@ -60,21 +60,21 @@ namespace edm {
       return helper_->produces<ProductType>(std::move(instanceName));
     }
 
-    template <typename ProductType, Transition B>
+    template <typename ProductType, TransitionAction B>
     ProductRegistryHelper::BranchAliasSetterT<ProductType> produces() {
       return helper_->produces<ProductType, B>();
     }
 
-    template <typename ProductType, Transition B>
+    template <typename ProductType, TransitionAction B>
     ProductRegistryHelper::BranchAliasSetterT<ProductType> produces(std::string instanceName) {
       return helper_->produces<ProductType, B>(std::move(instanceName));
     }
 
-    template <Transition Tr = Transition::Event>
+    template <TransitionAction Tr = TransitionAction::Event>
     [[nodiscard]] auto produces(std::string instanceName) noexcept {
       return ProducesCollectorAdaptor<Tr>(*this, std::move(instanceName));
     }
-    template <Transition Tr = Transition::Event>
+    template <TransitionAction Tr = TransitionAction::Event>
     [[nodiscard]] auto produces() noexcept {
       return ProducesCollectorAdaptor<Tr>(*this);
     }
@@ -83,7 +83,7 @@ namespace edm {
                                                       std::string instanceName = std::string(),
                                                       bool recordProvenance = true);
 
-    template <Transition B>
+    template <TransitionAction B>
     ProductRegistryHelper::BranchAliasSetter produces(const TypeID& id,
                                                       std::string instanceName = std::string(),
                                                       bool recordProvenance = true) {
@@ -97,7 +97,7 @@ namespace edm {
     propagate_const<ProductRegistryHelper*> helper_;
   };
 
-  template <Transition B>
+  template <TransitionAction B>
   class ProducesCollectorAdaptor {
   public:
     using Adapter = ProducesCollectorAdaptor<B>;

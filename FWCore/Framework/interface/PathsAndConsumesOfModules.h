@@ -17,7 +17,7 @@
 #include "FWCore/Framework/interface/ESRecordsToProductResolverIndices.h"
 #include "FWCore/ServiceRegistry/interface/ServiceRegistryfwd.h"
 #include "FWCore/Utilities/interface/BranchType.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <array>
 #include <memory>
@@ -73,7 +73,7 @@ namespace edm {
         unsigned int moduleID, BranchType branchType) const override;
 
     std::vector<eventsetup::ComponentDescription const*> const& doESModulesWhoseProductsAreConsumedBy(
-        unsigned int moduleID, Transition) const override;
+        unsigned int moduleID, TransitionAction) const override;
 
     std::vector<ModuleConsumesInfo> doModuleConsumesInfos(unsigned int moduleID) const override;
     std::vector<ModuleConsumesESInfo> doModuleConsumesESInfos(unsigned int moduleID) const override;

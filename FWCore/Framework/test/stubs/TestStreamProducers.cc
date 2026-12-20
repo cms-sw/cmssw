@@ -26,6 +26,7 @@ for testing purposes only.
 #include "FWCore/Utilities/interface/GlobalIdentifier.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
+#include "FWCore/Framework/interface/InputProcessBlock.h"
 #include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/EDMException.h"
@@ -51,8 +52,9 @@ namespace edmtest {
 
       struct TestGlobalCache {
         CMS_THREAD_SAFE mutable edm::EDPutTokenT<unsigned int> token_;
-        CMS_THREAD_SAFE mutable edm::EDGetTokenT<unsigned int> getTokenBegin_;
-        CMS_THREAD_SAFE mutable edm::EDGetTokenT<unsigned int> getTokenEnd_;
+        CMS_THREAD_SAFE mutable edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenBegin_;
+        CMS_THREAD_SAFE mutable edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenBeginEnd_;
+        CMS_THREAD_SAFE mutable edm::EDGetTokenT<unsigned int, edm::ProcessBlock> getTokenEnd_;
         unsigned int trans_{0};
         mutable std::atomic<unsigned int> m_count{0};
       };
@@ -430,13 +432,17 @@ namespace edmtest {
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            testGlobalCache->getTokenBegin_ = consumes<unsigned int, edm::InProcess>(tag);
+            testGlobalCache->getTokenBegin_ =
+                consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
+            testGlobalCache->getTokenBeginEnd_ =
+                consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            testGlobalCache->getTokenEnd_ = consumes<unsigned int, edm::InProcess>(tag);
+            testGlobalCache->getTokenEnd_ =
+                consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
           }
         }
       }
@@ -479,10 +485,10 @@ namespace edmtest {
         }
         {
           const unsigned int valueToGet = 51;
-          if (not testGlobalCache->getTokenBegin_.isUninitialized()) {
-            if (processBlock.get(testGlobalCache->getTokenBegin_) != valueToGet) {
+          if (not testGlobalCache->getTokenBeginEnd_.isUninitialized()) {
+            if (processBlock.get(testGlobalCache->getTokenBeginEnd_) != valueToGet) {
               throw cms::Exception("BadValue")
-                  << "expected " << valueToGet << " but got " << processBlock.get(testGlobalCache->getTokenBegin_);
+                  << "expected " << valueToGet << " but got " << processBlock.get(testGlobalCache->getTokenBeginEnd_);
             }
           }
         }
@@ -518,11 +524,12 @@ namespace edmtest {
         : public edm::stream::EDProducer<edm::BeginProcessBlockProducer, edm::GlobalCache<TestGlobalCache>> {
     public:
       explicit TestBeginProcessBlockProducer(edm::ParameterSet const& pset, TestGlobalCache const* testGlobalCache) {
-        testGlobalCache->token_ = produces<unsigned int, edm::Transition::BeginProcessBlock>("begin");
+        testGlobalCache->token_ = produces<unsigned int, edm::TransitionAction::BeginProcessBlock>("begin");
 
         auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
         if (not tag.label().empty()) {
-          testGlobalCache->getTokenBegin_ = consumes<unsigned int, edm::InProcess>(tag);
+          testGlobalCache->getTokenBegin_ =
+              consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
         }
       }
 
@@ -581,11 +588,12 @@ namespace edmtest {
         : public edm::stream::EDProducer<edm::EndProcessBlockProducer, edm::GlobalCache<TestGlobalCache>> {
     public:
       explicit TestEndProcessBlockProducer(edm::ParameterSet const& pset, TestGlobalCache const* testGlobalCache) {
-        testGlobalCache->token_ = produces<unsigned int, edm::Transition::EndProcessBlock>("end");
+        testGlobalCache->token_ = produces<unsigned int, edm::TransitionAction::EndProcessBlock>("end");
 
         auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
         if (not tag.label().empty()) {
-          testGlobalCache->getTokenEnd_ = consumes<unsigned int, edm::InProcess>(tag);
+          testGlobalCache->getTokenEnd_ =
+              consumes<unsigned int, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
         }
       }
 
@@ -676,7 +684,7 @@ namespace edmtest {
         trans_ = p.getParameter<int>("transitions");
         cvalue_ = p.getParameter<int>("cachevalue");
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::BeginRun>("a");
+        produces<unsigned int, edm::TransitionAction::BeginRun>("a");
       }
 
       static std::shared_ptr<bool> globalBeginRun(edm::Run const& iRun, edm::EventSetup const&, GlobalCache const*) {
@@ -741,7 +749,7 @@ namespace edmtest {
         trans_ = p.getParameter<int>("transitions");
         cvalue_ = p.getParameter<int>("cachevalue");
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::EndRun>("a");
+        produces<unsigned int, edm::TransitionAction::EndRun>("a");
       }
 
       void produce(edm::Event&, edm::EventSetup const&) override {
@@ -793,7 +801,7 @@ namespace edmtest {
         trans_ = p.getParameter<int>("transitions");
         cvalue_ = p.getParameter<int>("cachevalue");
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::BeginLuminosityBlock>("a");
+        produces<unsigned int, edm::TransitionAction::BeginLuminosityBlock>("a");
       }
 
       void produce(edm::Event&, edm::EventSetup const&) override {
@@ -861,7 +869,7 @@ namespace edmtest {
         trans_ = p.getParameter<int>("transitions");
         cvalue_ = p.getParameter<int>("cachevalue");
         produces<unsigned int>();
-        produces<unsigned int, edm::Transition::EndLuminosityBlock>("a");
+        produces<unsigned int, edm::TransitionAction::EndLuminosityBlock>("a");
       }
 
       void produce(edm::Event&, edm::EventSetup const&) override {
@@ -926,7 +934,7 @@ namespace edmtest {
       explicit TestAccumulator(edm::ParameterSet const& p, Count const* iCount) {
         iCount->m_expectedValue = p.getParameter<unsigned int>("expectedCount");
         if (iCount->m_putToken.isUninitialized()) {
-          iCount->m_putToken = produces<unsigned int, edm::Transition::EndLuminosityBlock>();
+          iCount->m_putToken = produces<unsigned int, edm::TransitionAction::EndLuminosityBlock>();
         }
       }
 
@@ -973,18 +981,20 @@ namespace edmtest {
           sleepTime_ = pset.getParameter<unsigned int>("sleepTime");
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenBegin_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenEnd_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
           }
         }
         registerProcessBlockCacheFiller<TestInputProcessBlockCache1>(
             getTokenBegin_,
-            [this](edm::ProcessBlock const& processBlock,
+            [this](edm::InputProcessBlock const& processBlock,
                    std::shared_ptr<TestInputProcessBlockCache1> const& previousCache) {
               auto returnValue = std::make_shared<TestInputProcessBlockCache1>();
               returnValue->value_ += processBlock.get(getTokenBegin_).value;
@@ -993,7 +1003,7 @@ namespace edmtest {
             });
       }
 
-      static void accessInputProcessBlock(edm::ProcessBlock const&) {
+      static void accessInputProcessBlock(edm::InputProcessBlock const&) {
         edm::LogAbsolute("InputProcessBlockIntProducer") << "InputProcessBlockIntProducer::accessInputProcessBlock";
       }
 
@@ -1015,8 +1025,8 @@ namespace edmtest {
       }
 
     private:
-      edm::EDGetTokenT<IntProduct> getTokenBegin_;
-      edm::EDGetTokenT<IntProduct> getTokenEnd_;
+      edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenBegin_;
+      edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenEnd_;
       std::vector<int> expectedByRun_;
       unsigned int sleepTime_{0};
     };
@@ -1035,10 +1045,10 @@ namespace edmtest {
       // all the stream module instances have EDConsumer base classes with
       // containers with the same contents in the same order (not 100% guaranteed,
       // but it would be difficult to implement a module where this isn't true).
-      CMS_THREAD_SAFE mutable edm::EDGetTokenT<IntProduct> getTokenBegin_;
-      CMS_THREAD_SAFE mutable edm::EDGetTokenT<IntProduct> getTokenEnd_;
-      CMS_THREAD_SAFE mutable edm::EDGetTokenT<IntProduct> getTokenBeginM_;
-      CMS_THREAD_SAFE mutable edm::EDGetTokenT<IntProduct> getTokenEndM_;
+      CMS_THREAD_SAFE mutable edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenBegin_;
+      CMS_THREAD_SAFE mutable edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenEnd_;
+      CMS_THREAD_SAFE mutable edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenBeginM_;
+      CMS_THREAD_SAFE mutable edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenEndM_;
       mutable std::atomic<unsigned int> transitions_{0};
       int sum_{0};
       unsigned int expectedTransitions_{0};
@@ -1058,33 +1068,38 @@ namespace edmtest {
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
-            getTokenBegin_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenBegin_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
             testGlobalCache->getTokenBegin_ = getTokenBegin_;
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenEnd_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
             testGlobalCache->getTokenEnd_ = getTokenEnd_;
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenBeginM_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenBeginM_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
             testGlobalCache->getTokenBeginM_ = getTokenBeginM_;
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlockM");
           if (not tag.label().empty()) {
-            getTokenEndM_ = consumes<IntProduct, edm::InProcess>(tag);
+            getTokenEndM_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
             testGlobalCache->getTokenEndM_ = getTokenEndM_;
           }
         }
         registerProcessBlockCacheFiller<int>(
-            getTokenBegin_, [this](edm::ProcessBlock const& processBlock, std::shared_ptr<int> const& previousCache) {
+            getTokenBegin_,
+            [this](edm::InputProcessBlock const& processBlock, std::shared_ptr<int> const& previousCache) {
               auto returnValue = std::make_shared<int>(0);
               *returnValue += processBlock.get(getTokenBegin_).value;
               *returnValue += processBlock.get(getTokenEnd_).value;
@@ -1092,7 +1107,7 @@ namespace edmtest {
               return returnValue;
             });
         registerProcessBlockCacheFiller<1>(getTokenBegin_,
-                                           [this](edm::ProcessBlock const& processBlock,
+                                           [this](edm::InputProcessBlock const& processBlock,
                                                   std::shared_ptr<TestInputProcessBlockCache> const& previousCache) {
                                              auto returnValue = std::make_shared<TestInputProcessBlockCache>();
                                              returnValue->value_ += processBlock.get(getTokenBegin_).value;
@@ -1102,7 +1117,7 @@ namespace edmtest {
                                            });
         registerProcessBlockCacheFiller<TestInputProcessBlockCache1>(
             getTokenBegin_,
-            [this](edm::ProcessBlock const& processBlock,
+            [this](edm::InputProcessBlock const& processBlock,
                    std::shared_ptr<TestInputProcessBlockCache1> const& previousCache) {
               auto returnValue = std::make_shared<TestInputProcessBlockCache1>();
               returnValue->value_ += processBlock.get(getTokenBegin_).value;
@@ -1121,7 +1136,7 @@ namespace edmtest {
         return testGlobalCache;
       }
 
-      static void accessInputProcessBlock(edm::ProcessBlock const& processBlock,
+      static void accessInputProcessBlock(edm::InputProcessBlock const& processBlock,
                                           InputProcessBlockGlobalCacheAn* testGlobalCache) {
         if (processBlock.processName() == "PROD1") {
           testGlobalCache->sum_ += processBlock.get(testGlobalCache->getTokenBegin_).value;
@@ -1179,10 +1194,10 @@ namespace edmtest {
       }
 
     private:
-      edm::EDGetTokenT<IntProduct> getTokenBegin_;
-      edm::EDGetTokenT<IntProduct> getTokenEnd_;
-      edm::EDGetTokenT<IntProduct> getTokenBeginM_;
-      edm::EDGetTokenT<IntProduct> getTokenEndM_;
+      edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenBegin_;
+      edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenEnd_;
+      edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenBeginM_;
+      edm::EDGetTokenT<IntProduct, edm::InputProcessBlock> getTokenEndM_;
     };
 
   }  // namespace stream

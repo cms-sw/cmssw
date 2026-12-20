@@ -78,7 +78,7 @@ void AlCaRecoTriggerBitsRcdRead::fillDescriptions(edm::ConfigurationDescriptions
 
 ///////////////////////////////////////////////////////////////////////
 AlCaRecoTriggerBitsRcdRead::AlCaRecoTriggerBitsRcdRead(const edm::ParameterSet &cfg)
-    : triggerBitsToken_(esConsumes<edm::Transition::BeginRun>()),
+    : triggerBitsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       outputType_(this->stringToEnum(cfg.getUntrackedParameter<std::string>("outputType"))),
       firstRun_(0),
       lastRun_(0) {

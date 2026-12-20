@@ -85,8 +85,8 @@ namespace l1t {
           for (unsigned nWord = 0; nWord < nWords_; nWord += 2) {
             uint32_t raw_data_00_31 = bxPayload[nWord];
             uint32_t raw_data_32_63 = bxPayload[nWord + 1];
-            LogDebug("L1T") << "raw_data_00_31 = 0x" << hex << setw(8) << setfill('0') << raw_data_00_31
-                            << " raw_data_32_63 = 0x" << setw(8) << setfill('0') << raw_data_32_63;
+            LogDebug("L1T") << "raw_data_00_31 = 0x" << std::hex << std::setw(8) << std::setfill('0') << raw_data_00_31
+                            << " raw_data_32_63 = 0x" << std::setw(8) << std::setfill('0') << raw_data_32_63;
             // skip empty muons (hwPt == 0)
             if (((raw_data_00_31 >> l1t::RegionalMuonRawDigiTranslator::ptShift_) &
                  l1t::RegionalMuonRawDigiTranslator::ptMask_) == 0) {
@@ -97,9 +97,9 @@ namespace l1t {
             if (raw_data_00_31 == 0x505050bc || raw_data_32_63 == 0x505050bc) {
               edm::LogWarning("L1T") << "Comma detected in raw data stream. Orbit number: "
                                      << block.amc().getOrbitNumber() << ", BX ID: " << block.amc().getBX()
-                                     << ", BX: " << bx << ", linkId: " << linkId << ", Raw data: 0x" << hex << setw(8)
-                                     << setfill('0') << raw_data_32_63 << setw(8) << setfill('0') << raw_data_00_31
-                                     << dec << ". Skip.";
+                                     << ", BX: " << bx << ", linkId: " << linkId << ", Raw data: 0x" << std::hex
+                                     << std::setw(8) << std::setfill('0') << raw_data_32_63 << std::setw(8)
+                                     << std::setfill('0') << raw_data_00_31 << std::dec << ". Skip.";
               continue;
             }
 

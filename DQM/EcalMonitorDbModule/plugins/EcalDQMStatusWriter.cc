@@ -15,7 +15,7 @@ EcalDQMStatusWriter::EcalDQMStatusWriter(edm::ParameterSet const &_ps)
       firstRun_(_ps.getUntrackedParameter<unsigned>("firstRun")),
       inputFile_(_ps.getUntrackedParameter<std::string>("inputFile")),
       electronicsMap_(nullptr),
-      elecMapHandle_(esConsumes<edm::Transition::BeginRun>()) {
+      elecMapHandle_(esConsumes<edm::TransitionAction::BeginRun>()) {
   if (!inputFile_.is_open())
     throw cms::Exception("Invalid input for EcalDQMStatusWriter");
 }

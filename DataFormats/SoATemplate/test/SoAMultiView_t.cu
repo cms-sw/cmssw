@@ -47,9 +47,18 @@ __global__ void checkPositionMultiView(SoAPositionMultiView view, float* output)
   // For s1 we take the sum of all s1 values in the view, for s2 we take the value from the first view
   int s1 = 0;
   for (int j = 0; j < view.numViews(); ++j) {
-    s1 += view.view(j).s1();
+    const auto v = view.view(j);
+    if (v.metadata().size() > 0)
+      s1 += v.s1();
   }
-  const float s2 = view.view(0).s2();
+  float s2 = 0.f;
+  for (int j = 0; j < view.numViews(); ++j) {
+    auto v = view.view(j);
+    if (v.metadata().size() > 0) {
+      s2 = v.s2();
+      break;
+    }
+  }
 
   auto si = view[i];
   output[i] = si.x() * si.x() + si.y() * si.y() + si.z() * si.z() + static_cast<float>(s1) + s2;
@@ -62,6 +71,47 @@ __global__ void checkPCAMultiView(SoAPCAMultiView view, float* output) {
   auto si = view[i];
   output[i] = si.vector_1() * si.vector_1() + si.vector_2() * si.vector_2() + si.vector_3() * si.vector_3() +
               static_cast<float>(si.candidateDirection().squaredNorm());
+}
+
+void checkPositionResults(SoAPositionMultiView& hostPositionMultiView, std::vector<float>& h_outputPosition) {
+  // Check results
+  for (cms::soa::size_type i = 0; i < hostPositionMultiView.size(); ++i) {
+    int s1 = 0;
+    for (int j = 0; j < hostPositionMultiView.numViews(); ++j) {
+      const auto v = hostPositionMultiView.view(j);
+      if (v.metadata().size() > 0)
+        s1 += v.s1();
+    }
+
+    float s2 = 0.f;
+    for (int j = 0; j < hostPositionMultiView.numViews(); ++j) {
+      auto v = hostPositionMultiView.view(j);
+      if (v.metadata().size() > 0) {
+        s2 = v.s2();
+        break;
+      }
+    }
+
+    const auto si = hostPositionMultiView[i];
+    const float expected = si.x() * si.x() + si.y() * si.y() + si.z() * si.z() + static_cast<float>(s1) + s2;
+    REQUIRE(h_outputPosition[i] == Catch::Approx(expected).margin(1e-5));
+  }
+}
+
+void checkPCAResults(SoAPCAMultiView& pcaMultiView,
+                     std::vector<float>& h_outputPCA,
+                     SoAView& h_view1,
+                     SoAView& h_view2,
+                     std::array<cms::soa::size_type, 2>& sizes1) {
+  // Check results
+  for (cms::soa::size_type i = 0; i < pcaMultiView.size(); ++i) {
+    const auto si = i < sizes1[1] ? h_view1.pca()[i] : h_view2.pca()[i - sizes1[1]];
+
+    const float expected = si.vector_1() * si.vector_1() + si.vector_2() * si.vector_2() +
+                           si.vector_3() * si.vector_3() + static_cast<float>(si.candidateDirection().squaredNorm());
+
+    REQUIRE(h_outputPCA[i] == Catch::Approx(expected).margin(1e-5));
+  }
 }
 
 TEST_CASE("SoAConstMultiViewCUDA") {
@@ -112,14 +162,6 @@ TEST_CASE("SoAConstMultiViewCUDA") {
     h_view2.pca()[i].candidateDirection() = Eigen::Vector3d(i * 111.0, i * 222.0, i * 333.0);
   }
 
-  // for the position multi view we restrict the iteration range for both views
-  std::vector<int> usedSizesForMultiview{5, 7};
-  std::vector<SoA> hostSoAs;
-  hostSoAs.push_back(h_soaLayout1);
-  hostSoAs.push_back(h_soaLayout2);
-  SoAPositionMultiView hostPositionMultiView(
-      hostSoAs, [](SoA layout) -> auto { return SoAPositionConstView(layout.position()); }, usedSizesForMultiview);
-
   std::byte* d_buf1 = nullptr;
   CUDA_CHECK(cudaMalloc(&d_buf1, bufferSize1));
   SoA d_soahdLayout1(d_buf1, sizes1);
@@ -138,57 +180,148 @@ TEST_CASE("SoAConstMultiViewCUDA") {
   deviceSoAs.push_back(d_soahdLayout2);
 
   // for the position multi view we restrict the iteration range for both views
-  SoAPositionMultiView positionMultiView(
-      deviceSoAs, [](SoA layout) -> auto { return SoAPositionConstView(layout.position()); }, usedSizesForMultiview);
-  SoAPCAMultiView pcaMultiView(deviceSoAs, [](SoA layout) -> auto { return SoAPCAConstView(layout.pca()); });
+  std::vector<int> usedSizesForMultiview{5, 7};
+  std::vector<SoA> hostSoAs;
+  hostSoAs.push_back(h_soaLayout1);
+  hostSoAs.push_back(h_soaLayout2);
 
-  REQUIRE(positionMultiView.size() == usedSizesForMultiview[0] + usedSizesForMultiview[1]);
-  REQUIRE(pcaMultiView.size() == sizes1[1] + sizes2[1]);
-  REQUIRE(hostPositionMultiView.size() == usedSizesForMultiview[0] + usedSizesForMultiview[1]);
+  SECTION("Test with 2 views") {
+    SoAPositionMultiView hostPositionMultiView(
+        hostSoAs, [](SoA layout) -> auto { return SoAPositionConstView(layout.position()); }, usedSizesForMultiview);
 
-  REQUIRE(positionMultiView.numViews() == 2);
-  REQUIRE(pcaMultiView.numViews() == 2);
-  REQUIRE(hostPositionMultiView.numViews() == 2);
+    // for the position multi view we restrict the iteration range for both views
+    SoAPositionMultiView positionMultiView(
+        deviceSoAs, [](SoA layout) -> auto { return SoAPositionConstView(layout.position()); }, usedSizesForMultiview);
+    SoAPCAMultiView pcaMultiView(deviceSoAs, [](SoA layout) -> auto { return SoAPCAConstView(layout.pca()); });
 
-  float* d_outputPosition = nullptr;
-  const cms::soa::size_type outputSizePosition = positionMultiView.size() * sizeof(float);
-  CUDA_CHECK(cudaMalloc(&d_outputPosition, outputSizePosition));
-  checkPositionMultiView<<<(positionMultiView.size() + 255) / 256, 256>>>(positionMultiView, d_outputPosition);
-  CUDA_CHECK(cudaDeviceSynchronize());
-  std::vector<float> h_outputPosition(positionMultiView.size());
-  CUDA_CHECK(cudaMemcpy(h_outputPosition.data(), d_outputPosition, outputSizePosition, cudaMemcpyDeviceToHost));
+    REQUIRE(positionMultiView.size() == usedSizesForMultiview[0] + usedSizesForMultiview[1]);
+    REQUIRE(pcaMultiView.size() == sizes1[1] + sizes2[1]);
+    REQUIRE(hostPositionMultiView.size() == usedSizesForMultiview[0] + usedSizesForMultiview[1]);
 
-  // check results
-  for (cms::soa::size_type i = 0; i < hostPositionMultiView.size(); ++i) {
-    int s1 = 0;
-    for (int j = 0; j < hostPositionMultiView.numViews(); ++j) {
-      s1 += hostPositionMultiView.view(j).s1();
-    }
-    auto const s2 = hostPositionMultiView.view(0).s2();
-    auto si = hostPositionMultiView[i];
-    const float expected = si.x() * si.x() + si.y() * si.y() + si.z() * si.z() + static_cast<float>(s1) + s2;
-    REQUIRE(h_outputPosition[i] == Catch::Approx(expected).margin(1e-5));
+    REQUIRE(positionMultiView.numViews() == 2);
+    REQUIRE(pcaMultiView.numViews() == 2);
+    REQUIRE(hostPositionMultiView.numViews() == 2);
+
+    float* d_outputPosition = nullptr;
+    const cms::soa::size_type outputSizePosition = positionMultiView.size() * sizeof(float);
+    CUDA_CHECK(cudaMalloc(&d_outputPosition, outputSizePosition));
+    checkPositionMultiView<<<(positionMultiView.size() + 255) / 256, 256>>>(positionMultiView, d_outputPosition);
+    CUDA_CHECK(cudaDeviceSynchronize());
+    std::vector<float> h_outputPosition(positionMultiView.size());
+    CUDA_CHECK(cudaMemcpy(h_outputPosition.data(), d_outputPosition, outputSizePosition, cudaMemcpyDeviceToHost));
+
+    float* d_outputPCA = nullptr;
+    const cms::soa::size_type outputSizePCA = pcaMultiView.size() * sizeof(float);
+    CUDA_CHECK(cudaMalloc(&d_outputPCA, outputSizePCA));
+    checkPCAMultiView<<<(pcaMultiView.size() + 255) / 256, 256>>>(pcaMultiView, d_outputPCA);
+    CUDA_CHECK(cudaDeviceSynchronize());
+    std::vector<float> h_outputPCA(pcaMultiView.size());
+    CUDA_CHECK(cudaMemcpy(h_outputPCA.data(), d_outputPCA, outputSizePCA, cudaMemcpyDeviceToHost));
+
+    checkPositionResults(hostPositionMultiView, h_outputPosition);
+    checkPCAResults(pcaMultiView, h_outputPCA, h_view1, h_view2, sizes1);
+
+    CUDA_CHECK(cudaFree(d_outputPosition));
   }
 
-  float* d_outputPCA = nullptr;
-  const cms::soa::size_type outputSizePCA = pcaMultiView.size() * sizeof(float);
-  CUDA_CHECK(cudaMalloc(&d_outputPCA, outputSizePCA));
-  checkPCAMultiView<<<(pcaMultiView.size() + 255) / 256, 256>>>(pcaMultiView, d_outputPCA);
-  CUDA_CHECK(cudaDeviceSynchronize());
-  std::vector<float> h_outputPCA(pcaMultiView.size());
-  CUDA_CHECK(cudaMemcpy(h_outputPCA.data(), d_outputPCA, outputSizePCA, cudaMemcpyDeviceToHost));
+  SECTION("Empty MultiView") {
+    SoAPositionMultiView emptyMultiView{};
+    REQUIRE(emptyMultiView.size() == 0);
+    REQUIRE(emptyMultiView.numViews() == 0);
+  }
 
-  // check results
-  for (cms::soa::size_type i = 0; i < pcaMultiView.size(); ++i) {
-    auto si = i < sizes1[1] ? h_view1.pca()[i] : h_view2.pca()[i - sizes1[1]];
-    const float expected = si.vector_1() * si.vector_1() + si.vector_2() * si.vector_2() +
-                           si.vector_3() * si.vector_3() + static_cast<float>(si.candidateDirection().squaredNorm());
-    REQUIRE(h_outputPCA[i] == Catch::Approx(expected).margin(1e-5));
+  SECTION("Empty View at the beginnig") {
+    // insert empty SoA layout at the beginning
+    hostSoAs.insert(hostSoAs.begin(), SoA{});
+    SoAPositionMultiView hostPositionMultiView(
+        hostSoAs, [](SoA layout) -> auto { return SoAPositionConstView(layout.position()); });
+
+    SoAPositionMultiView positionMultiView{};
+    SoAPositionConstView emptyPositionConstView{};
+    positionMultiView.addView(emptyPositionConstView, emptyPositionConstView.metadata().size());
+    positionMultiView.addView(h_view1.position(), h_view1.position().metadata().size());
+    positionMultiView.addView(h_view2.position(), h_view2.position().metadata().size());
+
+    REQUIRE(positionMultiView.numViews() == 3);
+    REQUIRE(positionMultiView.size() == h_view1.position().metadata().size() + h_view2.position().metadata().size());
+    REQUIRE(hostPositionMultiView.numViews() == 3);
+    REQUIRE(hostPositionMultiView.size() ==
+            h_view1.position().metadata().size() + h_view2.position().metadata().size());
+
+    float* d_outputPosition = nullptr;
+    const cms::soa::size_type outputSizePosition = positionMultiView.size() * sizeof(float);
+    CUDA_CHECK(cudaMalloc(&d_outputPosition, outputSizePosition));
+    checkPositionMultiView<<<(positionMultiView.size() + 255) / 256, 256>>>(positionMultiView, d_outputPosition);
+    CUDA_CHECK(cudaDeviceSynchronize());
+    std::vector<float> h_outputPosition(positionMultiView.size());
+    CUDA_CHECK(cudaMemcpy(h_outputPosition.data(), d_outputPosition, outputSizePosition, cudaMemcpyDeviceToHost));
+
+    checkPositionResults(hostPositionMultiView, h_outputPosition);
+    CUDA_CHECK(cudaFree(d_outputPosition));
+  }
+
+  SECTION("Empty View in the middle") {
+    // insert empty SoA layout at the beginning
+    hostSoAs.insert(hostSoAs.begin() + 1, SoA{});
+    SoAPositionMultiView hostPositionMultiView(
+        hostSoAs, [](SoA layout) -> auto { return SoAPositionConstView(layout.position()); });
+
+    SoAPositionMultiView positionMultiView{};
+    SoAPositionConstView emptyPositionConstView{};
+    positionMultiView.addView(h_view1.position(), h_view1.position().metadata().size());
+    positionMultiView.addView(emptyPositionConstView, emptyPositionConstView.metadata().size());
+    positionMultiView.addView(h_view2.position(), h_view2.position().metadata().size());
+
+    REQUIRE(positionMultiView.numViews() == 3);
+    REQUIRE(positionMultiView.size() == h_view1.position().metadata().size() + h_view2.position().metadata().size());
+    REQUIRE(hostPositionMultiView.numViews() == 3);
+    REQUIRE(hostPositionMultiView.size() ==
+            h_view1.position().metadata().size() + h_view2.position().metadata().size());
+
+    float* d_outputPosition = nullptr;
+    const cms::soa::size_type outputSizePosition = positionMultiView.size() * sizeof(float);
+    CUDA_CHECK(cudaMalloc(&d_outputPosition, outputSizePosition));
+    checkPositionMultiView<<<(positionMultiView.size() + 255) / 256, 256>>>(positionMultiView, d_outputPosition);
+    CUDA_CHECK(cudaDeviceSynchronize());
+    std::vector<float> h_outputPosition(positionMultiView.size());
+    CUDA_CHECK(cudaMemcpy(h_outputPosition.data(), d_outputPosition, outputSizePosition, cudaMemcpyDeviceToHost));
+
+    checkPositionResults(hostPositionMultiView, h_outputPosition);
+    CUDA_CHECK(cudaFree(d_outputPosition));
+  }
+
+  SECTION("Empty View at the end") {
+    // insert empty SoA layout at the beginning
+    hostSoAs.push_back(SoA{});
+    SoAPositionMultiView hostPositionMultiView(
+        hostSoAs, [](SoA layout) -> auto { return SoAPositionConstView(layout.position()); });
+
+    SoAPositionMultiView positionMultiView{};
+    SoAPositionConstView emptyPositionConstView{};
+    positionMultiView.addView(h_view1.position(), h_view1.position().metadata().size());
+    positionMultiView.addView(h_view2.position(), h_view2.position().metadata().size());
+    positionMultiView.addView(emptyPositionConstView, emptyPositionConstView.metadata().size());
+
+    REQUIRE(positionMultiView.numViews() == 3);
+    REQUIRE(positionMultiView.size() == h_view1.position().metadata().size() + h_view2.position().metadata().size());
+    REQUIRE(hostPositionMultiView.numViews() == 3);
+    REQUIRE(hostPositionMultiView.size() ==
+            h_view1.position().metadata().size() + h_view2.position().metadata().size());
+
+    float* d_outputPosition = nullptr;
+    const cms::soa::size_type outputSizePosition = positionMultiView.size() * sizeof(float);
+    CUDA_CHECK(cudaMalloc(&d_outputPosition, outputSizePosition));
+    checkPositionMultiView<<<(positionMultiView.size() + 255) / 256, 256>>>(positionMultiView, d_outputPosition);
+    CUDA_CHECK(cudaDeviceSynchronize());
+    std::vector<float> h_outputPosition(positionMultiView.size());
+    CUDA_CHECK(cudaMemcpy(h_outputPosition.data(), d_outputPosition, outputSizePosition, cudaMemcpyDeviceToHost));
+
+    checkPositionResults(hostPositionMultiView, h_outputPosition);
+    CUDA_CHECK(cudaFree(d_outputPosition));
   }
 
   CUDA_CHECK(cudaFreeHost(h_buf1));
   CUDA_CHECK(cudaFreeHost(h_buf2));
   CUDA_CHECK(cudaFree(d_buf1));
   CUDA_CHECK(cudaFree(d_buf2));
-  CUDA_CHECK(cudaFree(d_outputPosition));
 }

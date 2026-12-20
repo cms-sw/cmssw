@@ -61,7 +61,7 @@ def replace_with(fromObj, toObj):
     """Replace one object with a different one of the same type.
 
     This function replaces the contents of `fromObj` object with those of `toObj`,
-    so all references ot it remain valid.
+    so all references to it remain valid.
     """
 
     if not isinstance(toObj, type(fromObj)):

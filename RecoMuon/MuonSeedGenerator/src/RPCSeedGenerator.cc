@@ -123,7 +123,7 @@ private:
 // constructors and destructor
 //
 RPCSeedGenerator::RPCSeedGenerator(const edm::ParameterSet& iConfig)
-    : brRPCGeometryToken(esConsumes<edm::Transition::BeginRun>()),
+    : brRPCGeometryToken(esConsumes<edm::TransitionAction::BeginRun>()),
       muonLayersToken(esConsumes()),
       fieldToken(esConsumes()),
       rpcGeometryToken(esConsumes()) {

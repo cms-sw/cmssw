@@ -109,7 +109,7 @@ private:
 L1TMicroGMTLUTDumper::L1TMicroGMTLUTDumper(const edm::ParameterSet& iConfig) {
   //now do what ever other initialization is needed
   m_foldername = iConfig.getParameter<std::string>("out_directory");
-  m_microGMTParamsToken = esConsumes<L1TMuonGlobalParams, L1TMuonGlobalParamsRcd, edm::Transition::BeginRun>();
+  m_microGMTParamsToken = esConsumes<L1TMuonGlobalParams, L1TMuonGlobalParamsRcd, edm::TransitionAction::BeginRun>();
 
   microGMTParamsHelper = std::make_unique<L1TMuonGlobalParamsHelper>();
 }

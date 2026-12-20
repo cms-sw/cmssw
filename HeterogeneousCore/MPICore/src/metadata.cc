@@ -88,14 +88,14 @@ void ProductMetadataBuilder::addMissing() {
   append<uint8_t>(static_cast<uint8_t>(ProductMetadata::Kind::Missing));
 }
 
-void ProductMetadataBuilder::addSerialized(uint64_t size) {
+void ProductMetadataBuilder::addSerialized(size_t size) {
   header().productFlags |= HasSerialized;
   append<uint8_t>(static_cast<uint8_t>(ProductMetadata::Kind::Serialized));
   append<uint64_t>(size);
   header().serializedBufferSize += static_cast<int32_t>(size);
 }
 
-void ProductMetadataBuilder::addTrivialCopy(const std::byte* buffer, uint64_t size) {
+void ProductMetadataBuilder::addTrivialCopy(const std::byte* buffer, size_t size) {
   header().productFlags |= HasTrivialCopy;
   append<uint8_t>(static_cast<uint8_t>(ProductMetadata::Kind::TrivialCopy));
   append<uint64_t>(size);

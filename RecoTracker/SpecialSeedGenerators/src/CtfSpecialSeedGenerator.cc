@@ -15,13 +15,13 @@ using namespace ctfseeding;
 
 CtfSpecialSeedGenerator::CtfSpecialSeedGenerator(const edm::ParameterSet& conf)
     : conf_(conf),
-      theMFToken(esConsumes<edm::Transition::BeginRun>()),
-      theBuilderToken(
-          esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", conf_.getParameter<std::string>("TTRHBuilder")))),
-      theTrackerToken(esConsumes<edm::Transition::BeginRun>()),
-      thePropAlongToken(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "PropagatorWithMaterial"))),
+      theMFToken(esConsumes<edm::TransitionAction::BeginRun>()),
+      theBuilderToken(esConsumes<edm::TransitionAction::BeginRun>(
+          edm::ESInputTag("", conf_.getParameter<std::string>("TTRHBuilder")))),
+      theTrackerToken(esConsumes<edm::TransitionAction::BeginRun>()),
+      thePropAlongToken(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "PropagatorWithMaterial"))),
       thePropOppositeToken(
-          esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "PropagatorWithMaterialOpposite"))),
+          esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "PropagatorWithMaterialOpposite"))),
       theTopoToken(esConsumes()),
       requireBOFF(conf.getParameter<bool>("requireBOFF")),
       theMaxSeeds(conf.getParameter<int32_t>("maxSeeds")),

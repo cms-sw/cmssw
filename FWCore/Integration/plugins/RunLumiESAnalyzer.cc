@@ -92,12 +92,12 @@ namespace edmtest {
   RunLumiESAnalyzer::RunLumiESAnalyzer(edm::ParameterSet const& pset)
       : esToken_{esConsumes(pset.getParameter<edm::ESInputTag>("esInputTag"))},
         esTokenNonEmptyLabel_{esConsumes(edm::ESInputTag("", "nonEmptyLabel"))},
-        tokenBeginRun_{esConsumes<edm::Transition::BeginRun>(pset.getParameter<edm::ESInputTag>("esInputTag"))},
+        tokenBeginRun_{esConsumes<edm::TransitionAction::BeginRun>(pset.getParameter<edm::ESInputTag>("esInputTag"))},
         tokenBeginLumi_{
-            esConsumes<edm::Transition::BeginLuminosityBlock>(pset.getParameter<edm::ESInputTag>("esInputTag"))},
+            esConsumes<edm::TransitionAction::BeginLuminosityBlock>(pset.getParameter<edm::ESInputTag>("esInputTag"))},
         tokenEndLumi_{
-            esConsumes<edm::Transition::EndLuminosityBlock>(pset.getParameter<edm::ESInputTag>("esInputTag"))},
-        tokenEndRun_{esConsumes<edm::Transition::EndRun>(pset.getParameter<edm::ESInputTag>("esInputTag"))},
+            esConsumes<edm::TransitionAction::EndLuminosityBlock>(pset.getParameter<edm::ESInputTag>("esInputTag"))},
+        tokenEndRun_{esConsumes<edm::TransitionAction::EndRun>(pset.getParameter<edm::ESInputTag>("esInputTag"))},
         checkDataProductContents_(pset.getParameter<bool>("checkDataProductContents")),
         getIntProduct_(pset.getParameter<bool>("getIntProduct")) {
     if (getIntProduct_) {

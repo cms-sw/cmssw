@@ -136,7 +136,7 @@ void PatternOptimizerBase::savePatternsInRoot(std::string rootFileName) {
   TFile outfile(rootFileName.c_str(), "RECREATE");
   edm::LogVerbatim("l1tOmtfEventPrint") << __FUNCTION__ << ": " << __LINE__ << " out fileName " << rootFileName
                                         << " outfile->GetName() " << outfile.GetName() << " writeLayerStat "
-                                        << writeLayerStat << endl;
+                                        << writeLayerStat << std::endl;
 
   outfile.cd();
   simMuFoundByOmtfPt->Write();
@@ -152,9 +152,9 @@ void PatternOptimizerBase::savePatternsInRoot(std::string rootFileName) {
   outfile.mkdir("patternsPdfs/canvases");
   outfile.mkdir("patternsPdfs/canvases2");
   outfile.mkdir("layerStats");
-  ostringstream ostrName;
-  ostringstream ostrTtle;
-  vector<TH1F*> classProbHists;
+  std::ostringstream ostrName;
+  std::ostringstream ostrTtle;
+  std::vector<TH1F*> classProbHists;
   for (unsigned int iRefLayer = 0; iRefLayer < goldenPatterns[0]->getPdf()[0].size(); ++iRefLayer) {
     ostrName.str("");
     ostrName << "Neg_RefLayer_" << iRefLayer;
@@ -175,9 +175,9 @@ void PatternOptimizerBase::savePatternsInRoot(std::string rootFileName) {
   auto layerCnt = goldenPatterns[0]->getPdf().size();
   auto refLayerCnt = goldenPatterns[0]->getPdf().size();
 
-  vector<vector<TH2F*> > distPhiLayerRefLayer(layerCnt, vector<TH2F*>(refLayerCnt, nullptr));
-  vector<vector<TH2F*> > meanDistPhiLayerRefLayer(layerCnt, vector<TH2F*>(refLayerCnt, nullptr));
-  vector<vector<TH2F*> > pdfsLayerRefLayer(layerCnt, vector<TH2F*>(refLayerCnt, nullptr));
+  std::vector<std::vector<TH2F*> > distPhiLayerRefLayer(layerCnt, std::vector<TH2F*>(refLayerCnt, nullptr));
+  std::vector<std::vector<TH2F*> > meanDistPhiLayerRefLayer(layerCnt, std::vector<TH2F*>(refLayerCnt, nullptr));
+  std::vector<std::vector<TH2F*> > pdfsLayerRefLayer(layerCnt, std::vector<TH2F*>(refLayerCnt, nullptr));
 
   for (unsigned int iLayer = 0; iLayer < layerCnt; ++iLayer) {
     int rangeFactor = 1;
@@ -290,7 +290,7 @@ void PatternOptimizerBase::savePatternsInRoot(std::string rootFileName) {
 
           outfile.cd("layerStats");
 
-          string histName = "histLayerStat_" + ostrName.str();
+          std::string histName = "histLayerStat_" + ostrName.str();
           unsigned int binCnt1 = gp->getStatistics()[iLayer][iRefLayer].size();
           if (!saveTh2) {
             TH1I* histLayerStat = new TH1I(histName.c_str(), histName.c_str(), binCnt1, -0.5, binCnt1 - 0.5);
@@ -304,7 +304,7 @@ void PatternOptimizerBase::savePatternsInRoot(std::string rootFileName) {
               //TH2I* histLayerStat = new TH2I(histName.c_str(), (histName  + ";ref phiB;delta_phi").c_str(), binCnt2, -0.5, binCnt2 - 0.5, binCnt1, -0.5, binCnt1 - 0.5);
               double xmin = -0.5 - binCnt2 / 2;
               double xmax = binCnt2 / 2 - 0.5;
-              if (edmCfg.getParameter<string>("patternGenerator") == "deltaPhiVsPhiRef") {
+              if (edmCfg.getParameter<std::string>("patternGenerator") == "deltaPhiVsPhiRef") {
                 xmin = -0.5;
                 xmax = binCnt2 - 0.5;
               }
@@ -317,7 +317,7 @@ void PatternOptimizerBase::savePatternsInRoot(std::string rootFileName) {
                                              -0.5 - binCnt1 / 2,
                                              binCnt1 / 2 - 0.5);
 
-              if (edmCfg.getParameter<string>("patternGenerator") == "deltaPhiVsPhiRef")
+              if (edmCfg.getParameter<std::string>("patternGenerator") == "deltaPhiVsPhiRef")
                 histLayerStat->GetXaxis()->SetTitle("ref phi");
 
               for (unsigned int iBin1 = 0; iBin1 < binCnt1; iBin1++) {    //deltaPhi

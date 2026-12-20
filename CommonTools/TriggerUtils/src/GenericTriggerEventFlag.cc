@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 // Constants' definitions
 static const bool useL1EventSetup(true);
@@ -135,11 +135,12 @@ GenericTriggerEventFlag::GenericTriggerEventFlag(const edm::ParameterSet& config
   }
 
   if (onL1_ && !stage2_) {
-    l1GtTriggerMenuToken_ = iC.esConsumes<L1GtTriggerMenu, L1GtTriggerMenuRcd, edm::Transition::BeginRun>();
+    l1GtTriggerMenuToken_ = iC.esConsumes<L1GtTriggerMenu, L1GtTriggerMenuRcd, edm::TransitionAction::BeginRun>();
   }
   if ((onGt_ && !gtDBKey_.empty()) || (onL1_ && !l1DBKey_.empty()) || (onHlt_ && !hltDBKey_.empty())) {
-    alCaRecoTriggerBitsToken_ = iC.esConsumes<AlCaRecoTriggerBits, AlCaRecoTriggerBitsRcd, edm::Transition::BeginRun>(
-        edm::ESInputTag{"", dbLabel_});
+    alCaRecoTriggerBitsToken_ =
+        iC.esConsumes<AlCaRecoTriggerBits, AlCaRecoTriggerBitsRcd, edm::TransitionAction::BeginRun>(
+            edm::ESInputTag{"", dbLabel_});
   }
 
   //check to see we arent trying to setup legacy / stage-1 from a constructor call

@@ -229,13 +229,13 @@ L1FPGATrackProducer::L1FPGATrackProducer(edm::ParameterSet const& iConfig)
       // book ED output token for TTTracks
       putTokenTTTracks_(produces<tt::TTTracks>("Level1TTTracks")),
       // book ES products
-      esGetTokenBfield_(esConsumes<edm::Transition::BeginRun>()),
+      esGetTokenBfield_(esConsumes<edm::TransitionAction::BeginRun>()),
       esGetTokenTGeom_(esConsumes()),
       esGetTokenTTopo_(esConsumes()),
-      esGetTokenSetup_(esConsumes<edm::Transition::BeginRun>()),
-      esGetTokenChannelAssignment_(esConsumes<edm::Transition::BeginRun>()),
-      esGetTokenTrackQuality_(esConsumes<edm::Transition::BeginRun>()),
-      esGetTokenHPH_(esConsumes<edm::Transition::BeginRun>()) {
+      esGetTokenSetup_(esConsumes<edm::TransitionAction::BeginRun>()),
+      esGetTokenChannelAssignment_(esConsumes<edm::TransitionAction::BeginRun>()),
+      esGetTokenTrackQuality_(esConsumes<edm::TransitionAction::BeginRun>()),
+      esGetTokenHPH_(esConsumes<edm::TransitionAction::BeginRun>()) {
   if (readMoreMcTruth_) {
     getTokenTTClusterMCTruth_ = consumes<TTClusterAssociationMap<Ref_Phase2TrackerDigi_>>(MCTruthClusterInputTag);
     getTokenTrackingParticle_ = consumes<std::vector<TrackingParticle>>(TrackingParticleInputTag);
@@ -514,7 +514,7 @@ void L1FPGATrackProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
         //Loop over the 9 words in the 36 bit stub word
         for (unsigned int i = 0; i < 9; i++) {
           std::bitset<4> bits(stubword.substr(i * 4, 4));
-          ulong val = bits.to_ulong();
+          unsigned long val = bits.to_ulong();
           stubwordhex += ((val < 10) ? ('0' + val) : ('A' + val - 10));
         }
 

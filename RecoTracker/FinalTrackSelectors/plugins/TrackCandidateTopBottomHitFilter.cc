@@ -58,8 +58,9 @@ TrackCandidateTopBottomHitFilter::TrackCandidateTopBottomHitFilter(const edm::Pa
   builderName = iConfig.getParameter<std::string>("TTRHBuilder");
   label = consumes<TrackCandidateCollection>(iConfig.getParameter<edm::InputTag>("Input"));
   seedY = iConfig.getParameter<double>("SeedY");
-  trackBuilderToken = esConsumes<TransientTrackingRecHitBuilder, TransientRecHitRecord, edm::Transition::BeginRun>(
-      edm::ESInputTag("", builderName));
+  trackBuilderToken =
+      esConsumes<TransientTrackingRecHitBuilder, TransientRecHitRecord, edm::TransitionAction::BeginRun>(
+          edm::ESInputTag("", builderName));
 
   produces<TrackCandidateCollection>();
 }

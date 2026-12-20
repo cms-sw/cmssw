@@ -45,6 +45,9 @@ process.producePortableObjects = cms.EDProducer("TestAlpakaProducer@alpaka",
     )
 )
 
+# an empty std::vector, whose data may have a null address, sent as a trivially-copied product
+process.emptyVector = cms.EDProducer("edmtest::GlobalVectorProducer", values = cms.vdouble())
+
 process.sender = MPISender(
     upstream = "mpiController",
     instance = 42,
@@ -67,6 +70,10 @@ process.sender = MPISender(
     dict(
         type = "ushort",
         name = 'producePortableObjects:backend'
+    ),
+    dict(
+        type = "std::vector<double>",
+        name = 'emptyVector'
     )]
 )
 
@@ -101,6 +108,7 @@ process.senderNoTrivialSerialisation = MPISender(
 process.pathSoA = cms.Path(
     process.mpiController +
     process.producePortableObjects +
+    process.emptyVector +
     process.sender +
     process.senderNoTrivialSerialisation
 )

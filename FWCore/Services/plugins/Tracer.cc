@@ -703,18 +703,18 @@ void Tracer::printEDModulesWithDependentModules(LogAbsolute& out,
     }
 
     for (unsigned int i = 0; i < kNumberOfEventSetupTransitions; ++i) {
-      Transition transition = static_cast<Transition>(i);
+      TransitionAction transition = static_cast<TransitionAction>(i);
       std::vector<eventsetup::ComponentDescription const*> const& esModulesWhoseProductsAreConsumedBy =
           pathsAndConsumes.esModulesWhoseProductsAreConsumedBy(moduleID, transition);
       if (!esModulesWhoseProductsAreConsumedBy.empty()) {
         const char* transitionString = "Event";
-        if (transition == Transition::BeginLuminosityBlock) {
+        if (transition == TransitionAction::BeginLuminosityBlock) {
           transitionString = "BeginLuminosityBlock";
-        } else if (transition == Transition::EndLuminosityBlock) {
+        } else if (transition == TransitionAction::EndLuminosityBlock) {
           transitionString = "EndLuminosityBlock";
-        } else if (transition == Transition::BeginRun) {
+        } else if (transition == TransitionAction::BeginRun) {
           transitionString = "BeginRun";
-        } else if (transition == Transition::EndRun) {
+        } else if (transition == TransitionAction::EndRun) {
           transitionString = "EndRun";
         }
         out << "    consumes products during " << transitionString << " from these EventSetup modules:\n";
@@ -792,9 +792,6 @@ void Tracer::printEDModulesWithConsumes(LogAbsolute& out,
         } else if (info.branchType() == InProcess) {
           out << ", processBlock";
         }
-        if (!info.alwaysGets()) {
-          out << ", may consume";
-        }
         if (info.kindOfType() == ELEMENT_TYPE) {
           out << ", element type";
         }
@@ -810,14 +807,14 @@ void Tracer::printEDModulesWithConsumes(LogAbsolute& out,
       for (auto const& info : moduleConsumesESInfos) {
         out << "      " << info.eventSetupRecordType_ << " " << info.productType_ << " '" << info.productLabel_ << "'";
         const char* transitionString = "Event";
-        Transition transition = info.transitionOfConsumer_;
-        if (transition == Transition::BeginLuminosityBlock) {
+        TransitionAction transition = info.transitionOfConsumer_;
+        if (transition == TransitionAction::BeginLuminosityBlock) {
           transitionString = "BeginLuminosityBlock";
-        } else if (transition == Transition::EndLuminosityBlock) {
+        } else if (transition == TransitionAction::EndLuminosityBlock) {
           transitionString = "EndLuminosityBlock";
-        } else if (transition == Transition::BeginRun) {
+        } else if (transition == TransitionAction::BeginRun) {
           transitionString = "BeginRun";
-        } else if (transition == Transition::EndRun) {
+        } else if (transition == TransitionAction::EndRun) {
           transitionString = "EndRun";
         }
         out << " " << transitionString;

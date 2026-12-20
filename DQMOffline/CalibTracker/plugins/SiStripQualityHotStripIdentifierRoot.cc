@@ -33,10 +33,10 @@ SiStripQualityHotStripIdentifierRoot::SiStripQualityHotStripIdentifierRoot(const
       TotNumberOfEvents(0),
       MeanNumberOfCluster(0),
       calibrationthreshold(iConfig.getUntrackedParameter<uint32_t>("CalibrationThreshold", 10000)),
-      tTopoToken_(esConsumes<edm::Transition::BeginRun>()),
-      tkGeomToken_(esConsumes<edm::Transition::BeginRun>()),
+      tTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tkGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       stripQualityToken_(UseInputDB_
-                             ? decltype(stripQualityToken_)(esConsumes<edm::Transition::BeginRun>(
+                             ? decltype(stripQualityToken_)(esConsumes<edm::TransitionAction::BeginRun>(
                                    edm::ESInputTag{"", iConfig.getUntrackedParameter<std::string>("dataLabel", "")}))
                              : decltype(stripQualityToken_){}) {
   dqmStore_ = edm::Service<DQMStore>().operator->();

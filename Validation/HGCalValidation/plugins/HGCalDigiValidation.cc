@@ -87,7 +87,7 @@ HGCalDigiValidation::HGCalDigiValidation(const edm::ParameterSet& iConfig)
       ifNose_(iConfig.getParameter<bool>("ifNose")),
       verbosity_(iConfig.getUntrackedParameter<int>("Verbosity", 0)),
       SampleIndx_(iConfig.getUntrackedParameter<int>("SampleIndx", 0)),
-      tok_hgcalc_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tok_hgcalc_(esConsumes<HGCalDDDConstants, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})),
       tok_hgcalg_(esConsumes<HGCalGeometry, IdealGeometryRecord>(edm::ESInputTag{"", nameDetector_})),
       digiSource_(consumes<HGCalDigiCollection>(iConfig.getParameter<edm::InputTag>("DigiSource"))),

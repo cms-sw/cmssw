@@ -16,7 +16,7 @@ EcalCondDBReader::EcalCondDBReader(edm::ParameterSet const &_ps)
       formula_(_ps.getUntrackedParameter<std::string>("formula")),
       meSet_(ecaldqm::createMESet(_ps.getUntrackedParameterSet("plot"))),
       verbosity_(_ps.getUntrackedParameter<int>("verbosity")),
-      elecMapHandle(esConsumes<edm::Transition::EndRun>()) {
+      elecMapHandle(esConsumes<edm::TransitionAction::EndRun>()) {
   std::string table(_ps.getUntrackedParameter<std::string>("table"));
   edm::ParameterSet const &workerParams(_ps.getUntrackedParameterSet("workerParams"));
 

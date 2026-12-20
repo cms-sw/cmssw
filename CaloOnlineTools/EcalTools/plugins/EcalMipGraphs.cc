@@ -48,7 +48,7 @@ EcalMipGraphs::EcalMipGraphs(const edm::ParameterSet& iConfig)
       eeRecHitToken_(consumes<EcalRecHitCollection>(EERecHitCollection_)),
       ebDigiToken_(consumes<EBDigiCollection>(EBDigis_)),
       eeDigiToken_(consumes<EEDigiCollection>(EEDigis_)),
-      ecalMappingToken_(esConsumes<edm::Transition::BeginRun>()),
+      ecalMappingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       topologyToken_(esConsumes()),
       runNum_(-1),
       side_(iConfig.getUntrackedParameter<int>("side", 3)),

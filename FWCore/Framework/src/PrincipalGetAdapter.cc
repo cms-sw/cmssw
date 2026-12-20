@@ -73,7 +73,7 @@ namespace edm {
   }
 
   size_t PrincipalGetAdapter::numberOfProductsConsumed() const {
-    return consumer_->itemsToGetFrom(Transition::Event).size();
+    return consumer_->itemsToGetFrom(TransitionAction::Event).size();
   }
 
   void PrincipalGetAdapter::labelsForToken(EDGetToken const& iToken, ProductLabels& oLabels) const {
@@ -237,21 +237,21 @@ namespace edm {
     return prov->productID();
   }
 
-  Transition PrincipalGetAdapter::transition() const {
+  TransitionAction PrincipalGetAdapter::transition() const {
     if (LIKELY(principal().branchType() == InEvent)) {
-      return Transition::Event;
+      return TransitionAction::Event;
     }
     if (principal().branchType() == InRun) {
       if (isComplete()) {
-        return Transition::EndRun;
+        return TransitionAction::EndRun;
       } else {
-        return Transition::BeginRun;
+        return TransitionAction::BeginRun;
       }
     }
     if (isComplete()) {
-      return Transition::EndLuminosityBlock;
+      return TransitionAction::EndLuminosityBlock;
     }
-    return Transition::BeginLuminosityBlock;
+    return TransitionAction::BeginLuminosityBlock;
     //Must be lumi
   }
 

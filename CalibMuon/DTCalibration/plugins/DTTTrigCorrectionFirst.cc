@@ -26,9 +26,9 @@ using namespace edm;
 using namespace std;
 
 DTTTrigCorrectionFirst::DTTTrigCorrectionFirst(const ParameterSet& pset)
-    : dtGeomToken_(esConsumes<edm::Transition::BeginRun>()),
-      ttrigToken_(
-          esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")))) {
+    : dtGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      ttrigToken_(esConsumes<edm::TransitionAction::BeginRun>(
+          edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")))) {
   debug = pset.getUntrackedParameter<bool>("debug", false);
   ttrigMin = pset.getUntrackedParameter<double>("ttrigMin", 0);
   ttrigMax = pset.getUntrackedParameter<double>("ttrigMax", 5000);

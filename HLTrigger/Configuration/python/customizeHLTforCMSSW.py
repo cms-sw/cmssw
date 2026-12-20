@@ -453,6 +453,54 @@ def customizeHLTfor52289(process):
                 delattr(prod, par)
     return process
 
+def customizeHLTfor52685(process):
+    """HLTMhtFilter is replaced by HLTHtMhtFilter, which does not require any HT parameter if htLabels is not set"""
+    for old in list(filters_by_type(process, 'HLTMhtFilter')):
+        replace_with(old, cms.EDFilter('HLTHtMhtFilter', **{name: getattr(old, name) for name in old.parameterNames_()}))
+    return process
+
+def customizeHLTfor52688(process):
+    """HLTCaloTowerHtMhtProducer is replaced by HLTHtMhtProducer, which accepts any candidate collection as input"""
+    for old in list(producers_by_type(process, 'HLTCaloTowerHtMhtProducer')):
+        replace_with(old, cms.EDProducer('HLTHtMhtProducer',
+            usePt = old.usePt,
+            excludePFMuons = cms.bool(False),
+            minNJetHt = cms.int32(0),
+            minNJetMht = cms.int32(0),
+            minPtJetHt = old.minPtTowerHt,
+            minPtJetMht = old.minPtTowerMht,
+            maxEtaJetHt = old.maxEtaTowerHt,
+            maxEtaJetMht = old.maxEtaTowerMht,
+            jetsLabel = old.towersLabel,
+            pfCandidatesLabel = cms.InputTag('')
+        ))
+    return process
+
+def customizeHLTfor52733(process):
+    """This customizer removes the unused minMeff and meffSlope parameters of HLTHtMhtFilter"""
+    for filt in filters_by_type(process, 'HLTHtMhtFilter'):
+        for par in ['minMeff', 'meffSlope']:
+            if hasattr(filt, par):
+                delattr(filt, par)
+    return process
+
+
+def customizeHLTfor52511(process):
+    """ This customizer
+        - removes the fitNas4 parameter, which the CAHitNtupletAlpaka producers of every topology do not accept.
+    """
+
+    ca_producers = []
+    for topology in ['Phase1', 'HIonPhase1', 'Phase2', 'Phase2OT', 'Phase2OTVectorHits']:
+        ca_producers += ['CAHitNtupletAlpaka' + topology + '@alpaka',
+                         'alpaka_serial_sync::CAHitNtupletAlpaka' + topology]
+
+    for ca_producer in ca_producers:
+        for prod in producers_by_type(process, ca_producer):
+            if hasattr(prod, 'fitNas4'):
+                delattr(prod, 'fitNas4')
+    return process
+
 
 # CMSSW version specific customizations
 def customizeHLTforCMSSW(process, menuType="GRun"):
@@ -465,5 +513,9 @@ def customizeHLTforCMSSW(process, menuType="GRun"):
     process = customizeHLTfor51085(process)
     process = customizeHLTfor52006(process)
     process = customizeHLTfor52289(process)
+    process = customizeHLTfor52685(process)
+    process = customizeHLTfor52688(process)
+    process = customizeHLTfor52733(process)
+    process = customizeHLTfor52511(process)
 
     return process

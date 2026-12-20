@@ -43,9 +43,9 @@ public:
 
 private:
   gen::GenWeightHelper weightHelper_;
-  const edm::EDGetTokenT<GenLumiInfoHeader> genLumiInfoToken_;
+  const edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock> genLumiInfoToken_;
   const edm::EDGetTokenT<GenEventInfoProduct> genEventToken_;
-  std::vector<edm::EDGetTokenT<GenWeightInfoProduct>> weightInfoTokens_;
+  std::vector<edm::EDGetTokenT<GenWeightInfoProduct, edm::LuminosityBlock>> weightInfoTokens_;
   const bool debug_;
   edm::EDPutTokenT<GenWeightInfoProduct> groupPutToken_;
   edm::EDPutTokenT<GenEventInfoProduct> genCopyPutToken_;
@@ -54,19 +54,23 @@ private:
 };
 
 GenWeightProductProducer::GenWeightProductProducer(const edm::ParameterSet& iConfig)
-    : genLumiInfoToken_(consumes<GenLumiInfoHeader, edm::InLumi>(iConfig.getParameter<edm::InputTag>("genInfo"))),
+    : genLumiInfoToken_(consumes<GenLumiInfoHeader, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+          iConfig.getParameter<edm::InputTag>("genInfo"))),
       genEventToken_(consumes<GenEventInfoProduct>(iConfig.getParameter<edm::InputTag>("genInfo"))),
       weightInfoTokens_(edm::vector_transform(
           iConfig.getParameter<std::vector<std::string>>("weightProductLabels"),
-          [this](const std::string& tag) { return consumes<GenWeightInfoProduct, edm::InLumi>(tag); })),
+          [this](const std::string& tag) {
+            return consumes<GenWeightInfoProduct, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+                tag);
+          })),
       debug_(iConfig.getUntrackedParameter<bool>("debug")),
-      groupPutToken_(produces<GenWeightInfoProduct, edm::Transition::BeginLuminosityBlock>()),
+      groupPutToken_(produces<GenWeightInfoProduct, edm::TransitionAction::BeginLuminosityBlock>()),
       allowUnassociated_(iConfig.getUntrackedParameter<bool>("allowUnassociatedWeights")) {
   weightHelper_.setDebug(debug_);
   produces<GenWeightProduct>();
   if (iConfig.getParameter<bool>("produceSlimmedGenEventInfo"))
     genCopyPutToken_ = produces<GenEventInfoProduct>();
-  produces<GenWeightInfoProduct, edm::Transition::BeginLuminosityBlock>();
+  produces<GenWeightInfoProduct, edm::TransitionAction::BeginLuminosityBlock>();
   weightHelper_.setGuessPSWeightIdx(iConfig.getUntrackedParameter<bool>("guessPSWeightIdx"));
 }
 

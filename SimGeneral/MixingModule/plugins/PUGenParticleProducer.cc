@@ -117,7 +117,7 @@ private:
 // ---- Constructor ----
 PUGenParticleProducer::PUGenParticleProducer(const edm::ParameterSet& cfg)
     : cfToken_(consumes<CrossingFrame<edm::HepMCProduct>>(cfg.getParameter<edm::InputTag>("src"))) {
-  pdtToken_ = esConsumes<HepPDT::ParticleDataTable, edm::DefaultRecord, edm::Transition::BeginRun>();
+  pdtToken_ = esConsumes<HepPDT::ParticleDataTable, edm::DefaultRecord, edm::TransitionAction::BeginRun>();
   produces<reco::GenParticleCollection>();
 }
 

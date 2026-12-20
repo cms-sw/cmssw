@@ -50,7 +50,7 @@ BetafuncEvtVtxGenerator::BetafuncEvtVtxGenerator(const edm::ParameterSet& p)
   if (readDB_) {
     // NOTE: this is currently watching LS transitions, while it should watch Run transitions,
     // even though in reality there is no Run Dependent MC (yet) in CMS
-    beamToken_ = esConsumes<SimBeamSpotObjects, SimBeamSpotObjectsRcd, edm::Transition::BeginLuminosityBlock>();
+    beamToken_ = esConsumes<SimBeamSpotObjects, SimBeamSpotObjectsRcd, edm::TransitionAction::BeginLuminosityBlock>();
   }
 }
 

@@ -76,9 +76,9 @@ namespace edm {
 
   void TransitionWorkerBase::esPrefetchAsync(WaitingTaskHolder iTask,
                                              EventSetupImpl const& iImpl,
-                                             Transition iTrans,
+                                             TransitionAction iTrans,
                                              ServiceToken const& iToken) noexcept {
-    if (iTrans >= edm::Transition::NumberOfEventSetupTransitions) {
+    if (iTrans >= edm::TransitionAction::NumberOfEventSetupTransitions) {
       return;
     }
     auto const& recs = esRecordsToGetFrom(iTrans);
@@ -101,7 +101,7 @@ namespace edm {
 
   void TransitionWorkerBase::edPrefetchAsync(WaitingTaskHolder iTask,
                                              Principal const& iPrincipal,
-                                             Transition iTransition,
+                                             TransitionAction iTransition,
                                              ServiceToken const& token) const noexcept {
     // Prefetch products the module declares it consumes
     std::vector<ProductResolverIndexAndSkipBit> const& items = itemsToGetFrom(iTransition);

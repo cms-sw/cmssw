@@ -41,7 +41,7 @@ private:
   void produce(edm::StreamID, edm::Event& iEvent, const edm::EventSetup& iSetup) const final;
 
   //input object labels
-  edm::EDGetTokenT<reco::PixelClusterCounts> pccToken_;
+  edm::EDGetTokenT<reco::PixelClusterCounts, edm::LuminosityBlock> pccToken_;
   //background corrections from DB
   const edm::ESGetToken<LumiCorrections, LumiCorrectionsRcd> lumiCorrectionsToken_;
   //The list of modules to skip in the lumi calc.
@@ -62,17 +62,19 @@ private:
 
 //--------------------------------------------------------------------------------------------------
 RawPCCProducer::RawPCCProducer(const edm::ParameterSet& iConfig)
-    : pccToken_(consumes<reco::PixelClusterCounts, edm::InLumi>(edm::InputTag(
-          iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::string>("inputPccLabel"),
-          iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::string>("ProdInst")))),
-      lumiCorrectionsToken_(esConsumes<edm::Transition::EndLuminosityBlock>()),
+    : pccToken_(consumes<reco::PixelClusterCounts, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(
+          edm::InputTag(iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters")
+                            .getParameter<std::string>("inputPccLabel"),
+                        iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters")
+                            .getParameter<std::string>("ProdInst")))),
+      lumiCorrectionsToken_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()),
       modVeto_(
           iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters").getParameter<std::vector<int>>("modVeto")),
       applyCorr_(iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters")
                      .getUntrackedParameter<bool>("ApplyCorrections", false)),
       takeAverageValue_(iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters")
                             .getUntrackedParameter<std::string>("OutputValue", std::string("Average"))),
-      putToken_(produces<LumiInfo, edm::Transition::EndLuminosityBlock>(
+      putToken_(produces<LumiInfo, edm::TransitionAction::EndLuminosityBlock>(
           iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters")
               .getUntrackedParameter<std::string>("outputProductName", "alcaLumi"))),
       saveCSVFile_(iConfig.getParameter<edm::ParameterSet>("RawPCCProducerParameters")

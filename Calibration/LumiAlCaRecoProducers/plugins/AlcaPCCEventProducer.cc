@@ -52,7 +52,7 @@ AlcaPCCEventProducer::AlcaPCCEventProducer(const edm::ParameterSet& iConfig)
       trigstring_(iConfig.getUntrackedParameter<std::string>("trigstring", "alcaPCCEvent")),
       savePerROCInfo_(iConfig.getParameter<bool>("savePerROCInfo")),
       pixelToken_(consumes<edmNew::DetSetVector<SiPixelCluster> >(pixelClusterLabel_)) {
-  produces<reco::PixelClusterCountsInEvent, edm::Transition::Event>(trigstring_);
+  produces<reco::PixelClusterCountsInEvent, edm::TransitionAction::Event>(trigstring_);
 }
 
 //--------------------------------------------------------------------------------------------------

@@ -141,7 +141,7 @@ AlpgenSource::AlpgenSource(const edm::ParameterSet &params, const edm::InputSour
                                                       << "unweighted parameter file." << std::endl;
 
   // Declare the products.
-  produces<LHERunInfoProduct, edm::Transition::BeginRun>();
+  produces<LHERunInfoProduct, edm::TransitionAction::BeginRun>();
   produces<LHEEventProduct>();
 }
 

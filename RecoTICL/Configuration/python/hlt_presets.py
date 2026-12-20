@@ -111,7 +111,7 @@ def hlt_candidate_defaults():
         inferenceAlgo=cms.string("TracksterInferenceByPFN"),
         regressionAndPid=cms.bool(True),
         tracks=cms.InputTag("hltGeneralTracks"),
-        muons=cms.InputTag("hltPhase2L3Muons"),
+        muons=cms.InputTag("hltPhase2MuonsForPF"),
         useMTDTiming=cms.bool(False),
         useTimingAverage=cms.bool(False),
         pluginInferenceAlgoTracksterInferenceByPFN=cms.PSet(
@@ -134,7 +134,7 @@ def hlt_candidate_defaults():
 def hlt_pf_defaults():
     """Overrides for hltPfTICL (HLT muon source)."""
     return dict(
-        muonSrc=cms.InputTag("hltPhase2L3Muons"),
+        muonSrc=cms.InputTag("hltPhase2MuonsForPF"),
     )
 
 

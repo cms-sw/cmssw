@@ -39,7 +39,7 @@ class TH1D;
 class DTLocalTriggerBaseTest : public DQMEDHarvester {
 public:
   /// Constructor
-  DTLocalTriggerBaseTest() : muonGeomToken_(esConsumes<edm::Transition::BeginRun>()) {}
+  DTLocalTriggerBaseTest() : muonGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
   /// Destructor
   ~DTLocalTriggerBaseTest() override;

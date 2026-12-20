@@ -61,7 +61,7 @@ private:
   bool m_fillExtr;
 
   /// DT Geometry
-  nano_mu::ESTokenHandle<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun> m_dtGeometry;
+  nano_mu::ESTokenHandle<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun> m_dtGeometry;
 
   /// Tracking Geometry
   nano_mu::ESTokenHandle<GlobalTrackingGeometry, GlobalTrackingGeometryRecord> m_trackingGeometry;

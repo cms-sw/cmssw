@@ -27,21 +27,21 @@
 #include "SimCalorimetry/EcalTrigPrimProducers/plugins/EcalTPCondAnalyzer.h"
 
 EcalTPCondAnalyzer::EcalTPCondAnalyzer(const edm::ParameterSet &iConfig)
-    : tokenEndcapGeom_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "EcalEndcap"))),
-      tokenBarrelGeom_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "EcalBarrel"))),
-      tokenEcalTPGPhysics_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGLinearization_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGPedestals_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGWeightIdMap_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGFineGrainEBIdMap_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGLutIdMap_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGSlidingWindow_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGFineGrainStripEE_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGWeightGroup_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGLutGroup_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGFineGrainEBGroup_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGSpike_(esConsumes<edm::Transition::BeginRun>()),
-      tokenEcalTPGFineGrainTowerEE_(esConsumes<edm::Transition::BeginRun>()) {}
+    : tokenEndcapGeom_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "EcalEndcap"))),
+      tokenBarrelGeom_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "EcalBarrel"))),
+      tokenEcalTPGPhysics_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGLinearization_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGPedestals_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGWeightIdMap_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGFineGrainEBIdMap_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGLutIdMap_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGSlidingWindow_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGFineGrainStripEE_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGWeightGroup_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGLutGroup_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGFineGrainEBGroup_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGSpike_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tokenEcalTPGFineGrainTowerEE_(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 void EcalTPCondAnalyzer::beginRun(const edm::Run &run, edm::EventSetup const &evtSetup) {
   // get geometry

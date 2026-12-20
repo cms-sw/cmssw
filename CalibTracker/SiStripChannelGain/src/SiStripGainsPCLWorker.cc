@@ -54,11 +54,11 @@ SiStripGainsPCLWorker::SiStripGainsPCLWorker(const edm::ParameterSet& iConfig) {
   m_association_token = consumes<TrajTrackAssociationCollection>(iConfig.getParameter<edm::InputTag>("tracks"));
 
   tTopoToken_ = esConsumes();
-  tTopoTokenBR_ = esConsumes<edm::Transition::BeginRun>();
-  tkGeomTokenBR_ = esConsumes<edm::Transition::BeginRun>();
+  tTopoTokenBR_ = esConsumes<edm::TransitionAction::BeginRun>();
+  tkGeomTokenBR_ = esConsumes<edm::TransitionAction::BeginRun>();
   tkGeomToken_ = esConsumes<>();
-  gainToken_ = esConsumes<edm::Transition::BeginRun>();
-  qualityToken_ = esConsumes<edm::Transition::BeginRun>();
+  gainToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  qualityToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 //********************************************************************************//

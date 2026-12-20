@@ -79,13 +79,13 @@ class GeneralPurposeTrackAnalyzer : public edm::one::EDAnalyzer<edm::one::WatchR
 public:
   GeneralPurposeTrackAnalyzer(const edm::ParameterSet &pset)
       : geomToken_(esConsumes()),
-        magFieldToken_(esConsumes<edm::Transition::BeginRun>()),
-        geomTokenBR_(esConsumes<edm::Transition::BeginRun>()),
-        trackerTopologyTokenBR_(esConsumes<edm::Transition::BeginRun>()),
-        siPixelFedCablingMapTokenBR_(esConsumes<edm::Transition::BeginRun>()) {
+        magFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+        geomTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
+        trackerTopologyTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
+        siPixelFedCablingMapTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()) {
     doLatencyAnalysis_ = pset.getParameter<bool>("doLatencyAnalysis");
     if (doLatencyAnalysis_) {
-      latencyToken_ = esConsumes<edm::Transition::BeginRun>();
+      latencyToken_ = esConsumes<edm::TransitionAction::BeginRun>();
     }
 
     coord_ = std::nullopt;

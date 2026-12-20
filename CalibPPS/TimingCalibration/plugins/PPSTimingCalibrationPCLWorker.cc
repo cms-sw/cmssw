@@ -58,7 +58,7 @@ private:
 
 PPSTimingCalibrationPCLWorker::PPSTimingCalibrationPCLWorker(const edm::ParameterSet& iConfig)
     : RecHitTags_(iConfig.getParameter<std::vector<edm::InputTag>>("diamondRecHitTags")),
-      geomEsToken_(esConsumes<edm::Transition::BeginRun>()),
+      geomEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       dqmDir_(iConfig.getParameter<std::string>("dqmDir")) {
   for (auto& tag : RecHitTags_)
     diamondRecHitTokens_.push_back(consumes<edm::DetSetVector<CTPPSDiamondRecHit>>(tag));

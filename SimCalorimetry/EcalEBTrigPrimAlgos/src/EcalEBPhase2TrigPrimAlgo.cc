@@ -42,7 +42,7 @@ EcalEBPhase2TrigPrimAlgo::EcalEBPhase2TrigPrimAlgo(int binofmax,
 {
   maxNrSamples_ = ecalPh2::sampleSize;
 
-  eTTmapToken_ = cc.esConsumes<edm::Transition::BeginRun>();
+  eTTmapToken_ = cc.esConsumes<edm::TransitionAction::BeginRun>();
   this->init(cc);
 }
 

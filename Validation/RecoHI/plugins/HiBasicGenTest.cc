@@ -16,7 +16,7 @@ using namespace HepMC;
 
 HiBasicGenTest::HiBasicGenTest(const edm::ParameterSet& iPSet) {
   generatorToken_ = consumes<edm::HepMCProduct>(iPSet.getParameter<edm::InputTag>("generatorLabel"));
-  pdtToken_ = esConsumes<edm::Transition::BeginRun>();
+  pdtToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 HiBasicGenTest::~HiBasicGenTest() {}

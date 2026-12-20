@@ -19,7 +19,7 @@ EcalPedHists::EcalPedHists(const edm::ParameterSet& ps)
       rawDataToken_(consumes<EcalRawDataCollection>(headerProducer_)),
       ebDigiToken_(consumes<EBDigiCollection>(barrelDigiCollection_)),
       eeDigiToken_(consumes<EEDigiCollection>(endcapDigiCollection_)),
-      ecalMappingToken_(esConsumes<edm::Transition::BeginRun>()) {
+      ecalMappingToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   using namespace std;
 
   fedMap_ = new EcalFedMap();

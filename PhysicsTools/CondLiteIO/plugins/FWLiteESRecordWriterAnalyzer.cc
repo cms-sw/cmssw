@@ -338,9 +338,9 @@ void FWLiteESRecordWriterAnalyzer::registerLateConsumes(
       }
       dataInfos.push_back(DataInfo(tt, itData->second));
       dataInfos.back().m_runToken =
-          esConsumes<edm::Transition::BeginRun>(rKey, edm::eventsetup::DataKey(tt, itData->second.c_str()));
-      dataInfos.back().m_lumiToken =
-          esConsumes<edm::Transition::BeginLuminosityBlock>(rKey, edm::eventsetup::DataKey(tt, itData->second.c_str()));
+          esConsumes<edm::TransitionAction::BeginRun>(rKey, edm::eventsetup::DataKey(tt, itData->second.c_str()));
+      dataInfos.back().m_lumiToken = esConsumes<edm::TransitionAction::BeginLuminosityBlock>(
+          rKey, edm::eventsetup::DataKey(tt, itData->second.c_str()));
     }
     m_handlers.push_back(std::make_shared<RecordHandler>(rKey, m_file, dataInfos));
   }

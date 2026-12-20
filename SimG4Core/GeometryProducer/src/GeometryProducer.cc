@@ -87,11 +87,11 @@ GeometryProducer::GeometryProducer(edm::ParameterSet const &p)
   G4GeometryManager::GetInstance()->RequestParallelOptimisation(false, false);
 #endif
 
-  tokMF_ = esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>();
+  tokMF_ = esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>();
   if (m_pGeoFromDD4hep) {
-    tokDD4hep_ = esConsumes<cms::DDCompactView, IdealGeometryRecord, edm::Transition::BeginRun>();
+    tokDD4hep_ = esConsumes<cms::DDCompactView, IdealGeometryRecord, edm::TransitionAction::BeginRun>();
   } else {
-    tokDDD_ = esConsumes<DDCompactView, IdealGeometryRecord, edm::Transition::BeginRun>();
+    tokDDD_ = esConsumes<DDCompactView, IdealGeometryRecord, edm::TransitionAction::BeginRun>();
   }
   produces<int>();
 }

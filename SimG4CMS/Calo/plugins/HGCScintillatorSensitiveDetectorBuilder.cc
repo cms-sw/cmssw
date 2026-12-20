@@ -22,7 +22,8 @@
 class HGCScintillatorSensitiveDetectorBuilder : public SensitiveDetectorMakerBase {
 public:
   explicit HGCScintillatorSensitiveDetectorBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc)
-      : hgcToken_{cc.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag{"", "HGCalHEScintillatorSensitive"})} {}
+      : hgcToken_{cc.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag{"", "HGCalHEScintillatorSensitive"})} {
+  }
 
   void beginRun(const edm::EventSetup& es) final { hgcons_ = es.getHandle(hgcToken_); }
 

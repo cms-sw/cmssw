@@ -31,7 +31,7 @@ private:
 XMLGeometryReader::XMLGeometryReader(const edm::ParameterSet& iConfig) {
   m_fname = iConfig.getUntrackedParameter<std::string>("XMLFileName", "test.xml");
   m_label = iConfig.getUntrackedParameter<std::string>("geomLabel", "Extended");
-  fileBlobToken_ = esConsumes<edm::Transition::BeginRun>();
+  fileBlobToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 }
 
 void XMLGeometryReader::beginRun(edm::Run const& run, edm::EventSetup const& iSetup) {

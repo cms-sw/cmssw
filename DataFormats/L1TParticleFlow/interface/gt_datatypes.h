@@ -13,6 +13,8 @@
 #include "DataFormats/L1TParticleFlow/interface/bit_encoding.h"
 #include <array>
 #include <cstdint>
+#include <limits>
+#include <type_traits>
 
 namespace l1gt {
   // Using rounding & saturation modes to avoid unnecessary rounding errors
@@ -143,7 +145,11 @@ namespace l1gt {
       }
     }
 
-    inline static Jet unpack(const std::array<uint64_t, 2> &src) {
+    // unpack from two 64b ints: any 64-bit unsigned type, as uint64_t is
+    // unsigned long on some platforms and unsigned long long on others
+    template <typename U,
+              typename std::enable_if<std::is_unsigned<U>::value && std::numeric_limits<U>::digits == 64, int>::type = 0>
+    inline static Jet unpack(const std::array<U, 2> &src) {
       ap_uint<BITWIDTH> bits;
       bits(63, 0) = src[0];
       bits(127, 64) = src[1];
@@ -153,14 +159,6 @@ namespace l1gt {
     inline static Jet unpack(long long unsigned int &src) {
       // unpack from single 64b int
       ap_uint<BITWIDTH> bits = src;
-      return unpack_ap(bits);
-    }
-
-    inline static Jet unpack(const std::array<long long unsigned int, 2> &src) {
-      // unpack from two 64b ints
-      ap_uint<BITWIDTH> bits;
-      bits(63, 0) = src[0];
-      bits(127, 64) = src[1];
       return unpack_ap(bits);
     }
 
@@ -217,7 +215,11 @@ namespace l1gt {
       unpack_from_bits(src, start, hwMassSq);
     }
 
-    inline static WideJet unpack(const std::array<uint64_t, 2> &src) {
+    // unpack from two 64b ints: any 64-bit unsigned type, as uint64_t is
+    // unsigned long on some platforms and unsigned long long on others
+    template <typename U,
+              typename std::enable_if<std::is_unsigned<U>::value && std::numeric_limits<U>::digits == 64, int>::type = 0>
+    inline static WideJet unpack(const std::array<U, 2> &src) {
       ap_uint<BITWIDTH> bits;
       bits(63, 0) = src[0];
       bits(127, 64) = src[1];
@@ -227,14 +229,6 @@ namespace l1gt {
     inline static WideJet unpack(long long unsigned int &src) {
       // unpack from single 64b int
       ap_uint<BITWIDTH> bits = src;
-      return unpack_ap(bits);
-    }
-
-    inline static WideJet unpack(const std::array<long long unsigned int, 2> &src) {
-      // unpack from two 64b ints
-      ap_uint<BITWIDTH> bits;
-      bits(63, 0) = src[0];
-      bits(127, 64) = src[1];
       return unpack_ap(bits);
     }
 

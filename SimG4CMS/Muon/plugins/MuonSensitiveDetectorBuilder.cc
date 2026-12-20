@@ -34,8 +34,8 @@ public:
   explicit MuonSensitiveDetectorBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc)
       : offmap_{nullptr},
         mdc_{nullptr},
-        offsetToken_{cc.esConsumes<edm::Transition::BeginRun>()},
-        geomConstantsToken_{cc.esConsumes<edm::Transition::BeginRun>()} {}
+        offsetToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()},
+        geomConstantsToken_{cc.esConsumes<edm::TransitionAction::BeginRun>()} {}
 
   void beginRun(const edm::EventSetup& es) final {
     edm::ESHandle<MuonOffsetMap> mom = es.getHandle(offsetToken_);

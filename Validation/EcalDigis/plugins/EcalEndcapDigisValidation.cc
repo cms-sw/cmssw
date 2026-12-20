@@ -14,7 +14,7 @@ using namespace std;
 
 EcalEndcapDigisValidation::EcalEndcapDigisValidation(const ParameterSet& ps)
     : EEdigiCollectionToken_(consumes<EEDigiCollection>(ps.getParameter<edm::InputTag>("EEdigiCollection"))),
-      pAgc(esConsumes<edm::Transition::BeginRun>()) {
+      pAgc(esConsumes<edm::TransitionAction::BeginRun>()) {
   // verbosity switch
   verbose_ = ps.getUntrackedParameter<bool>("verbose", false);
 

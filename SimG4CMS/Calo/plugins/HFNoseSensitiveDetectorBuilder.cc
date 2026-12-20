@@ -22,7 +22,7 @@
 class HFNoseSensitiveDetectorBuilder : public SensitiveDetectorMakerBase {
 public:
   explicit HFNoseSensitiveDetectorBuilder(edm::ParameterSet const& p, edm::ConsumesCollector cc)
-      : hgcToken_{cc.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag{"", "HGCalHFNoseSensitive"})},
+      : hgcToken_{cc.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag{"", "HGCalHFNoseSensitive"})},
         hgcons_{nullptr} {}
 
   void beginRun(const edm::EventSetup& es) final { hgcons_ = es.getHandle(hgcToken_); }

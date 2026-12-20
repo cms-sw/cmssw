@@ -12,7 +12,7 @@ using namespace converter;
 MassiveCandidateConverter::MassiveCandidateConverter(const edm::ParameterSet& cfg, edm::ConsumesCollector iC)
     : massSqr_(0),
       particle_(cfg.getParameter<PdtEntry>("particleType")),
-      tableToken_(iC.esConsumes<edm::Transition::BeginRun>()) {}
+      tableToken_(iC.esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 void MassiveCandidateConverter::beginFirstRun(const EventSetup& es) {
   auto const& pdt = es.getData(tableToken_);

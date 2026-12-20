@@ -19,7 +19,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 // ALPAKA_ACCELERATOR_NAMESPACE:: attached to it (it is attached here).
 //
 // TYPE_HOST is the corresponding host type, required by the device serialiser
-// to register H to D product transformations.
+// to register H to D and D to H product transformations.
 //
 // Depending on the backend, the plugin is registered under the following
 // keys:
@@ -33,21 +33,29 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::ngt {
 //   3. EDM_STRINGIZE(ALPAKA_ACCELERATOR_NAMESPACE) + "::" +
 //   EDM_STRINGIZE(TYPE_DEVICE): Only on CPU backends. See CMSSW issue #51427.
 //
+// The type alias is needed because the comma in the template argument list of
+// Serialiser would split the arguments of DEFINE_EDM_PLUGIN. Its name uses
+// __LINE__, like DEFINE_EDM_PLUGIN does, so the macro can be used more than
+// once in the same file.
 #if defined ALPAKA_ACC_GPU_CUDA_ENABLED || defined ALPAKA_ACC_GPU_HIP_ENABLED
-#define DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN(TYPE_HOST, TYPE_DEVICE)                                      \
-  DEFINE_EDM_PLUGIN(ALPAKA_ACCELERATOR_NAMESPACE::ngt::SerialiserFactoryDevice,                                \
-                    ALPAKA_ACCELERATOR_NAMESPACE::ngt::Serialiser<ALPAKA_ACCELERATOR_NAMESPACE::TYPE_DEVICE>,  \
-                    typeid(TYPE_HOST).name());                                                                 \
-  DEFINE_EDM_PLUGIN2(ALPAKA_ACCELERATOR_NAMESPACE::ngt::SerialiserFactoryDevice,                               \
-                     ALPAKA_ACCELERATOR_NAMESPACE::ngt::Serialiser<ALPAKA_ACCELERATOR_NAMESPACE::TYPE_DEVICE>, \
+#define DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN(TYPE_HOST, TYPE_DEVICE)                                  \
+  using EDM_PLUGIN_SYM(trivial_serialiser_portable_t, __LINE__) =                                          \
+      ALPAKA_ACCELERATOR_NAMESPACE::ngt::Serialiser<ALPAKA_ACCELERATOR_NAMESPACE::TYPE_DEVICE, TYPE_HOST>; \
+  DEFINE_EDM_PLUGIN(ALPAKA_ACCELERATOR_NAMESPACE::ngt::SerialiserFactoryDevice,                            \
+                    EDM_PLUGIN_SYM(trivial_serialiser_portable_t, __LINE__),                               \
+                    typeid(TYPE_HOST).name());                                                             \
+  DEFINE_EDM_PLUGIN2(ALPAKA_ACCELERATOR_NAMESPACE::ngt::SerialiserFactoryDevice,                           \
+                     EDM_PLUGIN_SYM(trivial_serialiser_portable_t, __LINE__),                              \
                      typeid(ALPAKA_ACCELERATOR_NAMESPACE::TYPE_DEVICE).name());
 #else
-#define DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN(TYPE_HOST, TYPE_DEVICE)                                      \
-  DEFINE_EDM_PLUGIN(ALPAKA_ACCELERATOR_NAMESPACE::ngt::SerialiserFactoryDevice,                                \
-                    ALPAKA_ACCELERATOR_NAMESPACE::ngt::Serialiser<ALPAKA_ACCELERATOR_NAMESPACE::TYPE_DEVICE>,  \
-                    typeid(TYPE_HOST).name());                                                                 \
-  DEFINE_EDM_PLUGIN2(ALPAKA_ACCELERATOR_NAMESPACE::ngt::SerialiserFactoryDevice,                               \
-                     ALPAKA_ACCELERATOR_NAMESPACE::ngt::Serialiser<ALPAKA_ACCELERATOR_NAMESPACE::TYPE_DEVICE>, \
+#define DEFINE_TRIVIAL_SERIALISER_PORTABLE_PLUGIN(TYPE_HOST, TYPE_DEVICE)                                  \
+  using EDM_PLUGIN_SYM(trivial_serialiser_portable_t, __LINE__) =                                          \
+      ALPAKA_ACCELERATOR_NAMESPACE::ngt::Serialiser<ALPAKA_ACCELERATOR_NAMESPACE::TYPE_DEVICE, TYPE_HOST>; \
+  DEFINE_EDM_PLUGIN(ALPAKA_ACCELERATOR_NAMESPACE::ngt::SerialiserFactoryDevice,                            \
+                    EDM_PLUGIN_SYM(trivial_serialiser_portable_t, __LINE__),                               \
+                    typeid(TYPE_HOST).name());                                                             \
+  DEFINE_EDM_PLUGIN2(ALPAKA_ACCELERATOR_NAMESPACE::ngt::SerialiserFactoryDevice,                           \
+                     EDM_PLUGIN_SYM(trivial_serialiser_portable_t, __LINE__),                              \
                      std::string(EDM_STRINGIZE(ALPAKA_ACCELERATOR_NAMESPACE)) + "::" + EDM_STRINGIZE(TYPE_DEVICE));
 #endif
 

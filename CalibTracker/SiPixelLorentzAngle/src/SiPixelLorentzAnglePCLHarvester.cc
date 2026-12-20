@@ -144,11 +144,11 @@ private:
 
 //------------------------------------------------------------------------------
 SiPixelLorentzAnglePCLHarvester::SiPixelLorentzAnglePCLHarvester(const edm::ParameterSet& iConfig)
-    : geomEsToken_(esConsumes<edm::Transition::BeginRun>()),
-      topoEsTokenBR_(esConsumes<edm::Transition::BeginRun>()),
-      topoEsTokenER_(esConsumes<edm::Transition::EndRun>()),
-      siPixelLAEsToken_(esConsumes<edm::Transition::BeginRun>()),
-      magneticFieldToken_(esConsumes<edm::Transition::BeginRun>()),
+    : geomEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      topoEsTokenBR_(esConsumes<edm::TransitionAction::BeginRun>()),
+      topoEsTokenER_(esConsumes<edm::TransitionAction::EndRun>()),
+      siPixelLAEsToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      magneticFieldToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       newmodulelist_(iConfig.getParameter<std::vector<std::string>>("newmodulelist")),
       dqmDir_(iConfig.getParameter<std::string>("dqmDir")),
       doChebyshevFit_(iConfig.getParameter<bool>("doChebyshevFit")),

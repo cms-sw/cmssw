@@ -49,15 +49,18 @@ L1GtTriggerMenuLiteProducer::L1GtTriggerMenuLiteProducer(const edm::ParameterSet
       m_l1GtPfAlgoCacheID(0ULL),
       m_l1GtPfTechCacheID(0ULL),
 
-      m_l1GtStableParamToken(esConsumes<L1GtStableParameters, L1GtStableParametersRcd, edm::Transition::BeginRun>()),
-      m_l1GtPfAlgoToken(esConsumes<L1GtPrescaleFactors, L1GtPrescaleFactorsAlgoTrigRcd, edm::Transition::BeginRun>()),
-      m_l1GtPfTechToken(esConsumes<L1GtPrescaleFactors, L1GtPrescaleFactorsTechTrigRcd, edm::Transition::BeginRun>()),
-      m_l1GtTmAlgoToken(esConsumes<L1GtTriggerMask, L1GtTriggerMaskAlgoTrigRcd, edm::Transition::BeginRun>()),
-      m_l1GtTmTechToken(esConsumes<L1GtTriggerMask, L1GtTriggerMaskTechTrigRcd, edm::Transition::BeginRun>()),
-      m_l1GtMenuToken(esConsumes<L1GtTriggerMenu, L1GtTriggerMenuRcd, edm::Transition::BeginRun>()),
+      m_l1GtStableParamToken(
+          esConsumes<L1GtStableParameters, L1GtStableParametersRcd, edm::TransitionAction::BeginRun>()),
+      m_l1GtPfAlgoToken(
+          esConsumes<L1GtPrescaleFactors, L1GtPrescaleFactorsAlgoTrigRcd, edm::TransitionAction::BeginRun>()),
+      m_l1GtPfTechToken(
+          esConsumes<L1GtPrescaleFactors, L1GtPrescaleFactorsTechTrigRcd, edm::TransitionAction::BeginRun>()),
+      m_l1GtTmAlgoToken(esConsumes<L1GtTriggerMask, L1GtTriggerMaskAlgoTrigRcd, edm::TransitionAction::BeginRun>()),
+      m_l1GtTmTechToken(esConsumes<L1GtTriggerMask, L1GtTriggerMaskTechTrigRcd, edm::TransitionAction::BeginRun>()),
+      m_l1GtMenuToken(esConsumes<L1GtTriggerMenu, L1GtTriggerMenuRcd, edm::TransitionAction::BeginRun>()),
       m_physicsDaqPartition(0) {
   // EDM product in Run Data
-  produces<L1GtTriggerMenuLite, edm::Transition::BeginRun>();
+  produces<L1GtTriggerMenuLite, edm::TransitionAction::BeginRun>();
 }
 
 // destructor

@@ -18,12 +18,13 @@
 #include "DataFormats/ParticleFlowReco/interface/PFRecHit.h"
 #include "DataFormats/ParticleFlowReco/interface/PFRecHitFraction.h"
 #include "FWCore/Framework/interface/ConsumesCollector.h"
+#include "FWCore/Utilities/interface/ESInputTag.h"
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "FWCore/Framework/interface/stream/EDProducer.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/Utilities/interface/StreamID.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "Geometry/CaloTopology/interface/HGCalTopology.h"
 #include "Geometry/Records/interface/IdealGeometryRecord.h"
 #include "RecoLocalCalo/HGCalRecAlgos/interface/TICLGeomTools.h"
@@ -117,16 +118,17 @@ public:
   };
 
   HGCalShowerShapeHelper();
-  HGCalShowerShapeHelper(edm::ConsumesCollector &&sumes);
+  HGCalShowerShapeHelper(edm::ConsumesCollector &&sumes, const edm::ESInputTag &ticlGeomTag = edm::ESInputTag("", ""));
   ~HGCalShowerShapeHelper() = default;
   HGCalShowerShapeHelper(const HGCalShowerShapeHelper &rhs) = delete;
   HGCalShowerShapeHelper(const HGCalShowerShapeHelper &&rhs) = delete;
   HGCalShowerShapeHelper &operator=(const HGCalShowerShapeHelper &rhs) = delete;
   HGCalShowerShapeHelper &operator=(const HGCalShowerShapeHelper &&rhs) = delete;
 
-  template <edm::Transition tr = edm::Transition::Event>
-  void setTokens(edm::ConsumesCollector consumesCollector) {
-    ticlGeomToken_ = consumesCollector.esConsumes<TICLGeomHost, CaloGeometryRecord, tr>(edm::ESInputTag("", ""));
+  template <edm::TransitionAction tr = edm::TransitionAction::Event>
+  void setTokens(edm::ConsumesCollector consumesCollector,
+                 const edm::ESInputTag &ticlGeomTag = edm::ESInputTag("", "")) {
+    ticlGeomToken_ = consumesCollector.esConsumes<TICLGeomHost, CaloGeometryRecord, tr>(ticlGeomTag);
   }
 
   void initPerSetup(const edm::EventSetup &iSetup);

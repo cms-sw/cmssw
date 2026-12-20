@@ -228,9 +228,9 @@ private:
 TrackerDpgAnalysis::TrackerDpgAnalysis(const edm::ParameterSet& iConfig)
     : siStripClusterInfo_(consumesCollector(), std::string("")),
       magFieldToken_(esConsumes()),
-      tTopoToken_(esConsumes<edm::Transition::BeginRun>()),
-      tkGeomToken_(esConsumes<edm::Transition::BeginRun>()),
-      fedCablingToken_(esConsumes<edm::Transition::BeginRun>()),
+      tTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tkGeomToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      fedCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       hltConfig_() {
   // members
   moduleName_ = new char[256];

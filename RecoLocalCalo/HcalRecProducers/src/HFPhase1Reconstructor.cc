@@ -107,7 +107,7 @@ HFPhase1Reconstructor::HFPhase1Reconstructor(const edm::ParameterSet& conf)
           << "Invalid HBHEPhase1Reconstructor \"algoConfigClass\" parameter value \"" << algoConfigClass_ << '"'
           << std::endl;
     }
-    recoConfigToken_ = esConsumes<edm::Transition::BeginRun>();
+    recoConfigToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   }
 
   // Configure the noise cleanup algorithms

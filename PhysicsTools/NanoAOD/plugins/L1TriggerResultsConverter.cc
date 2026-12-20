@@ -85,9 +85,9 @@ L1TriggerResultsConverter::L1TriggerResultsConverter(const edm::ParameterSet& pa
       token_ext_(store_unprefireable_bits_
                      ? consumes<GlobalExtBlkBxCollection>(params.getParameter<edm::InputTag>("src_ext"))
                      : edm::EDGetTokenT<GlobalExtBlkBxCollection>()),
-      l1gtmenuToken_(esConsumes<edm::Transition::BeginRun>()),
-      l1gtalgoMaskToken_(esConsumes<edm::Transition::BeginRun>()),
-      l1utmTrigToken_(esConsumes<edm::Transition::BeginRun>()) {
+      l1gtmenuToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      l1gtalgoMaskToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      l1utmTrigToken_(esConsumes<edm::TransitionAction::BeginRun>()) {
   produces<edm::TriggerResults>();
 }
 

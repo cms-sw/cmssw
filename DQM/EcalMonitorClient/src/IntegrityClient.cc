@@ -21,7 +21,7 @@ namespace ecaldqm {
   }
 
   void IntegrityClient::setTokens(edm::ConsumesCollector& _collector) {
-    chStatusToken = _collector.esConsumes<edm::Transition::EndLuminosityBlock>();
+    chStatusToken = _collector.esConsumes<edm::TransitionAction::EndLuminosityBlock>();
   }
 
   // Check Channel Status Record at every endLumi

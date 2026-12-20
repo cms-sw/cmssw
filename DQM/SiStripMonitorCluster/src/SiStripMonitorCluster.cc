@@ -32,7 +32,7 @@
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
 #include "FWCore/Utilities/interface/ESInputTag.h"
-#include "FWCore/Utilities/interface/Transition.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 // ROOT includes
 #include "TNamed.h"
@@ -48,9 +48,10 @@ SiStripMonitorCluster::SiStripMonitorCluster(const edm::ParameterSet& iConfig)
       reset_each_run(false),
       m_cacheID_(0),
       qualityLabel_{conf_.getParameter<std::string>("StripQualityLabel")},
-      trackerTopologyRunToken_{esConsumes<TrackerTopology, TrackerTopologyRcd, edm::Transition::BeginRun>()},
-      tkDetMapToken_{esConsumes<TkDetMap, TrackerTopologyRcd, edm::Transition::BeginRun>()},
-      siStripDetCablingRunToken_{esConsumes<SiStripDetCabling, SiStripDetCablingRcd, edm::Transition::BeginRun>()},
+      trackerTopologyRunToken_{esConsumes<TrackerTopology, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()},
+      tkDetMapToken_{esConsumes<TkDetMap, TrackerTopologyRcd, edm::TransitionAction::BeginRun>()},
+      siStripDetCablingRunToken_{
+          esConsumes<SiStripDetCabling, SiStripDetCablingRcd, edm::TransitionAction::BeginRun>()},
       trackerTopologyEventToken_{esConsumes<TrackerTopology, TrackerTopologyRcd>()},
       siStripNoisesToken_{esConsumes<SiStripNoises, SiStripNoisesRcd>()},
       siStripGainToken_{esConsumes<SiStripGain, SiStripGainRcd>()},

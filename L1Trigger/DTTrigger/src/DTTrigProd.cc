@@ -84,7 +84,7 @@ DTTrigProd::DTTrigProd(const ParameterSet& pset)
     : my_trig(pset, consumesCollector()),
       phToken_{produces<L1MuDTChambPhContainer>()},
       thToken_{produces<L1MuDTChambThContainer>()},
-      dtConfigToken_(esConsumes<DTConfigManager, DTConfigManagerRcd, edm::Transition::BeginRun>()),
+      dtConfigToken_(esConsumes<DTConfigManager, DTConfigManagerRcd, edm::TransitionAction::BeginRun>()),
       my_DTTFnum{pset.getParameter<bool>("DTTFSectorNumbering")},
       my_debug{pset.getUntrackedParameter<bool>("debug")},
       my_lut_dump_flag{pset.getUntrackedParameter<bool>("lutDumpFlag")},

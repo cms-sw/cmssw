@@ -19,12 +19,13 @@ namespace edmtest {
         : tokensBeginRun_(
               edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun"),
                                     [this](edm::InputTag const& tag) {
-                                      return this->consumes<IntProduct, edm::InRun, edm::Transition::BeginRun>(tag);
+                                      return this->consumes<IntProduct, edm::Run, edm::TransitionAction::BeginRun>(tag);
                                     })),
           tokensBeginLumi_(edm::vector_transform(
               iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginLumi"),
               [this](edm::InputTag const& tag) {
-                return this->consumes<IntProduct, edm::InLumi, edm::Transition::BeginLuminosityBlock>(tag);
+                return this->consumes<IntProduct, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(
+                    tag);
               })),
           tokensEvent_(
               edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent"),
@@ -32,14 +33,14 @@ namespace edmtest {
           tokensEndLumi_(edm::vector_transform(
               iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndLumi"),
               [this](edm::InputTag const& tag) {
-                return this->consumes<IntProduct, edm::InLumi, edm::Transition::EndLuminosityBlock>(tag);
+                return this->consumes<IntProduct, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
               })),
-          tokensEndRun_(edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndRun"),
-                                              [this](edm::InputTag const& tag) {
-                                                return this->consumes<IntProduct, edm::InRun, edm::Transition::EndRun>(
-                                                    tag);
-                                              })),
-          esTokenBeginRun_(esConsumes<edm::Transition::BeginRun>()),
+          tokensEndRun_(
+              edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndRun"),
+                                    [this](edm::InputTag const& tag) {
+                                      return this->consumes<IntProduct, edm::Run, edm::TransitionAction::EndRun>(tag);
+                                    })),
+          esTokenBeginRun_(esConsumes<edm::TransitionAction::BeginRun>()),
           esToken_(esConsumes()),
           valuesBeginRun_(iPSet.getUntrackedParameter<std::vector<int>>("expectBeginRunValues")),
           valuesBeginLumi_(iPSet.getUntrackedParameter<std::vector<int>>("expectBeginLumiValues")),
@@ -143,11 +144,11 @@ namespace edmtest {
     Status endOfLoop(edm::EventSetup const&, unsigned int iCount) override { return iCount == 2 ? kStop : kContinue; }
 
   private:
-    const std::vector<edm::EDGetTokenT<IntProduct>> tokensBeginRun_;
-    const std::vector<edm::EDGetTokenT<IntProduct>> tokensBeginLumi_;
+    const std::vector<edm::EDGetTokenT<IntProduct, edm::Run>> tokensBeginRun_;
+    const std::vector<edm::EDGetTokenT<IntProduct, edm::LuminosityBlock>> tokensBeginLumi_;
     const std::vector<edm::EDGetTokenT<IntProduct>> tokensEvent_;
-    const std::vector<edm::EDGetTokenT<IntProduct>> tokensEndLumi_;
-    const std::vector<edm::EDGetTokenT<IntProduct>> tokensEndRun_;
+    const std::vector<edm::EDGetTokenT<IntProduct, edm::LuminosityBlock>> tokensEndLumi_;
+    const std::vector<edm::EDGetTokenT<IntProduct, edm::Run>> tokensEndRun_;
     edm::ESGetToken<edm::eventsetup::test::DummyData, edm::DefaultRecord> const esTokenBeginRun_;
     edm::ESGetToken<edm::eventsetup::test::DummyData, edm::DefaultRecord> const esToken_;
     const std::vector<int> valuesBeginRun_;

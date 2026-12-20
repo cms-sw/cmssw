@@ -24,7 +24,7 @@ using namespace std;
 using namespace edm;
 
 DTDataIntegrityTest::DTDataIntegrityTest(const ParameterSet& ps)
-    : nevents(0), mappingToken_(esConsumes<edm::Transition::EndLuminosityBlock>()) {
+    : nevents(0), mappingToken_(esConsumes<edm::TransitionAction::EndLuminosityBlock>()) {
   LogTrace("DTDQM|DTRawToDigi|DTMonitorClient|DTDataIntegrityTest") << "[DTDataIntegrityTest]: Constructor";
 
   // prescale on the # of LS to update the test

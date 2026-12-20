@@ -50,7 +50,7 @@ RPCDqmClient::RPCDqmClient(const edm::ParameterSet& pset) {
   lumiCounter_ = 0;
   RPCEvents_ = nullptr;
 
-  rpcGeomToken_ = esConsumes<edm::Transition::EndLuminosityBlock>();
+  rpcGeomToken_ = esConsumes<edm::TransitionAction::EndLuminosityBlock>();
 }
 
 void RPCDqmClient::beginJob() {

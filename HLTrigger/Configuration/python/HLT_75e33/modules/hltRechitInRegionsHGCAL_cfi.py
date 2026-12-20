@@ -1,6 +1,7 @@
 import FWCore.ParameterSet.Config as cms
 
 hltRechitInRegionsHGCAL = cms.EDProducer("HLTHGCalRecHitsInRegionsProducer",
+    ticlGeom = cms.ESInputTag('', 'hlt'),
     etaPhiRegions = cms.VPSet(cms.PSet(
         inputColl = cms.InputTag("hltL1TEGammaHGCFilteredCollectionProducer"),
         maxDEta = cms.double(0.0),

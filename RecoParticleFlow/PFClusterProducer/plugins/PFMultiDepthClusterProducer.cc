@@ -96,7 +96,8 @@ PFMultiDepthClusterProducer::PFMultiDepthClusterProducer(const edm::ParameterSet
   edm::ConsumesCollector&& cc = consumesCollector();
 
   if (cutsFromDB) {
-    hcalCutsToken_ = esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::Transition::BeginRun>(edm::ESInputTag("", "withTopo"));
+    hcalCutsToken_ =
+        esConsumes<HcalPFCuts, HcalPFCutsRcd, edm::TransitionAction::BeginRun>(edm::ESInputTag("", "withTopo"));
   }
 
   if (!pfcConf.empty()) {

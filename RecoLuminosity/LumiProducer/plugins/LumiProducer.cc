@@ -233,9 +233,9 @@ const std::string LumiProducer::servletTranslation(const std::string& servlet) c
 LumiProducer::LumiProducer::LumiProducer(const edm::ParameterSet& iConfig)
     : m_cachedrun(0), m_isNullRun(false), m_cachesize(0) {
   // register your products
-  produces<LumiSummaryRunHeader, edm::Transition::EndRun>();
-  produces<LumiSummary, edm::Transition::BeginLuminosityBlock>();
-  produces<LumiDetails, edm::Transition::BeginLuminosityBlock>();
+  produces<LumiSummaryRunHeader, edm::TransitionAction::EndRun>();
+  produces<LumiSummary, edm::TransitionAction::BeginLuminosityBlock>();
+  produces<LumiDetails, edm::TransitionAction::BeginLuminosityBlock>();
   // set up cache
   std::string connectStr = iConfig.getParameter<std::string>("connect");
   m_cachesize = iConfig.getUntrackedParameter<unsigned int>("ncacheEntries", 5);

@@ -170,36 +170,37 @@ namespace edmtest {
   class GenericAnalyzerT : public edm::global::EDAnalyzer<> {
   public:
     GenericAnalyzerT(edm::ParameterSet const& iPSet)
-        : tokensBeginProcess_(
-              edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginProcess"),
-                                    [this](edm::InputTag const& tag) {
-                                      return this->consumes<T, edm::InProcess, edm::Transition::BeginProcessBlock>(tag);
-                                    })),
+        : tokensBeginProcess_(edm::vector_transform(
+              iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginProcess"),
+              [this](edm::InputTag const& tag) {
+                return this->consumes<T, edm::ProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
+              })),
           tokensBeginRun_(edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginRun"),
                                                 [this](edm::InputTag const& tag) {
-                                                  return this->consumes<T, edm::InRun, edm::Transition::BeginRun>(tag);
+                                                  return this->consumes<T, edm::Run, edm::TransitionAction::BeginRun>(
+                                                      tag);
                                                 })),
-          tokensBeginLumi_(
-              edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginLumi"),
-                                    [this](edm::InputTag const& tag) {
-                                      return this->consumes<T, edm::InLumi, edm::Transition::BeginLuminosityBlock>(tag);
-                                    })),
+          tokensBeginLumi_(edm::vector_transform(
+              iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcBeginLumi"),
+              [this](edm::InputTag const& tag) {
+                return this->consumes<T, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
+              })),
           tokensEvent_(edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEvent"),
                                              [this](edm::InputTag const& tag) { return this->consumes<T>(tag); })),
-          tokensEndLumi_(
-              edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndLumi"),
-                                    [this](edm::InputTag const& tag) {
-                                      return this->consumes<T, edm::InLumi, edm::Transition::EndLuminosityBlock>(tag);
-                                    })),
+          tokensEndLumi_(edm::vector_transform(
+              iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndLumi"),
+              [this](edm::InputTag const& tag) {
+                return this->consumes<T, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
+              })),
           tokensEndRun_(edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndRun"),
                                               [this](edm::InputTag const& tag) {
-                                                return this->consumes<T, edm::InRun, edm::Transition::EndRun>(tag);
+                                                return this->consumes<T, edm::Run, edm::TransitionAction::EndRun>(tag);
                                               })),
-          tokensEndProcess_(
-              edm::vector_transform(iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndProcess"),
-                                    [this](edm::InputTag const& tag) {
-                                      return this->consumes<T, edm::InProcess, edm::Transition::EndProcessBlock>(tag);
-                                    })),
+          tokensEndProcess_(edm::vector_transform(
+              iPSet.getUntrackedParameter<std::vector<edm::InputTag>>("srcEndProcess"),
+              [this](edm::InputTag const& tag) {
+                return this->consumes<T, edm::ProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
+              })),
           shouldExist_(iPSet.getUntrackedParameter<bool>("inputShouldExist")),
           shouldBeMissing_(iPSet.getUntrackedParameter<bool>("inputShouldBeMissing")) {
       if (shouldExist_ and shouldBeMissing_) {
@@ -240,13 +241,13 @@ namespace edmtest {
     }
 
   private:
-    const std::vector<edm::EDGetTokenT<T>> tokensBeginProcess_;
-    const std::vector<edm::EDGetTokenT<T>> tokensBeginRun_;
-    const std::vector<edm::EDGetTokenT<T>> tokensBeginLumi_;
+    const std::vector<edm::EDGetTokenT<T, edm::ProcessBlock>> tokensBeginProcess_;
+    const std::vector<edm::EDGetTokenT<T, edm::Run>> tokensBeginRun_;
+    const std::vector<edm::EDGetTokenT<T, edm::LuminosityBlock>> tokensBeginLumi_;
     const std::vector<edm::EDGetTokenT<T>> tokensEvent_;
-    const std::vector<edm::EDGetTokenT<T>> tokensEndLumi_;
-    const std::vector<edm::EDGetTokenT<T>> tokensEndRun_;
-    const std::vector<edm::EDGetTokenT<T>> tokensEndProcess_;
+    const std::vector<edm::EDGetTokenT<T, edm::LuminosityBlock>> tokensEndLumi_;
+    const std::vector<edm::EDGetTokenT<T, edm::Run>> tokensEndRun_;
+    const std::vector<edm::EDGetTokenT<T, edm::ProcessBlock>> tokensEndProcess_;
     const bool shouldExist_;
     const bool shouldBeMissing_;
   };
@@ -273,7 +274,8 @@ namespace edmtest {
   class IntFromRunConsumingAnalyzer : public edm::global::EDAnalyzer<> {
   public:
     IntFromRunConsumingAnalyzer(edm::ParameterSet const& iPSet) {
-      consumes<IntProduct, edm::InRun>(iPSet.getUntrackedParameter<edm::InputTag>("getFromModule"));
+      consumes<IntProduct, edm::Run, edm::TransitionAction::Event>(
+          iPSet.getUntrackedParameter<edm::InputTag>("getFromModule"));
     }
 
     void analyze(edm::StreamID, edm::Event const&, edm::EventSetup const&) const override {}

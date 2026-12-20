@@ -71,7 +71,7 @@ HGCalIdCheck::HGCalIdCheck(const edm::ParameterSet &iC)
       outFileName_(iC.getParameter<std::string>("outFileName")),
       mode_(iC.getParameter<int>("mode")),
       cog_(iC.getParameter<int>("cog")),
-      tok_hgcal_{esConsumes<HGCalGeometry, IdealGeometryRecord, edm::Transition::BeginRun>(
+      tok_hgcal_{esConsumes<HGCalGeometry, IdealGeometryRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag{"", nameDetector_})},
       dets_((nameDetector_ == "HGCalEESensitive") ? DetId::HGCalEE : DetId::HGCalHSi) {
   edm::LogVerbatim("HGCGeom") << "Test validity of cells for " << nameDetector_ << " with inputs from " << fileName_

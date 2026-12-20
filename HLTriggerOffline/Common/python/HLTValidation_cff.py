@@ -28,6 +28,7 @@ from Validation.MtdValidation.hltMtdValidation_cff import *
 # HGCAL Rechit Calibration
 from Validation.HGCalValidation.hgcalHitCalibrationDefault_cfi import hgcalHitCalibrationDefault as _hgcalHitCalibrationDefault
 hgcalHitCalibrationHLT = _hgcalHitCalibrationDefault.clone(
+    ticlGeom = cms.ESInputTag('', 'hlt'),
     folder = "HLT/HGCalHitCalibration",
     recHitsEE = ("hltHGCalRecHit", "HGCEERecHits", "HLT"),
     recHitsFH = ("hltHGCalRecHit", "HGCHEFRecHits", "HLT"),
@@ -49,6 +50,7 @@ from DQMOffline.Trigger.EgHLTOfflineSource_cfi import *
 
 # online dqm:
 from DQMOffline.Trigger.HLTMonTau_cfi import *
+from DQMOffline.ParticleFlow.DQMForPF_HLT_cff import *
 
 # additional producer sequence prior to hltvalidation
 # to evacuate producers/filters from the EndPath
@@ -137,6 +139,7 @@ _hltvalidationWithMC_Phase2 = hltvalidationWithMC.copyAndExclude([#HLTMuonVal,
 _hltvalidationWithMC_Phase2.insert(-1, hgcalHitCalibrationHLT)
 _hltvalidationWithMC_Phase2.insert(-1, hltHgcalValidator)
 _hltvalidationWithMC_Phase2.insert(-1, hltTICLPFValidation)
+_hltvalidationWithMC_Phase2.insert(-1, hltPFDQM)
 _hltvalidationWithMC_Phase2.insert(0, hltGENValidation)
 
 # Add at the end only when mtd_at_hlt is active

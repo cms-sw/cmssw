@@ -30,7 +30,7 @@
 
 // Hemispheres
 #include "DataFormats/Math/interface/LorentzVector.h"
-#include "HLTrigger/JetMET/interface/HLTRHemisphere.h"
+#include "DataFormats/Common/interface/View.h"
 #include "TLorentzVector.h"
 
 class SUSY_HLT_Razor : public DQMEDAnalyzer {

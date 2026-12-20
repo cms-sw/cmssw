@@ -15,7 +15,7 @@ HcalPulseContainmentManager::HcalPulseContainmentManager(float max_fracerror,
       shapes_(iC),
       max_fracerror_(max_fracerror),
       phaseAsInSim_(phaseAsInSim),
-      delayToken_(iC.esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", "HBHE"))) {}
+      delayToken_(iC.esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", "HBHE"))) {}
 
 void HcalPulseContainmentManager::beginRun(edm::EventSetup const& es) {
   hcalTimeSlew_delay_ = &es.getData(delayToken_);

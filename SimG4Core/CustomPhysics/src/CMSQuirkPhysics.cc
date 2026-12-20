@@ -3,6 +3,7 @@
 #include "SimG4Core/CustomPhysics/interface/QuirkStringStore.h"
 #include "SimG4Core/CustomPhysics/interface/QuirkTransportation.h"
 #include "SimG4Core/CustomPhysics/interface/QuirkWatcher.h"
+#include "SimG4Core/CustomPhysics/interface/QuirkAnnihilation.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Utilities/interface/Exception.h"
@@ -15,8 +16,12 @@
 #include "G4hMultipleScattering.hh"
 #include "G4hIonisation.hh"
 #include "G4hBremsstrahlung.hh"
+#include "G4hPairProduction.hh"
 #include <CLHEP/Units/SystemOfUnits.h>
 #include <CLHEP/Units/PhysicalConstants.h>
+
+#include <cmath>
+#include <memory>
 
 namespace {
   // string tension F = Lambda^2 / hbar c
@@ -41,7 +46,12 @@ CMSQuirkPhysics::CMSQuirkPhysics(const edm::ParameterSet& p)
       m_moveTinySteps(p.getParameter<bool>("QuirkMoveTinySteps")),
       // must stay well below the first string, else the restart repeats at production
       m_crossingLength(std::min(p.getParameter<double>("QuirkCrossingLength") * CLHEP::mm, 0.1 * m_firstStringLength)),
-      m_stopThreshold(p.getParameter<double>("QuirkStopThreshold") * CLHEP::MeV) {
+      m_stopEnergy(p.getParameter<double>("QuirkStopEnergy") * CLHEP::GeV),
+      m_stopMomentum(p.getParameter<double>("QuirkStopMomentum") * CLHEP::GeV),
+      m_pairProduction(p.getParameter<bool>("QuirkPairProduction")),
+      m_annihilation(p.getParameter<bool>("QuirkAnnihilation")),
+      m_nIC(p.getParameter<int>("QuirkAnnihilationNIC")),
+      m_pythiaCommands(p.getParameter<std::vector<std::string>>("QuirkAnnihilationPythia")) {
   if (m_mass <= 0. || m_stringForce <= 0. || m_maxBoost <= 0. || m_maxBoost >= 1.) {
     throw cms::Exception("Configuration")
         << "CMSQuirkPhysics: invalid parameters QuirkMass= " << m_mass / CLHEP::GeV
@@ -53,7 +63,11 @@ CMSQuirkPhysics::CMSQuirkPhysics(const edm::ParameterSet& p)
       << " eV (string force " << m_stringForce / (CLHEP::MeV / CLHEP::mm) << " MeV/mm), first string length "
       << m_firstStringLength / CLHEP::mm << " mm, max boost " << m_maxBoost << ", max merge " << m_maxMergeT / CLHEP::mm
       << " mm, killed at r > " << m_rMax / CLHEP::cm << " cm or |z| > " << m_zMax / CLHEP::cm
-      << " cm (<= 0: never), stopped quirks " << (m_keepStopped ? "kept while the partner moves" : "killed");
+      << " cm (<= 0: never), stopped quirks "
+      << ((m_keepStopped || m_annihilation) ? "kept until the pair stops" : "killed") << ", pair stopped below "
+      << m_stopEnergy / CLHEP::GeV << " GeV internal energy and " << m_stopMomentum / CLHEP::GeV
+      << " GeV momentum, annihilation " << (m_annihilation ? "on" : "off") << " (N_IC " << m_nIC
+      << "), e+e- pair production " << (m_pairProduction ? "on" : "off");
 }
 
 void CMSQuirkPhysics::ConstructParticle() {
@@ -77,6 +91,13 @@ void CMSQuirkPhysics::ConstructProcess() {
   // string state of this thread
   QuirkStringStore::instance().configure(m_stringForce, m_firstStringLength, m_maxBoost, m_maxMergeT, m_maxMergeMag);
 
+  // one annihilation model (and Pythia8 instance) per thread, shared by the quirk and the antiquirk
+  std::shared_ptr<QuirkAnnihilation> annihilation;
+  if (m_annihilation) {
+    annihilation = std::make_shared<QuirkAnnihilation>(
+        m_mass, m_charge / CLHEP::eplus, std::sqrt(m_stringForce * CLHEP::hbarc), m_nIC, m_pythiaCommands);
+  }
+
   for (Quirk* q : {m_quirk, m_antiQuirk}) {
     G4ProcessManager* pmanager = q->GetProcessManager();
     if (nullptr == pmanager) {
@@ -92,7 +113,14 @@ void CMSQuirkPhysics::ConstructProcess() {
     pmanager->AddProcess(new G4hMultipleScattering, -1, 1, -1);
     pmanager->AddProcess(new G4hIonisation, -1, 2, 2);
     pmanager->AddProcess(new G4hBremsstrahlung, -1, -1, 3);
-    pmanager->AddProcess(new QuirkWatcher(m_rMax, m_zMax, m_keepStopped, m_stopThreshold), -1, -1, 5);
+    if (m_pairProduction) {
+      pmanager->AddProcess(new G4hPairProduction, -1, -1, 4);
+    }
+    pmanager->AddProcess(
+        new QuirkWatcher(m_rMax, m_zMax, m_keepStopped, m_stopEnergy, m_stopMomentum, annihilation, m_verbose),
+        -1,
+        -1,
+        5);
     if (m_verbose > 1) {
       pmanager->DumpInfo();
     }

@@ -25,14 +25,14 @@ L1TMuonOverlapPhase1TrackProducer::L1TMuonOverlapPhase1TrackProducer(const edm::
            consumes<L1MuDTChambThContainer>(edmParameterSet.getParameter<edm::InputTag>("srcDTTh")),
            consumes<CSCCorrelatedLCTDigiCollection>(edmParameterSet.getParameter<edm::InputTag>("srcCSC")),
            consumes<RPCDigiCollection>(edmParameterSet.getParameter<edm::InputTag>("srcRPC"))}),
-      omtfParamsEsToken(esConsumes<L1TMuonOverlapParams, L1TMuonOverlapParamsRcd, edm::Transition::BeginRun>()),
-      muonGeometryTokens({esConsumes<RPCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>(),
-                          esConsumes<CSCGeometry, MuonGeometryRecord, edm::Transition::BeginRun>(),
-                          esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>()}),
-      magneticFieldEsToken(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::Transition::BeginRun>()),
-      propagatorEsToken(esConsumes<Propagator, TrackingComponentsRecord, edm::Transition::BeginRun>(
+      omtfParamsEsToken(esConsumes<L1TMuonOverlapParams, L1TMuonOverlapParamsRcd, edm::TransitionAction::BeginRun>()),
+      muonGeometryTokens({esConsumes<RPCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>(),
+                          esConsumes<CSCGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>(),
+                          esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>()}),
+      magneticFieldEsToken(esConsumes<MagneticField, IdealMagneticFieldRecord, edm::TransitionAction::BeginRun>()),
+      propagatorEsToken(esConsumes<Propagator, TrackingComponentsRecord, edm::TransitionAction::BeginRun>(
           edm::ESInputTag("", "SteppingHelixPropagatorAlong"))),
-      //propagatorEsToken(esConsumes<Propagator, TrackingComponentsRecord, edm::Transition::BeginRun>(edmParameterSet.getParameter<edm::ESInputTag>("propagatorTag"))),
+      //propagatorEsToken(esConsumes<Propagator, TrackingComponentsRecord, edm::TransitionAction::BeginRun>(edmParameterSet.getParameter<edm::ESInputTag>("propagatorTag"))),
       omtfReconstruction(edmParameterSet, muStubsInputTokens) {
   produces<l1t::RegionalMuonCandBxCollection>("OMTF");
 

@@ -50,7 +50,7 @@ EcalSimple2007H4TBAnalyzer::EcalSimple2007H4TBAnalyzer(const edm::ParameterSet& 
       tbHodoscopeRecInfoToken_(consumes<>(edm::InputTag(hodoRecInfoProducer_, hodoRecInfoCollection_))),
       tbTDCRecInfoToken_(consumes<>(edm::InputTag(tdcRecInfoProducer_, tdcRecInfoCollection_))),
       tbEventHeaderToken_(consumes<>(edm::InputTag(eventHeaderProducer_))),
-      geometryToken_(esConsumes<edm::Transition::BeginRun>()),
+      geometryToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       xtalInBeam_(0)
 //========================================================================
 {

@@ -17,7 +17,7 @@ GEMRecHitValidation::GEMRecHitValidation(const edm::ParameterSet& pset)
 
   simhit_token_ = consumes<edm::PSimHitContainer>(simhit_tag);
   geomToken_ = esConsumes<GEMGeometry, MuonGeometryRecord>();
-  geomTokenBeginRun_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  geomTokenBeginRun_ = esConsumes<GEMGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 GEMRecHitValidation::~GEMRecHitValidation() {}

@@ -48,11 +48,11 @@ SiStripFedCablingBuilder::SiStripFedCablingBuilder(const edm::ParameterSet& pset
     : printFecCabling_(pset.getUntrackedParameter<bool>("PrintFecCabling", false)),
       printDetCabling_(pset.getUntrackedParameter<bool>("PrintDetCabling", false)),
       printRegionCabling_(pset.getUntrackedParameter<bool>("PrintRegionCabling", false)),
-      fedCablingToken_(esConsumes<edm::Transition::BeginRun>()),
-      fecCablingToken_(esConsumes<edm::Transition::BeginRun>()),
-      detCablingToken_(esConsumes<edm::Transition::BeginRun>()),
-      regionCablingToken_(esConsumes<edm::Transition::BeginRun>()),
-      tTopoToken_(esConsumes<edm::Transition::BeginRun>()) {}
+      fedCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      fecCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      detCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      regionCablingToken_(esConsumes<edm::TransitionAction::BeginRun>()),
+      tTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()) {}
 
 // -----------------------------------------------------------------------------
 //

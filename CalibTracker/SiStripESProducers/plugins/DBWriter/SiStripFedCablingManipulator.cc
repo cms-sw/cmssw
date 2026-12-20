@@ -4,7 +4,7 @@
 #include <iostream>
 
 SiStripFedCablingManipulator::SiStripFedCablingManipulator(const edm::ParameterSet& iConfig)
-    : iConfig_(iConfig), fedCablingToken_(esConsumes<edm::Transition::EndRun>()) {
+    : iConfig_(iConfig), fedCablingToken_(esConsumes<edm::TransitionAction::EndRun>()) {
   edm::LogInfo("SiStripFedCablingManipulator") << "SiStripFedCablingManipulator constructor " << std::endl;
 }
 

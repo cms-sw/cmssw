@@ -24,7 +24,7 @@ public:
         rechits_tokens_{
             edm::vector_transform(params.getParameter<std::vector<edm::InputTag>>("label_rechits"),
                                   [this](const edm::InputTag& lab) { return consumes<HGCRecHitCollection>(lab); })},
-        ticlGeom_token_(esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", ""))) {
+        ticlGeom_token_(esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", ""))) {
     produces<nanoaod::FlatTable>();
   }
 

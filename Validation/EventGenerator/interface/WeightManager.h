@@ -18,6 +18,7 @@
 namespace edm {
   class ParameterSet;
   class Event;
+  class LuminosityBlock;
 }  // namespace edm
 
 class WeightManager {
@@ -37,7 +38,7 @@ private:
   std::vector<edm::EDGetTokenT<GenEventInfoProduct>> genEventInfosTokens_;
   edm::EDGetTokenT<GenEventInfoProduct> slimmedGenToken_;
   edm::EDGetTokenT<GenWeightProduct> genWeightsToken_;
-  edm::EDGetTokenT<GenWeightInfoProduct> genWeightInfoToken_;
+  edm::EDGetTokenT<GenWeightInfoProduct, edm::LuminosityBlock> genWeightInfoToken_;
 };
 
 #endif

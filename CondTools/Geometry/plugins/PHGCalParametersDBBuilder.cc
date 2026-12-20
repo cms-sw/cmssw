@@ -43,8 +43,8 @@ PHGCalParametersDBBuilder::PHGCalParametersDBBuilder(const edm::ParameterSet& iC
   namet_ = iC.getParameter<std::string>("nameT");
   fromDD4hep_ = iC.getParameter<bool>("fromDD4hep");
   coldBoxMode_ = iC.getParameter<bool>("coldBoxMode");
-  dd4HepCompactViewToken_ = esConsumes<edm::Transition::BeginRun>();
-  compactViewToken_ = esConsumes<edm::Transition::BeginRun>();
+  dd4HepCompactViewToken_ = esConsumes<edm::TransitionAction::BeginRun>();
+  compactViewToken_ = esConsumes<edm::TransitionAction::BeginRun>();
 
 #ifdef EDM_ML_DEBUG
   edm::LogVerbatim("HGCalGeom") << "HGCalParametersESModule for " << name_ << ":" << name2_ << ":" << namew_ << ":"

@@ -24,8 +24,8 @@ using namespace edm;
 SiStripRecHitsValid::SiStripRecHitsValid(const ParameterSet& ps)
     : m_geomToken(esConsumes()),
       m_topoToken(esConsumes()),
-      m_topoTokenBR(esConsumes<edm::Transition::BeginRun>()),
-      m_SiStripDetCablingToken(esConsumes<edm::Transition::BeginRun>()),
+      m_topoTokenBR(esConsumes<edm::TransitionAction::BeginRun>()),
+      m_SiStripDetCablingToken(esConsumes<edm::TransitionAction::BeginRun>()),
       conf_(ps),
       trackerHitAssociatorConfig_(ps, consumesCollector())
 // matchedRecHits_( ps.getParameter<edm::InputTag>("matchedRecHits") ),

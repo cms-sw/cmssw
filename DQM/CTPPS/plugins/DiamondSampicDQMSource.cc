@@ -389,7 +389,8 @@ DiamondSampicDQMSource::DiamondSampicDQMSource(const edm::ParameterSet &ps)
       tokenTrack_(
           consumes<edm::DetSetVector<TotemTimingLocalTrack>>(ps.getUntrackedParameter<edm::InputTag>("tagTracks"))),
       tokenFEDInfo_(consumes<std::vector<TotemFEDInfo>>(ps.getUntrackedParameter<edm::InputTag>("tagFEDInfo"))),
-      ctppsGeometryRunToken_(esConsumes<CTPPSGeometry, VeryForwardRealGeometryRecord, edm::Transition::BeginRun>()),
+      ctppsGeometryRunToken_(
+          esConsumes<CTPPSGeometry, VeryForwardRealGeometryRecord, edm::TransitionAction::BeginRun>()),
       samplesForNoise_(ps.getUntrackedParameter<unsigned int>("samplesForNoise", 5)),
       verbosity_(ps.getUntrackedParameter<unsigned int>("verbosity", 0)),
       plotOnline_(ps.getUntrackedParameter<bool>("plotOnline", true)),

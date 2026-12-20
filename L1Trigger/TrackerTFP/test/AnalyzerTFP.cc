@@ -93,7 +93,7 @@ namespace trackerTFP {
       edGetTokenReconstructable_ = consumes<tt::StubAssociation>(inputTagReconstructable);
     }
     // book ES products
-    esGetTokenSetup_ = esConsumes<edm::Transition::BeginRun>();
+    esGetTokenSetup_ = esConsumes<edm::TransitionAction::BeginRun>();
     // log config
     log_.setf(std::ios::fixed, std::ios::floatfield);
     log_.precision(4);

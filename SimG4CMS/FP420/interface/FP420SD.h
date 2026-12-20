@@ -35,8 +35,6 @@ class FrameRotation;
 class SimTrackManager;
 class TrackingSlaveSD;
 class UpdatablePSimHit;
-class G4ProcessTypeEnumerator;
-class G4TrackToParticleID;
 
 //-------------------------------------------------------------------
 
@@ -90,13 +88,11 @@ private:
 
   G4int hcID;
   FP420G4HitCollection* theHC;
-  const SimTrackManager* theManager;
 
   G4int tsID;
   FP420G4Hit* currentHit;
   G4Track* theTrack;
   G4VPhysicalVolume* currentPV;
-  // unsigned int         unitID, previousUnitID;
   uint32_t unitID, previousUnitID;
   G4int tSliceID;
   unsigned int primaryID, primID;

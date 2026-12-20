@@ -44,7 +44,7 @@ private:
 
 SiPixelBadModuleByHandBuilder::SiPixelBadModuleByHandBuilder(const edm::ParameterSet& iConfig)
     : ConditionDBWriter<SiPixelQuality>(iConfig),
-      tkTopoToken_(esConsumes<edm::Transition::BeginRun>()),
+      tkTopoToken_(esConsumes<edm::TransitionAction::BeginRun>()),
       printdebug_(iConfig.getUntrackedParameter<bool>("printDebug", false)),
       BadModuleList_(iConfig.getUntrackedParameter<Parameters>("BadModuleList")),
       ROCListFile_(iConfig.getUntrackedParameter<std::string>("ROCListFile")) {}

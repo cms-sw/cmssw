@@ -23,7 +23,8 @@ WeightManager::WeightManager(const ParameterSet& iConfig, edm::ConsumesCollector
       if (src == edm::InputTag("generator") && slimmedGenToken_.isUninitialized()) {
         slimmedGenToken_ = iC.consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
         genWeightsToken_ = iC.consumes<GenWeightProduct>(edm::InputTag("genWeights"));
-        genWeightInfoToken_ = iC.consumes<GenWeightInfoProduct, edm::InLumi>(edm::InputTag("genWeights"));
+        genWeightInfoToken_ = iC.consumes<GenWeightInfoProduct, edm::LuminosityBlock, edm::TransitionAction::Event>(
+            edm::InputTag("genWeights"));
       }
     }
   }

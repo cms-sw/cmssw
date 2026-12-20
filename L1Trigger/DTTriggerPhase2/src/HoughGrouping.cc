@@ -78,7 +78,7 @@ HoughGrouping::HoughGrouping(const ParameterSet& pset, edm::ConsumesCollector& i
   allowUncorrelatedPatterns_ = pset.getParameter<bool>("allowUncorrelatedPatterns");
   minUncorrelatedHits_ = (unsigned short int)pset.getParameter<int>("minUncorrelatedHits");
 
-  dtGeomH = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::Transition::BeginRun>();
+  dtGeomH = iC.esConsumes<DTGeometry, MuonGeometryRecord, edm::TransitionAction::BeginRun>();
 }
 
 HoughGrouping::~HoughGrouping() {

@@ -61,7 +61,7 @@ BasicGenTester::BasicGenTester(const ParameterSet& pset)
   fPtMin = pset.getUntrackedParameter<double>("PtMinForHisto", 0.);
   fPtMax = pset.getUntrackedParameter<double>("PtMaxForHisto", 25.);
   usesResource(TFileService::kSharedResource);
-  fPDGTableToken = esConsumes<edm::Transition::BeginRun>();
+  fPDGTableToken = esConsumes<edm::TransitionAction::BeginRun>();
   consumes<HepMCProduct>(edm::InputTag("VtxSmeared"));
 }
 

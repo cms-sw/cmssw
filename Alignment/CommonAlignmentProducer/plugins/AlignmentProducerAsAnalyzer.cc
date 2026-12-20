@@ -15,7 +15,7 @@
 //------------------------------------------------------------------------------
 AlignmentProducerAsAnalyzer::AlignmentProducerAsAnalyzer(const edm::ParameterSet& config)
     : AlignmentProducerBase(config, consumesCollector()),
-      token_(produces<AlignmentToken, edm::Transition::EndProcessBlock>()) {
+      token_(produces<AlignmentToken, edm::TransitionAction::EndProcessBlock>()) {
   usesResource(TFileService::kSharedResource);
 
   tjTkAssociationMapToken_ = consumes<TrajTrackAssociationCollection>(tjTkAssociationMapTag_);

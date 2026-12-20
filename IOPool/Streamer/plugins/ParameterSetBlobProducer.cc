@@ -25,7 +25,7 @@ private:
 };
 
 ParameterSetBlobProducer::ParameterSetBlobProducer(edm::ParameterSet const&)
-    : token_{produces<std::map<edm::ParameterSetID, edm::ParameterSetBlob>, edm::Transition::BeginRun>()} {}
+    : token_{produces<std::map<edm::ParameterSetID, edm::ParameterSetBlob>, edm::TransitionAction::BeginRun>()} {}
 
 void ParameterSetBlobProducer::produce(edm::StreamID, edm::Event&, edm::EventSetup const&) const {}
 

@@ -45,8 +45,8 @@ FakeTTrig::FakeTTrig(const ParameterSet& pset) : dataBaseWriteWasDone(false) {
   // further configurable smearing
   smearing = pset.getUntrackedParameter<double>("smearing");
   ttrigToken_ =
-      esConsumes<edm::Transition::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
-  dtGeomToken_ = esConsumes<edm::Transition::BeginRun>();
+      esConsumes<edm::TransitionAction::BeginRun>(edm::ESInputTag("", pset.getUntrackedParameter<string>("dbLabel")));
+  dtGeomToken_ = esConsumes<edm::TransitionAction::BeginRun>();
   // get random engine
   edm::Service<edm::RandomNumberGenerator> rng;
   if (!rng.isAvailable()) {
