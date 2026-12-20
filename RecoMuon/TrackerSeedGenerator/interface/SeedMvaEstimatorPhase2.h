@@ -30,8 +30,8 @@
 #include <memory>
 #include <string>
 
-typedef pair<const DetLayer*, TrajectoryStateOnSurface> LayerTSOS;
-typedef pair<const DetLayer*, const TrackingRecHit*> LayerHit;
+typedef std::pair<const DetLayer*, TrajectoryStateOnSurface> LayerTSOS;
+typedef std::pair<const DetLayer*, const TrackingRecHit*> LayerHit;
 
 class GBRForest;
 
@@ -59,16 +59,16 @@ private:
   const std::vector<double> scale_mean_;
   const std::vector<double> scale_std_;
 
-  vector<LayerTSOS> getTsosOnPixels(const TTTrack<Ref_Phase2TrackerDigi_>&,
-                                    const edm::ESHandle<MagneticField>&,
-                                    const Propagator&,
-                                    const GeometricSearchTracker&) const;
+  std::vector<LayerTSOS> getTsosOnPixels(const TTTrack<Ref_Phase2TrackerDigi_>&,
+                                         const edm::ESHandle<MagneticField>&,
+                                         const Propagator&,
+                                         const GeometricSearchTracker&) const;
 
-  vector<pair<LayerHit, LayerTSOS> > getHitTsosPairs(const TrajectorySeed&,
-                                                     const edm::Handle<l1t::TrackerMuonCollection>&,
-                                                     const edm::ESHandle<MagneticField>&,
-                                                     const Propagator&,
-                                                     const GeometricSearchTracker&) const;
+  std::vector<std::pair<LayerHit, LayerTSOS> > getHitTsosPairs(const TrajectorySeed&,
+                                                               const edm::Handle<l1t::TrackerMuonCollection>&,
+                                                               const edm::ESHandle<MagneticField>&,
+                                                               const Propagator&,
+                                                               const GeometricSearchTracker&) const;
 
   void getL1TTVariables(const TrajectorySeed&,
                         const GlobalVector&,
