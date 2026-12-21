@@ -1079,10 +1079,7 @@ for _entry in [MINIAODEventContent, MINIAODSIMEventContent]:
 from TauAnalysis.MCEmbeddingTools.Embedding_EventContent_cff import (
     TauEmbCleaning,
     TauEmbMerge,
-    TauEmbNano,
     TauEmbSelection,
-    TauEmbSimGen,
-    TauEmbSimHLT,
     TauEmbSimReco,
 )
 
@@ -1092,18 +1089,8 @@ TauEmbeddingSelectionEventContent.outputCommands.extend(TauEmbSelection.outputCo
 TauEmbeddingCleaningEventContent = RAWRECOEventContent.clone()
 TauEmbeddingCleaningEventContent.outputCommands.extend(TauEmbCleaning.outputCommands)
 
-TauEmbeddingSimGenEventContent = RAWSIMEventContent.clone()
-TauEmbeddingSimGenEventContent.outputCommands.extend(TauEmbSimGen.outputCommands)
-
-TauEmbeddingSimHLTEventContent = RAWSIMEventContent.clone()
-TauEmbeddingSimHLTEventContent.outputCommands.extend(TauEmbSimHLT.outputCommands)
-
 TauEmbeddingSimRecoEventContent = RAWRECOSIMHLTEventContent.clone()
 TauEmbeddingSimRecoEventContent.outputCommands.extend(TauEmbSimReco.outputCommands)
 
 TauEmbeddingMergeMINIAODEventContent = MINIAODSIMEventContent.clone()
 TauEmbeddingMergeMINIAODEventContent.outputCommands.extend(TauEmbMerge.outputCommands)
-
-# needs to have NANOAOD in its name to be recognized by cmsDriver as a NANOAOD output so that NanoAODOutputModule is used
-TauEmbeddingNANOAODEventContent = NANOAODSIMEventContent.clone()
-TauEmbeddingNANOAODEventContent.outputCommands.extend(TauEmbNano.outputCommands)
