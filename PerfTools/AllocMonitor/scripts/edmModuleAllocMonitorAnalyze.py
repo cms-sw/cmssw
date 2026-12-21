@@ -50,6 +50,8 @@ kSourceFindEvent = "sourceFindEvent"
 kSourceDelayedRead ="sourceDelayedRead"
 #this value is defined in the framework itself
 kLargestLumiNumber = 4294967295
+# Must match TransitionAction::NumberOfTransitions in TransitionAction.h.
+kStartIDforTransforms = 8
 kSummaryIndent = "  "
 
 #these values must match the enum class Phase in tracer_setupFile.cc
@@ -714,8 +716,8 @@ class EDModuleTransitionParser(object):
     def textPostfix(self):
         return f'{self.moduleInfo._name} during {transitionName(self.transition)} : id={self.index}'
     def textIfTransform(self):
-        if self.callID:
-            return f' transform {self.callID-1}'
+        if self.transition == Phase.Event and self.callID >= kStartIDforTransforms:
+            return f' transform {self.callID-kStartIDforTransforms}'
         return ''
     def text(self, context):
         return f'{self.textPrefix(context)} {self.textSpecial()}{self.textIfTransform()}: {self.textPostfix()}'
@@ -1510,6 +1512,22 @@ class DummyFile(list):
         pass
 
 class TestModuleCommand(unittest.TestCase):
+    def testTraceTransformLabels(self):
+        moduleInfos = {1: ModuleInfo('Module', 'ModuleType')}
+        cases = [
+            (Phase.Event, 0, ''),
+            (Phase.Event, kStartIDforTransforms - 1, ''),
+            (Phase.Event, kStartIDforTransforms, ' transform 0'),
+            (Phase.Event, kStartIDforTransforms + 2, ' transform 2'),
+            (Phase.globalBeginRun, 3, ''),
+            (Phase.globalBeginRun, kStartIDforTransforms, ''),
+        ]
+        for phase, callID, expected in cases:
+            with self.subTest(phase=phase, callID=callID):
+                parser = PreEDModuleTransitionParser([phase, 0, 1, callID, 1], moduleInfos, False)
+                self.assertEqual(parser.textIfTransform(), expected)
+                self.assertIn(f'starting action{expected}:', parser.text({}))
+
     def setUp(self):
         self.tracerFile = DummyFile()
         t = [0]
