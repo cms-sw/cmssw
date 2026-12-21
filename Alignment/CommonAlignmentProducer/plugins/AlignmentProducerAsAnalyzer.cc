@@ -20,8 +20,8 @@ AlignmentProducerAsAnalyzer::AlignmentProducerAsAnalyzer(const edm::ParameterSet
 
   tjTkAssociationMapToken_ = consumes<TrajTrackAssociationCollection>(tjTkAssociationMapTag_);
   beamSpotToken_ = consumes<reco::BeamSpot>(beamSpotTag_);
-  tkLasBeamToken_ = consumes<TkFittedLasBeamCollection>(tkLasBeamTag_);
-  tsosVectorToken_ = consumes<TsosVectorCollection>(tkLasBeamTag_);
+  tkLasBeamToken_ = consumes<edm::TransitionAction::EndRun>(tkLasBeamTag_);
+  tsosVectorToken_ = consumes<edm::TransitionAction::EndRun>(tkLasBeamTag_);
   clusterValueMapToken_ = consumes<AliClusterValueMap>(clusterValueMapTag_);
 }
 

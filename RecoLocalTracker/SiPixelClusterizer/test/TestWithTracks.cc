@@ -124,8 +124,8 @@ public:
   virtual void endJob() override;
 
 private:
-  edm::EDGetTokenT<LumiSummary> lumiToken_;
-  edm::EDGetTokenT<edm::ConditionsInLumiBlock> condToken_;
+  edm::EDGetTokenT<LumiSummary, edm::LuminosityBlock> lumiToken_;
+  edm::EDGetTokenT<edm::ConditionsInLumiBlock, edm::LuminosityBlock> condToken_;
   edm::EDGetTokenT<L1GlobalTriggerReadoutRecord> l1gtrrToken_;
   edm::EDGetTokenT<edm::TriggerResults> hltToken_;
   edm::EDGetTokenT<reco::VertexCollection> vtxToken_;
@@ -202,8 +202,8 @@ private:
 TestWithTracks::TestWithTracks(edm::ParameterSet const &conf) {
   usesResource(TFileService::kSharedResource);
   PRINT = conf.getUntrackedParameter<bool>("Verbosity", false);
-  lumiToken_ = consumes<LumiSummary>(edm::InputTag("lumiProducer"));
-  condToken_ = consumes<edm::ConditionsInLumiBlock>(edm::InputTag("conditionsInEdm"));
+  lumiToken_ = consumes(edm::InputTag("lumiProducer"));
+  condToken_ = consumes(edm::InputTag("conditionsInEdm"));
   l1gtrrToken_ = consumes<L1GlobalTriggerReadoutRecord>(edm::InputTag("gtDigis"));
   hltToken_ = consumes<edm::TriggerResults>(edm::InputTag("TriggerResults", "", "HLT"));
   vtxToken_ = consumes<reco::VertexCollection>(edm::InputTag("offlinePrimaryVertices"));

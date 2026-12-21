@@ -90,7 +90,8 @@ EgammaObjects::EgammaObjects(const edm::ParameterSet& ps) {
 
 void EgammaObjects::loadCMSSWObjects(const edm::ParameterSet& ps) {
   MCTruthCollectionT_ = consumes<edm::HepMCProduct>(ps.getParameter<edm::InputTag>("MCTruthCollection"));
-  RecoCollectionT_ = consumes<reco::GsfElectronCollection>(ps.getParameter<edm::InputTag>("RecoCollection"));
+  ElectronCollectionT_ = consumes(ps.getParameter<edm::InputTag>("RecoCollection"));
+  PhotonCollectionT_ = consumes(ps.getParameter<edm::InputTag>("RecoCollection"));
 }
 
 void EgammaObjects::loadHistoParameters(const edm::ParameterSet& ps) {
@@ -430,10 +431,10 @@ void EgammaObjects::analyze(const edm::Event& evt, const edm::EventSetup& es) {
 
 void EgammaObjects::analyzePhotons(const edm::Event& evt, const edm::EventSetup& es) {
   edm::Handle<reco::PhotonCollection> pPhotons;
-  evt.getByToken(RecoCollectionT_, pPhotons);
+  evt.getByToken(PhotonCollectionT_, pPhotons);
   if (!pPhotons.isValid()) {
     Labels l;
-    labelsForToken(RecoCollectionT_, l);
+    labelsForToken(PhotonCollectionT_, l);
     edm::LogError("EgammaObjects") << "Error! can't get collection with label " << l.module;
   }
 
@@ -593,10 +594,10 @@ void EgammaObjects::analyzePhotons(const edm::Event& evt, const edm::EventSetup&
 
 void EgammaObjects::analyzeElectrons(const edm::Event& evt, const edm::EventSetup& es) {
   edm::Handle<reco::GsfElectronCollection> pElectrons;
-  evt.getByToken(RecoCollectionT_, pElectrons);
+  evt.getByToken(ElectronCollectionT_, pElectrons);
   if (!pElectrons.isValid()) {
     Labels l;
-    labelsForToken(RecoCollectionT_, l);
+    labelsForToken(ElectronCollectionT_, l);
     edm::LogError("DOEPlotsProducerElectrons") << "Error! can't get collection with label " << l.module;
   }
 

@@ -44,6 +44,15 @@ namespace edm {
     template <typename PROD>
     bool getByToken(EDGetTokenT<PROD, edm::ProcessBlock> token, Handle<PROD>& result) const;
 
+    //Prevents implicit type conversion via the non-typed EDGetToken overload
+    template <typename U, typename V, typename TR>
+    bool getByToken(EDGetTokenT<U, TR> token, Handle<V>& result) const {
+      static_assert(std::is_same_v<U, V>,
+                    "EDGetTokenT<U, edm::ProcessBlock> and Handle<V> template types U and V must be the same");
+      static_assert(std::is_same_v<TR, edm::ProcessBlock>, "EDGetTokenT must specify edm::ProcessBlock");
+      return false;
+    }
+
     template <typename PROD>
     Handle<PROD> getHandle(EDGetTokenT<PROD, edm::ProcessBlock> token) const;
 
