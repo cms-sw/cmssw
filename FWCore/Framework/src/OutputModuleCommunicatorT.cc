@@ -20,6 +20,7 @@
 #include "FWCore/Framework/interface/global/OutputModuleBase.h"
 #include "FWCore/Framework/interface/one/OutputModuleBase.h"
 #include "FWCore/Framework/interface/limited/OutputModuleBase.h"
+#include "FWCore/Utilities/interface/ConvertException.h"
 #include "FWCore/Utilities/interface/SignalSentry.h"
 #include "FWCore/Utilities/interface/TransitionAction.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
@@ -86,26 +87,28 @@ namespace edm {
               activityRegistry,
               iTask]() mutable {
       std::exception_ptr ex;
-      // Caught exception is propagated via WaitingTaskHolder
-      CMS_SA_ALLOW try {
-        ServiceRegistry::Operate op(token);
-        ParentContext parentContext(&globalContext);
-        ModuleCallingContext mcc(desc);
-        mcc.setCallID(static_cast<std::uintptr_t>(processBlockType == PrincipalCache::ProcessBlockType::Input
-                                                      ? TransitionAction::BeginProcessBlock
-                                                      : TransitionAction::EndProcessBlock));
-        ModuleContextSentry moduleContextSentry(&mcc, parentContext);
-        auto sentry = signalslot::make_sentry([activityRegistry, &globalContext, &mcc]() {
-          activityRegistry->postModuleWriteProcessBlockSignal_.emit(globalContext, mcc);
+      ServiceRegistry::Operate op(token);
+      ParentContext parentContext(&globalContext);
+      ModuleCallingContext mcc(desc);
+      mcc.setCallID(static_cast<std::uintptr_t>(processBlockType == PrincipalCache::ProcessBlockType::Input
+                                                    ? TransitionAction::AccessInputProcessBlock
+                                                    : TransitionAction::EndProcessBlock));
+      ModuleContextSentry moduleContextSentry(&mcc, parentContext);
+      try {
+        convertException::wrap([&]() {
+          auto sentry = signalslot::make_sentry([activityRegistry, &globalContext, &mcc]() {
+            activityRegistry->postModuleWriteProcessBlockSignal_.emit(globalContext, mcc);
+          });
+          activityRegistry->preModuleWriteProcessBlockSignal_.emit(globalContext, mcc);
+          if (processBlockType == PrincipalCache::ProcessBlockType::Input) {
+            mod.doWriteInputProcessBlock(processBlockPrincipal, &mcc);
+          } else {
+            mod.doWriteProcessBlock(processBlockPrincipal, &mcc);
+          }
+          sentry.succeeded();
         });
-        activityRegistry->preModuleWriteProcessBlockSignal_.emit(globalContext, mcc);
-        if (processBlockType == PrincipalCache::ProcessBlockType::Input) {
-          mod.doWriteInputProcessBlock(processBlockPrincipal, &mcc);
-        } else {
-          mod.doWriteProcessBlock(processBlockPrincipal, &mcc);
-        }
-        sentry.succeeded();
-      } catch (...) {
+      } catch (cms::Exception& expt) {
+        edm::exceptionContext(expt, mcc);
         ex = std::current_exception();
       }
       iTask.doneWaiting(ex);
