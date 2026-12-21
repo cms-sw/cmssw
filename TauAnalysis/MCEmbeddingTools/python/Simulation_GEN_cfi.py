@@ -1,16 +1,17 @@
 """
 This config fragment is needed by the GEN step to modify pythia, which is used to simulate the hadronization of the tau leptons (or electrons/muons). The LHE and cleaning step must be carried out beforehand.
 With `--procModifiers` one can specify the final states of the tau decays or if muons (`tau_embedding_mu_to_mu`) or electrons (`tau_embedding_mu_to_e`) are simulated/embedded instead of taus.
+The whole simulation (generation, detector simulation, trigger simulation and reconstruction) runs in one step with the process name SIMembedding.
 To use this config fragment, a cmsDriver command like the following can be used:
 ```
 cmsDriver.py TauAnalysis/MCEmbeddingTools/python/Simulation_GEN_cfi.py \
-	--step GEN,SIM,DIGI,L1,DIGI2RAW \
-	--processName SIMembeddingpreHLT \
+	--step GEN,SIM,DIGI,L1,DIGI2RAW,HLT:Fake2+TauAnalysis/MCEmbeddingTools/Simulation_HLT_customiser_cff.embeddingHLTCustomiser,RAW2DIGI,L1Reco,RECO,RECOSIM \
+	--processName SIMembedding \
 	--mc \
 	--beamspot DBrealistic \
 	--geometry DB:Extended \
-	--eventcontent TauEmbeddingSimGen \
-	--datatier RAWSIM \
+	--eventcontent TauEmbeddingSimReco \
+	--datatier RAW-RECO-SIM \
 	--procModifiers tau_embedding_sim,tau_embedding_mu_to_mu \
     --era ... \
     --conditions ... \
