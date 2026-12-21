@@ -41,72 +41,34 @@ TauEmbCleaning = cms.PSet(
         'keep *_l1extraParticles_*_SELECT',
         'keep TrajectorySeeds_*_*_*',
         'keep recoElectronSeeds_*_*_*',
-        'keep *_generalTracks_*_LHEembeddingCLEAN',
         'keep *_generalTracks_*_CLEAN',
-        'keep *_cosmicsVetoTracksRaw_*_LHEembeddingCLEAN',
         'keep *_cosmicsVetoTracksRaw_*_CLEAN',
-        'keep *_electronGsfTracks_*_LHEembeddingCLEAN',
         'keep *_electronGsfTracks_*_CLEAN',
-        'keep *_lowPtGsfEleGsfTracks_*_LHEembeddingCLEAN',
         'keep *_lowPtGsfEleGsfTracks_*_CLEAN',
-        'keep *_displacedTracks_*_LHEembeddingCLEAN',
         'keep *_displacedTracks_*_CLEAN',
-        'keep *_ckfOutInTracksFromConversions_*_LHEembeddingCLEAN',
         'keep *_ckfOutInTracksFromConversions_*_CLEAN',
-        'keep *_muons1stStep_*_LHEembeddingCLEAN',
         'keep *_muons1stStep_*_CLEAN',
-        'keep *_displacedMuons1stStep_*_LHEembeddingCLEAN',
         'keep *_displacedMuons1stStep_*_CLEAN',
-        'keep *_conversions_*_LHEembeddingCLEAN',
         'keep *_conversions_*_CLEAN',
-        'keep *_allConversions_*_LHEembeddingCLEAN',
         'keep *_allConversions_*_CLEAN',
-        'keep *_particleFlowTmp_*_LHEembeddingCLEAN',
         'keep *_particleFlowTmp_*_CLEAN',
-        'keep *_ecalDigis_*_LHEembeddingCLEAN',
         'keep *_ecalDigis_*_CLEAN',
-        'keep *_hcalDigis_*_LHEembeddingCLEAN',
         'keep *_hcalDigis_*_CLEAN',
-        'keep *_ecalRecHit_*_LHEembeddingCLEAN',
         'keep *_ecalRecHit_*_CLEAN',
-        'keep *_ecalPreshowerRecHit_*_LHEembeddingCLEAN',
         'keep *_ecalPreshowerRecHit_*_CLEAN',
-        'keep *_hbhereco_*_LHEembeddingCLEAN',
         'keep *_hbhereco_*_CLEAN',
-        'keep *_horeco_*_LHEembeddingCLEAN',
         'keep *_horeco_*_CLEAN',
-        'keep *_hfreco_*_LHEembeddingCLEAN',
         'keep *_hfreco_*_CLEAN',
-        'keep *_standAloneMuons_*_LHEembeddingCLEAN',
-        'keep *_glbTrackQual_*_LHEembeddingCLEAN',
-        'keep *_externalLHEProducer_*_LHEembedding',
-        'keep *_externalLHEProducer_*_LHEembeddingCLEAN'
-    )
-)
-
-TauEmbSimGen = cms.PSet(
-    outputCommands = cms.untracked.vstring(
-        'keep *_*_*_LHEembeddingCLEAN',
-        'keep *_*_*_SELECT',
-        'drop *_muonReducedTrackExtras_*_*',
-        'drop *_*_uncleanedConversions_*',
-        'drop *_diamondSampicLocalTracks_*_*',
-        'keep *_*_unsmeared_*'
-    )
-)
-
-TauEmbSimHLT = cms.PSet(
-    outputCommands = cms.untracked.vstring(
-        'keep *_*_*_SELECT',
-        'keep *_*_*_LHEembeddingCLEAN',
-        'keep *_*_unsmeared_SIMembeddingpreHLT',
-        'keep DcsStatuss_hltScalersRawToDigi_*_*'
+        'keep *_standAloneMuons_*_CLEAN',
+        'keep *_glbTrackQual_*_CLEAN',
+        'keep *_externalLHEProducer_*_LHEembedding'
     )
 )
 
 TauEmbSimReco = cms.PSet(
     outputCommands = cms.untracked.vstring(
-        'keep *_*_*_LHEembeddingCLEAN',
+        'keep *_*_*_CLEAN',
+        'keep *_*_*_LHEembedding',
         'keep *_*_*_SELECT',
         'keep *_genParticles_*_SIMembedding',
         'keep *_standAloneMuons_*_SIMembedding',
@@ -160,8 +122,19 @@ TauEmbSimReco = cms.PSet(
         'keep *_horeco_*_SIMembedding',
         'keep *_hfreco_*_SIMembedding',
         'keep *_offlinePrimaryVertices_*_SIMembedding',
-        'keep *_*_unsmeared_SIMembeddingpreHLT',
-        'keep *_hltScalersRawToDigi_*_SIMembeddingHLT'
+        'keep *_*_unsmeared_SIMembedding',
+        # products of the cleaning step, which are not needed anymore (previously dropped by the separate GEN step)
+        'drop *_muonReducedTrackExtras_*_CLEAN',
+        'drop *_*_uncleanedConversions_CLEAN',
+        'drop *_diamondSampicLocalTracks_*_CLEAN',
+        # intermediate HLT products of the simulation step, which are not needed anymore (previously dropped by the separate HLT step)
+        'drop *_hltGtStage2Digis_*_SIMembedding',
+        'drop *_hltOnlineBeamSpot_*_SIMembedding',
+        'drop *_hltTriggerSummaryRAW_*_SIMembedding',
+        'drop triggerTriggerFilterObjectWithRefs_*_*_SIMembedding',
+        # of the HLT scalers only the DCS status is needed (as previously kept by the separate HLT step)
+        'drop *_hltScalersRawToDigi_*_SIMembedding',
+        'keep DcsStatuss_hltScalersRawToDigi_*_SIMembedding'
     )
 )
 
@@ -169,8 +142,6 @@ TauEmbMerge = cms.PSet(
     outputCommands = cms.untracked.vstring(
         'drop *_*_*_SELECT',
         'keep *_prunedGenParticles_*_MERGE',
-        'keep *_generator_*_SIMembeddingpreHLT',
-        'keep *_generator_*_SIMembeddingHLT',
         'keep *_generator_*_SIMembedding',
         'keep *_selectedMuonsForEmbedding_*_*',
         'keep *_unpackedPatTrigger_*_*',
@@ -193,15 +164,5 @@ TauEmbMerge = cms.PSet(
         'keep GenRunInfoProduct_*_*_*',
         'keep *_genParticles_xyz0_*',
         'keep *_genParticles_t0_*'
-    )
-)
-
-TauEmbNano = cms.PSet(
-    outputCommands = cms.untracked.vstring(
-        'keep edmTriggerResults_*_*_SIMembeddingpreHLT',
-        'keep edmTriggerResults_*_*_SIMembeddingHLT',
-        'keep edmTriggerResults_*_*_SIMembedding',
-        'keep edmTriggerResults_*_*_MERGE',
-        'keep edmTriggerResults_*_*_NANO'
     )
 )
