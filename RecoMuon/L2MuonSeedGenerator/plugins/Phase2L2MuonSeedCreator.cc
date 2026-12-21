@@ -51,7 +51,7 @@ Phase2L2MuonSeedCreator::Phase2L2MuonSeedCreator(const edm::ParameterSet& pset)
       extrapolationDeltaPhiFar_{pset.getParameter<double>("extrapolationWindowFar")},
       maxEtaBarrel_{pset.getParameter<double>("maximumEtaBarrel")},
       maxEtaOverlap_{pset.getParameter<double>("maximumEtaOverlap")},
-      propagatorName_{pset.getParameter<string>("propagator")} {
+      propagatorName_{pset.getParameter<std::string>("propagator")} {
   // Used through the Refs of the L1 tracker muons: consumed so that the framework prefetches them
   consumes<l1t::MuonStubCollection>(pset.getParameter<edm::InputTag>("l1TkMuonStubs"));
   // Service parameters
@@ -75,7 +75,7 @@ void Phase2L2MuonSeedCreator::fillDescriptions(edm::ConfigurationDescriptions& d
   desc.add<double>("extrapolationWindowFar", 0.05);
   desc.add<double>("maximumEtaBarrel", 0.7);
   desc.add<double>("maximumEtaOverlap", 1.3);
-  desc.add<string>("propagator", "SteppingHelixPropagatorAny");
+  desc.add<std::string>("propagator", "SteppingHelixPropagatorAny");
 
   // Service parameters
   edm::ParameterSetDescription psd0;
