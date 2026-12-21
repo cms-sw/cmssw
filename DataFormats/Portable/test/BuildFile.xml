@@ -66,3 +66,20 @@
   <use name="HeterogeneousCore/AlpakaInterface"/>
   <flags ALPAKA_BACKENDS="1"/>
 </bin>
+
+<bin name="TestDataFormatsPortableMultiViewRangeChecks" file="alpaka/test_catch2_SoAConstMultiViewRangeChecks.dev.cc">
+  <use name="catch2"/>
+  <use name="DataFormats/Portable"/>
+  <use name="DataFormats/SoATemplate"/>
+  <use name="HeterogeneousCore/AlpakaInterface"/>
+  <flags ALPAKA_BACKENDS="1"/>
+</bin>
+
+<!-- each backend's test runs the script for that backend, after its binary is built -->
+<bin name="TestDataFormatsPortableMultiViewOutOfRange" file="alpaka/testSoAConstMultiViewOutOfRange.dev.cc">
+  <use name="DataFormats/Portable"/>
+  <use name="DataFormats/SoATemplate"/>
+  <use name="HeterogeneousCore/AlpakaInterface"/>
+  <flags ALPAKA_BACKENDS="1"/>
+  <flags TEST_RUNNER_CMD="testSoAConstMultiViewOutOfRange.sh"/>
+</bin>
