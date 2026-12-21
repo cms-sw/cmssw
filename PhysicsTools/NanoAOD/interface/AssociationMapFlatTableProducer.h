@@ -247,50 +247,54 @@ protected:
 
 // OneToOne, Fraction and Fraction with Score
 template <typename Source, typename Target>
-using AssociationMapOneToOneFraction = ticl::
-    TICLAssociationMap<vector<ticl::AssociationElement<ticl::FractionType>>, std::vector<Source>, std::vector<Target>>;
+using AssociationMapOneToOneFraction =
+    ticl::TICLAssociationMap<std::vector<ticl::AssociationElement<ticl::FractionType>>,
+                             std::vector<Source>,
+                             std::vector<Target>>;
 
 template <typename Source, typename Target>
 using AssociationMapOneToOneFractionScore =
-    ticl::TICLAssociationMap<vector<ticl::AssociationElement<std::pair<ticl::FractionType, float>>>,
+    ticl::TICLAssociationMap<std::vector<ticl::AssociationElement<std::pair<ticl::FractionType, float>>>,
                              std::vector<Source>,
                              std::vector<Target>>;
 
 // OneToOne, SharedEnergy and SharedEnergy with Score
 template <typename Source, typename Target>
 using AssociationMapOneToOneSharedEnergy =
-    ticl::TICLAssociationMap<vector<ticl::AssociationElement<ticl::SharedEnergyType>>,
+    ticl::TICLAssociationMap<std::vector<ticl::AssociationElement<ticl::SharedEnergyType>>,
                              std::vector<Source>,
                              std::vector<Target>>;
 
 template <typename Source, typename Target>
 using AssociationMapOneToOneSharedEnergyScore =
-    ticl::TICLAssociationMap<vector<ticl::AssociationElement<std::pair<ticl::SharedEnergyType, float>>>,
+    ticl::TICLAssociationMap<std::vector<ticl::AssociationElement<std::pair<ticl::SharedEnergyType, float>>>,
                              std::vector<Source>,
                              std::vector<Target>>;
 
 // OneToMany, Fraction and Fraction with Score
 template <typename Source, typename Target>
-using AssociationMapOneToManyFraction = ticl::
-    TICLAssociationMap<vector<vector<ticl::AssociationElement<ticl::FractionType>>>, vector<Source>, vector<Target>>;
+using AssociationMapOneToManyFraction =
+    ticl::TICLAssociationMap<std::vector<std::vector<ticl::AssociationElement<ticl::FractionType>>>,
+                             std::vector<Source>,
+                             std::vector<Target>>;
 
 template <typename Source, typename Target>
 using AssociationMapOneToManyFractionScore =
-    ticl::TICLAssociationMap<vector<vector<ticl::AssociationElement<pair<ticl::FractionType, float>>>>,
-                             vector<Source>,
-                             vector<Target>>;
+    ticl::TICLAssociationMap<std::vector<std::vector<ticl::AssociationElement<std::pair<ticl::FractionType, float>>>>,
+                             std::vector<Source>,
+                             std::vector<Target>>;
 
 // OneToMany, SharedEnergy and SharedEnergy with Score
 template <typename Source, typename Target>
 using AssociationMapOneToManySharedEnergy =
-    ticl::TICLAssociationMap<vector<vector<ticl::AssociationElement<ticl::SharedEnergyType>>>,
-                             vector<Source>,
-                             vector<Target>>;
+    ticl::TICLAssociationMap<std::vector<std::vector<ticl::AssociationElement<ticl::SharedEnergyType>>>,
+                             std::vector<Source>,
+                             std::vector<Target>>;
 
 template <typename Source, typename Target>
 using AssociationMapOneToManySharedEnergyScore =
-    ticl::TICLAssociationMap<vector<vector<ticl::AssociationElement<pair<ticl::SharedEnergyType, float>>>>,
-                             vector<Source>,
-                             vector<Target>>;
+    ticl::TICLAssociationMap<std::vector<std::vector<ticl::AssociationElement<std::pair<ticl::SharedEnergyType, float>>>>,
+                             std::vector<Source>,
+                             std::vector<Target>>;
 
 #endif
