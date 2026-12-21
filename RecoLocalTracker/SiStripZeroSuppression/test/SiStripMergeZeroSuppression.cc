@@ -38,8 +38,8 @@ void SiStripMergeZeroSuppression::produce(edm::Event& event, const edm::EventSet
                                                    << "\n";
   edm::Handle<edm::DetSetVector<SiStripDigi>> inputdigi;
   edm::Handle<edm::DetSetVector<SiStripRawDigi>> inputraw;
-  event.getByToken(m_rawDigisToMerge, inputdigi);
-  event.getByToken(m_zsDigisToMerge, inputraw);
+  event.getByToken(m_rawDigisToMerge, inputraw);
+  event.getByToken(m_zsDigisToMerge, inputdigi);
 
   LogTrace("SiStripMergeZeroSuppression::produce") << inputdigi->size() << " " << inputraw->size() << "\n";
   if (!inputraw->empty()) {
