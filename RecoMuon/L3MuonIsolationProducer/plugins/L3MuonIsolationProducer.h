@@ -7,7 +7,7 @@
 #include "FWCore/Framework/interface/stream/EDProducer.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
 
-#include "DataFormats/RecoCandidate/interface/RecoChargedCandidateFwd.h"
+#include "DataFormats/TrackReco/interface/TrackFwd.h"
 
 #include "RecoMuon/MuonIsolation/interface/Cuts.h"
 #include "PhysicsTools/IsolationAlgos/interface/IsoDepositExtractor.h"
@@ -37,7 +37,7 @@ private:
 
   // Muon track Collection Label
   edm::InputTag theMuonCollectionLabel;
-  edm::EDGetTokenT<reco::RecoChargedCandidateCollection> theMuonCollectionToken;
+  edm::EDGetTokenT<reco::TrackCollection> theMuonCollectionToken;
 
   // Isolation cuts
   muonisolation::Cuts theCuts;

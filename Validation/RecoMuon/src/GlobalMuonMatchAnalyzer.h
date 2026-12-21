@@ -16,6 +16,7 @@
 // user include files
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "DataFormats/TrackReco/interface/TrackFwd.h"
+#include "DataFormats/MuonReco/interface/MuonFwd.h"
 #include "SimDataFormats/Associations/interface/TrackToTrackingParticleAssociator.h"
 
 #include "TrackingTools/TrajectoryState/interface/TrajectoryStateOnSurface.h"
@@ -55,7 +56,9 @@ private:
   const TrackAssociatorBase *tkAssociator_, *muAssociator_;
   edm::InputTag tkAssociatorName_, muAssociatorName_;
   edm::InputTag tkName_, tpName_, glbName_, staName_;
-  edm::EDGetTokenT<edm::View<reco::Track> > tkToken_, tpToken_, glbToken_, staToken_;
+  edm::EDGetTokenT<edm::View<reco::Track> > tkToken_, glbToken_, staToken_;
+  edm::EDGetTokenT<reco::MuonTrackLinksCollection> muLinksToken_;
+  edm::EDGetTokenT<TrackingParticleCollection> tpToken_;
   edm::EDGetTokenT<reco::TrackToTrackingParticleAssociator> tkAssociatorToken_, muAssociatorToken_;
 };
 

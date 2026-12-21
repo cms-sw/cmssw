@@ -20,7 +20,7 @@ KVFTest::KVFTest(const edm::ParameterSet& iConfig)
     : estoken_MF(esConsumes()),
       estoken_TTB(esConsumes(edm::ESInputTag("", "TransientTrackBuilder"))),
       theConfig(iConfig) {
-  token_tracks = consumes<TrackCollection>(iConfig.getParameter<string>("TrackLabel"));
+  token_tracks = consumes(iConfig.getParameter<string>("TrackLabel"));
   outputFile_ = iConfig.getUntrackedParameter<std::string>("outputFile");
   kvfPSet = iConfig.getParameter<edm::ParameterSet>("KVFParameters");
   rootFile_ = TFile::Open(outputFile_.c_str(), "RECREATE");

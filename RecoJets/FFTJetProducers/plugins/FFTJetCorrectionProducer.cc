@@ -133,9 +133,6 @@ private:
   // Event counter
   unsigned long eventCount;
 
-  // tokens for data access
-  edm::EDGetTokenT<std::vector<reco::FFTAnyJet<reco::Jet>>> input_jets_token_;
-
   // Tools for accessing event setup
   std::unique_ptr<FFTBasicJetCorrectorSequenceLoader> esLoaderBasic;
   std::unique_ptr<FFTCaloJetCorrectorSequenceLoader> esLoaderCalo;
@@ -153,6 +150,7 @@ void FFTJetCorrectionProducer::makeProduces(
   typedef reco::FFTAnyJet<Jet> MyJet;
   typedef typename FFTJetCorrectorSequenceTypemap<MyJet>::loader Loader;
 
+  consumes<std::vector<MyJet>>(inputLabel);
   produces<std::vector<MyJet>>(tag).setBranchAlias(alias);
 
   ptr = std::make_unique<Loader>();
@@ -228,7 +226,7 @@ void FFTJetCorrectionProducer::applyCorrections(
 
   // Load the jet collection
   edm::Handle<MyCollection> jets;
-  iEvent.getByToken(input_jets_token_, jets);
+  iEvent.getByLabel(inputLabel, jets);
 
   // Create the output collection
   const unsigned nJets = jets->size();
@@ -357,8 +355,6 @@ FFTJetCorrectionProducer::FFTJetCorrectionProducer(const edm::ParameterSet& ps)
 
   if (writeUncertainties)
     produces<std::vector<float>>(outputLabel).setBranchAlias(alias);
-
-  input_jets_token_ = consumes<std::vector<reco::FFTAnyJet<reco::Jet>>>(inputLabel);
 }
 
 FFTJetCorrectionProducer::~FFTJetCorrectionProducer() {}

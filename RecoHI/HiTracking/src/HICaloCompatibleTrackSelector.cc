@@ -157,8 +157,8 @@ void HICaloCompatibleTrackSelector::produce(edm::Event& evt, const edm::EventSet
   if (copyTrajectories_) {
     Handle<vector<Trajectory>> hTraj;
     Handle<TrajTrackAssociationCollection> hTTAss;
-    evt.getByToken(srcTrackTrajs_, hTTAss);
-    evt.getByToken(srcTrackTrajAssoc_, hTraj);
+    evt.getByToken(srcTrackTrajAssoc_, hTTAss);
+    evt.getByToken(srcTrackTrajs_, hTraj);
     selTrajs_ = std::make_unique<std::vector<Trajectory>>();
     rTrajectories_ = evt.getRefBeforePut<vector<Trajectory>>();
     selTTAss_ = std::make_unique<TrajTrackAssociationCollection>();
