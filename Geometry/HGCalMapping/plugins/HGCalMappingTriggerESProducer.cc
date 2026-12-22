@@ -118,10 +118,10 @@ void HGCalMappingTriggerESProducer::prepareModuleMapperIndexer() {
     if (fedid < 0 || econtidx < 0)
       continue;
 
-    if (!matched_sipm){
-        modIndexer_.processNewModule(fedid, econtidx, typecodeidx, nTrLinks, nwords, typecode);
+    if (!matched_sipm) {
+      modIndexer_.processNewModule(fedid, econtidx, typecodeidx, nTrLinks, nwords, typecode);
     }
-    if (matched_sipm) { //acout for 2 ECONTs on SiPM
+    if (matched_sipm) {  //acout for 2 ECONTs on SiPM
       modIndexer_.processNewModule(fedid, econtidx, typecodeidx, nTrLinks, nwords, typecode + "_1");
       modIndexer_.processNewModule(fedid, econtidx + 1, typecodeidx, nTrLinks, nwords, typecode + "_2");
     }

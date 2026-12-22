@@ -28,7 +28,7 @@ public:
                     const HGCalTriggerConfiguration& config,
                     const HGCalMappingModuleIndexerTrigger& moduleIndexer,
                     hgcaldigi::HGCalDigiTriggerHost& digisTrigger,
-		    hgcaldigi::HGCalFEDTriggerPacketInfoHost& fedTriggerPacketInfo,
+                    hgcaldigi::HGCalFEDTriggerPacketInfoHost& fedTriggerPacketInfo,
                     hgcaldigi::HGCalECONTPacketInfoHost& econtPacketInfo);
 
 private:

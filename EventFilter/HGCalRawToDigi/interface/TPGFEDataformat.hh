@@ -18,8 +18,6 @@ namespace TPGFEDataformat {
   ////////////////////////// Data Formats by Paul Dauncey /////////////////////////////////
   ///provision for tctp is added by Indra (without altering the existing functionalitites)
 
-
-
   class TcRawData {
   public:
     TcRawData() : _data(0), _rawE(0), _istctp1(false), _istctp2(false), _istctp3(false) {}
@@ -94,32 +92,40 @@ namespace TPGFEDataformat {
     }
 
     template <unsigned E, unsigned M>
-    static constexpr uint16_t EncodeEM(uint64_t value){
+    static constexpr uint16_t EncodeEM(uint64_t value) {
       // special case corresponding with exponent in {0,1} -- just return the input, it is small enough
-      if(value < (uint64_t(2) << M)) return (uint16_t)value;
+      if (value < (uint64_t(2) << M))
+        return (uint16_t)value;
 
-      const unsigned leadingBit = std::bit_width(value) - 1; // std::bit_width(x) == ceil(log_2(x+1)), see: https://en.cppreference.com/cpp/numeric/bit_width
+      const unsigned leadingBit =
+          std::bit_width(value) -
+          1;  // std::bit_width(x) == ceil(log_2(x+1)), see: https://en.cppreference.com/cpp/numeric/bit_width
       const unsigned expo = leadingBit - M + 1;
 
       // special case: value is too large, so saturate to the max code
-      if (expo >= (1u << E)) return (uint16_t)((1u << (E + M)) - 1);
+      if (expo >= (1u << E))
+        return (uint16_t)((1u << (E + M)) - 1);
 
       const uint64_t mant = (value >> (leadingBit - M)) & ((1u << M) - 1);
       return (uint16_t)((expo << M) | mant);
     }
 
     template <unsigned E, unsigned M>
-    static constexpr uint64_t DecodeEM(uint16_t compressed){
+    static constexpr uint64_t DecodeEM(uint16_t compressed) {
       const uint64_t mant = compressed & ((1u << M) - 1);
       const uint32_t expo = (compressed >> M) & ((1u << E) - 1);
 
       // special cases -- no rounding/compression
-      if(expo == 0) return mant;
-      if(expo == 1) return (uint64_t(1) << M) | mant;
+      if (expo == 0)
+        return mant;
+      if (expo == 1)
+        return (uint64_t(1) << M) | mant;
       const uint32_t shift = expo + M - 1;
       return (uint64_t(1) << shift) | (mant << (shift - M)) | (uint64_t(1) << (shift - M - 1));
     }
-    static uint32_t Decode4E3M(uint16_t c) { return static_cast<uint32_t>(DecodeEM<4, 3>(c)); } // TODO: Remove the cast? Not sure why this one was a different type. - Jan
+    static uint32_t Decode4E3M(uint16_t c) {
+      return static_cast<uint32_t>(DecodeEM<4, 3>(c));
+    }  // TODO: Remove the cast? Not sure why this one was a different type. - Jan
     static uint64_t Decode5E3M(uint16_t c) { return DecodeEM<5, 3>(c); }
     static uint64_t Decode5E4M(uint16_t c) { return DecodeEM<5, 4>(c); }
 
@@ -169,7 +175,6 @@ namespace TPGFEDataformat {
     // TODO: Should check the values in here; not sure they are correct.
     //       These can ultimately be moved to HGCalTriggerDefinitions.h - Jan
     void check(hgcal::econt::Type t, uint8_t a, uint16_t e) {
-
       uint16_t eMax1 = 0x7f;
       uint16_t eMax2 = 0x1ff;
 
@@ -203,22 +208,16 @@ namespace TPGFEDataformat {
           break;
         default:  //to allow unknown type
 
-          if(a != aDefaultUnknown){
+          if (a != aDefaultUnknown) {
             cms::Exception ex("ValueError");
-            ex << "a != "
-            << aDefaultUnknown
-            << " for hgcal::econt::Type "
-            << t;
+            ex << "a != " << aDefaultUnknown << " for hgcal::econt::Type " << t;
             ex.addContext("Calling TcRawData::check()");
             throw ex;
           }
 
-          if(e != 0){
+          if (e != 0) {
             cms::Exception ex("ValueError");
-            ex << "e != "
-            << 0
-            << " for hgcal::econt::Type "
-            << t;
+            ex << "e != " << 0 << " for hgcal::econt::Type " << t;
             ex.addContext("Calling TcRawData::check()");
             throw ex;
           }
@@ -226,22 +225,16 @@ namespace TPGFEDataformat {
           // ;
       }
 
-      if(a > aMax && aMax > 0){
+      if (a > aMax && aMax > 0) {
         cms::Exception ex("ValueError");
-        ex << "a > "
-        << aMax
-        << " for hgcal::econt::Type "
-        << t;
+        ex << "a > " << aMax << " for hgcal::econt::Type " << t;
         ex.addContext("Calling TcRawData::check()");
         throw ex;
       }
 
-      if(e > eMax && eMax > 0){
+      if (e > eMax && eMax > 0) {
         cms::Exception ex("ValueError");
-        ex << "e > "
-        << eMax
-        << " for hgcal::econt::Type "
-        << t;
+        ex << "e > " << eMax << " for hgcal::econt::Type " << t;
         ex.addContext("Calling TcRawData::check()");
         throw ex;
       }
@@ -256,8 +249,7 @@ namespace TPGFEDataformat {
   public:
     TcRawDataPacket() : _t(hgcal::econt::Unknown), _bx(0), _ms(0), _rawEms(0) { _tcdata.resize(0); }
     TcRawDataPacket(hgcal::econt::Type t, uint8_t bx, uint8_t e) : _t(t), _bx(bx), _ms(e) { _tcdata.resize(0); }
-    TcRawDataPacket(hgcal::econt::Type t, uint8_t bx, uint8_t e, uint64_t upe)
-        : _t(t), _bx(bx), _ms(e), _rawEms(upe) {
+    TcRawDataPacket(hgcal::econt::Type t, uint8_t bx, uint8_t e, uint64_t upe) : _t(t), _bx(bx), _ms(e), _rawEms(upe) {
       _tcdata.resize(0);
     }
     const std::string& typeName() const { return TPGFEDataformat::tctypeName[type()]; }
@@ -268,7 +260,12 @@ namespace TPGFEDataformat {
     uint16_t bx() const { return uint16_t(_bx); }
     const std::vector<TPGFEDataformat::TcRawData>& getTcData() const { return _tcdata; }
     TPGFEDataformat::TcRawData& getTc(uint32_t i) { return _tcdata.at(i); }
-    bool is4E3M() const { return (_t == hgcal::econt::BestC or _t == hgcal::econt::STC4A or _t == hgcal::econt::CTC4A or _t == hgcal::econt::TS or _t == hgcal::econt::RA) ? true : false; }
+    bool is4E3M() const {
+      return (_t == hgcal::econt::BestC or _t == hgcal::econt::STC4A or _t == hgcal::econt::CTC4A or
+              _t == hgcal::econt::TS or _t == hgcal::econt::RA)
+                 ? true
+                 : false;
+    }
     void reset() {
       _t = hgcal::econt::Type::Unknown;
       _bx = 0;
@@ -314,8 +311,7 @@ namespace TPGFEDataformat {
     }
     void setBX(uint8_t bx) { _bx = bx; }
     std::vector<TPGFEDataformat::TcRawData>& setTcData() { return _tcdata; }
-    void setTcData(
-        hgcal::econt::Type t, uint8_t a, uint16_t e, uint64_t upe, bool isTcTp1, bool isTcTp2, bool isTcTp3) {
+    void setTcData(hgcal::econt::Type t, uint8_t a, uint16_t e, uint64_t upe, bool isTcTp1, bool isTcTp2, bool isTcTp3) {
       TPGFEDataformat::TcRawData tc;
       tc.setTriggerCell(t, a, e, upe, isTcTp1, isTcTp2, isTcTp3);
       _tcdata.push_back(tc);
@@ -386,5 +382,5 @@ namespace TPGFEDataformat {
     std::vector<TPGFEDataformat::TcRawData> _tcdata;
   };
 
-}
+}  // namespace TPGFEDataformat
 #endif

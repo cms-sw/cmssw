@@ -64,7 +64,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           if (fedid < 0 || econtidx < 0)
             continue;
 
-	  int idx = modIndexer.getIndexForModule(fedid, static_cast<uint16_t>(econtidx));
+          int idx = modIndexer.getIndexForModule(fedid, static_cast<uint16_t>(econtidx));
           int typeidx = modIndexer.getTypeForModule(fedid, static_cast<uint16_t>(econtidx));
           const std::string& typecode = pmap.getAttr("typecode", row);
 
@@ -101,7 +101,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
           module.muxid() = muxid;
           module.trigdetid() = trigdetid;
           module.cassette() = cassette;
-	  if (isSiPM) {
+          if (isSiPM) {
             auto module = moduleParams.view()[idx + 1];
             module.valid() = true;
             module.zside() = (zside > 0);
@@ -114,7 +114,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
             module.typeidx() = typeidx;
             module.fedid() = fedid;
             module.slinkidx() = pmap.getIntAttr("slinkidx", row);
-            module.econtidx() = econtidx+1;
+            module.econtidx() = econtidx + 1;
             module.muxid() = muxid;
             module.trigdetid() = trigdetid;
             module.cassette() = cassette;

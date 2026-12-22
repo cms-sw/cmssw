@@ -26,11 +26,9 @@ namespace {
     LogDebug("[HGCalUnpackerTrigger]") << std::hex << " 32bit word: " << v[0] << std::dec << " ECONT header: " << bx
                                        << std::endl;
 
-    if(nTc <= 0){
+    if (nTc <= 0) {
       cms::Exception ex("ValueError");
-      ex << "nTc "
-      << nTc
-      << " <= 0";
+      ex << "nTc " << nTc << " <= 0";
       ex.addContext("Calling convertElinksToTcRawData()");
       throw ex;
     }
@@ -269,8 +267,7 @@ bool HGCalUnpackerTrigger::parseFEDData(unsigned fedId,
           LogDebug("[HGCalUnpackerTrigger]")
               << " ----------------- Start of unpacking, BX " << bx << " ---------------------------" << std::endl;
           const uint64_t* el64packed((const uint64_t*)(tsh + 1 + bx * tsh->numberOfWordsPerBx()));
-          const uint32_t econTLocation =
-              static_cast<uint32_t>(el64packed - header);  // to be double-checked
+          const uint32_t econTLocation = static_cast<uint32_t>(el64packed - header);  // to be double-checked
           std::unique_ptr<uint32_t[]> elinks(
               new uint32_t[unsigned(tsh->numberOfWordsPerBx()) * 2 *
                            2]);  // allocate 16 in case of tpairs, supposing every packet has same number of words
@@ -396,11 +393,10 @@ bool HGCalUnpackerTrigger::parseFEDData(unsigned fedId,
             const uint32_t maxTCsForModule = moduleIndexer.getNumChannels(fedId, econTId);
 
             if (nTCs > maxTCsForModule && bx == 0) {
-              LogDebug("[HGCalTriggerUnpacker]") << " Active neTx = " << uint32_t(neTx) 
-                        << ", nTCs transmitted = " << uint32_t(nTCs)  
-                        << " exceeding maximum number of TCs = " <<  maxTCsForModule;
-              econtPacketInfo.view()[econtDenseIdx].exception() =
-                  (1 << hgcaldigi::ECONTUnpackingFlags::EtxExcess);
+              LogDebug("[HGCalTriggerUnpacker]")
+                  << " Active neTx = " << uint32_t(neTx) << ", nTCs transmitted = " << uint32_t(nTCs)
+                  << " exceeding maximum number of TCs = " << maxTCsForModule;
+              econtPacketInfo.view()[econtDenseIdx].exception() = (1 << hgcaldigi::ECONTUnpackingFlags::EtxExcess);
               econtPacketInfo.view()[econtDenseIdx].location() = econTLocation;
               econtPacketInfo.view()[econtDenseIdx].payloadLength() = static_cast<uint16_t>(neTx);
             }
@@ -457,9 +453,7 @@ bool HGCalUnpackerTrigger::parseFEDData(unsigned fedId,
                   << "HGCalUnpackerTrigger::parseFEDData fedId : " << fedId << ", iecon: " << iecon
                   << ", econTId: " << econTId << ", tcidx: " << tcidx << ", denseIdxRaw: " << denseIdxRaw
                   << ", tcMuxSwapOffset: " << tcMuxSwapOffset << ", econtSwapOffset: " << econtSwapOffset
-                  << ", denseIdxOffset: " << denseIdxOffset << ", denseIdx: "
-                  << denseIdx
-                  << std::endl;
+                  << ", denseIdxOffset: " << denseIdxOffset << ", denseIdx: " << denseIdx << std::endl;
               LogDebug("[HGCalUnpackerTrigger]")
                   << "HGCalUnpackerTrigger::parseFEDData "
                   << " algo = " << uint16_t(digisTrigger.view()[denseIdx].algo())
