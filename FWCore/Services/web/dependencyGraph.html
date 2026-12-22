@@ -143,14 +143,15 @@
             hierarchical: { enabled: true, direction: "UD", sortMethod: "directed", shakeTowards: "roots" }
           },
           physics: { enabled: false },
-          edges: { smooth: false },
+          edges: { smooth: false, color: { color: "#666666", highlight: "#666666", hover: "#666666", inherit: false } },
           interaction: { dragNodes: false },
           nodes: {
             labelHighlightBold: false,
             chosen: { node: (values, id, selected) => {
               if (selected) {
-                values.color = "#d2e5ff";
-                values.borderColor = "#164d91";
+                const isFilter = data.nodes.get(id)?.type === "EDFilter";
+                values.color = isFilter ? "#dfc4ed" : "#d2e5ff";
+                values.borderColor = isFilter ? "#6b208d" : "#164d91";
               }
             } }
           }
