@@ -3,6 +3,7 @@
 #include "FWCore/Utilities/interface/RegexMatch.h"
 #include <sstream>  // for std::istringstream
 #include <regex>
+#include <algorithm>
 
 namespace hgcal {
 
@@ -15,19 +16,32 @@ namespace hgcal {
       ex.addContext("Calling hgcal::search_modkey()");
       throw ex;
     }
+
+    std::vector<std::string> matchedKeys;
     for (auto it = data.begin(); it != data.end(); ++it) {
       std::regex re(edm::glob2reg(it.key()));
-      if (std::regex_match(module, re)) {  // found matching key !
-        edm::LogInfo("search_modkey") << "search_modkey: Matched module='" << module << "' to modkey='" << it.key()
-                                      << "'";
-        return it.key();  // return matching key
-      }
+      if (!std::regex_match(module, re)) continue; // key does not match
+      edm::LogInfo("search_modkey") << "search_modkey: Matched module='" << module << "' to modkey='" << it.key() << "'";
+      matchedKeys.push_back(it.key());
     }
-    cms::Exception ex("InvalidData");
-    ex << "Could not find matching key for '" << module << "' in '" << name << "'! Returning first key '"
-       << data.begin().key() << "'...";
-    ex.addContext("Calling hgcal::search_modkey()");
-    throw ex;
+    
+    //no keys found
+    if (matchedKeys.size()==0) { 
+      cms::Exception ex("InvalidData");
+      ex << "Could not find matching key for '" << module << "' in '" << name << "'! Returning first key '"
+         << data.begin().key() << "'...";
+      ex.addContext("Calling hgcal::search_modkey()");
+     throw ex;
+    }
+
+    //return largest match
+    auto largestKey = std::max_element(
+      matchedKeys.begin(), 
+      matchedKeys.end(), 
+      [](const auto& k1, const auto& k2){ return k1.size() < k2.size();}
+    );
+
+    return *largestKey;
   }
 
   // @short search first match to a given FED index in a JSON (following insertion order)
