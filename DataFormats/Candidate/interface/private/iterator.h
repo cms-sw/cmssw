@@ -52,7 +52,7 @@ namespace reco {
       bool operator==(const iterator& ci) const { return i == ci.i; }
       bool operator!=(const iterator& ci) const { return i != ci.i; }
 
-      inline reference operator*() const;
+      reference operator*() const;
       pointer operator->() const { return &(operator*()); }
       iterator& operator+=(difference_type d) {
         i += d;
