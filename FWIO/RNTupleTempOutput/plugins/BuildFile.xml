@@ -10,6 +10,7 @@
 <use name="FWCore/ServiceRegistry"/>
 <use name="FWCore/Utilities"/>
 <use name="FWCore/Version"/>
+<use name="FWIO/RNTupleTempInput"/>
 <use name="IOPool/Common"/>
 <use name="IOPool/Provenance"/>
 <library file="*.cc" name="FWIORNTupleTempOutputPlugins">
