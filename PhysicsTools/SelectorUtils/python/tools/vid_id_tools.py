@@ -27,16 +27,27 @@ def setupVIDSelection(vidproducer,cutflow):
 def addVIDSelectionToPATProducer(patProducer,idProducer,idName,addUserData=True):
     patProducerIDs = None
     userDatas = None
+    patProducerIDsKey = None
     for key in patProducer.__dict__.keys():
-        if 'IDSources' in key:
+        if key.endswith('IDSources'):
             patProducerIDs = getattr(patProducer,key)
+            patProducerIDsKey = key
         if 'userData' in key:
             userDatas = getattr(patProducer,key)
     if patProducerIDs is None:
         raise Exception('StrangePatModule','%s does not have ID sources!'%patProducer.label())
     if userDatas is None:
         raise Exception('StrangePatModule','%s does not have UserData sources!'%patProducer.label())
-    setattr(patProducerIDs,idName,cms.InputTag('%s:%s'%(idProducer,idName)))    
+    idTag = cms.InputTag('%s:%s'%(idProducer,idName))
+    if idName.isidentifier():
+        setattr(patProducerIDs,idName,idTag)
+    else:
+        # names that are not valid python identifiers (e.g. with '-') can not be parameter names
+        # and are passed to the producer as a list of (name, src) pairs
+        listKey = patProducerIDsKey+'List'
+        if not hasattr(patProducer,listKey):
+            setattr(patProducer,listKey,cms.VPSet())
+        getattr(patProducer,listKey).append(cms.PSet(name = cms.string(idName), src = idTag))
     if( addUserData ):
         if( len(userDatas.userClasses.src) == 1 and 
             isinstance(userDatas.userClasses.src[0], str) and 

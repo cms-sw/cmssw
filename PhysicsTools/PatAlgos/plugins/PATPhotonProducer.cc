@@ -261,6 +261,13 @@ PATPhotonProducer::PATPhotonProducer(const edm::ParameterSet& iConfig)
         photIDSrcs_.push_back(NameTag(*it, idps.getParameter<edm::InputTag>(*it)));
       }
     }
+    // names that are not valid python identifiers (e.g. containing '-') cannot be parameter names in a PSet,
+    // and are given as a list of (name, src) pairs instead
+    if (iConfig.existsAs<std::vector<edm::ParameterSet>>("photonIDSourcesList")) {
+      for (auto const& idps : iConfig.getParameter<std::vector<edm::ParameterSet>>("photonIDSourcesList")) {
+        photIDSrcs_.push_back(NameTag(idps.getParameter<std::string>("name"), idps.getParameter<edm::InputTag>("src")));
+      }
+    }
     // but in any case at least once
     if (photIDSrcs_.empty())
       throw cms::Exception("Configuration") << "PATPhotonProducer: id addPhotonID is true, you must specify either:\n"
@@ -678,6 +685,11 @@ void PATPhotonProducer::fillDescriptions(edm::ConfigurationDescriptions& descrip
   iDesc.add<bool>("addPhotonID", true)->setComment("add photon ID variables");
   edm::ParameterSetDescription photonIDSourcesPSet;
   photonIDSourcesPSet.setAllowAnything();
+  edm::ParameterSetDescription photonIDSourceNameSrcPSet;
+  photonIDSourceNameSrcPSet.add<std::string>("name");
+  photonIDSourceNameSrcPSet.add<edm::InputTag>("src");
+  iDesc.addVPSetOptional("photonIDSourcesList", photonIDSourceNameSrcPSet)
+      ->setComment("photon IDs with names that are not valid python identifiers, as (name, src) pairs");
   iDesc
       .addNode(edm::ParameterDescription<edm::InputTag>("photonIDSource", edm::InputTag(), true) xor
                edm::ParameterDescription<edm::ParameterSetDescription>("photonIDSources", photonIDSourcesPSet, true))
