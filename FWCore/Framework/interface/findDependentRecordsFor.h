@@ -35,9 +35,8 @@ namespace edm {
     std::set<EventSetupRecordKey> findDependentRecordsFor() {
       std::set<EventSetupRecordKey> returnValue;
       if constexpr (std::is_base_of_v<edm::eventsetup::DependentRecordTag, T>) {
-        edm::mpl::forEach(typename T::list_type{}, [&returnValue]<typename Record>() {
-          returnValue.insert(EventSetupRecordKey::makeKey<Record>());
-        });
+        edm::mpl::forEach<typename T::list_type>(
+            [&returnValue]<typename Record>() { returnValue.insert(EventSetupRecordKey::makeKey<Record>()); });
       }
       return returnValue;
     }

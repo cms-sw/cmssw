@@ -1,4 +1,3 @@
-
 #ifndef FWCore_Utilities_mplVector_h
 #define FWCore_Utilities_mplVector_h
 // -*- C++ -*-
@@ -22,12 +21,13 @@
   \endcode
 
   Apply a void-returning templated lambda to each type using edm::mpl::forEach.
+  Pass the Vector type as the template argument and the lambda as the function argument.
   The lambda takes no function arguments; its template argument is the current type.
   Types are visited in declaration order, including duplicates, without constructing
   instances of the types. An empty Vector makes no calls.
   \code
     unsigned int count = 0;
-    edm::mpl::forEach(edm::mpl::Vector<A,B,A>{}, [&count]<typename T>() {
+    edm::mpl::forEach<edm::mpl::Vector<A,B,A>>([&count]<typename T>() {
       ++count;
     });
     //count is 3
@@ -73,9 +73,9 @@ namespace edm {
     };
 
     ///Calls a void-returning templated callable for each type, in order, without constructing the types.
-    template <typename... T, typename F>
-    constexpr void forEach(Vector<T...>, F&& f) {
-      (f.template operator()<T>(), ...);
+    template <typename V, typename F>
+    constexpr void forEach(F&& f) {
+      [&f]<typename... T>(Vector<T...>) { (f.template operator()<T>(), ...); }(V{});
     }
 
     template <typename T>

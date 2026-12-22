@@ -77,7 +77,7 @@ TEST_CASE("edm::mpl::Vector", "[mplVector]") {
 
   SECTION("forEach does not call the lambda for an empty vector") {
     int calls = 0;
-    edm::mpl::forEach(Vector<>{}, [&calls]<typename T>() { ++calls; });
+    edm::mpl::forEach<Vector<>>([&calls]<typename T>() { ++calls; });
     REQUIRE(calls == 0);
   }
 
@@ -87,13 +87,13 @@ TEST_CASE("edm::mpl::Vector", "[mplVector]") {
       STATIC_REQUIRE(std::is_same_v<T, int>);
       ++calls;
     };
-    edm::mpl::forEach(Vector<int>{}, lambda);
+    edm::mpl::forEach<Vector<int>>(lambda);
     REQUIRE(calls == 1);
   }
 
   SECTION("forEach visits types in order including duplicates without constructing them") {
     std::vector<int> visited;
-    edm::mpl::forEach(Vector<int, void, const int, int&, int>{}, [&visited]<typename T>() {
+    edm::mpl::forEach<Vector<int, void, const int, int&, int>>([&visited]<typename T>() {
       if constexpr (std::is_same_v<T, int>) {
         visited.push_back(1);
       } else if constexpr (std::is_same_v<T, void>) {
@@ -110,8 +110,8 @@ TEST_CASE("edm::mpl::Vector", "[mplVector]") {
   SECTION("forEach can be used in a constant expression") {
     constexpr int result = [] {
       int visited = 0;
-      edm::mpl::forEach(Vector<int, double, int>{},
-                        [&visited]<typename T>() { visited = 10 * visited + (std::is_same_v<T, int> ? 1 : 2); });
+      edm::mpl::forEach<Vector<int, double, int>>(
+          [&visited]<typename T>() { visited = 10 * visited + (std::is_same_v<T, int> ? 1 : 2); });
       return visited;
     }();
     STATIC_REQUIRE(result == 121);

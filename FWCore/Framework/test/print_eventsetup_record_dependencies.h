@@ -43,7 +43,7 @@ namespace edm {
 
     if constexpr (std::is_base_of_v<edm::eventsetup::DependentRecordTag, RecordT>) {
       std::string indent = iIndent;
-      edm::mpl::forEach(typename RecordT::list_type{}, [&oStream, &indent]<typename Dependency>() {
+      edm::mpl::forEach<typename RecordT::list_type>([&oStream, &indent]<typename Dependency>() {
         indent += " ";
         print_eventsetup_record_dependencies<Dependency>(oStream, indent);
       });
