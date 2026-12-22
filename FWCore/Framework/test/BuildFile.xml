@@ -227,7 +227,7 @@
   <use name="catch2"/>
 </bin>
 
-<bin name="TestFWCoreFrameworkeventsetup" file="callback_t.catch2.cc,datakey_t.catch2.cc,dependentrecord_t.catch2.cc,finddependentrecordsfor_t.catch2.cc,esproducer_t.catch2.cc,esproducts_t.catch2.cc,eventsetupplugin_t.catch2.cc,eventsetuprecord_t.catch2.cc,eventsetup_t.catch2.cc,fullchain_t.catch2.cc,interval_t.catch2.cc,esproductresolverfactoryproducer_t.catch2.cc,iovsyncvalue_t.catch2.cc,intersectingiovrecordintervalfinder_t.catch2.cc,eventsetupscontroller_t.catch2.cc">
+<bin name="TestFWCoreFrameworkeventsetup" file="callback_t.catch2.cc,datakey_t.catch2.cc,dependentrecord_t.catch2.cc,finddependentrecordsfor_t.catch2.cc,print_eventsetup_record_dependencies_t.catch2.cc,esproducer_t.catch2.cc,esproducts_t.catch2.cc,eventsetupplugin_t.catch2.cc,eventsetuprecord_t.catch2.cc,eventsetup_t.catch2.cc,fullchain_t.catch2.cc,interval_t.catch2.cc,esproductresolverfactoryproducer_t.catch2.cc,iovsyncvalue_t.catch2.cc,intersectingiovrecordintervalfinder_t.catch2.cc,eventsetupscontroller_t.catch2.cc">
   <lib name="FWCoreFrameworkTestDummyForEventSetup"/>
   <use name="FWCore/Framework"/>
   <use name="FWCore/ParameterSet"/>
