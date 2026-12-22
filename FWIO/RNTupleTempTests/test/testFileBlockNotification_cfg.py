@@ -1,4 +1,4 @@
-# Write and merge RNTuple files, then check non-TTree file-block notifications.
+# Write and merge RNTuple files, then check RNTuple file-block notifications and process names.
 import FWCore.ParameterSet.Config as cms
 import argparse
 
@@ -30,12 +30,21 @@ if options.stage != "read":
     from FWIO.RNTupleTempOutput.modules import RNTupleTempOutputModule
     process.output = RNTupleTempOutputModule(fileName=options.output)
     process.end = cms.EndPath(process.output)
+    if options.stage == "write":
+        from FWIO.RNTupleTempOutput.modules import edmtest_rntuple_temp_FileBlockNotificationTestOutputModule
+        process.observer = edmtest_rntuple_temp_FileBlockNotificationTestOutputModule(
+            nullReaders=True,
+            expectedFileBlockKind="plain",
+            expectedProcesses=[],
+            expectedFiles=1,
+        )
+        process.end += process.observer
 else:
-    from IOPool.Output.modules import edmtest_pool_FileBlockNotificationTest
-    process.observer = edmtest_pool_FileBlockNotificationTest(
-        nullTrees=True,
-        expectedFileBlockKind="plain",
-        expectedProcesses=[],
+    from FWIO.RNTupleTempOutput.modules import edmtest_rntuple_temp_FileBlockNotificationTestOutputModule
+    process.observer = edmtest_rntuple_temp_FileBlockNotificationTestOutputModule(
+        nullReaders=False,
+        expectedFileBlockKind="rntuple",
+        expectedProcesses=["PROD1", "MERGE"],
         expectedFiles=1,
     )
     process.end = cms.EndPath(process.observer)

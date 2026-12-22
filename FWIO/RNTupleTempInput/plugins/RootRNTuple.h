@@ -176,6 +176,7 @@ namespace edm::rntuple_temp {
 
     BranchType branchType() const { return branchType_; }
     std::string const& processName() const { return processName_; }
+    ROOT::RNTupleReader* reader() { return reader_.get(); }
 
     void setSignals(
         signalslot::Signal<void(StreamContext const&, ModuleCallingContext const&)> const* preEventReadSource,

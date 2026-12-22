@@ -17,11 +17,15 @@
 #include "FWCore/Utilities/interface/EDMException.h"
 #include "FWCore/Utilities/interface/TimeOfDay.h"
 #include "FWCore/Utilities/interface/WrappedClassName.h"
+#include "FWIO/RNTupleTempInput/interface/RNTupleFileBlock.h"
 
 #include "RNTupleTempOutputModule.h"
 #include "RootOutputFile.h"
 
+#include "Compression.h"
 #include "TObjArray.h"
+#include "ROOT/RNTupleDescriptor.hxx"
+#include "ROOT/RNTupleReader.hxx"
 #include "ROOT/RVersion.hxx"
 #include "TDictAttributeMap.h"
 
@@ -78,6 +82,24 @@ namespace edm::rntuple_temp {
       opts.useDirectIO = iConfig.getUntrackedParameter<bool>("useDirectIO");
       return opts;
     }
+
+    // ROOT compression settings (algorithm * 100 + level) of the configuration
+    int compressionSettingsFromConfig(edm::ParameterSet const& iConfig) {
+      auto const& algorithm = iConfig.getUntrackedParameter<std::string>("compressionAlgorithm");
+      int const level = iConfig.getUntrackedParameter<int>("compressionLevel");
+      if (algorithm == "ZLIB") {
+        return ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kZLIB, level);
+      } else if (algorithm == "LZMA") {
+        return ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kLZMA, level);
+      } else if (algorithm == "ZSTD") {
+        return ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kZSTD, level);
+      } else if (algorithm == "LZ4") {
+        return ROOT::CompressionSettings(ROOT::RCompressionSetting::EAlgorithm::kLZ4, level);
+      }
+      throw edm::Exception(errors::Configuration)
+          << "RNTupleTempOutputModule configured with unknown compression algorithm '" << algorithm << "'\n"
+          << "Allowed compression algorithms are ZLIB, LZMA, LZ4, and ZSTD\n";
+    }
   }  // namespace
 }  // namespace edm::rntuple_temp
 namespace edm::rntuple_temp {
@@ -91,8 +113,7 @@ namespace edm::rntuple_temp {
         logicalFileName_(pset.getUntrackedParameter<std::string>("logicalFileName")),
         catalog_(pset.getUntrackedParameter<std::string>("catalog")),
         maxFileSize_(pset.getUntrackedParameter<int>("maxSize")),
-        compressionLevel_(pset.getUntrackedParameter<int>("compressionLevel")),
-        compressionAlgorithm_(pset.getUntrackedParameter<std::string>("compressionAlgorithm")),
+        configuredCompressionSettings_(compressionSettingsFromConfig(pset)),
         optimizations_(fromConfig(pset.getUntrackedParameterSet("rntupleWriteOptions"))),
         dropMetaData_(DropNone),
         moduleLabel_(pset.getParameter<std::string>("@module_label")),
@@ -101,6 +122,8 @@ namespace edm::rntuple_temp {
         inputFileCount_(0),
         branchParents_(),
         productDependencies_(),
+        overrideInputFileFieldStorage_(pset.getUntrackedParameter<bool>("overrideInputFileFieldStorage")),
+        mergeJob_(pset.getUntrackedParameter<bool>("mergeJob")),
         rootOutputFile_(),
         statusFileName_(),
         overrideGUID_(pset.getUntrackedParameter<std::string>("overrideGUID")),
@@ -152,10 +175,85 @@ namespace edm::rntuple_temp {
 
   RNTupleTempOutputModule::OutputItem::OutputItem(ProductDescription const* bd,
                                                   EDGetToken const& token,
-                                                  bool streamerProduct)
-      : productDescription_(bd), token_(token), product_(nullptr), streamerProduct_(streamerProduct) {}
+                                                  bool streamerProduct,
+                                                  InputColumnTypes inputColumnTypes)
+      : productDescription_(bd),
+        token_(token),
+        product_(nullptr),
+        streamerProduct_(streamerProduct),
+        inputColumnTypes_(std::move(inputColumnTypes)) {}
 
   namespace {
+    std::string fixName(std::string_view iName) {
+      if (not iName.empty() and iName.back() == '.') {
+        iName.remove_suffix(1);
+      }
+      return std::string(iName);
+    }
+
+    // Records, for all the descendants of the field (including the field itself) that have columns,
+    // the qualified field name and the on-disk column types of the first column representation.
+    // Fields with more than one column representation and projected fields are skipped.
+    void collectColumnTypes(ROOT::RNTupleDescriptor const& desc,
+                            ROOT::DescriptorId_t fieldId,
+                            RNTupleTempOutputModule::InputColumnTypes& result) {
+      auto const& fieldDesc = desc.GetFieldDescriptor(fieldId);
+      auto const& columnIds = fieldDesc.GetLogicalColumnIds();
+      // Background on the RNTuple on-disk layout:
+      // - The data of a field are stored in columns. Not all fields have columns: e.g. a float field
+      //   has one column for the values, and a std::vector field has one column for the offsets
+      //   (the element values are in the columns of its subfield), whereas a class field has none
+      //   (its data are in the columns of its subfields).
+      // - A column representation is the list of on-disk types used for the columns of a field. For
+      //   example a float can be stored as kSplitReal32 (bytes of the values are reordered, usually
+      //   compressing better) or kReal32 (no reordering, see noSplitField() in RootOutputRNTuple.cc).
+      //   A field normally has one column representation, but can have several if the representation
+      //   changes between clusters (e.g. when files written with different representations are merged).
+      // - The column cardinality is the number of columns in one column representation, and is the
+      //   same for all representations of the field (e.g. 1 for a float, 2 for a std::string: offsets
+      //   and characters).
+      // - The logical column ids identify the columns of the field in the descriptor. They are ordered
+      //   first by the representation, and then by the column within the representation. The number of
+      //   ids is therefore the column cardinality times the number of representations. ("Logical" as
+      //   opposed to "physical": the columns of a projected field, see below, have their own logical
+      //   ids but refer to the physical columns, i.e. the stored data, of another field.)
+      // - A projected field is an alternative name (alias) for another field, called the source
+      //   field. It has no data of its own, its columns are references to the columns of the source
+      //   field. The column types are therefore recorded for the source field only.
+      // The field is recorded if it has columns, it is not a projected field, and it has exactly one
+      // column representation (the number of the logical column ids equals the column cardinality).
+      //
+      // Hopefully we'll get this mechanism replaced with something simpler with the RNTuple developers
+      if (not columnIds.empty() and not fieldDesc.IsProjectedField() and
+          fieldDesc.GetColumnCardinality() == columnIds.size()) {
+        std::vector<ROOT::ENTupleColumnType> types;
+        types.reserve(columnIds.size());
+        for (auto columnId : columnIds) {
+          types.push_back(desc.GetColumnDescriptor(columnId).GetType());
+        }
+        result.emplace(desc.GetQualifiedFieldName(fieldId), std::move(types));
+      }
+      for (auto const& child : desc.GetFieldIterable(fieldId)) {
+        collectColumnTypes(desc, child.GetId(), result);
+      }
+    }
+
+    // The compression settings of the first column range which has them.
+    std::optional<std::uint32_t> compressionSettingsOf(ROOT::RNTupleReader* reader) {
+      if (reader == nullptr) {
+        return {};
+      }
+      auto const& desc = reader->GetDescriptor();
+      for (auto const& cluster : desc.GetClusterIterable()) {
+        for (auto const& columnRange : cluster.GetColumnRangeIterable()) {
+          if (not columnRange.IsSuppressed() and columnRange.GetCompressionSettings()) {
+            return columnRange.GetCompressionSettings();
+          }
+        }
+      }
+      return {};
+    }
+
     std::regex convertBranchExpression(std::string const& iGlobBranchExpression) {
       std::string tmp(iGlobBranchExpression);
       boost::replace_all(tmp, "*", ".*");
@@ -174,17 +272,34 @@ namespace edm::rntuple_temp {
 
   void RNTupleTempOutputModule::fillSelectedItemList(BranchType branchType,
                                                      std::string const& processName,
+                                                     ROOT::RNTupleReader* inputReader,
                                                      OutputItemList& outputItemList) {
     SelectedProducts const& keptVector = keptProducts()[branchType];
 
+    ROOT::RNTupleDescriptor const* inputDescriptor =
+        (inputReader != nullptr && !overrideInputFileFieldStorage_) ? &inputReader->GetDescriptor() : nullptr;
+
     // Fill outputItemList with an entry for each branch.
+    // The storage of the copied products is taken from the first input file only. The products
+    // of later input files are read according to their own storage and written with this one.
     for (auto const& kept : keptVector) {
       ProductDescription const& prod = *kept.first;
       if (branchType == InProcess && processName != prod.processName()) {
         continue;
       }
       bool streamerProduct = allProductsUseStreamer_ or useStreamer(prod.branchName(), overrideStreamer_);
-      outputItemList.emplace_back(&prod, kept.second, streamerProduct);
+      InputColumnTypes inputColumnTypes;
+      if (inputDescriptor != nullptr && !prod.produced()) {
+        auto fieldId = inputDescriptor->FindFieldId(fixName(prod.branchName()));
+        if (fieldId != ROOT::kInvalidDescriptorId) {
+          streamerProduct =
+              inputDescriptor->GetFieldDescriptor(fieldId).GetStructure() == ROOT::ENTupleStructure::kStreamer;
+          if (mergeJob_ && !streamerProduct) {
+            collectColumnTypes(*inputDescriptor, fieldId, inputColumnTypes);
+          }
+        }
+      }
+      outputItemList.emplace_back(&prod, kept.second, streamerProduct, std::move(inputColumnTypes));
     }
   }
 
@@ -217,18 +332,35 @@ namespace edm::rntuple_temp {
       unsigned int numberOfTRNTuples = numberOfRunLumiEventProductTrees + numberOfProcessesWithProcessBlockProducts;
       selectedOutputItemList_.resize(numberOfTRNTuples);
 
+      auto const* rntupleFileBlock = dynamic_cast<RNTupleFileBlock const*>(&fb);
       for (unsigned int i = InEvent; i < NumBranchTypes; ++i) {
         BranchType branchType = static_cast<BranchType>(i);
         if (branchType != InProcess) {
           std::string processName;
+          ROOT::RNTupleReader* inputReader = rntupleFileBlock ? (branchType == InEvent ? rntupleFileBlock->eventReader()
+                                                                 : branchType == InLumi ? rntupleFileBlock->lumiReader()
+                                                                                        : rntupleFileBlock->runReader())
+                                                              : nullptr;
           OutputItemList& outputItemList = selectedOutputItemList_[branchType];
-          fillSelectedItemList(branchType, processName, outputItemList);
+          fillSelectedItemList(branchType, processName, inputReader, outputItemList);
         } else {
           // Handle output items in ProcessBlocks
           for (unsigned int k = InProcess; k < numberOfTRNTuples; ++k) {
             OutputItemList& outputItemList = selectedOutputItemList_[k];
             std::string const& processName = processesWithProcessBlockProducts[k - InProcess];
-            fillSelectedItemList(branchType, processName, outputItemList);
+            ROOT::RNTupleReader* inputReader =
+                rntupleFileBlock ? rntupleFileBlock->processBlockReader(processName) : nullptr;
+            fillSelectedItemList(branchType, processName, inputReader, outputItemList);
+          }
+        }
+      }
+      if (mergeJob_ && rntupleFileBlock) {
+        // Use the first of Events, LuminosityBlocks, and Runs that has compression information
+        for (auto* reader :
+             {rntupleFileBlock->eventReader(), rntupleFileBlock->lumiReader(), rntupleFileBlock->runReader()}) {
+          inputCompressionSettings_ = compressionSettingsOf(reader);
+          if (inputCompressionSettings_) {
+            break;
           }
         }
       }
@@ -430,9 +562,16 @@ namespace edm::rntuple_temp {
             "Used by ROOT when fast copying. Affects performance.");
     desc.addOptionalUntracked<int>("treeMaxVirtualSize", -1)->setComment("Not used by RNTuple.");
     desc.addOptionalUntracked<bool>("fastCloning", false)->setComment("Not used by RNTuple");
-    desc.addOptionalUntracked("mergeJob", false)->setComment("Not used by RNTuple.");
+    desc.addUntracked<bool>("mergeJob", false)
+        ->setComment(
+            "If true, copy the compression and the column types of the copied products' subfields of the first input "
+            "file to the output.");
     desc.addOptionalUntracked<bool>("compactEventAuxiliary", false)->setComment("Not used by RNTuple.");
     desc.addOptionalUntracked<bool>("overrideInputFileSplitLevels", false)->setComment("Not used by RNTuple.");
+    desc.addUntracked<bool>("overrideInputFileFieldStorage", false)
+        ->setComment(
+            "False: use the streamer/native storage of copied products from the first input file (products of later "
+            "input files are converted to it). True: always use the configured settings.");
     desc.addUntracked<bool>("writeStatusFile", false)
         ->setComment("Write a status file. Intended for use by workflow management.");
     desc.addUntracked<std::string>("dropMetaData", defaultString)

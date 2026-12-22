@@ -53,7 +53,14 @@ process.testOneOutput = cms.OutputModule("TestOneOutput",
     )
 )
 
-# TODO: Add an RNTuple-specific FileBlock notification test module for EmptySource.
+from FWIO.RNTupleTempOutput.modules import edmtest_rntuple_temp_FileBlockNotificationTestOutputModule
+process.fileBlockObserver = edmtest_rntuple_temp_FileBlockNotificationTestOutputModule(
+    outputCommands=["drop *"],
+    nullReaders=True,
+    expectedFileBlockKind="plain",
+    expectedProcesses=[],
+    expectedFiles=1,
+)
 
 process.intProducerBeginProcessBlock = cms.EDProducer("IntProducerBeginProcessBlock", ivalue = cms.int32(1))
 
@@ -95,5 +102,6 @@ process.p = cms.Path(process.intProducerBeginProcessBlock *
 process.e = cms.EndPath(process.out *
                         process.testGlobalOutput *
                         process.testLimitedOutput *
-                        process.testOneOutput
+                        process.testOneOutput *
+                        process.fileBlockObserver
 )

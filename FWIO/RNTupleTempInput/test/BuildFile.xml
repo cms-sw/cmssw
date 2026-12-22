@@ -16,3 +16,12 @@
 
   <test name="TestFWIORNTupleTempEdmProvDump" command="run_TestEdmProvDump.sh"/>
 </environment>
+
+<bin file="fileblock_t.catch2.cc" name="TestFWIORNTupleTempInputFileBlock">
+  <use name="DataFormats/Provenance"/>
+  <use name="FWCore/Framework"/>
+  <use name="FWIO/RNTupleTempInput"/>
+  <use name="catch2"/>
+  <use name="rootcore"/>
+  <use name="rootntuple"/>
+</bin>
