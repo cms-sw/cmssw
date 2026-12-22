@@ -3,7 +3,8 @@ __date__ ="$2010-08-06 14.27.51$"
 
 import os
 from Utilities.ReleaseScripts.commentSkipper.commentSkipper import filter as comment
-from Utilities.ReleaseScripts.cmsCodeRules.cppFunctionSkipper import filterFiles as function
+from Utilities.ReleaseScripts.cmsCodeRules.cppFunctionSkipper import filterFunctions as function
+from Utilities.ReleaseScripts.cmsCodeRules.cppFunctionSkipper import filterNamespace as namespace
 ordering = ['1', '2', '3', '4', '5', '6']
 
 # default values for directories
@@ -32,9 +33,9 @@ rulesNames.append(ruleName)
 Configuration[ruleName] = {}
 
 Configuration[ruleName]['description'] = 'Search for "using namespace" or "using std::" in header files'
-Configuration[ruleName]['filesToMatch'] = ['*.h']
+Configuration[ruleName]['filesToMatch'] = ['*.h', '*.icc']
 Configuration[ruleName]['exceptPaths'] = []
-Configuration[ruleName]['skip']  = [comment, function]
+Configuration[ruleName]['skip']  = [comment, namespace, function]
 Configuration[ruleName]['filter'] = '(\\susing|\\Ausing)\\s+(namespace|std::)' #should be regular expression
 Configuration[ruleName]['exceptFilter'] = []
 

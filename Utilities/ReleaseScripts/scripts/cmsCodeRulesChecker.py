@@ -104,7 +104,7 @@ def runRules(ruleNumberList, directory):
 
 def omitLine(lines, line, regEx=None):
     fileLines = lines
-    if re.match('^\d+$',line):
+    if re.match(r'^\d+$',line):
         xline = int(line)-1
         try:
             if (not regEx) or (re.search(regEx,fileLines[xline].strip())):

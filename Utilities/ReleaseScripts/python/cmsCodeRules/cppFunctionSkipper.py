@@ -11,22 +11,38 @@ decl_param = '\\s((\\(%s\\))|(%s))\\s*\\((\\w|\\s|\\*|&|\\.|=|\'|\"|-|<|>|,|(::)
 operator = '(%s|)operator\\s*(\\(\\)|\\[\\]|\\s+(new|delete)(\\s*\\[\\]|)|\\-\\>[*]{0,1}|[+\\-*/%%^&|~!=<>,]{1,2}(=|))'%(declarator)
 dm_init = '(:[^{]*)'
 functStart_re = re.compile('(\\s|~|^)((\\(%s\\))|(%s)|(%s))\\s*\\((%s|\\w|\\s|\\*|&|\\.|=|\'|\"|-|<|>|,|::)*\\)(%s)?(%s)?\\s*(%s)?\\s*{'%(declarator, declarator, operator, decl_param, cv_decl, exception,dm_init), re.MULTILINE)
+namespaceStart_re = re.compile(r'\bnamespace\s*(?:[a-zA-Z_]\w*(?:::[a-zA-Z_]\w*)*\s*)?\{', re.MULTILINE)
 
-def filterFiles(fileList):
+def filterNamespace(fileList):
     files = []
 
     for i in range(len(fileList)):
         if type(fileList[0]).__name__ != 'tuple':
             file = fileList[i]
-            fileLines = filterFile(fileList[i])
+            fileLines = filterFile(fileList[i], removeNameSpace=True)
         else:
             file = fileList[i][0]
-            fileLines = filterFile(fileList[i][1])
+            fileLines = filterFile(fileList[i][1], removeNameSpace=True)
 
         files.append((file, fileLines))
     return files
 
-def filterFile(file):
+
+def filterFunctions(fileList):
+    files = []
+
+    for i in range(len(fileList)):
+        if type(fileList[0]).__name__ != 'tuple':
+            file = fileList[i]
+            fileLines = filterFile(fileList[i], removeNameSpace=False)
+        else:
+            file = fileList[i][0]
+            fileLines = filterFile(fileList[i][1], removeNameSpace=False)
+
+        files.append((file, fileLines))
+    return files
+
+def filterFile(file, removeNameSpace=False):
 
     lines = ""
 
@@ -36,36 +52,10 @@ def filterFile(file):
         for line in file:
             lines += line
     fileLines = lines[:]
-    prevEndPosition = 0
-    endPosition = 0
-    while(True):
-        m = functStart_re.search(lines)
-        if m != None:
-            openBracket = 1
-            closeBracket = 0
-            startPosition = m.start()
-            #print "MATCH: " + lines[m.start():m.end()]
-            for i, character in enumerate(lines[m.end():]):
-                if character == "{":
-                    openBracket += 1
-                elif character == "}":
-                    closeBracket += 1
-                    if openBracket == closeBracket :
-                        prevEndPosition += endPosition
-                        endPosition = m.end() + i + 1
-                        break
-            if openBracket != closeBracket:#if there is error in file
-                print("Error in file. To much open brackets. Run commentSkipper before you run functionSkipper.")
-                break
-            else:
-                #print "LINES: \n" + lines[startPosition:endPosition] 
-                #print "#############################################";
-                lines = delLines(lines, startPosition, endPosition)
-                fileLines = fileLines[:prevEndPosition] + lines
-                lines = lines[endPosition:]
-        else:
-            break
-
+    if removeNameSpace:
+        fileLines = skipBlocks(lines, namespaceStart_re)
+    else:
+        fileLines = skipBlocks(lines, functStart_re)
     listOfLines = []
     startLine = 0
     for index, character in enumerate(fileLines):
@@ -74,6 +64,28 @@ def filterFile(file):
             startLine = index + 1
     listOfLines.append(fileLines[startLine:])
     return listOfLines
+
+def skipBlocks(lines, start_re):
+    while True:
+        m = start_re.search(lines)
+        if m is None:
+            break
+        openBracket = 1
+        closeBracket = 0
+        startPosition = m.start()
+        for i, character in enumerate(lines[m.end():]):
+            if character == "{":
+                openBracket += 1
+            elif character == "}":
+                closeBracket += 1
+                if openBracket == closeBracket:
+                    endPosition = m.end() + i + 1
+                    break
+        if openBracket != closeBracket:
+            print("Error in file. Too many open brackets.")
+            break
+        lines = delLines(lines, startPosition, endPosition)
+    return lines
 
 def delLines(string, startPosition, endPosition):
     i = startPosition - 1
