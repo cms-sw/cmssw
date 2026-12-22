@@ -1,11 +1,11 @@
 #ifndef DataFormats_Common_HolderToVectorTrait_h
 #define DataFormats_Common_HolderToVectorTrait_h
 #include "FWCore/Utilities/interface/EDMException.h"
+#include "DataFormats/Common/interface/RefVectorHolderBase.h"
 #include <memory>
 
 namespace edm {
   namespace reftobase {
-    class RefVectorHolderBase;
     template <typename T>
     class BaseVectorHolder;
 

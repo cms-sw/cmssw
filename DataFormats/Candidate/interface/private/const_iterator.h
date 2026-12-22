@@ -7,7 +7,7 @@
  *
  */
 #include "DataFormats/Candidate/interface/CandidateFwd.h"
-#include "DataFormats/Candidate/interface/iterator.h"
+#include "iterator.h"
 
 namespace reco {
   namespace candidate {
@@ -57,7 +57,7 @@ namespace reco {
       bool operator<(const const_iterator& o) { return i < o.i; }
       bool operator==(const const_iterator& ci) const { return i == ci.i; }
       bool operator!=(const const_iterator& ci) const { return i != ci.i; }
-      inline reference operator*() const;
+      reference operator*() const;
       pointer operator->() const { return &(operator*()); }
       const_iterator& operator+=(difference_type d) {
         i += d;
