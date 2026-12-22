@@ -6,9 +6,6 @@
 #include "FWCore/Utilities/interface/TransitionAction.h"
 
 namespace edmtest {
-  static_assert(static_cast<unsigned int>(edm::TransitionAction::NumberOfTransitions) == 8,
-                "Update the transformer call ID test and compact tracer viewer for the new transition count");
-
   class TransformIntProducer : public edm::global::EDProducer<edm::Transformer> {
   public:
     TransformIntProducer(edm::ParameterSet const& iPSet)

@@ -62,9 +62,6 @@ if args.noTransform:
 
 process.nonConsumed = process.t.clone()
 
-if args.testCallIDs:
-    process.t.secondTransform = cms.bool(True)
-    process.tester2 = process.tester.clone(moduleLabel = cms.untracked.InputTag("t", "transform2"), valueMustMatch = cms.untracked.int32(4))
 
 if args.onPath:
     process.p = cms.Path(process.t+process.tester, cms.Task(process.start, process.nonConsumed))
@@ -72,6 +69,8 @@ else:
     process.p = cms.Path(process.tester, cms.Task(process.start, process.t, process.nonConsumed))
 
 if args.testCallIDs:
+    process.t.secondTransform = cms.bool(True)
+    process.tester2 = process.tester.clone(moduleLabel = cms.untracked.InputTag("t", "transform2"), valueMustMatch = cms.untracked.int32(4))
     process.p += process.tester2
     process.add_(cms.Service("Tracer", fileName = cms.untracked.string("transformCallIDs.log")))
 

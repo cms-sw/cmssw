@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Check ordinary module call IDs in the Tracer compact log."""
 
-import sys
+import argparse
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("log", help="Tracer compact log file")
+parser.add_argument("mode", nargs="?", choices=["input"], help="Check input process block callbacks")
+args = parser.parse_args()
 
 
 # Tracer phase -> TransitionAction, whose values are defined in
@@ -26,11 +32,11 @@ required = {
     "callIDLumi": {0, 2, -2, 3, -3},
     "callIDProcess": {0, 9, -9},
 }
-if len(sys.argv) > 2 and sys.argv[2] == "input":
+if args.mode == "input":
     required = {"readProcessBlocksGlobalProducer": {8}}
 stream_phases = {2, -2, 5, -5}
 
-with open(sys.argv[1], encoding="utf-8") as log:
+with open(args.log, encoding="utf-8") as log:
     lines = list(log)
 
 labels = {}

@@ -72,10 +72,13 @@ then
 
   echo "testProcessBlockRead"
   cmsRun ${LOCAL_TEST_DIR}/testProcessBlockRead_cfg.py &> testProcessBlockRead.log || die "cmsRun testProcessBlockRead_cfg.py" $?
-  callIDTest=${CMSSW_BASE}/src/FWCore/Services/test/test_tracer_call_id.py
-  if [ ! -f "${callIDTest}" ]; then
-    callIDTest=${CMSSW_RELEASE_BASE}/src/FWCore/Services/test/test_tracer_call_id.py
-  fi
+  for DIR in ${CMSSW_BASE} ${CMSSW_RELEASE_BASE} ${CMSSW_FULL_RELEASE_BASE}; do
+    callIDTest=${DIR}/src/FWCore/Services/test/test_tracer_call_id.py
+    if [ -f "${callIDTest}" ]; then
+      break
+    fi
+  done
+  [ -f "${callIDTest}" ] || die "Cannot find test_tracer_call_id.py in local or release areas" 1
   python3 "${callIDTest}" testProcessBlockReadTracer.log input || die "Check input ProcessBlock call IDs" $?
   grep "InputProcessBlockIntAnalyzer::accessInputProcessBlock" testProcessBlockRead.log || die "Check that InputProcessBlockIntAnalyzer::accessInputProcessBlock was called" $?
   grep "InputProcessBlockIntFilter::accessInputProcessBlock" testProcessBlockRead.log || die "Check that InputProcessBlockIntFilter::accessInputProcessBlock was called" $?

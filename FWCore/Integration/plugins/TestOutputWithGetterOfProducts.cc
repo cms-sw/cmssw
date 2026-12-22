@@ -90,13 +90,16 @@ namespace edm {
 
   void TestOutputWithGetterOfProducts::writeLuminosityBlock(LuminosityBlockForOutput const& lumi) {
     std::vector<Handle<edmtest::ThingCollection>> handles;
-    // Run and lumi writes use the same call IDs as their end transitions.
+    // Can use the same getterOfProducts as the endLumi since endLumi and writeLuminosityBlock
+    // are called in sequence during the same TransitionAction::EndLuminosityBlock transition.
     getterOfProductsEndLumi_.fillHandles(lumi, handles);
     sum_ += sumThings(handles);
   }
 
   void TestOutputWithGetterOfProducts::writeRun(RunForOutput const& run) {
     std::vector<Handle<edmtest::ThingCollection>> handles;
+    // Can use the same getterOfProducts as the endRun since endRun and writeRun
+    // are called in sequence during the same TransitionAction::EndRun transition.
     getterOfProductsEndRun_.fillHandles(run, handles);
     sum_ += sumThings(handles);
   }
