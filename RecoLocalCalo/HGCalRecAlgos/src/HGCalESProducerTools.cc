@@ -77,7 +77,7 @@ namespace hgcal {
         if (low <= fedid and fedid <= high) {  // matches numerical range
           match_cands[1] = fedkey;
         }
-      //not exact: try as glob pattern but keep going as this may depend on data ordering
+        //not exact: try as glob pattern but keep going as this may depend on data ordering
       } else {
         std::regex re(edm::glob2reg(fedkey));
         if (std::regex_match(sfedid, re)) {  // found matching key !
