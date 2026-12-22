@@ -25,6 +25,11 @@
 
 BaseCkfTrajectoryBuilder::BaseCkfTrajectoryBuilder(const edm::ParameterSet& conf,
                                                    edm::ConsumesCollector iC,
+                                                   std::unique_ptr<TrajectoryFilter> filter)
+    : BaseCkfTrajectoryBuilder(conf, iC, std::move(filter), nullptr) {}
+
+BaseCkfTrajectoryBuilder::BaseCkfTrajectoryBuilder(const edm::ParameterSet& conf,
+                                                   edm::ConsumesCollector iC,
                                                    std::unique_ptr<TrajectoryFilter> filter,
                                                    std::unique_ptr<TrajectoryFilter> inOutFilter)
     : theSeedAs5DHit(conf.getParameter<bool>("seedAs5DHit")),
