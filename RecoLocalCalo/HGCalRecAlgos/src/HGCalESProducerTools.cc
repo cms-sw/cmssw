@@ -7,10 +7,10 @@
 
 namespace hgcal {
 
-  // @short search first match to a given typecode key in a JSON (following insertion order)
+  // @short search for longest matching key matching a given typecode key in a JSON (following insertion order)
   // allow glob patterns, e.g. 'ML-*', 'M[LH]-[A-Z]3*', etc.
   std::string search_modkey(const std::string& module, const json& data, const std::string& name = "") {
-    if (!data.is_object() or data.empty()) {
+    if (!data.is_object() || data.empty()) {
       cms::Exception ex("InvalidData");
       ex << "'" << name << "' does not have the expected map/dict structure!";
       ex.addContext("Calling hgcal::search_modkey()");
@@ -47,52 +47,49 @@ namespace hgcal {
   // allow glob patterns like. '1*', '1[0-5]', etc. and
   // allow numerical ranges like '0-20', '20-40', etc.
   std::string search_fedkey(const int& fedid, const json& data, const std::string& name = "") {
-    if (!data.is_object() or data.empty()) {
+    if (!data.is_object() || data.empty()) {
       cms::Exception ex("InvalidData");
       ex << "'" << name << "' does not have the expected map/dict structure!";
       ex.addContext("Calling hgcal::search_fedkey()");
       throw ex;
     }
+
+    //this is priority match array: first exact, second by range, third glob, last first one
     auto it = data.begin();
-    std::string matchedkey = data.begin().key();  // use first key as default
+    const std::string sfedid = std::to_string(fedid);
+    const std::string default_key = data.begin().key();  // use first key as default
+    std::array<std::string, 4> match_cands{"", "", "", default_key};
     while (it != data.end()) {
       std::string fedkey = it.key();
 
-      // try as numerical range
+      //exact: no need to search more
+      if (fedkey == sfedid) {
+        match_cands[0] = fedkey;
+        break;
+      }
+
+      //not exact: try as numerical range but keep going as this may depend on data ordering
       int low, high;
       char dash;
       std::istringstream iss(fedkey.c_str());
-      iss >> low >> dash >> high;              // parse [integer][character][integer] pattern
-      if (iss.eof() and dash == '-') {         // matches pattern
+      // parse [integer][character][integer] pattern
+      if (iss >> low >> dash >> high && iss.eof() && dash == '-') {
         if (low <= fedid and fedid <= high) {  // matches numerical range
-          matchedkey = fedkey;
-          break;
+          match_cands[1] = fedkey;
         }
-
-        // try as glob pattern
+      //not exact: try as glob pattern but keep going as this may depend on data ordering
       } else {
-        const std::string sfedid = std::to_string(fedid);
         std::regex re(edm::glob2reg(fedkey));
         if (std::regex_match(sfedid, re)) {  // found matching key !
-          matchedkey = fedkey;
-          break;
+          match_cands[2] = fedkey;
         }
       }
-
       ++it;
     }
-    if (it == data.end()) {
-      cms::Exception ex("InvalidData");
-      ex << "Could not find matching key for '" << fedid << "' in '" << name << "'! Returning first key '" << matchedkey
-         << "'...";
-      ex.addContext("Calling hgcal::search_fedkey()");
-      throw ex;
-    } else {
-      edm::LogInfo("search_fedkey") << "search_fedkey: Matched module='" << fedid << "' to fedkey='" << matchedkey
-                                    << "'";
-    }
 
-    return matchedkey;  // no matching key found in whole JSON map
+    //return the first match which is not empty
+    auto fedkeyIt = std::find_if(match_cands.begin(), match_cands.end(), [](const auto& s) { return !s.empty(); });
+    return *fedkeyIt;
   }
 
   // @short check if JSON data contains key
