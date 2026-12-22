@@ -65,7 +65,7 @@ namespace TPGFEDataformat {
       return (lhs.energy() != rhs.energy() or lhs.address() != rhs.address());
     }
     friend std::ostream& operator<<(std::ostream& os, TcRawData const& atc) {
-      return os << "TPGFEDataformat::TcRawData(" << atc << ")::print(): Data = 0x" << std::hex << ::std::setfill('0')
+      return os << "TPGFEDataformat::TcRawData(" << &atc << ")::print(): Data = 0x" << std::hex << ::std::setfill('0')
                 << std::setw(4) << atc.data() << std::dec << ::std::setfill(' ') << ", address = " << std::setw(2)
                 << unsigned(atc.address()) << ", energy = " << std::setw(3) << atc.energy()
                 << ", rawE = " << std::setw(8) << atc.rawE() << ", istctp1 = " << std::setw(2) << atc.isTcTp1()
@@ -346,14 +346,14 @@ namespace TPGFEDataformat {
 
     void sortCh() { std::sort(setTcData().begin(), setTcData().end(), customLTA); }
     friend std::ostream& operator<<(std::ostream& os, TcRawDataPacket const& atcp) {
-      return os << "TPGFEDataformat::TcRawDataPacket(" << atcp << ")::print(): "
-                << "type = " << atcp.typeName() << ", bx = " << atcp.bx() << ", rawms = " << atcp.rawEMS()
-                << ", ms = " << atcp.moduleSum()
-                << ", unpacked = " << TPGFEDataformat::TcRawData::Decode5E3M(atcp.moduleSum())
-                << ", isMtctp1 = " << std::setw(2) << atcp.isTcTp1() << ", isMtctp2 = " << std::setw(2)
-                << atcp.isTcTp2() << ", isMtctp3 = " << std::setw(2) << atcp.isTcTp3() << std::endl;
+      os << "TPGFEDataformat::TcRawDataPacket(" << &atcp << ")::print(): "
+         << "type = " << atcp.typeName() << ", bx = " << atcp.bx() << ", rawms = " << atcp.rawEMS()
+         << ", ms = " << atcp.moduleSum() << ", unpacked = " << TPGFEDataformat::TcRawData::Decode5E3M(atcp.moduleSum())
+         << ", isMtctp1 = " << std::setw(2) << atcp.isTcTp1() << ", isMtctp2 = " << std::setw(2) << atcp.isTcTp2()
+         << ", isMtctp3 = " << std::setw(2) << atcp.isTcTp3() << std::endl;
       for (const auto& itc : atcp.getTcData())
         itc.print(atcp.type());
+      return os;
     }
     friend bool operator==(TcRawDataPacket& lhs, TcRawDataPacket& rhs) {
       if (lhs.size() != rhs.size())
