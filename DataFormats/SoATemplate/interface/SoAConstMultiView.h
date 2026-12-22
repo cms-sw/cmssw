@@ -35,6 +35,15 @@ concept IsValidAViewGetter = std::ranges::sized_range<const Collections> &&
 
 template <typename ConstView, cms::soa::size_type MaxSize>
 class SoAConstMultiView {
+  // The same view without range checking, used to read the elements: the global index is checked once in operator[],
+  // and the resulting local index is always within the size given to addView, which is asserted not to exceed the size
+  // of the view. Both views return the same element type.
+  using UncheckedView =
+      ConstView::Metadata::TypeOf_Layout::template ConstViewTemplateFreeParams<ConstView::alignment,
+                                                                               ConstView::alignmentEnforcement,
+                                                                               ConstView::restrictQualify,
+                                                                               cms::soa::RangeChecking::disabled>;
+
 public:
   using ConstElement = typename ConstView::const_element;
   using size_type = cms::soa::size_type;
@@ -135,10 +144,10 @@ private:
   SOA_HOST_DEVICE SOA_INLINE ConstElement findElementRecursively(const size_type globalIndex,
                                                                  const size_type rangeStart = 0) const {
     if constexpr (I + 1 == MaxSize) {
-      return views_[I][globalIndex - rangeStart];
+      return UncheckedView(views_[I])[globalIndex - rangeStart];
     } else {
       if (globalIndex < offsets_[I]) {
-        return views_[I][globalIndex - rangeStart];
+        return UncheckedView(views_[I])[globalIndex - rangeStart];
       }
       return findElementRecursively<I + 1>(globalIndex, offsets_[I]);
     }
@@ -149,7 +158,7 @@ private:
     for (size_type i = 0; i < MaxSize - 1; ++i) {
       viewIdx += static_cast<size_type>(globalIndex >= offsets_[i]);
     }
-    return views_[viewIdx][globalIndex - (viewIdx == 0 ? 0 : offsets_[viewIdx - 1])];
+    return UncheckedView(views_[viewIdx])[globalIndex - (viewIdx == 0 ? 0 : offsets_[viewIdx - 1])];
   }
 
   std::array<ConstView, MaxSize> views_{};

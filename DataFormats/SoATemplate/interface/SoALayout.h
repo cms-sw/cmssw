@@ -780,6 +780,12 @@ namespace cms::soa {
     template <cms::soa::SoAColumnType COLUMN_TYPE, class C>                                                            \
     using SoAConstValueWithConf = cms::soa::SoAConstValue<COLUMN_TYPE, C, conditionalAlignment>;                       \
                                                                                                                        \
+    template <CMS_SOA_BYTE_SIZE_TYPE VIEW_ALIGNMENT,                                                                   \
+              bool VIEW_ALIGNMENT_ENFORCEMENT,                                                                         \
+              bool RESTRICT_QUALIFY,                                                                                   \
+              cms::soa::RangeChecking::Mode RANGE_CHECKING>                                                            \
+    struct ConstViewTemplateFreeParams;                                                                                \
+                                                                                                                       \
     template <CMS_SOA_BYTE_SIZE_TYPE VIEW_ALIGNMENT = cms::soa::CacheLineSize::defaultSize,                            \
             bool VIEW_ALIGNMENT_ENFORCEMENT = cms::soa::AlignmentEnforcement::relaxed,                                 \
             bool RESTRICT_QUALIFY = cms::soa::RestrictQualify::Default,                                                \
@@ -843,6 +849,77 @@ namespace cms::soa {
                                                                                                                        \
     SOA_HOST_DEVICE SOA_INLINE const Metadata metadata() const { return Metadata(*this); }                             \
     SOA_HOST_DEVICE SOA_INLINE Metadata metadata() { return Metadata(*this); }                                         \
+                                                                                                                       \
+    /* AoS-like accessor (const) */                                                                                    \
+    template <CMS_SOA_BYTE_SIZE_TYPE VIEW_ALIGNMENT, bool VIEW_ALIGNMENT_ENFORCEMENT, bool RESTRICT_QUALIFY>           \
+    struct ConstElement {                                                                                              \
+      using const_view_type = ConstViewTemplateFreeParams<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT,                  \
+                                                          RESTRICT_QUALIFY, cms::soa::RangeChecking::Default>;         \
+      using Metadata = const_view_type::Metadata;                                                                      \
+      template <cms::soa::SoAColumnType COLUMN_TYPE, typename T>                                                       \
+      using SoAConstValue = cms::soa::SoAConstValue<COLUMN_TYPE, T, const_view_type::conditionalAlignment,             \
+                                                    RESTRICT_QUALIFY>;                                                 \
+                                                                                                                       \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
+      ConstElement(size_type                                                                                           \
+         _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__), _soa_impl_index)           \
+         _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__)))                           \
+         _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                      \
+      _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_ACCESSOR, __VA_ARGS__)                                               \
+                                                                                                                       \
+      _ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__)                                                             \
+                                                                                                                       \
+      private:                                                                                                         \
+      _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                           \
+    };                                                                                                                 \
+                                                                                                                       \
+    /* AoS-like accessor (mutable) */                                                                                  \
+    template <CMS_SOA_BYTE_SIZE_TYPE VIEW_ALIGNMENT, bool VIEW_ALIGNMENT_ENFORCEMENT, bool RESTRICT_QUALIFY>           \
+    struct Element {                                                                                                   \
+      using view_type = ViewTemplateFreeParams<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT,                             \
+                                               RESTRICT_QUALIFY, cms::soa::RangeChecking::Default>;                    \
+      using const_view_type = view_type::base_type;                                                                    \
+      using const_element = const_view_type::const_element;                                                            \
+      using Metadata = view_type::Metadata;                                                                            \
+      using value_element = Metadata::TypeOf_Layout::Metadata::value_element;                                          \
+      template <cms::soa::SoAColumnType COLUMN_TYPE, typename T>                                                       \
+      using SoAValue = cms::soa::SoAValue<COLUMN_TYPE, T, view_type::conditionalAlignment, RESTRICT_QUALIFY>;          \
+                                                                                                                       \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
+      Element(size_type                                                                                                \
+              _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__), _soa_impl_index)            \
+              _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__)))                            \
+              _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                       \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
+      Element& operator=(const Element& _soa_impl_other) {                                                             \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                                 \
+        return *this;                                                                                                  \
+      }                                                                                                                \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
+      Element& operator=(const const_element& _soa_impl_other) {                                                       \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                                 \
+        return *this;                                                                                                  \
+      }                                                                                                                \
+      /* Assignment operator element and const_element coming from a view with different templates */                  \
+      template <typename OTHER_ELEMENT>                                                                                \
+        requires std::is_convertible_v<typename OTHER_ELEMENT::const_view_type, const_view_type>                       \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
+      Element& operator=(const OTHER_ELEMENT& _soa_impl_other) {                                                       \
+        _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                                 \
+        return *this;                                                                                                  \
+      }                                                                                                                \
+      /* Extra operator=() for mutable element to emulate the aggregate initialisation syntax */                       \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
+      Element& operator=(const value_element& _soa_impl_value) {                                                       \
+        _ITERATE_ON_ALL(_TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT, __VA_ARGS__)                                               \
+        return *this;                                                                                                  \
+      }                                                                                                                \
+                                                                                                                       \
+      _ITERATE_ON_ALL(GENERATE_METHODS, __VA_ARGS__)                                                                   \
+      _ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__)                                                             \
+                                                                                                                       \
+      _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                                 \
+    };                                                                                                                 \
                                                                                                                        \
     template <CMS_SOA_BYTE_SIZE_TYPE VIEW_ALIGNMENT,                                                                   \
               bool VIEW_ALIGNMENT_ENFORCEMENT,                                                                         \
@@ -939,6 +1016,7 @@ namespace cms::soa {
                 bool OTHER_VIEW_ALIGNMENT_ENFORCEMENT,                                                                 \
                 bool OTHER_RESTRICT_QUALIFY,                                                                           \
                 cms::soa::RangeChecking::Mode OTHER_RANGE_CHECKING>                                                    \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
       ConstViewTemplateFreeParams(ConstViewTemplateFreeParams<OTHER_VIEW_ALIGNMENT,                                    \
         OTHER_VIEW_ALIGNMENT_ENFORCEMENT, OTHER_RESTRICT_QUALIFY, OTHER_RANGE_CHECKING> const& other)                  \
         : ConstViewTemplateFreeParams{other.elements_,                                                                 \
@@ -955,6 +1033,7 @@ namespace cms::soa {
           bool OTHER_VIEW_ALIGNMENT_ENFORCEMENT,                                                                       \
           bool OTHER_RESTRICT_QUALIFY,                                                                                 \
           cms::soa::RangeChecking::Mode OTHER_RANGE_CHECKING>                                                          \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
       ConstViewTemplateFreeParams& operator=(ConstViewTemplateFreeParams<OTHER_VIEW_ALIGNMENT,                         \
           OTHER_VIEW_ALIGNMENT_ENFORCEMENT, OTHER_RESTRICT_QUALIFY, OTHER_RANGE_CHECKING> const& other)                \
           { return *this = ConstViewTemplateFreeParams(other); }                                                       \
@@ -967,22 +1046,7 @@ namespace cms::soa {
       ~ConstViewTemplateFreeParams() = default;                                                                        \
                                                                                                                        \
       /* AoS-like accessor (const) */                                                                                  \
-      struct const_element {                                                                                           \
-        using const_view_type = ConstViewTemplateFreeParams;                                                           \
-        template <cms::soa::SoAColumnType COLUMN_TYPE, typename T>                                                     \
-        using SoAConstValue = cms::soa::SoAConstValue<COLUMN_TYPE, T, conditionalAlignment, restrictQualify>;          \
-        SOA_HOST_DEVICE SOA_INLINE                                                                                     \
-        const_element(size_type                                                                                        \
-           _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__), _soa_impl_index)         \
-           _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_CONST_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__)))                         \
-           _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                    \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_ACCESSOR, __VA_ARGS__)                                             \
-                                                                                                                       \
-        _ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__)                                                           \
-                                                                                                                       \
-        private:                                                                                                       \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_CONST_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                         \
-      };                                                                                                               \
+      using const_element = ConstElement<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT, RESTRICT_QUALIFY>;                \
                                                                                                                        \
       SOA_HOST_DEVICE SOA_INLINE                                                                                       \
       const const_element operator[](cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) const { \
@@ -1114,6 +1178,7 @@ namespace cms::soa {
                 bool OTHER_VIEW_ALIGNMENT_ENFORCEMENT,                                                                 \
                 bool OTHER_RESTRICT_QUALIFY,                                                                           \
                 cms::soa::RangeChecking::Mode OTHER_RANGE_CHECKING>                                                    \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
       ViewTemplateFreeParams(ViewTemplateFreeParams<OTHER_VIEW_ALIGNMENT, OTHER_VIEW_ALIGNMENT_ENFORCEMENT,            \
                                                     OTHER_RESTRICT_QUALIFY, OTHER_RANGE_CHECKING> const& other)        \
       : base_type{other.elements_, _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_OTHER_MEMBER_LIST, __VA_ARGS__)} {}             \
@@ -1122,6 +1187,7 @@ namespace cms::soa {
                 bool OTHER_VIEW_ALIGNMENT_ENFORCEMENT,                                                                 \
                 bool OTHER_RESTRICT_QUALIFY,                                                                           \
                 cms::soa::RangeChecking::Mode OTHER_RANGE_CHECKING>                                                    \
+      SOA_HOST_DEVICE SOA_INLINE                                                                                       \
       ViewTemplateFreeParams& operator=(ViewTemplateFreeParams<OTHER_VIEW_ALIGNMENT,                                   \
         OTHER_VIEW_ALIGNMENT_ENFORCEMENT, OTHER_RESTRICT_QUALIFY, OTHER_RANGE_CHECKING> const& other) {                \
         static_cast<base_type&>(*this) = static_cast<base_type const&>(other);                                         \
@@ -1141,46 +1207,7 @@ namespace cms::soa {
       using base_type::operator[];                                                                                     \
                                                                                                                        \
       /* AoS-like accessor (mutable) */                                                                                \
-      struct element {                                                                                                 \
-        using const_view_type = typename ViewTemplateFreeParams::base_type;                                            \
-        using value_element = typename EDM_CONCATENATE(CLASS, _parametrized)::Metadata::value_element;                 \
-        template <cms::soa::SoAColumnType COLUMN_TYPE, typename T>                                                     \
-        using SoAValue = cms::soa::SoAValue<COLUMN_TYPE, T, conditionalAlignment, restrictQualify>;                    \
-        SOA_HOST_DEVICE SOA_INLINE                                                                                     \
-        element(size_type                                                                                              \
-                _APPEND_TOKEN(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__), _soa_impl_index)          \
-                _APPEND_COMMA(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_ARG, __VA_ARGS__)))                          \
-                _APPEND_LIST_INIT(_ITERATE_ON_ALL(_DECLARE_VIEW_ELEM_MEMBER_INIT, __VA_ARGS__)) {}                     \
-        SOA_HOST_DEVICE SOA_INLINE                                                                                     \
-        element& operator=(const element& _soa_impl_other) {                                                           \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
-          return *this;                                                                                                \
-        }                                                                                                              \
-        SOA_HOST_DEVICE SOA_INLINE                                                                                     \
-        element& operator=(const const_element& _soa_impl_other) {                                                     \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
-          return *this;                                                                                                \
-        }                                                                                                              \
-        /* Assignment operator element and const_element coming from a view with different templates */                \
-        template <typename OTHER_ELEMENT>                                                                              \
-          requires std::is_convertible_v<typename OTHER_ELEMENT::const_view_type, const_view_type>                     \
-        SOA_HOST_DEVICE SOA_INLINE                                                                                     \
-        element& operator=(const OTHER_ELEMENT& _soa_impl_other) {                                                     \
-          _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_COPY, __VA_ARGS__)                                               \
-          return *this;                                                                                                \
-        }                                                                                                              \
-        /* Extra operator=() for mutable element to emulate the aggregate initialisation syntax */                     \
-        SOA_HOST_DEVICE SOA_INLINE                                                                                     \
-        element& operator=(const value_element& _soa_impl_value) {                                                     \
-          _ITERATE_ON_ALL(_TRIVIAL_VIEW_ASSIGN_VALUE_ELEMENT, __VA_ARGS__)                                             \
-          return *this;                                                                                                \
-        }                                                                                                              \
-                                                                                                                       \
-        _ITERATE_ON_ALL(GENERATE_METHODS, __VA_ARGS__)                                                                 \
-        _ITERATE_ON_ALL(GENERATE_CONST_METHODS, __VA_ARGS__)                                                           \
-                                                                                                                       \
-        _ITERATE_ON_ALL(_DECLARE_VIEW_ELEMENT_VALUE_MEMBER, __VA_ARGS__)                                               \
-      };                                                                                                               \
+      using element = Element<VIEW_ALIGNMENT, VIEW_ALIGNMENT_ENFORCEMENT, RESTRICT_QUALIFY>;                           \
                                                                                                                        \
       SOA_HOST_DEVICE SOA_INLINE                                                                                       \
       element operator[](cms::soa::detail::IndexWithSourceLocation<rangeChecking> _soa_impl_index) {                   \

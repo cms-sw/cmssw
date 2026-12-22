@@ -4,7 +4,6 @@
  <class name="std::allocator<int>"/>
  <class name="std::allocator<short>"/>
  <class name="std::basic_string<char>"/>
- <class name="std::bidirectional_iterator_tag"/>
  <class name="std::bitset<6>"/>
  <class name="std::bitset<7>"/>
  <class name="std::bitset<15>"/>
@@ -14,13 +13,9 @@
  <class name="std::bitset<96>"/>
  <class name="std::bitset<128>"/>
  <class name="std::deque<int>" rntupleStreamerMode="true"/>
- <class name="std::forward_iterator_tag"/>
- <class name="std::input_iterator_tag"/>
  <class name="std::less<int>"/>
  <class name="std::list<int>" rntupleStreamerMode="true"/>
  <class name="std::multimap<double,double>"/>
- <class name="std::output_iterator_tag"/>
- <class name="std::random_access_iterator_tag"/>
  <class name="std::set<int>"/>
  <class name="std::set<std::basic_string<char> >"/>
  <class name="std::atomic<int>"/>

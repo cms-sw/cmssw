@@ -1,0 +1,6 @@
+<bin name="edmCheckDictionaries" file="EdmCheckDictionaries.cc">
+  <use name="boost_program_options"/>
+  <use name="FWCore/Utilities"/>
+  <use name="rootcore"/>
+  <use name="rootntuple"/>
+</bin>

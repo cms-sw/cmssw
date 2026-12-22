@@ -1,6 +1,12 @@
-<library file="stubs/*.cc" name="FWCoreReflectionTestObjects">
+<library file="stubs/TestObjects.cc" name="FWCoreReflectionTestObjects">
   <flags LCG_DICT_HEADER="stubs/classes.h"/>
   <flags LCG_DICT_XML="stubs/classes_def.xml"/>
+  <use name="DataFormats/Common"/>
+</library>
+
+<library file="stubs/TestObjectsWithoutDictionary.cc" name="FWCoreReflectionTestObjectsWithoutDictionary">
+  <flags LCG_DICT_HEADER="stubs/classes_WithoutDictionary.h"/>
+  <flags LCG_DICT_XML="stubs/classes_WithoutDictionary_def.xml"/>
   <use name="DataFormats/Common"/>
 </library>
 
@@ -8,3 +14,4 @@
 <test name="TestFWCoreReflectionDumpClassVersion" command="run_dumpClassVersion.sh"/>
 <test name="TestFWCoreReflectionClassVersionUpdate" command="run_classVersionUpdate.sh"/>
 <test name="TestFWCoreReflectionEdmTypeInfo" command="run_edmTypeInfo.sh"/>
+<test name="TestFWCoreReflectionEdmCheckDictionaries" command="run_edmCheckDictionaries.sh"/>
