@@ -51,6 +51,7 @@
 #include "FWCore/Utilities/interface/stemFromPath.h"
 #include "FWCore/Utilities/interface/thread_safety_macros.h"
 #include "FWCore/Version/interface/GetReleaseVersion.h"
+#include "FWIO/RNTupleTempInput/interface/RNTupleFileBlock.h"
 #include "IOPool/Common/interface/getWrapperBasePtr.h"
 
 #include "FWCore/Concurrency/interface/WaitingTaskHolder.h"
@@ -524,18 +525,47 @@ namespace edm::rntuple_temp {
   }
 
   std::shared_ptr<FileBlock> RootFile::createFileBlock() {
-    // TODO: RNTuple-specific code to be added
-    return std::make_shared<FileBlock>(fileFormatVersion(),
-                                       0,
-                                       hasNewlyDroppedBranch(),
-                                       file_,
-                                       branchListIndexesUnchanged(),
-                                       modifiedIDs(),
-                                       productDependencies());
+    std::vector<ROOT::RNTupleReader*> processBlockReaders;
+    std::vector<std::string> processesWithProcessBlockReaders;
+    processBlockReaders.reserve(processBlockTrees_.size());
+    processesWithProcessBlockReaders.reserve(processBlockTrees_.size());
+    for (auto& processBlockTree : processBlockTrees_) {
+      processBlockReaders.push_back(processBlockTree->reader());
+      processesWithProcessBlockReaders.push_back(processBlockTree->processName());
+    }
+    return std::make_shared<RNTupleFileBlock>(fileFormatVersion(),
+                                              eventTree_.reader(),
+                                              lumiTree_.reader(),
+                                              runTree_.reader(),
+                                              std::move(processBlockReaders),
+                                              std::move(processesWithProcessBlockReaders),
+                                              0,
+                                              hasNewlyDroppedBranch(),
+                                              file_,
+                                              branchListIndexesUnchanged(),
+                                              modifiedIDs(),
+                                              productDependencies());
   }
 
-  void RootFile::updateFileBlock(FileBlock&) {
-    // TODO: RNTuple-specific code to be added
+  void RootFile::updateFileBlock(FileBlock& fileBlock) {
+    auto* rntupleFileBlock = dynamic_cast<RNTupleFileBlock*>(&fileBlock);
+    if (!rntupleFileBlock) {
+      throw edm::Exception(errors::LogicError)
+          << "RNTupleTemp RootFile expected an RNTupleFileBlock when restoring an input file.";
+    }
+    std::vector<ROOT::RNTupleReader*> processBlockReaders;
+    std::vector<std::string> processesWithProcessBlockReaders;
+    processBlockReaders.reserve(processBlockTrees_.size());
+    processesWithProcessBlockReaders.reserve(processBlockTrees_.size());
+    for (auto& processBlockTree : processBlockTrees_) {
+      processBlockReaders.push_back(processBlockTree->reader());
+      processesWithProcessBlockReaders.push_back(processBlockTree->processName());
+    }
+    rntupleFileBlock->updateReaderPointers(eventTree_.reader(),
+                                           lumiTree_.reader(),
+                                           runTree_.reader(),
+                                           std::move(processBlockReaders),
+                                           std::move(processesWithProcessBlockReaders));
   }
 
   std::string const& RootFile::newBranchToOldBranch(std::string const& newBranch) const {

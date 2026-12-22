@@ -11,10 +11,14 @@
 //////////////////////////////////////////////////////////////////////
 
 #include <array>
+#include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <set>
 #include <string>
+#include <unordered_map>
+#include <utility>
 #include <vector>
 #include <regex>
 
@@ -28,6 +32,12 @@
 #include "DataFormats/Provenance/interface/BranchType.h"
 #include "DataFormats/Provenance/interface/ParentageID.h"
 #include "DataFormats/Provenance/interface/ProductRegistry.h"
+
+#include "ROOT/RNTupleTypes.hxx"
+
+namespace ROOT {
+  class RNTupleReader;
+}
 
 namespace edm {
 
@@ -58,10 +68,12 @@ namespace edm::rntuple_temp {
     RNTupleTempOutputModule& operator=(RNTupleTempOutputModule const&) = delete;  // Disallow copying and moving
     std::string const& fileName() const { return fileName_; }
     std::string const& logicalFileName() const { return logicalFileName_; }
-    int compressionLevel() const { return compressionLevel_; }
-    std::string const& compressionAlgorithm() const { return compressionAlgorithm_; }
+    // ROOT compression settings (algorithm * 100 + level) of the output: those of the first input
+    // file if taken from it (mergeJob), otherwise those of the configuration
+    int compressionSettings() const { return inputCompressionSettings_.value_or(configuredCompressionSettings_); }
     Optimizations const& optimizations() const { return optimizations_; }
     bool mergeJob() const { return mergeJob_; }
+    bool overrideInputFileFieldStorage() const { return overrideInputFileFieldStorage_; }
     DropMetaData const& dropMetaData() const { return dropMetaData_; }
     std::string const& catalog() const { return catalog_; }
     std::string const& moduleLabel() const { return moduleLabel_; }
@@ -83,8 +95,14 @@ namespace edm::rntuple_temp {
     using AuxItemArray = std::array<AuxItem, numberOfRunLumiEventProductTrees>;
     AuxItemArray const& auxItems() const { return auxItems_; }
 
+    // Qualified subfield name and the on-disk column types of that subfield in the input file
+    using InputColumnTypes = std::unordered_map<std::string, std::vector<ROOT::ENTupleColumnType>>;
+
     struct OutputItem {
-      explicit OutputItem(ProductDescription const* bd, EDGetToken const& token, bool streamerProduct);
+      explicit OutputItem(ProductDescription const* bd,
+                          EDGetToken const& token,
+                          bool streamerProduct,
+                          InputColumnTypes inputColumnTypes = {});
 
       BranchID branchID() const { return productDescription_->branchID(); }
       std::string const& branchName() const { return productDescription_->branchName(); }
@@ -99,12 +117,14 @@ namespace edm::rntuple_temp {
       void setProduct(void const* iProduct) { product_ = iProduct; }
 
       bool streamerProduct() const { return streamerProduct_; }
+      InputColumnTypes const& inputColumnTypes() const { return inputColumnTypes_; }
 
     private:
       ProductDescription const* productDescription_;
       EDGetToken token_;
       void const* product_;
       bool streamerProduct_;
+      InputColumnTypes inputColumnTypes_;
     };
 
     using OutputItemList = std::vector<OutputItem>;
@@ -139,7 +159,6 @@ namespace edm::rntuple_temp {
     std::vector<AliasForBranch> const& aliasForBranches() const { return aliasForBranches_; }
 
     std::vector<std::string> const& noSplitSubFields() const { return noSplitSubFields_; }
-    bool allProductsUseStreamer() const { return allProductsUseStreamer_; }
 
   protected:
     ///allow inheriting classes to override but still be able to call this method in the overridden version
@@ -181,7 +200,10 @@ namespace edm::rntuple_temp {
     void writeParentageRegistry();
     void finishEndFile();
 
-    void fillSelectedItemList(BranchType branchtype, std::string const& processName, OutputItemList&);
+    void fillSelectedItemList(BranchType branchtype,
+                              std::string const& processName,
+                              ROOT::RNTupleReader* inputReader,
+                              OutputItemList&);
     void beginInputFile(FileBlock const& fb);
 
     RootServiceChecker rootServiceChecker_;
@@ -193,8 +215,7 @@ namespace edm::rntuple_temp {
     std::string const logicalFileName_;
     std::string const catalog_;
     unsigned int const maxFileSize_;
-    int const compressionLevel_;
-    std::string const compressionAlgorithm_;
+    int const configuredCompressionSettings_;
     Optimizations const optimizations_;
     DropMetaData dropMetaData_;
     std::string const moduleLabel_;
@@ -204,8 +225,9 @@ namespace edm::rntuple_temp {
     BranchParents branchParents_;
     ProductDependencies productDependencies_;
     std::vector<BranchID> producedBranches_;
-    bool overrideInputFileSplitLevels_;
+    bool overrideInputFileFieldStorage_;
     bool mergeJob_;
+    std::optional<std::uint32_t> inputCompressionSettings_;
     edm::propagate_const<std::unique_ptr<RootOutputFile>> rootOutputFile_;
     std::string statusFileName_;
     std::string overrideGUID_;

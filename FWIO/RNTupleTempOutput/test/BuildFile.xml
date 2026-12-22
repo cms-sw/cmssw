@@ -1,1 +1,10 @@
+<test name="TestRNTupleTempLayout" command="testRNTupleLayout.sh"/>
 <test name="TestRNTupleTempOutput" command="TestRNTupleTempOutput.sh"/>
+<library file="FileBlockNotificationTest.cc" name="FWIORNTupleTempOutputFileBlockNotificationTest">
+  <flags EDM_PLUGIN="1"/>
+  <use name="FWCore/Framework"/>
+  <use name="FWCore/ParameterSet"/>
+  <use name="FWCore/Utilities"/>
+  <use name="FWIO/RNTupleTempInput"/>
+  <use name="rootntuple"/>
+</library>
