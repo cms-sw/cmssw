@@ -20,26 +20,25 @@ namespace hgcal {
     std::vector<std::string> matchedKeys;
     for (auto it = data.begin(); it != data.end(); ++it) {
       std::regex re(edm::glob2reg(it.key()));
-      if (!std::regex_match(module, re)) continue; // key does not match
-      edm::LogInfo("search_modkey") << "search_modkey: Matched module='" << module << "' to modkey='" << it.key() << "'";
+      if (!std::regex_match(module, re))
+        continue;  // key does not match
+      edm::LogInfo("search_modkey") << "search_modkey: Matched module='" << module << "' to modkey='" << it.key()
+                                    << "'";
       matchedKeys.push_back(it.key());
     }
-    
+
     //no keys found
-    if (matchedKeys.size()==0) { 
+    if (matchedKeys.empty()) {
       cms::Exception ex("InvalidData");
       ex << "Could not find matching key for '" << module << "' in '" << name << "'! Returning first key '"
          << data.begin().key() << "'...";
       ex.addContext("Calling hgcal::search_modkey()");
-     throw ex;
+      throw ex;
     }
 
     //return largest match
     auto largestKey = std::max_element(
-      matchedKeys.begin(), 
-      matchedKeys.end(), 
-      [](const auto& k1, const auto& k2){ return k1.size() < k2.size();}
-    );
+        matchedKeys.begin(), matchedKeys.end(), [](const auto& k1, const auto& k2) { return k1.size() < k2.size(); });
 
     return *largestKey;
   }
