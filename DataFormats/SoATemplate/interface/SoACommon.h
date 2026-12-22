@@ -309,7 +309,7 @@ namespace cms::soa {
     SOA_HOST_DEVICE SOA_INLINE constexpr SoAParametersImpl(SoAParametersImpl<COLUMN_TYPE, ValueType> const& params)
         : addr_(const_cast<ScalarType*>(params.addr_)) {}
 
-    SOA_HOST_DEVICE SOA_INLINE ScalarType* data() const { return addr_; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr ScalarType* data() const { return addr_; }
 
   public:
     // scalar or column
@@ -337,8 +337,8 @@ namespace cms::soa {
         SoAParametersImpl<SoAColumnType::eigen, ValueType> const& params)
         : addr_(const_cast<ScalarType*>(params.addr_)), stride_(params.stride_) {}
 
-    SOA_HOST_DEVICE SOA_INLINE ScalarType* data() const { return addr_; }
-    SOA_HOST_DEVICE SOA_INLINE byte_size_type stride() const { return stride_; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr ScalarType* data() const { return addr_; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr byte_size_type stride() const { return stride_; }
 
   public:
     // address, stride and size
@@ -389,26 +389,26 @@ namespace cms::soa {
     using PtrToConst = typename Restr::PointerToConst;
     using RefToConst = typename Restr::ReferenceToConst;
 
-    SOA_HOST_DEVICE SOA_INLINE SoAValue(size_type i, T* col) : idx_(i), col_(col) {}
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAValue(size_type i, T* col) : idx_(i), col_(col) {}
 
-    SOA_HOST_DEVICE SOA_INLINE SoAValue(size_type i, SoAParametersImpl<COLUMN_TYPE, T> params)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAValue(size_type i, SoAParametersImpl<COLUMN_TYPE, T> params)
         : idx_(i), col_(params.addr_) {}
 
-    SOA_HOST_DEVICE SOA_INLINE Ref operator()() {
+    SOA_HOST_DEVICE SOA_INLINE constexpr Ref operator()() {
       // Ptr type will add the restrict qualifyer if needed
       Ptr col = col_;
       return col[idx_];
     }
 
-    SOA_HOST_DEVICE SOA_INLINE RefToConst operator()() const {
+    SOA_HOST_DEVICE SOA_INLINE constexpr RefToConst operator()() const {
       // PtrToConst type will add the restrict qualifyer if needed
       PtrToConst col = col_;
       return col[idx_];
     }
 
-    SOA_HOST_DEVICE SOA_INLINE Ptr operator&() { return &col_[idx_]; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr Ptr operator&() { return &col_[idx_]; }
 
-    SOA_HOST_DEVICE SOA_INLINE PtrToConst operator&() const { return &col_[idx_]; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr PtrToConst operator&() const { return &col_[idx_]; }
 
     /* This was an attempt to implement the syntax
      *
@@ -514,21 +514,21 @@ namespace cms::soa {
     using Params = SoAParametersImpl<COLUMN_TYPE, T>;
     using ConstParams = SoAConstParametersImpl<COLUMN_TYPE, T>;
 
-    SOA_HOST_DEVICE SOA_INLINE SoAConstValue(size_type i, const T* col) : idx_(i), col_(col) {}
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAConstValue(size_type i, const T* col) : idx_(i), col_(col) {}
 
-    SOA_HOST_DEVICE SOA_INLINE SoAConstValue(size_type i, SoAParametersImpl<COLUMN_TYPE, T> params)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAConstValue(size_type i, SoAParametersImpl<COLUMN_TYPE, T> params)
         : idx_(i), col_(params.addr_) {}
 
-    SOA_HOST_DEVICE SOA_INLINE SoAConstValue(size_type i, SoAConstParametersImpl<COLUMN_TYPE, T> params)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAConstValue(size_type i, SoAConstParametersImpl<COLUMN_TYPE, T> params)
         : idx_(i), col_(params.addr_) {}
 
-    SOA_HOST_DEVICE SOA_INLINE RefToConst operator()() const {
+    SOA_HOST_DEVICE SOA_INLINE constexpr RefToConst operator()() const {
       // Ptr type will add the restrict qualifyer if needed
       PtrToConst col = col_;
       return col[idx_];
     }
 
-    SOA_HOST_DEVICE SOA_INLINE const T* operator&() const { return &col_[idx_]; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr const T* operator&() const { return &col_[idx_]; }
 
     /* This was an attempt to implement the syntax
      *
@@ -609,14 +609,14 @@ namespace cms::soa {
   // Column
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::column, SoAAccessType::mutableAccess, alignment, restrictQualify> {
-    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAParametersImpl<SoAColumnType::column, T>& params,
-                                                      size_type elements)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAColumnAccessorsImpl(
+        const SoAParametersImpl<SoAColumnType::column, T>& params, size_type elements)
         : params_(params), elements_(elements) {}
-    SOA_HOST_DEVICE SOA_INLINE std::span<T> operator()() { return std::span<T>(params_.addr_, elements_); }
+    SOA_HOST_DEVICE SOA_INLINE constexpr std::span<T> operator()() { return std::span<T>(params_.addr_, elements_); }
 
     using NoParamReturnType = std::span<T>;
     using ParamReturnType = T&;
-    SOA_HOST_DEVICE SOA_INLINE T& operator()(size_type index) { return params_.addr_[index]; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr T& operator()(size_type index) { return params_.addr_[index]; }
 
   private:
     SoAParametersImpl<SoAColumnType::column, T> params_;
@@ -626,15 +626,15 @@ namespace cms::soa {
   // Const column
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::column, SoAAccessType::constAccess, alignment, restrictQualify> {
-    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAConstParametersImpl<SoAColumnType::column, T>& params,
-                                                      size_type elements)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAColumnAccessorsImpl(
+        const SoAConstParametersImpl<SoAColumnType::column, T>& params, size_type elements)
         : params_(params), elements_(elements) {}
-    SOA_HOST_DEVICE SOA_INLINE std::span<const T> operator()() const {
+    SOA_HOST_DEVICE SOA_INLINE constexpr std::span<const T> operator()() const {
       return std::span<const T>(params_.addr_, elements_);
     }
     using NoParamReturnType = std::span<const T>;
     using ParamReturnType = const T&;
-    SOA_HOST_DEVICE SOA_INLINE T const& operator()(size_type index) const { return params_.addr_[index]; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr T const& operator()(size_type index) const { return params_.addr_[index]; }
 
   private:
     SoAConstParametersImpl<SoAColumnType::column, T> params_;
@@ -644,10 +644,10 @@ namespace cms::soa {
   // Scalar
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::scalar, SoAAccessType::mutableAccess, alignment, restrictQualify> {
-    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAParametersImpl<SoAColumnType::scalar, T>& params,
-                                                      size_type /* elements */ = 0)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAColumnAccessorsImpl(
+        const SoAParametersImpl<SoAColumnType::scalar, T>& params, size_type /* elements */ = 0)
         : params_(params) {}
-    SOA_HOST_DEVICE SOA_INLINE T& operator()() { return *params_.addr_; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr T& operator()() { return *params_.addr_; }
     using NoParamReturnType = T&;
     using ParamReturnType = void;
     SOA_HOST_DEVICE SOA_INLINE void operator()(size_type index) const {
@@ -661,10 +661,10 @@ namespace cms::soa {
   // Const scalar
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::scalar, SoAAccessType::constAccess, alignment, restrictQualify> {
-    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAConstParametersImpl<SoAColumnType::scalar, T>& params,
-                                                      size_type /* elements */ = 0)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAColumnAccessorsImpl(
+        const SoAConstParametersImpl<SoAColumnType::scalar, T>& params, size_type /* elements */ = 0)
         : params_(params) {}
-    SOA_HOST_DEVICE SOA_INLINE T const& operator()() const { return *params_.addr_; }
+    SOA_HOST_DEVICE SOA_INLINE constexpr T const& operator()() const { return *params_.addr_; }
     using NoParamReturnType = T const&;
     using ParamReturnType = void;
     SOA_HOST_DEVICE SOA_INLINE void operator()(size_type index) const {
@@ -678,10 +678,10 @@ namespace cms::soa {
   // Eigen-type
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::eigen, SoAAccessType::mutableAccess, alignment, restrictQualify> {
-    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAParametersImpl<SoAColumnType::eigen, T>& params,
-                                                      size_type elements)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAColumnAccessorsImpl(
+        const SoAParametersImpl<SoAColumnType::eigen, T>& params, size_type elements)
         : params_(params), elements_(elements) {}
-    SOA_HOST_DEVICE SOA_INLINE std::span<typename T::Scalar> operator()() {
+    SOA_HOST_DEVICE SOA_INLINE constexpr std::span<typename T::Scalar> operator()() {
       // TODO: span is the wrong container here, This needs to be a custom container which returns Eigen::Map objects
       // assert(false && "Span access not supported at the moment for EIGEN columns.");
       const byte_size_type elementsWithPadding =
@@ -703,10 +703,10 @@ namespace cms::soa {
   // Const Eigen-type
   template <typename T, byte_size_type alignment, bool restrictQualify>
   struct SoAColumnAccessorsImpl<T, SoAColumnType::eigen, SoAAccessType::constAccess, alignment, restrictQualify> {
-    SOA_HOST_DEVICE SOA_INLINE SoAColumnAccessorsImpl(const SoAConstParametersImpl<SoAColumnType::eigen, T>& params,
-                                                      size_type elements)
+    SOA_HOST_DEVICE SOA_INLINE constexpr SoAColumnAccessorsImpl(
+        const SoAConstParametersImpl<SoAColumnType::eigen, T>& params, size_type elements)
         : params_(params), elements_(elements) {}
-    SOA_HOST_DEVICE SOA_INLINE std::span<typename T::Scalar const> operator()() const {
+    SOA_HOST_DEVICE SOA_INLINE constexpr std::span<typename T::Scalar const> operator()() const {
       // TODO: span is the wrong container here, This needs to be a custom container which returns Eigen::Map objects
       // assert(false && "Span access not supported at the moment for EIGEN columns.");
       const byte_size_type elementsWithPadding =
@@ -971,23 +971,23 @@ namespace cms::soa::detail {
 
   // Helper functions for constructing a span from a column
   template <typename T>
-  auto getSpanToColumn(const cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::scalar, T>& column,
-                       cms::soa::size_type,
-                       cms::soa::byte_size_type alignment) {
+  constexpr auto getSpanToColumn(const cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::scalar, T>& column,
+                                 cms::soa::size_type,
+                                 cms::soa::byte_size_type alignment) {
     return std::span(column.addr_, 1);
   }
 
   template <typename T>
-  auto getSpanToColumn(const cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::column, T>& column,
-                       cms::soa::size_type elements,
-                       cms::soa::byte_size_type alignment) {
+  constexpr auto getSpanToColumn(const cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::column, T>& column,
+                                 cms::soa::size_type elements,
+                                 cms::soa::byte_size_type alignment) {
     return std::span(column.addr_, elements);
   }
 
   template <typename T>
-  auto getSpanToColumn(const cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::eigen, T>& column,
-                       cms::soa::size_type elements,
-                       cms::soa::byte_size_type alignment) {
+  constexpr auto getSpanToColumn(const cms::soa::SoAParametersImpl<cms::soa::SoAColumnType::eigen, T>& column,
+                                 cms::soa::size_type elements,
+                                 cms::soa::byte_size_type alignment) {
     return std::span(column.addr_,
                      cms::soa::alignSize(elements * sizeof(typename T::Scalar), alignment) * T::RowsAtCompileTime *
                          T::ColsAtCompileTime / sizeof(typename T::Scalar));
