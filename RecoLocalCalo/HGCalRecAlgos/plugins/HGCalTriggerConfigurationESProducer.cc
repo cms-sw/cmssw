@@ -156,9 +156,6 @@ public:
                   << "SiPM module " << modkey << " requires exactly 2 ECON-Ts, but nECONT = " << nECONT;
             }
           }
-          uint32_t iecont = imod - totalECONTs;
-
-          const auto& modcfg = !isSiPM ? mod_config_data[modkey] : mod_config_data[modkey][std::to_string(iecont)];
           tdaqConfig.econts.resize(nECONT);
           if (!isSiPM) {
             hgcal::check_keys(mod_config_data,

@@ -19,7 +19,7 @@ def setupLocalInputsForRelVal(local_daq : str = 'local_daq'):
         os.system(f'xrdcp --silent -f root://cms-xrd-global.cern.ch//{inputdir}/{f} {localdir}')
 
 
-#TODO: The function name is a lie now, we're doing the 2026 TB. :-) -Jan
+#TODO: Fix this function name. -Jan
 def setupConditionsForSep2024TB(process):
 
     process.load('Configuration.StandardSequences.Accelerators_cff')
@@ -28,8 +28,8 @@ def setupConditionsForSep2024TB(process):
     process.load(f"Configuration.Geometry.GeometryExtendedRun4D104_cff")
     from Geometry.HGCalMapping.hgcalmapping_cff import customise_hgcalmapper
     process = customise_hgcalmapper(
-        process, modules='Geometry/HGCalMapping/data/ModuleMaps/modulelocator_TB2026v4.txt', #NOTE: Changed to module locator for triggers test - Jan
-        sipmcells='Geometry/HGCalMapping/data/CellMaps/TB2026_channels_sipmontile_tb.hgcal.txt') #NOTE: tmp local path for testing - Jan
+        process, modules='Geometry/HGCalMapping/data/ModuleMaps/modulelocator_TB2026v4.txt',
+        sipmcells='Geometry/HGCalMapping/data/CellMaps/channels_sipmontile_tb.hgcal.txt')
 
     #NOTE: Updating paths for 2026 TB
     process.hgcalConfigESProducer = cms.ESSource(
@@ -39,13 +39,13 @@ def setupConditionsForSep2024TB(process):
         econdHeaderMarker=cms.int32(-1),
         fedjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/config_feds_v1.json'),
         indexSource=cms.ESInputTag("hgCalMappingESProducer", ""),
-        modjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/TB2026_config_econds_v1.json'), #NOTE: tmp local path for testing - Jan
+        modjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/config_econds_TB2026v1.json'),
         slinkHeaderMarker=cms.int32(-1))
 
     process.hgcalTriggerConfigESProducer = cms.ESSource(
         "HGCalTriggerConfigurationESProducer",
-        fedjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/config_trigger_feds_v4.json'), #NOTE: tmp local path for testing - Jan
-        modjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/config_trigger_econts_v4.json'), #NOTE: tmp local path for testing - Jan
+        fedjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/config_trigger_feds_TB2026v4.json'),
+        modjson=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/config_trigger_econts_TB2026v4.json'),
         emulatorOn=cms.bool(False),
         indexSource=cms.ESInputTag("hgCalMappingTriggerESProducer", ""))
 
@@ -103,8 +103,8 @@ def runRecoForSep2024TB(process):
     # ESProducer to load calibration parameters from JSON file, like pedestals
     process.hgcalCalibParamESProducer = cms.ESProducer(
         'hgcalrechit::HGCalCalibrationESProducer@alpaka',
-        filename=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/TB2026_level0_calib_118361.json'), #NOTE: tmp local path for testing - Jan
-        filenameEnergyLoss=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/TB2026_hgcal_energyloss.json'), #NOTE: tmp local path for testing - Jan
+        filename=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/level0_calib_118361_TB2026.json'),
+        filenameEnergyLoss=cms.FileInPath('RecoLocalCalo/HGCalRecProducers/data/testbeam/hgcal_energyloss_TB2026.json'),
         indexSource=cms.ESInputTag('hgCalMappingESProducer', ''),
         mapSource=cms.ESInputTag('hgCalMappingModuleESProducer', ''))
 
