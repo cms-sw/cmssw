@@ -794,6 +794,94 @@ upgradeWFs['displacedRegional'].step3 = {
     '--procModifiers': 'displacedRegionalTracking'
 }
 
+# MTD track extension with Alpaka (TrackExtenderWithMTDPortable, no track refit) in place of TrackExtenderWithMTD, full reco
+class UpgradeWorkflow_trackExtenderWithMTDPortable(UpgradeWorkflow):
+    def setup_(self, step, stepName, stepDict, k, properties):
+        if 'Reco' in step: stepDict[stepName][k] = merge([self.step3, stepDict[step][k]])
+    def condition(self, fragment, stepList, key, hasHarvest):
+        result = (fragment=="TTbar_14TeV") and hasHarvest and ('Run4' in key)
+        return result
+upgradeWFs['trackExtenderWithMTDPortable'] = UpgradeWorkflow_trackExtenderWithMTDPortable(
+    steps = [
+        'Reco',
+        'RecoFakeHLT',
+        'RecoGlobal',
+        'RecoNano',
+        'RecoNanoFakeHLT',
+    ],
+    PU = [
+        'Reco',
+        'RecoFakeHLT',
+        'RecoGlobal',
+        'RecoNano',
+        'RecoNanoFakeHLT',
+    ],
+    suffix = '_trackExtenderWithMTDPortable',
+    offset = 0.718,
+)
+upgradeWFs['trackExtenderWithMTDPortable'].step3 = {
+    '--procModifiers': 'trackExtenderWithMTDPortable'
+}
+
+# as 0.718, with the host/device validation: the module also runs on the serial CPU backend and the two
+# results are compared in the MTD validation (alpakaValidationMTD)
+upgradeWFs['trackExtenderWithMTDPortableValidation'] = deepcopy(upgradeWFs['trackExtenderWithMTDPortable'])
+upgradeWFs['trackExtenderWithMTDPortableValidation'].suffix = '_trackExtenderWithMTDPortableValidation'
+upgradeWFs['trackExtenderWithMTDPortableValidation'].offset = 0.7181
+upgradeWFs['trackExtenderWithMTDPortableValidation'].step3 = {
+    '--procModifiers': 'alpakaValidationMTD,trackExtenderWithMTDPortable'
+}
+
+# as 0.718, trimmed down for profiling: reconstruction only (no validation, DQM, harvesting, ALCA, MiniAOD, NANO)
+class UpgradeWorkflow_trackExtenderWithMTDPortableProfiling(UpgradeWorkflow_trackExtenderWithMTDPortable):
+    def setup_(self, step, stepName, stepDict, k, properties):
+        if 'Reco' in step:
+            stepDict[stepName][k] = merge([self.step3, stepDict[step][k]])
+        elif 'HARVEST' in step or 'ALCA' in step or 'MiniAOD' in step or 'Nano' in step:
+            stepDict[stepName][k] = None
+upgradeWFs['trackExtenderWithMTDPortableProfiling'] = UpgradeWorkflow_trackExtenderWithMTDPortableProfiling(
+    steps = [
+        'Reco',
+        'RecoFakeHLT',
+        'RecoGlobal',
+        'RecoNano',
+        'RecoNanoFakeHLT',
+        'HARVEST',
+        'HARVESTFakeHLT',
+        'HARVESTGlobal',
+        'HARVESTNano',
+        'HARVESTNanoFakeHLT',
+        'MiniAOD',
+        'ALCA',
+        'ALCAPhase2',
+        'Nano',
+    ],
+    PU = [
+        'Reco',
+        'RecoFakeHLT',
+        'RecoGlobal',
+        'RecoNano',
+        'RecoNanoFakeHLT',
+        'HARVEST',
+        'HARVESTFakeHLT',
+        'HARVESTGlobal',
+        'HARVESTNano',
+        'HARVESTNanoFakeHLT',
+        'MiniAOD',
+        'ALCA',
+        'ALCAPhase2',
+        'Nano',
+    ],
+    suffix = '_trackExtenderWithMTDPortableProfiling',
+    offset = 0.7182,
+)
+upgradeWFs['trackExtenderWithMTDPortableProfiling'].step3 = {
+    '-s': 'RAW2DIGI,RECO,RECOSIM',
+    '--procModifiers': 'trackExtenderWithMTDPortable',
+    '--datatier': 'AODSIM',
+    '--eventcontent': 'AODSIM',
+}
+
 # Vector Hits workflows
 class UpgradeWorkflow_vectorHits(UpgradeWorkflow):
     def setup_(self, step, stepName, stepDict, k, properties):
