@@ -143,17 +143,17 @@ void HotlineDQM::analyze(edm::Event const& e, edm::EventSetup const& eSetup) {
     const trigger::Keys& keys = triggerSummary->filterKeys(filterIndex);
     for (unsigned short key : keys) {
       trigger::TriggerObject foundObject = triggerObjects[key];
-      if (useMuons && fabs(foundObject.id()) == 13) {  //muon
+      if (useMuons && std::fabs(foundObject.id()) == 13) {  //muon
         if (foundObject.pt() > ptMuon)
           ptMuon = foundObject.pt();
-      } else if (usePhotons && fabs(foundObject.id()) == 0) {  //photon
+      } else if (usePhotons && std::fabs(foundObject.id()) == 0) {  //photon
         if (foundObject.pt() > ptPhoton)
           ptPhoton = foundObject.pt();
-      } else if (useMet && fabs(foundObject.id()) == 0) {  //MET
+      } else if (useMet && std::fabs(foundObject.id()) == 0) {  //MET
         met = foundObject.pt();
-      } else if (usePFMet && fabs(foundObject.id()) == 0) {  //PFMET
+      } else if (usePFMet && std::fabs(foundObject.id()) == 0) {  //PFMET
         pfMet = foundObject.pt();
-      } else if (useHT && fabs(foundObject.id()) == 89) {  //HT
+      } else if (useHT && std::fabs(foundObject.id()) == 89) {  //HT
         ht = foundObject.pt();
       }
     }

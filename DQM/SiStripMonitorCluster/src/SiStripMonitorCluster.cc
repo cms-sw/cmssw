@@ -819,7 +819,7 @@ void SiStripMonitorCluster::analyze(const edm::Event& iEvent, const edm::EventSe
       } else {
         edm::LogInfo("SiStripMonitorCluster") << "SiStripMonitorCluster::analyze WARNING! no good connections "
                                                  "for detid = "
-                                              << detid << endl;
+                                              << detid << std::endl;
       }
       //////////////////////////////////////////////////////////////
 
@@ -1037,7 +1037,7 @@ void SiStripMonitorCluster::analyze(const edm::Event& iEvent, const edm::EventSe
 
           // Filling # clusters per FED ID histogram from FED Id clusters map
           // (for all layers simultaneously).
-          map<int, int>::iterator it;
+          std::map<int, int>::iterator it;
           // for(it=FEDID_v_clustersum.begin(); it!=FEDID_v_clustersum.end();
           // it++){
           for (auto const& fedidEntry : FEDID_v_clustersum) {
