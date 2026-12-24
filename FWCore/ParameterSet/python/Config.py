@@ -3759,6 +3759,33 @@ process.schedule = cms.Schedule(*[ process.path1, process.endpath1 ], tasks=[pro
             self.assertTrue(hasattr(a, "bar"))
             self.assertEqual(a.bar[0].type, "Bar")
 
+        def testDumpPythonLabelsWithMinus(self):
+            # parameter names that are not valid python identifiers (e.g. with a '-')
+            # must survive a dumpPython round trip unchanged
+            for nParams in (1, 250):
+                p = Process("TEST")
+                p.ids = PSet()
+                setattr(p.ids, "id-loose", string("loose"))
+                setattr(p.ids, "plain", int32(1))
+                for i in range(nParams-2):
+                    setattr(p.ids, "extra%d" % i, int32(i))
+                dumped = p.ids.dumpPython()
+                self.assertTrue("'id-loose'" in dumped or '"id-loose"' in dumped)
+                self.assertFalse("id_loose" in dumped)
+                ns = {}
+                exec("import FWCore.ParameterSet.Config as cms\nids = "+dumped.strip(), ns)
+                q = ns["ids"]
+                self.assertEqual(sorted(q.parameterNames_()), sorted(p.ids.parameterNames_()))
+                self.assertEqual(getattr(q, "id-loose").value(), "loose")
+                self.assertEqual(q.dumpPython(), dumped)
+            # a full process dump can be read back too
+            p = Process("TEST")
+            p.ids = PSet()
+            setattr(p.ids, "id-loose", string("loose"))
+            ns = {}
+            exec(p.dumpPython(), ns)
+            self.assertEqual(getattr(ns["process"].ids, "id-loose").value(), "loose")
+            self.assertEqual(ns["process"].dumpPython(), p.dumpPython())
         def testProcessFragment(self):
             #check defaults are not overwritten
             f = ProcessFragment('Fragment')
