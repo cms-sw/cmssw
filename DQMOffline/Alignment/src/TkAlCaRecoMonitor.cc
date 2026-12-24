@@ -15,6 +15,7 @@
 
 #include <cmath>
 #include <string>
+#include <vector>
 #include "TLorentzVector.h"
 
 TkAlCaRecoMonitor::TkAlCaRecoMonitor(const edm::ParameterSet &iConfig)
@@ -237,8 +238,19 @@ void TkAlCaRecoMonitor::analyze(const edm::Event &iEvent, const edm::EventSetup 
     }
   }
 
-  double sumOfCharges = 0;
+  // cache the track directions: eta() and phi() are computed at each call, too expensive in the loop over the pairs
+  const size_t nTracks = trackCollection->size();
+  std::vector<double> etas, phis;
+  etas.reserve(nTracks);
+  phis.reserve(nTracks);
   for (const auto &track : *trackCollection) {
+    etas.push_back(track.eta());
+    phis.push_back(track.phi());
+  }
+
+  double sumOfCharges = 0;
+  for (size_t iTrack = 0; iTrack < nTracks; ++iTrack) {
+    const auto &track = (*trackCollection)[iTrack];
     double dR2 = 0;
     if (runsOnReco_) {
       double minJetDeltaR2 = 10 * 10;  // some number > 2pi
@@ -254,8 +266,8 @@ void TkAlCaRecoMonitor::analyze(const edm::Event &iEvent, const edm::EventSetup 
     }
 
     double minTrackDeltaR2 = 10 * 10;  // some number > 2pi
-    for (const auto &track2 : *trackCollection) {
-      dR2 = deltaR2(track, track2);
+    for (size_t jTrack = 0; jTrack < nTracks; ++jTrack) {
+      dR2 = reco::deltaR2(etas[iTrack], phis[iTrack], etas[jTrack], phis[jTrack]);
       if (dR2 < minTrackDeltaR2 && dR2 > 1e-12)
         minTrackDeltaR2 = dR2;
     }
