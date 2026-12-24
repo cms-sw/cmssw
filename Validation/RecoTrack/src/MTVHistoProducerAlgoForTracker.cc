@@ -199,6 +199,13 @@ MTVHistoProducerAlgoForTracker::MTVHistoProducerAlgoForTracker(const edm::Parame
   maxZpos = pset.getParameter<double>("maxZpos");
   nintZpos = pset.getParameter<int>("nintZpos");
 
+  //parameters for the plots vs production point of particles produced away from the luminous region
+  doDisplacedVertexPlots = pset.getParameter<bool>("doDisplacedVertexPlots");
+  lipDisplacedVertexPlots = pset.getParameter<double>("lipDisplacedVertexPlots");
+  minZposDisplaced = pset.getParameter<double>("minZposDisplaced");
+  maxZposDisplaced = pset.getParameter<double>("maxZposDisplaced");
+  nintZposDisplaced = pset.getParameter<int>("nintZposDisplaced");
+
   //parameters for _vs_dR plots
   mindr = pset.getParameter<double>("mindr");
   maxdr = pset.getParameter<double>("maxdr");
@@ -284,6 +291,17 @@ MTVHistoProducerAlgoForTracker::MTVHistoProducerAlgoForTracker(const edm::Parame
   initTPselector(TpSelectorForEfficiencyVsPt, "TpSelectorForEfficiencyVsPt");
   initTPselector(TpSelectorForEfficiencyVsVTXR, "TpSelectorForEfficiencyVsVTXR");
   initTPselector(TpSelectorForEfficiencyVsVTXZ, "TpSelectorForEfficiencyVsVTXZ");
+  if (doDisplacedVertexPlots) {
+    // the selections vs radius and vs z, with a wider |z| range
+    auto psetDisplaced = pset.getParameter<ParameterSet>("TpSelectorForEfficiencyVsVTXR");
+    psetDisplaced.addParameter<double>("lip", lipDisplacedVertexPlots);
+    TpSelectorForEfficiencyDisplaced =
+        std::make_unique<TrackingParticleSelector>(ParameterAdapter<TrackingParticleSelector>::make(psetDisplaced));
+    auto psetDisplacedInner = pset.getParameter<ParameterSet>("TpSelectorForEfficiencyVsVTXZ");
+    psetDisplacedInner.addParameter<double>("lip", lipDisplacedVertexPlots);
+    TpSelectorForEfficiencyDisplacedInner = std::make_unique<TrackingParticleSelector>(
+        ParameterAdapter<TrackingParticleSelector>::make(psetDisplacedInner));
+  }
 
   initTrackSelector(trackSelectorVsEta, "TpSelectorForEfficiencyVsEta");
   initTrackSelector(trackSelectorVsPhi, "TpSelectorForEfficiencyVsPhi");
@@ -502,6 +520,36 @@ void MTVHistoProducerAlgoForTracker::bookSimTrackHistos(DQMStore::IBooker& ibook
       "num_assoc(simToReco)_zpos", "N of associated tracks (simToReco) vs z vert position", nintZpos, minZpos, maxZpos));
   histograms.h_simulzpos.push_back(
       ibook.book1D("num_simul_zpos", "N of simulated tracks vs z vert position", nintZpos, minZpos, maxZpos));
+
+  if (doDisplacedVertexPlots) {
+    histograms.h_assocvertpos_displaced.push_back(
+        make1DIfLogX(ibook,
+                     useLogVertpos,
+                     "num_assoc(simToReco)_vertpos_displaced",
+                     "N of associated tracks (simToReco) vs transverse vert position, displaced",
+                     nintVertpos,
+                     minVertpos,
+                     maxVertpos));
+    histograms.h_simulvertpos_displaced.push_back(
+        make1DIfLogX(ibook,
+                     useLogVertpos,
+                     "num_simul_vertpos_displaced",
+                     "N of simulated tracks vs transverse vert position, displaced",
+                     nintVertpos,
+                     minVertpos,
+                     maxVertpos));
+    histograms.h_assoczpos_displaced.push_back(
+        ibook.book1D("num_assoc(simToReco)_zpos_displaced",
+                     "N of associated tracks (simToReco) vs z vert position, displaced",
+                     nintZposDisplaced,
+                     minZposDisplaced,
+                     maxZposDisplaced));
+    histograms.h_simulzpos_displaced.push_back(ibook.book1D("num_simul_zpos_displaced",
+                                                            "N of simulated tracks vs z vert position, displaced",
+                                                            nintZposDisplaced,
+                                                            minZposDisplaced,
+                                                            maxZposDisplaced));
+  }
 
   histograms.h_assocdr.push_back(make1DIfLogX(ibook,
                                               true,
@@ -1902,6 +1950,20 @@ void MTVHistoProducerAlgoForTracker::fill_recoAssociated_simTrack_histos(
       if (isMatched) {
         histograms.h_assoc_simpvz[count]->Fill(simpvz);
       }
+    }
+  }
+
+  // produced outside the standard plots: vs radius beyond their |z| range, vs z beyond their radius
+  if (TpSelectorForEfficiencyDisplaced && (*TpSelectorForEfficiencyDisplaced)(tp)) {
+    if (!(*TpSelectorForEfficiencyVsVTXR)(tp)) {
+      histograms.h_simulvertpos_displaced[count]->Fill(vertxy);
+      if (isMatched)
+        histograms.h_assocvertpos_displaced[count]->Fill(vertxy);
+    }
+    if (!(*TpSelectorForEfficiencyDisplacedInner)(tp)) {
+      histograms.h_simulzpos_displaced[count]->Fill(vertz);
+      if (isMatched)
+        histograms.h_assoczpos_displaced[count]->Fill(vertz);
     }
   }
 }
