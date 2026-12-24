@@ -53,6 +53,7 @@ namespace edm {
     streamContext->setLuminosityBlockIndex(eventPrincipal.luminosityBlockPrincipal().index());
     streamContext->setTimestamp(eventPrincipal.time());
     ParentContext parentContext(streamContext);
+    moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::Event));
     ModuleContextSentry moduleContextSentry(&moduleCallingContext_, parentContext);
     Event event(eventPrincipal, moduleDescription_, &moduleCallingContext_);
     event.setConsumer(this);
@@ -76,6 +77,7 @@ namespace edm {
   }
 
   EDLooperBase::Status EDLooperBase::doEndOfLoop(const edm::EventSetupImpl& esi) {
+    moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::EndRun));
     ESParentContext parentC(&moduleCallingContext_);
     const EventSetup es{
         esi, static_cast<unsigned int>(TransitionAction::EndRun), esGetTokenIndices(TransitionAction::EndRun), parentC};
@@ -85,6 +87,7 @@ namespace edm {
   void EDLooperBase::prepareForNextLoop() { ++iCounter_; }
 
   void EDLooperBase::beginOfJob(const edm::EventSetupImpl& iImpl) {
+    moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::BeginRun));
     ESParentContext parentC(&moduleCallingContext_);
     beginOfJob(EventSetup{iImpl,
                           static_cast<unsigned int>(TransitionAction::BeginRun),
@@ -104,6 +107,7 @@ namespace edm {
                                 iRP.beginTime(),
                                 processContext);
     ParentContext parentContext(&globalContext);
+    moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::BeginRun));
     ModuleContextSentry moduleContextSentry(&moduleCallingContext_, parentContext);
     Run run(iRP, moduleDescription_, &moduleCallingContext_, false);
     run.setConsumer(this);
@@ -123,6 +127,7 @@ namespace edm {
                                 iRP.endTime(),
                                 processContext);
     ParentContext parentContext(&globalContext);
+    moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::EndRun));
     ModuleContextSentry moduleContextSentry(&moduleCallingContext_, parentContext);
     Run run(iRP, moduleDescription_, &moduleCallingContext_, true);
     run.setConsumer(this);
@@ -141,6 +146,7 @@ namespace edm {
                                 iLB.beginTime(),
                                 processContext);
     ParentContext parentContext(&globalContext);
+    moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::BeginLuminosityBlock));
     ModuleContextSentry moduleContextSentry(&moduleCallingContext_, parentContext);
     LuminosityBlock luminosityBlock(iLB, moduleDescription_, &moduleCallingContext_, false);
     luminosityBlock.setConsumer(this);
@@ -161,6 +167,7 @@ namespace edm {
                                 iLB.beginTime(),
                                 processContext);
     ParentContext parentContext(&globalContext);
+    moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::EndLuminosityBlock));
     ModuleContextSentry moduleContextSentry(&moduleCallingContext_, parentContext);
     LuminosityBlock luminosityBlock(iLB, moduleDescription_, &moduleCallingContext_, true);
     luminosityBlock.setConsumer(this);
@@ -183,7 +190,7 @@ namespace edm {
                                    ServiceToken const& token,
                                    TransitionAction iTrans,
                                    Principal const& iPrincipal,
-                                   EventSetupImpl const& iImpl) const noexcept {
+                                   EventSetupImpl const& iImpl) noexcept {
     esPrefetchAsync(iTask, iImpl, iTrans, token);
     edPrefetchAsync(std::move(iTask), iPrincipal, iTrans, token);
   }
@@ -208,8 +215,9 @@ namespace edm {
   void EDLooperBase::esPrefetchAsync(WaitingTaskHolder iTask,
                                      EventSetupImpl const& iImpl,
                                      TransitionAction iTrans,
-                                     ServiceToken const& iToken) const noexcept {
+                                     ServiceToken const& iToken) noexcept {
     //Based on TransitionWorkerBase::esPrefetchAsync
+    moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(iTrans));
     if (iTrans >= edm::TransitionAction::NumberOfEventSetupTransitions) {
       return;
     }

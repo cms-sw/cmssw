@@ -198,7 +198,7 @@ namespace edm {
                 TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
                 InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
           } else {
-            token = consumes<edm::InputProcessBlock, TransitionAction::BeginProcessBlock>(
+            token = consumes<edm::InputProcessBlock, TransitionAction::AccessInputProcessBlock>(
                 TypeToGet{desc.unwrappedTypeID(), PRODUCT_TYPE},
                 InputTag(desc.moduleLabel(), desc.productInstanceName(), desc.processName()));
           }

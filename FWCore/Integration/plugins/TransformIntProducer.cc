@@ -3,6 +3,7 @@
 #include "FWCore/Framework/interface/MakerMacros.h"
 #include "DataFormats/TestObjects/interface/ToyProducts.h"
 #include "FWCore/Utilities/interface/Exception.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 namespace edmtest {
   class TransformIntProducer : public edm::global::EDProducer<edm::Transformer> {
@@ -23,6 +24,17 @@ namespace edmtest {
             return IntProduct(iFrom.value + offset);
           },
           "transform");
+      if (iPSet.getParameter<bool>("secondTransform")) {
+        registerTransform(
+            putToken_,
+            [offset = transformOffset_, check](edm::StreamID, auto const& iFrom) {
+              if (check) {
+                throw cms::Exception("TransformShouldNotBeCalled");
+              }
+              return IntProduct(iFrom.value + offset + 1);
+            },
+            "transform2");
+      }
     }
 
     void produce(edm::StreamID, edm::Event& iEvent, edm::EventSetup const&) const override {
@@ -37,6 +49,7 @@ namespace edmtest {
       pset.add<unsigned int>("transformOffset", 1);
       pset.addUntracked<bool>("checkTransformNotCalled", false);
       pset.add<bool>("noPut", false);
+      pset.add<bool>("secondTransform", false);
 
       desc.addDefault(pset);
     }

@@ -58,6 +58,8 @@
 #include <optional>
 
 namespace edm {
+  static_assert(static_cast<unsigned int>(edm::TransitionAction::NumberOfTransitions) == 8,
+                "Update the transformer call ID test and compact tracer viewer for the new transition count");
   namespace service {
     class Tracer {
     public:
