@@ -108,6 +108,7 @@ The offsets currently in use are:
 * 0.21X1 : Production-like sequence with classical mixing PU=X (X=10,20,30,40,50,60,70,80,90,100,120,140,160,180)
 * 0.24: 0 Tesla (Run-2, Run-3)
 * 0.31: Photon energy corrections with DRN architecture
+* 0.32: BTL packer in DIGI2RAW and Alpaka-based BTL unpacker in RAW2DIGI (`mtdRawData` process modifier)
 * 0.61: ECAL `phase2_ecal_devel` era, on CPU
 * 0.612: ECAL `phase2_ecal_devel` era, with Alpaka reconstruction
 * 0.6199: ECAL `phase2_ecal_devel` era, on CPU and with premixing stage1+stage2
