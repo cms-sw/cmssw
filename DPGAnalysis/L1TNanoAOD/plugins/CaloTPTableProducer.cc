@@ -100,12 +100,12 @@ void CaloTPTableProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
   edm::Handle<HcalTrigPrimDigiCollection> hcalTPs;
   iEvent.getByToken(hcalTPsToken_, hcalTPs);
 
-  vector<int> ecalTPieta;
-  vector<int> ecalTPCaliphi;
-  vector<int> ecalTPiphi;
-  vector<float> ecalTPet;
-  vector<int> ecalTPcompEt;
-  vector<int> ecalTPfineGrain;
+  std::vector<int> ecalTPieta;
+  std::vector<int> ecalTPCaliphi;
+  std::vector<int> ecalTPiphi;
+  std::vector<float> ecalTPet;
+  std::vector<int> ecalTPcompEt;
+  std::vector<int> ecalTPfineGrain;
   int nECALTP(0);
   if (ecalTPs.isValid()) {
     for (const auto& itr : *(ecalTPs.product())) {
@@ -136,12 +136,12 @@ void CaloTPTableProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
   ecalTPTable->addColumn<int16_t>("compEt", ecalTPcompEt, "");
   ecalTPTable->addColumn<int16_t>("fineGrain", ecalTPfineGrain, "");
 
-  vector<int> hcalTPieta;
-  vector<int> hcalTPCaliphi;
-  vector<int> hcalTPiphi;
-  vector<float> hcalTPet;
-  vector<int> hcalTPcompEt;
-  vector<int> hcalTPfineGrain;
+  std::vector<int> hcalTPieta;
+  std::vector<int> hcalTPCaliphi;
+  std::vector<int> hcalTPiphi;
+  std::vector<float> hcalTPet;
+  std::vector<int> hcalTPcompEt;
+  std::vector<int> hcalTPfineGrain;
   int nHCALTP(0);
   if (hcalTPs.isValid()) {
     for (auto itr : (*hcalTPs.product())) {
@@ -196,9 +196,9 @@ void CaloTPTableProducer::fillDescriptions(edm::ConfigurationDescriptions& descr
   desc.add<std::string>("name", "l1calotowerflattableproducer");
   desc.addUntracked<double>("ecalLSB", 0.5);
   desc.add<edm::InputTag>("ecalTPsSrc", edm::InputTag{"ecalDigis", "EcalTriggerPrimitives"});
-  desc.add<string>("ecalTPsName", "EcalUnpackedTPs");
+  desc.add<std::string>("ecalTPsName", "EcalUnpackedTPs");
   desc.add<edm::InputTag>("hcalTPsSrc", edm::InputTag{"hcalDigis"});
-  desc.add<string>("hcalTPsName", "HcalUnpackedTPs");
+  desc.add<std::string>("hcalTPsName", "HcalUnpackedTPs");
 
   descriptions.addWithDefaultLabel(desc);
 }
