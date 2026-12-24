@@ -5,6 +5,18 @@
 <use name="FWCore/Utilities"/>
 <use name="IOMC/RandomEngine"/>
 <use name="clhep"/>
+
+<bin file="test_catch2_main.cc,test_catch2_Philox.cc,test_catch2_PhiloxEngine.cc" name="testIOMCRandomEnginePhilox">
+  <use name="catch2"/>
+</bin>
+
+<bin file="alpaka/testPhilox.dev.cc" name="testIOMCRandomEnginePhiloxDevice">
+  <use name="alpaka"/>
+  <use name="catch2"/>
+  <use name="HeterogeneousCore/AlpakaInterface"/>
+  <flags ALPAKA_BACKENDS="1"/>
+</bin>
+
 <library file="TestRandomNumberServiceGlobal.cc" name="IOMCRandomEngineTestRandomNumberServiceGlobal">
   <flags EDM_PLUGIN="1"/>
 </library>
