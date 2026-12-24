@@ -26,7 +26,17 @@ LheWeightValidation::LheWeightValidation(const edm::ParameterSet& iPSet)
       nScaleVar_(iPSet.getParameter<int>("nScaleVar")),
       idxPdfStart_(iPSet.getParameter<int>("idxPdfStart")),
       idxPdfEnd_(iPSet.getParameter<int>("idxPdfEnd")),
-      nPdfVar_(idxPdfEnd_ - idxPdfStart_ + 1) {}
+      nPdfVar_(idxPdfEnd_ - idxPdfStart_ + 1) {
+  if (lheLabel_ == edm::InputTag("externalLHEProducer") || lheLabel_ == edm::InputTag("source") ||
+      lheLabel_ == edm::InputTag("lheWeights")) {
+    slimmedLheToken_ = consumes<LHEEventProduct>(edm::InputTag("lheWeights"));
+    lheWeightsToken_ = consumes<GenWeightProduct>(edm::InputTag("lheWeights"));
+    lheWeightInfoBookingToken_ =
+        consumes<GenWeightInfoProduct, edm::Run, edm::TransitionAction::BeginRun>(edm::InputTag("lheWeights"));
+    lheWeightInfoToken_ =
+        consumes<GenWeightInfoProduct, edm::Run, edm::TransitionAction::Event>(edm::InputTag("lheWeights"));
+  }
+}
 
 void LheWeightValidation::bookHistograms(DQMStore::IBooker& iBook, edm::Run const& iRun, edm::EventSetup const&) {
   // check LHE product exists
@@ -34,7 +44,9 @@ void LheWeightValidation::bookHistograms(DQMStore::IBooker& iBook, edm::Run cons
   // getByToken throws an exception unless we're in the endRun (see https://github.com/cms-sw/cmssw/pull/18499)
   iRun.getByLabel(lheLabel_, lheInfo);
 
-  if (!lheInfo.isValid())
+  nEvt_ = nullptr;
+  if (!lheInfo.isValid() &&
+      (lheWeightInfoBookingToken_.isUninitialized() || !iRun.getHandle(lheWeightInfoBookingToken_).isValid()))
     return;
 
   ///Setting the DQM top directories
@@ -117,6 +129,9 @@ void LheWeightValidation::bookTemplates(DQMHelper& aDqmHelper,
                                         float high,
                                         const std::string& xtitle,
                                         const std::string& ytitle) {
+  tmps.clear();
+  scaleVar.clear();
+  pdfVar.clear();
   tmps.push_back(aDqmHelper.book1dHisto(name, title, nbin, low, high, xtitle, ytitle));
   tmps.push_back(aDqmHelper.book1dHisto(name + "ScaleUp", title + " scale up", nbin, low, high, xtitle, ytitle));
   tmps.at(1)->getTH1()->Sumw2(false);
@@ -162,23 +177,33 @@ void LheWeightValidation::bookTemplates(DQMHelper& aDqmHelper,
 void LheWeightValidation::dqmBeginRun(const edm::Run&, const edm::EventSetup&) {}
 
 void LheWeightValidation::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) {
+  if (!nEvt_)
+    return;
+
   edm::Handle<LHEEventProduct> lheEvt;
 
   if (!lheEvtToken_.isUninitialized())
     iEvent.getByToken(lheEvtToken_, lheEvt);
 
+  if (!lheEvt.isValid() && !slimmedLheToken_.isUninitialized())
+    iEvent.getByToken(slimmedLheToken_, lheEvt);
   if (!lheEvt.isValid())
-    return;  // do nothing if there is no LHE product
+    return;
 
   orgWgt_ = lheEvt->originalXWGTUP();
   weight_ = orgWgt_ / std::abs(orgWgt_);
   weights_ = lheEvt->weights();
+  if (weights_.empty() && !lheWeightsToken_.isUninitialized()) {
+    const auto weights = iEvent.getHandle(lheWeightsToken_);
+    if (weights.isValid())
+      weights_ = weights->lheWeightsInHeaderOrder(iEvent.getRun().get(lheWeightInfoToken_));
+  }
 
   nEvt_->Fill(0.5, weight_);
-  nlogWgt_->Fill(std::log10(lheEvt->weights().size()), weight_);
+  nlogWgt_->Fill(std::log10(weights_.size()), weight_);
 
-  for (unsigned idx = 0; idx < lheEvt->weights().size(); idx++)
-    wgtVal_->Fill(weights_[idx].wgt / orgWgt_);
+  for (const auto& weight : weights_)
+    wgtVal_->Fill(weight.wgt / orgWgt_);
 
   edm::Handle<reco::GenParticleCollection> ptcls;
   iEvent.getByToken(genParticleToken_, ptcls);
@@ -241,13 +266,7 @@ void LheWeightValidation::fillTemplates(std::vector<std::unique_ptr<TH1F>>& scal
 }
 
 void LheWeightValidation::dqmEndRun(const edm::Run& iRun, const edm::EventSetup&) {
-  if (lheRunToken_.isUninitialized())
-    return;
-
-  edm::Handle<LHERunInfoProduct> lheInfo;
-  iRun.getByToken(lheRunToken_, lheInfo);
-
-  if (!lheInfo.isValid())
+  if (!nEvt_)
     return;
 
   envelop(leadLepPtScaleVar_, leadLepPtTemp_);
@@ -262,6 +281,9 @@ void LheWeightValidation::dqmEndRun(const edm::Run& iRun, const edm::EventSetup&
   pdfRMS(leadJetEtaPdfVar_, leadJetEtaTemp_);
 
   if (dumpLHEheader_) {
+    const auto lheInfo = iRun.getHandle(lheRunToken_);
+    if (!lheInfo.isValid())
+      return;
     for (auto it = lheInfo->headers_begin(); it != lheInfo->headers_end(); it++) {
       std::cout << "Header start" << std::endl;
       std::cout << "Tag: " << it->tag() << std::endl;

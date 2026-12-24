@@ -9,6 +9,8 @@
 #include "FWCore/Utilities/interface/InputTag.h"
 #include "SimDataFormats/GeneratorProducts/interface/HepMCProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenEventInfoProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightInfoProduct.h"
 
 #include "FWCore/Framework/interface/ConsumesCollector.h"
 #include <vector>
@@ -16,6 +18,7 @@
 namespace edm {
   class ParameterSet;
   class Event;
+  class LuminosityBlock;
 }  // namespace edm
 
 class WeightManager {
@@ -33,6 +36,9 @@ private:
 
   edm::EDGetTokenT<edm::HepMCProduct> hepmcCollectionToken_;
   std::vector<edm::EDGetTokenT<GenEventInfoProduct>> genEventInfosTokens_;
+  edm::EDGetTokenT<GenEventInfoProduct> slimmedGenToken_;
+  edm::EDGetTokenT<GenWeightProduct> genWeightsToken_;
+  edm::EDGetTokenT<GenWeightInfoProduct, edm::LuminosityBlock> genWeightInfoToken_;
 };
 
 #endif

@@ -44,6 +44,7 @@ puTable = cms.EDProducer("NPUTablesProducer",
 
 genTable  = simpleGenEventFlatTableProducer.clone(
     src = cms.InputTag("generator"),
+    fallbackSrc = cms.InputTag("genWeights"),
     name= cms.string("Generator"),
     doc = cms.string("Generator information"),
     variables = cms.PSet(
