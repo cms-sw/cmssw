@@ -1,0 +1,6 @@
+<bin name="testAlkaidModel" file="testAlkaidModel.cppunit.cc">
+    <use name="cppunit"/>
+    <use name="FWCore/ParameterSet"/>
+    <use name="FWCore/Utilities"/>
+    <use name="L1Trigger/L1TML"/>
+</bin>
