@@ -53,7 +53,7 @@ public:
 
   template <typename Collections>
     requires std::ranges::sized_range<const Collections>
-  explicit SoAConstMultiView(Collections const& collections) {
+  constexpr explicit SoAConstMultiView(Collections const& collections) {
     for (const auto& collection : collections) {
       ConstView view = collection.const_view();
       addView(view, view.metadata().size());
@@ -62,7 +62,7 @@ public:
 
   template <typename Collections>
     requires std::ranges::sized_range<const Collections>
-  explicit SoAConstMultiView(Collections const& collections, std::span<const size_type> sizes) {
+  constexpr explicit SoAConstMultiView(Collections const& collections, std::span<const size_type> sizes) {
     assert(std::ranges::size(collections) == sizes.size() &&
            "The number of sizes must match the number of collections");
     for (const auto& collection : collections) {
@@ -75,7 +75,7 @@ public:
 
   template <typename Collections, typename Getter>
     requires IsValidAViewGetter<Collections, Getter, ConstView>
-  explicit SoAConstMultiView(Collections const& collections, Getter getter) {
+  constexpr explicit SoAConstMultiView(Collections const& collections, Getter getter) {
     for (const auto& collection : collections) {
       ConstView view = std::invoke(getter, collection);
       addView(view, view.metadata().size());
@@ -84,7 +84,9 @@ public:
 
   template <typename Collections, typename Getter>
     requires IsValidAViewGetter<Collections, Getter, ConstView>
-  explicit SoAConstMultiView(Collections const& collections, Getter getter, std::span<const size_type> sizes) {
+  constexpr explicit SoAConstMultiView(Collections const& collections,
+                                       Getter getter,
+                                       std::span<const size_type> sizes) {
     assert(std::ranges::size(collections) == sizes.size() &&
            "The number of sizes must match the number of collections");
     for (const auto& collection : collections) {
@@ -94,7 +96,7 @@ public:
     assert(n_ == static_cast<size_type>(sizes.size()));
   }
 
-  void addView(ConstView view, const size_type size) {
+  constexpr void addView(ConstView view, const size_type size) {
     assert(n_ < MaxSize && "Exceeded maximum number of views");
     assert(size <= static_cast<size_type>(view.metadata().size()) && "Provided size exceeds elements in the view");
 
@@ -111,8 +113,8 @@ public:
     n_++;
   }
 
-  [[nodiscard]] SOA_HOST_DEVICE SOA_INLINE ConstElement
-  operator[](cms::soa::detail::IndexWithSourceLocation<rangeChecking> globalIndex) const {
+  [[nodiscard]] SOA_HOST_DEVICE SOA_INLINE constexpr ConstElement operator[](
+      cms::soa::detail::IndexWithSourceLocation<rangeChecking> globalIndex) const {
     if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {
       if (globalIndex.value_ >= size() or globalIndex.value_ < 0) {
         SOA_THROW_OUT_OF_RANGE("Index surpasses size total size of SoAConstMultiView", globalIndex, size())
@@ -126,8 +128,8 @@ public:
 #endif
   }
 
-  [[nodiscard]] SOA_HOST_DEVICE SOA_INLINE ConstView
-  view(cms::soa::detail::IndexWithSourceLocation<rangeChecking> i) const {
+  [[nodiscard]] SOA_HOST_DEVICE SOA_INLINE constexpr ConstView view(
+      cms::soa::detail::IndexWithSourceLocation<rangeChecking> i) const {
     if constexpr (rangeChecking != cms::soa::RangeChecking::disabled) {
       if (i.value_ >= n_ or i.value_ < 0) {
         SOA_THROW_OUT_OF_RANGE("Out of range index in SoAConstMultiView::view()", i, n_)
@@ -136,13 +138,13 @@ public:
     return views_[i.value_];
   }
 
-  [[nodiscard]] SOA_HOST_DEVICE SOA_INLINE size_type size() const { return offsets_[MaxSize - 1]; }
-  [[nodiscard]] SOA_HOST_DEVICE SOA_INLINE size_type numViews() const { return n_; }
+  [[nodiscard]] SOA_HOST_DEVICE SOA_INLINE constexpr size_type size() const { return offsets_[MaxSize - 1]; }
+  [[nodiscard]] SOA_HOST_DEVICE SOA_INLINE constexpr size_type numViews() const { return n_; }
 
 private:
   template <size_type I>
-  SOA_HOST_DEVICE SOA_INLINE ConstElement findElementRecursively(const size_type globalIndex,
-                                                                 const size_type rangeStart = 0) const {
+  SOA_HOST_DEVICE SOA_INLINE constexpr ConstElement findElementRecursively(const size_type globalIndex,
+                                                                           const size_type rangeStart = 0) const {
     if constexpr (I + 1 == MaxSize) {
       return UncheckedView(views_[I])[globalIndex - rangeStart];
     } else {
@@ -153,7 +155,7 @@ private:
     }
   }
 
-  SOA_HOST_DEVICE SOA_INLINE ConstElement findElementIteratively(const size_type globalIndex) const {
+  SOA_HOST_DEVICE SOA_INLINE constexpr ConstElement findElementIteratively(const size_type globalIndex) const {
     size_type viewIdx = 0;
     for (size_type i = 0; i < MaxSize - 1; ++i) {
       viewIdx += static_cast<size_type>(globalIndex >= offsets_[i]);
