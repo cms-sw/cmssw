@@ -37,35 +37,16 @@ namespace edm {
   template <typename RecordT>
   void print_eventsetup_record_dependencies(std::ostream& oStream, std::string const& iIndent = std::string());
 
-  template <typename TFirst, typename TRemaining>
-  void print_eventsetup_record_dependencies(std::ostream& oStream,
-                                            std::string iIndent,
-                                            TFirst const*,
-                                            TRemaining const*) {
-    iIndent += " ";
-    print_eventsetup_record_dependencies<TFirst>(oStream, iIndent);
-
-    using Pop = edm::mpl::Pop<TRemaining>;
-    if constexpr (not Pop::empty) {
-      const typename Pop::Item* next(nullptr);
-      const typename Pop::Remaining* remaining(nullptr);
-
-      print_eventsetup_record_dependencies(oStream, iIndent, next, remaining);
-    }
-  }
-
   template <typename RecordT>
   void print_eventsetup_record_dependencies(std::ostream& oStream, std::string const& iIndent) {
     oStream << iIndent << edm::eventsetup::EventSetupRecordKey::makeKey<RecordT>().name() << std::endl;
 
     if constexpr (std::is_base_of_v<edm::eventsetup::DependentRecordTag, RecordT>) {
-      using list_type = typename RecordT::list_type;
-      using Pop = edm::mpl::Pop<list_type>;
-
-      const typename Pop::Item* begin(nullptr);
-      const typename Pop::Remaining* remaining(nullptr);
-
-      print_eventsetup_record_dependencies(oStream, iIndent, begin, remaining);
+      std::string indent = iIndent;
+      edm::mpl::forEach<typename RecordT::list_type>([&oStream, &indent]<typename Dependency>() {
+        indent += " ";
+        print_eventsetup_record_dependencies<Dependency>(oStream, indent);
+      });
     }
   }
 }  // namespace edm

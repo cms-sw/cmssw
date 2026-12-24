@@ -19,7 +19,21 @@
   \code
   static_assert(edm::mpl::Vector<A,B,C>::contains<A>());
   \endcode
- 
+
+  Apply a void-returning templated lambda to each type using edm::mpl::forEach.
+  Pass the Vector type as the template argument and the lambda as the function argument.
+  The lambda takes no function arguments; its template argument is the current type.
+  Types are visited in declaration order, including duplicates, without constructing
+  instances of the types. An empty Vector makes no calls.
+  \code
+    unsigned int count = 0;
+    edm::mpl::forEach<edm::mpl::Vector<A,B,A>>([&count]<typename T>() {
+      ++count;
+    });
+    //count is 3
+  \endcode
+  forEach can also be used in constant expressions when the lambda permits it.
+
   It is possible to move through the sequence of types using the helper edm::mpl::Pop struct
   \code
      using edm::mpl;
@@ -58,6 +72,12 @@ namespace edm {
       }
     };
 
+    ///Calls a void-returning templated callable for each type, in order, without constructing the types.
+    template <typename V, typename F>
+    constexpr void forEach(F&& f) {
+      [&f]<typename... T>(Vector<T...>) { (f.template operator()<T>(), ...); }(V{});
+    }
+
     template <typename T>
     struct Pop;
 
@@ -83,6 +103,8 @@ namespace edm {
       constexpr static bool empty = false;
       using Result = Vector<T, U...>;
     };
+    template <typename T, typename... U>
+    using Push_t = typename Push<T, U...>::Result;
   }  // namespace mpl
 }  // namespace edm
 
