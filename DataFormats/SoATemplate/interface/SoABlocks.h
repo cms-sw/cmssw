@@ -8,6 +8,7 @@
 #include <array>
 #include <cstddef>
 #include <ostream>
+#include <string>
 #include <string_view>
 #include <tuple>
 #include <utility>
@@ -231,6 +232,14 @@
  */
 #define _DEEP_COPY_VIEW_COLUMNS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) EDM_CONCATENATE(NAME, _).deepCopy(view.NAME());
 #define _DEEP_COPY_VIEW_COLUMNS(SPEC) _EXEC_IF_BLOCK(SPEC, _DEEP_COPY_VIEW_COLUMNS_IMPL)
+
+/*
+ * Call the deepCopyTruncated method for each block
+ */
+#define _DEEP_COPY_TRUNCATED_VIEW_COLUMNS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
+  EDM_CONCATENATE(NAME, _).deepCopyTruncated(view.NAME());
+
+#define _DEEP_COPY_TRUNCATED_VIEW_COLUMNS(SPEC) _EXEC_IF_BLOCK(SPEC, _DEEP_COPY_TRUNCATED_VIEW_COLUMNS_IMPL)
 
 /*
  * Call ROOTReadstreamer for each block.
@@ -567,7 +576,7 @@
                     std::tuple_size_v<std::remove_cvref_t<decltype(view.metadata().size())>>,                          \
                     #CLASS "::deepCopy: mismatching number of blocks");                                                \
       for (std::size_t index = 0; index < sizes_.size(); ++index) {                                                    \
-        if (sizes_[index] < view.metadata().size()[index]) {                                                           \
+        if (sizes_[index] != view.metadata().size()[index]) {                                                          \
           cms::soa::detail::throwRuntimeError((std::string(#CLASS "::deepCopy: size mismatch for block number ") +     \
                                                std::to_string(index) + ": destination size is " +                      \
                                                std::to_string(sizes_[index]) + ", while source size is " +             \
@@ -576,6 +585,26 @@
       }                                                                                                                \
       _ITERATE_ON_ALL(_DEEP_COPY_VIEW_COLUMNS, __VA_ARGS__)                                                            \
     }                                                                                                                  \
+                                                                                                                       \
+    /*                                                                                                                 \
+     * Equivalent method to deepCopy, but the destination memory blob can be smaller than the source.                  \
+     * Host-only data can be handled by this method.                                                                   \
+     */                                                                                                                \
+    SOA_HOST_ONLY void deepCopyTruncated(ConstView const& view) {                                                      \
+      static_assert(std::tuple_size_v<std::remove_cvref_t<decltype(sizes_)>> ==                                        \
+                    std::tuple_size_v<std::remove_cvref_t<decltype(view.metadata().size())>>,                          \
+                    #CLASS "::deepCopyTruncated: mismatching number of blocks");                                       \
+      for (std::size_t index = 0; index < sizes_.size(); ++index) {                                                    \
+        if (sizes_[index] > view.metadata().size()[index]) {                                                           \
+          cms::soa::detail::throwRuntimeError((std::string(#CLASS "::deepCopyTruncated: dst larger for block number ")+\
+                                               std::to_string(index) + ": destination size is " +                      \
+                                               std::to_string(sizes_[index]) + ", while source size is " +             \
+                                               std::to_string(view.metadata().size()[index])).c_str());                \
+          }                                                                                                            \
+      }                                                                                                                \
+      _ITERATE_ON_ALL(_DEEP_COPY_TRUNCATED_VIEW_COLUMNS, __VA_ARGS__)                                                  \
+    }                                                                                                                  \
+                                                                                                                       \
                                                                                                                        \
     /* ROOT read streamer */                                                                                           \
     template <typename T>                                                                                              \

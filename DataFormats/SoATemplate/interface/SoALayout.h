@@ -397,10 +397,20 @@ namespace cms::soa {
          EDM_CONCATENATE(view.metadata().addressOf_, NAME)(),  \
          view.metadata().size() * sizeof(CPP_TYPE));
 
-#define _COPY_VIEW_COLUMNS_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)   \
-  memcpy(EDM_CONCATENATE(this->metadata().addressOf_, NAME)(), \
-         EDM_CONCATENATE(view.metadata().addressOf_, NAME)(),  \
-         EDM_CONCATENATE(NAME, ElementsWithPadding_) * sizeof(CPP_TYPE::Scalar));
+#define _COPY_VIEW_COLUMNS_EIGEN(VALUE_TYPE, CPP_TYPE, NAME)                                       \
+  if (view.metadata().size() == elements_ && view.alignment == alignment) {                        \
+    memcpy(EDM_CONCATENATE(this->metadata().addressOf_, NAME)(),                                   \
+           EDM_CONCATENATE(view.metadata().addressOf_, NAME)(),                                    \
+           EDM_CONCATENATE(NAME, ElementsWithPadding_) * sizeof(CPP_TYPE::Scalar));                \
+  } else {                                                                                         \
+    for (int i = 0; i < CPP_TYPE::RowsAtCompileTime * CPP_TYPE::ColsAtCompileTime; ++i) {          \
+      const auto dest_offset = i * EDM_CONCATENATE(NAME, Stride_);                                 \
+      const auto src_offset = i * view.metadata().EDM_CONCATENATE(parametersOf_, NAME)().stride(); \
+      memcpy(EDM_CONCATENATE(this->metadata().addressOf_, NAME)() + dest_offset,                   \
+             EDM_CONCATENATE(view.metadata().addressOf_, NAME)() + src_offset,                     \
+             elements_ * sizeof(CPP_TYPE::Scalar));                                                \
+    }                                                                                              \
+  }
 
 #define _COPY_VIEW_COLUMNS(SPEC) \
   _SOA_SWITCH(SPEC, _COPY_VIEW_COLUMNS_SCALAR, _COPY_VIEW_COLUMNS_COLUMN, _COPY_VIEW_COLUMNS_EIGEN)
@@ -1251,6 +1261,11 @@ namespace cms::soa {
         _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, __VA_ARGS__)}};                                                    \
       static constexpr std::array<std::string_view, num_cols> names = {{                                               \
         _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, __VA_ARGS__)}};                                                    \
+      template <std::size_t I>                                                                                         \
+      static constexpr bool isEigenColumn() {                                                                          \
+        static_assert(I < num_cols, "Column index out of bounds");                                                     \
+        return columnTypes[I] == cms::soa::SoAColumnType::eigen;                                                       \
+      }                                                                                                                \
     };                                                                                                                 \
                                                                                                                        \
     /* Helper struct to loop over the columns without using name for mutable data */                                   \
@@ -1269,6 +1284,11 @@ namespace cms::soa {
         _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_TYPE, __VA_ARGS__)}};                                                    \
       static constexpr std::array<std::string_view, num_cols> names = {{                                               \
         _ITERATE_ON_ALL_COMMA(_DECLARE_COLUMN_NAME, __VA_ARGS__)}};                                                    \
+      template <std::size_t I>                                                                                         \
+      static constexpr bool isEigenColumn() {                                                                          \
+        static_assert(I < num_cols, "Column index out of bounds");                                                     \
+        return columnTypes[I] == cms::soa::SoAColumnType::eigen;                                                       \
+      }                                                                                                                \
     };                                                                                                                 \
                                                                                                                        \
     /* Trivial constuctor */                                                                                           \
@@ -1311,8 +1331,25 @@ namespace cms::soa {
      * Host-only data can be handled by this method.                                                                   \
      */                                                                                                                \
     SOA_HOST_ONLY void deepCopy(ConstView const& view) {                                                               \
-      if (elements_ < view.metadata().size())                                                                          \
-        cms::soa::detail::throwRuntimeError("In "#CLASS"::deepCopy method: number of elements mismatch ");             \
+      if (elements_ != view.metadata().size()) {                                                                       \
+        cms::soa::detail::throwRuntimeError((std::string(#CLASS "::deepCopy: number of elements mismatch:") +          \
+                                             " destination size is " + std::to_string(elements_) +                     \
+                                             " source size is " + std::to_string(view.metadata().size())).c_str());    \
+      }                                                                                                                \
+      _ITERATE_ON_ALL(_COPY_VIEW_COLUMNS, __VA_ARGS__)                                                                 \
+    }                                                                                                                  \
+                                                                                                                       \
+    /*                                                                                                                 \
+     * Equivalent method to deepCopy, but the destination memory blob can be smaller than the source.                  \
+     * Host-only data can be handled by this method.                                                                   \
+     */                                                                                                                \
+    SOA_HOST_ONLY void deepCopyTruncated(ConstView const& view) {                                                      \
+      if (elements_ > view.metadata().size()) {                                                                        \
+        cms::soa::detail::throwRuntimeError((std::string(#CLASS "::deepCopyTruncated: number of elements mismatch:") + \
+                                             " destination size is larger " + std::to_string(elements_) +              \
+                                             " than source size with " +                                               \
+                                             std::to_string(view.metadata().size())).c_str());                         \
+      }                                                                                                                \
       _ITERATE_ON_ALL(_COPY_VIEW_COLUMNS, __VA_ARGS__)                                                                 \
     }                                                                                                                  \
                                                                                                                        \
