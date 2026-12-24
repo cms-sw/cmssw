@@ -220,8 +220,9 @@ void GTTFileWriter::analyze(const edm::Event& iEvent, const edm::EventSetup& iSe
     eventDataVertexAssociatedTracks.add({"tracks", i}, vertexAssociatedTrackData.at(i));
   }
 
-  // Define zero padding size
-  const int padding = 36;
+  // Define zero padding size for triplet link 01
+  const int TRIPLET_ZERO_PAD = 26;
+  const int MESONS_ZERO_PAD = 39;
 
   l1t::demo::EventData eventDataVertices;
   eventDataVertices.add({"vertices", 0}, vertexData.at(0));
@@ -236,17 +237,20 @@ void GTTFileWriter::analyze(const edm::Event& iEvent, const edm::EventSetup& iSe
 
   std::vector<ap_uint<64>> tripletData;
   tripletData.insert(tripletData.end(), tripletsData.at(0).begin(), tripletsData.at(0).end());
-  tripletData.insert(tripletData.end(), padding, 0);
+  tripletData.insert(tripletData.end(), TRIPLET_ZERO_PAD, 0);
+
+  std::vector<ap_uint<64>> mesonsData;
+  mesonsData.insert(mesonsData.end(), MESONS_ZERO_PAD, 0);
 
   std::vector<ap_uint<64>> tracksVerticesData;
-  tracksVerticesData.insert(tracksVerticesData.end(), padding, 0);
+  tracksVerticesData.insert(tracksVerticesData.end(), 36, 0);
   tracksVerticesData.insert(tracksVerticesData.end(), vertexData.at(0).begin(), vertexData.at(0).end());
   tracksVerticesData.insert(tracksVerticesData.end(), 2, 0);
 
   l1t::demo::EventData eventDataGlobalTrigger;
   eventDataGlobalTrigger.add({"sums", 0}, sumsData);
-  eventDataGlobalTrigger.add({"taus", 1}, std::vector<ap_uint<64>>(18, 0));  // Placeholder until tau object is written
-  eventDataGlobalTrigger.add({"triplets", 2}, tripletData);
+  eventDataGlobalTrigger.add({"triplets", 1}, tripletData);
+  eventDataGlobalTrigger.add({"mesons", 2}, mesonsData);  // Placeholder until meson object is written
   eventDataGlobalTrigger.add({"vertices", 3}, tracksVerticesData);
 
   // 3) Pass the 'event data' object to the file writer
