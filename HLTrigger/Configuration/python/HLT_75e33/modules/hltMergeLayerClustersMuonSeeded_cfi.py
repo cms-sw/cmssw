@@ -1,6 +1,6 @@
 import FWCore.ParameterSet.Config as cms
 
-# The HGCAL components, in the order of the merged layer clusters: EE, HSci, HSi
+# The HGCAL components, in the order of the merged layer clusters: EE, HSi, HSci, as offline
 from HLTrigger.Configuration.HLT_75e33.modules.hltMergeLayerClusters_cfi import hgcal_components
 
 # The legacy layer clusters of the HGCAL components, converted from their SoA layer clusters into one merged
