@@ -67,7 +67,7 @@ public:
       // CV: find tau lepton "mother" particle
       for (size_t idxGenParticle = 0; idxGenParticle < numGenParticles; ++idxGenParticle) {
         const reco::GenParticle& genTau = (*genParticles)[idxGenParticle];
-        if (abs(genTau.pdgId()) == 15 && genTau.status() == 2) {
+        if (genTau.pdgId() == pdgId && genTau.status() == 2) {
           reco::Candidate::LorentzVector daughterVisP4;
           for (const reco::GenParticleRef& daughter : genTau.daughterRefVector()) {
             int abs_pdgId = abs(daughter->pdgId());
