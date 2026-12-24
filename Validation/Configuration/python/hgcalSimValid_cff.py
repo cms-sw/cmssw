@@ -32,6 +32,10 @@ from Validation.RecoParticleFlow.PFJetValidation_cff import pfJetValidation1 as 
 from Validation.HGCalValidation.ticlPFValidation_cfi import ticlPFValidation
 hgcalTiclPFValidation = cms.Sequence(ticlPFValidation)
 
+from Validation.RecoTau.ticlTauValidation_cfi import ticlGenVisTaus
+from Validation.RecoTau.ticlTauValidation_cff import recoTiclTauValidator as _ticlTauValidation
+ticlTauValidation = cms.Sequence(ticlGenVisTaus + _ticlTauValidation)
+
 from Validation.HGCalValidation.ticlTrackstersEdgesValidation_cfi import ticlTrackstersEdgesValidation
 hgcalTiclTrackstersEdgesValidationSequence = cms.Sequence(ticlTrackstersEdgesValidation)
 
@@ -70,7 +74,9 @@ hgcalValidation = cms.Sequence(hgcalSimHitValidationEE
                                + ticlSuperclusterValidation
                                #Currently commented out until trackster edges are saved
 #                               + hgcalTiclTrackstersEdgesValidationSequence
-                               + hgcalPFJetValidation)
+                               + hgcalPFJetValidation
+                               + ticlTauValidation
+                               )
 
 _hfnose_hgcalAssociatorsTask = hgcalAssociators.copy()
 _hfnose_hgcalAssociatorsTask.add(layerClusterCaloParticleAssociationProducerHFNose, layerClusterSimClusterAssociationProducerHFNose)

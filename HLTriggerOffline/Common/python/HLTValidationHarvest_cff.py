@@ -20,6 +20,7 @@ from Validation.HGCalValidation.HLTHGCalPostProcessor_cff import *
 from Validation.HLTrigger.HLTGenValidationHarvesting_cff import *
 from Validation.HGCalValidation.BarrelPostProcessor_cff import *
 from Validation.MtdValidation.hltMtdPostProcessor_cff import *
+from Validation.RecoTau.ticlTauPostValidation_cff import *
 from DQMOffline.ParticleFlow.DQMForPF_HLT_cff import *
 
 hltpostvalidation = cms.Sequence( 
@@ -63,6 +64,7 @@ _phase2_hltpostvalidation = hltpostvalidation.copyAndExclude([#HLTTauPostVal,
                                                               ])
 # Add HGCal validation
 _phase2_hltpostvalidation += hltHcalValidatorPostProcessor
+_phase2_hltpostvalidation += ticlTauHarvesting
 
 # Add HLT gen validation
 _phase2_hltpostvalidation += hltGenValidationClient
