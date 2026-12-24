@@ -134,6 +134,16 @@ namespace mkfit {
     // track and HitOnTrack position.  nullptr (the default) stores nothing.
     void set_hit_states_output(FinalFitHitStates *hs) { m_hsOut = hs; }
 
+    // Outlier rejection of the final fit, as in KFFittingSmoother. A hit is an outlier if its chi2 against the
+    // prediction from the other hits is above estimate_cut (<= 0: off). With too many outliers (max_outliers,
+    // max_fraction), the outermost hit is removed instead.
+    struct FitOutlierRejection {
+      float estimate_cut = 20.f;
+      int max_outliers = 3;
+      float max_fraction = 0.3f;
+    };
+    void set_fit_outlier_rejection(const FitOutlierRejection &o) { m_fitOutliers = o; }
+
   private:
     void fit_one_seed_set(TrackVec &simtracks, int itrack, int end, MkFitter *mkfttr, const bool is_brl[]);
 
@@ -158,6 +168,7 @@ namespace mkfit {
     bool m_silent;
 
     FinalFitHitStates *m_hsOut = nullptr;
+    FitOutlierRejection m_fitOutliers;
   };
 
 }  // end namespace mkfit
