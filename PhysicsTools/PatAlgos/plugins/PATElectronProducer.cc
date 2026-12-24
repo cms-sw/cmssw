@@ -369,6 +369,13 @@ PATElectronProducer::PATElectronProducer(const edm::ParameterSet& iConfig)
         elecIDSrcs_.push_back(NameTag(*it, idps.getParameter<edm::InputTag>(*it)));
       }
     }
+    // names that are not valid python identifiers (e.g. containing '-') cannot be parameter names in a PSet,
+    // and are given as a list of (name, src) pairs instead
+    if (iConfig.existsAs<std::vector<edm::ParameterSet>>("electronIDSourcesList")) {
+      for (auto const& idps : iConfig.getParameter<std::vector<edm::ParameterSet>>("electronIDSourcesList")) {
+        elecIDSrcs_.push_back(NameTag(idps.getParameter<std::string>("name"), idps.getParameter<edm::InputTag>("src")));
+      }
+    }
     // but in any case at least once
     if (elecIDSrcs_.empty()) {
       throw cms::Exception("Configuration")
@@ -1317,6 +1324,11 @@ void PATElectronProducer::fillDescriptions(edm::ConfigurationDescriptions& descr
   iDesc.add<bool>("addElectronID", true)->setComment("add electron ID variables");
   edm::ParameterSetDescription electronIDSourcesPSet;
   electronIDSourcesPSet.setAllowAnything();
+  edm::ParameterSetDescription electronIDSourceNameSrcPSet;
+  electronIDSourceNameSrcPSet.add<std::string>("name");
+  electronIDSourceNameSrcPSet.add<edm::InputTag>("src");
+  iDesc.addVPSetOptional("electronIDSourcesList", electronIDSourceNameSrcPSet)
+      ->setComment("electron IDs with names that are not valid python identifiers, as (name, src) pairs");
   iDesc
       .addNode(
           edm::ParameterDescription<edm::InputTag>("electronIDSource", edm::InputTag(), true) xor

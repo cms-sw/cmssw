@@ -133,6 +133,13 @@ EGExtraInfoModifierFromValueMaps<MapType, OutputType>::EGExtraInfoModifierFromVa
         e_conf.tok_valuemaps[name] = cc.consumes<edm::ValueMap<MapType>>(electrons.getParameter<edm::InputTag>(name));
       }
     }
+    // names that are not valid python identifiers (e.g. containing '-') are given as a list of (name, src) pairs
+    if (electrons.existsAs<std::vector<edm::ParameterSet>>("valueMaps")) {
+      for (const edm::ParameterSet& vm : electrons.getParameter<std::vector<edm::ParameterSet>>("valueMaps")) {
+        e_conf.tok_valuemaps[vm.getParameter<std::string>("name")] =
+            cc.consumes<edm::ValueMap<MapType>>(vm.getParameter<edm::InputTag>("src"));
+      }
+    }
   }
   if (conf.exists("photon_config")) {
     const edm::ParameterSet& photons = conf.getParameter<edm::ParameterSet>("photon_config");
@@ -144,6 +151,13 @@ EGExtraInfoModifierFromValueMaps<MapType, OutputType>::EGExtraInfoModifierFromVa
         continue;
       if (photons.existsAs<edm::InputTag>(name)) {
         ph_conf.tok_valuemaps[name] = cc.consumes<edm::ValueMap<MapType>>(photons.getParameter<edm::InputTag>(name));
+      }
+    }
+    // names that are not valid python identifiers (e.g. containing '-') are given as a list of (name, src) pairs
+    if (photons.existsAs<std::vector<edm::ParameterSet>>("valueMaps")) {
+      for (const edm::ParameterSet& vm : photons.getParameter<std::vector<edm::ParameterSet>>("valueMaps")) {
+        ph_conf.tok_valuemaps[vm.getParameter<std::string>("name")] =
+            cc.consumes<edm::ValueMap<MapType>>(vm.getParameter<edm::InputTag>("src"));
       }
     }
   }
