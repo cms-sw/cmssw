@@ -116,7 +116,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         entryInSoA.energy() = hgrh.energy();
         // the energy in MIP is not computed here: the column holds the energy in GeV
         entryInSoA.mipEnergy() = hgrh.energy();
-        entryInSoA.sigmaNoise() = v_sigmaNoise_.at(placement.layerOnSide).at(placement.thicknessIndex);
+        entryInSoA.sigmaNoise() = v_sigmaNoise_.at(placement.layerOnSide).at(placement.noiseIndex);
         entryInSoA.layer() = placement.layer;
         entryInSoA.recHitIndex() = i;
         entryInSoA.detid() = detid.rawId();
@@ -187,13 +187,14 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
     device::EDPutToken<HGCalSoARecHitsDeviceCollection> const deviceToken_;
     edm::EDPutTokenT<std::vector<uint32_t>> const layerSizesToken_;
 
-    // Where a rechit goes in the SoA and whether it is kept: its layer on its endcap, its thickness index (the
-    // scintillator has none and gets the last one), its global layer index (layerOnSide + zside * maxlayer_), and
+    // Where a rechit goes in the SoA and whether it is kept: its layer on its endcap, its index in the thresholds and
+    // noises arrays (the thickness index, shifted by deltasi_index_regemfac_ for the CE-H silicon; the scintillator has
+    // no thickness and gets the last one), its global layer index (layerOnSide + zside * maxlayer_), and
     // whether its energy passes the threshold, ecut times the noise of its sensor. Used by both loops of produce(),
     // which must agree: the first one counts the rechits of each layer, the second writes them.
     struct RecHitPlacement {
       unsigned int layerOnSide;
-      int thicknessIndex;
+      int noiseIndex;
       int layer;
       bool aboveThreshold;
     };
@@ -202,14 +203,14 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       const DetId detid = hgrh.detid();
       RecHitPlacement placement;
       placement.layerOnSide = rhtools_.getLayerWithOffset(detid) - 1;
-      placement.thicknessIndex = rhtools_.getSiThickIndex(detid);
-      if (placement.thicknessIndex == -1) {
-        placement.thicknessIndex = maxNumberOfThickIndices_;
+      int thicknessIndex = rhtools_.getSiThickIndex(detid);
+      if (thicknessIndex == -1) {
+        thicknessIndex = maxNumberOfThickIndices_;
       }
-      // the CE-H silicon thresholds come after the CE-E ones
+      // the CE-H silicon thresholds and noises come after the CE-E ones
       const bool isCEHSilicon = detid.det() == DetId::HGCalHSi || detid.subdetId() == HGCHEF;
-      const int thresholdIndex = placement.thicknessIndex + (isCEHSilicon ? deltasi_index_regemfac_ : 0);
-      placement.aboveThreshold = not(hgrh.energy() < thresholds_.at(placement.layerOnSide).at(thresholdIndex));
+      placement.noiseIndex = thicknessIndex + (isCEHSilicon ? deltasi_index_regemfac_ : 0);
+      placement.aboveThreshold = not(hgrh.energy() < thresholds_.at(placement.layerOnSide).at(placement.noiseIndex));
       placement.layer = placement.layerOnSide + ((rhtools_.zside(detid) + 1) >> 1) * maxlayer_;
       return placement;
     }
