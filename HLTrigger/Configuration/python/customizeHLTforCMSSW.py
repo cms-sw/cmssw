@@ -274,173 +274,190 @@ def customizeHLTfor52006(process):
     return process
 
 
-def customizeHLTforL1P2GTv0p0_2026(process):
+def customizeHLTforL1P2GTstep1_2024(process):
     """ This customizer
         - re-wires the L1 P2GT seeds of the Phase-2 HLT menu (HLT:75e33), written for the
-          step1_2024 L1 menu, to the v0p0_2026 L1 menu (introduced in #52372), to run with
-          -s L1P2GT:v0p0_2026,HLT:75e33
+          v0p0_2026 L1 menu (the default of the L1P2GT step), to the older step1_2024 L1 menu,
+          to run with
+          -s L1P2GT:step1_2024,HLT:75e33
         - it is NOT part of customizeHLTforCMSSW: it has to be requested explicitly via --customise
-        All the step1_2024 seeds are mapped, including those not (yet) used by the HLT menu,
-        to their v0p0_2026 counterpart (pDoubleDispMu, pDoublePFJet8_dEtaMax and pSinglePfJet8
-        keep their name):
-        - same / retuned: same objects and multiplicity, new thresholds
-        - closest: nearest analogue with a different topology, the objects a filter
-          expects from the seed may need to be adapted when it starts using it
-        Seeds without a v0p0_2026 counterpart are dropped from the L1 filters that use them:
-        - pIsoTkEleEGEle22_12: dropped from the OR of the isolated double-electron L1 filter
-        - pPuppiHT400_pQuadJet70_55_40_40: no quad-jet algo in v0p0_2026, the
-          HT + quad-jet + 3b paths fall back to pHTSum alone
+        All the v0p0_2026 seeds with a step1_2024 counterpart are mapped, including those not
+        (yet) used by the HLT menu. A v0p0_2026 seed can map to several step1_2024 seeds (OR):
+        - same / retuned: same objects and multiplicity, different thresholds
+        - closest: nearest analogue with a different topology
+        - pHTSum is pPuppiHT450, except for the HT + quad-jet paths (see below)
+        - pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6 is pDoubleTkMuon_4_4_OS_Dr1p2, except for the
+          Upsilon paths (pDoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18)
+        Seeds and modules that only exist in step1_2024 are restored:
+        - pIsoTkEleEGEle22_12 is added to the OR of the isolated double-electron L1 filter
+        - the HT + quad-jet + 3b paths are seeded by pPuppiHT400_pQuadJet70_55_40_40, with the
+          quad-jet leg (hltL1QuadJet70554040) added after the HT leg
+        - the VBF paths with a dedicated v0p0_2026 seed (VBF + MET / muon / electron / tau) use
+          the single step1_2024 VBF seed (pDoublePuppiJet160_35_mass620, jets only), and their
+          muon legs are not matched to L1 tracker muons
+        Seeds without a step1_2024 counterpart (e.g. pSingleTkMu_Barrel) are left untouched:
+        the paths using them can only run on the v0p0_2026 menu.
     """
 
     seedMap = {
         # same
-        'pSingleEGEle51'                                 : 'pSingleEGEle',
+        'pSingleEGEle'                       : ['pSingleEGEle51'],
         # retuned
-        'pDoubleEGEle37_24'                              : 'pDoubleEGEle',
-        'pDoubleIsoTkPho22_12'                           : 'pDoubleTkPhoIso',
-        'pDoublePuppiJet112_112'                         : 'pDoubleJet_dEta_Max1p6',
-        'pDoublePuppiTau52_52'                           : 'pDoubleIsoTau',
-        'pDoubleTkEle25_12'                              : 'pDoubleTkEle',
-        'pDoubleTkElePuppiHT_8_8_390'                    : 'pDoubleTkEle_HTSum',
-        'pDoubleTkMuPuppiHT_3_3_300'                     : 'pDoubleTkMu_HTSum',
-        'pDoubleTkMuon15_7'                              : 'pDoubleTkMu',
-        'pDoubleTkMuonTkEle5_5_9'                        : 'pDoubleTkMu_TkEle',
-        'pDoubleTkMuon_OS_Er1p5_Dr1p4'                   : 'pDoubleTkMu0er1p4_SQ_OS_dR_Max1p4',
-        'pPuppiHT400'                                    : 'pHTSum',
-        'pPuppiHT450'                                    : 'pHTSum',
-        'pPuppiMET200'                                   : 'pMETSum',
-        'pPuppiTauTkIsoEle45_22'                         : 'pTkEleIso_IsoTau',
-        'pPuppiTauTkMuon42_18'                           : 'pTkMu_IsoTau',
-        'pSingleIsoTkEle28'                              : 'pSingleTkEleIso',
-        'pSingleIsoTkPho36'                              : 'pSingleTkIsoPhoton',
-        'pSinglePuppiJet230'                             : 'pSingleJet',
-        'pSingleTkEle36'                                 : 'pSingleTkEle',
-        'pSingleTkMuon22'                                : 'pSingleTkMu',
-        'pTkEleIsoPuppiHT_26_190'                        : 'pTkEleIso_HTSum',
-        'pTkEleTkMuon10_20'                              : 'pTkMu20_TkEle10',
-        'pTkMuPuppiJetPuppiMet_3_110_120'                : 'pTkMu_Jet_METSum',
-        'pTkMuonDoubleTkEle6_17_17'                      : 'pTkMu_DoubleTkEle',
-        'pTkMuonPuppiHT6_320'                            : 'pTkMu6_HTSum240',
-        'pTkMuonTkEle7_23'                               : 'pTkMu7_TkEle20',
-        'pTripleTkMuon5_3_3'                             : 'pTripleTkMu',
+        'pDoubleEGEle'                       : ['pDoubleEGEle37_24'],
+        'pDoubleTkPhoIso'                    : ['pDoubleIsoTkPho22_12'],
+        'pDoubleJet_dEta_Max1p6'             : ['pDoublePuppiJet112_112'],
+        'pDoubleIsoTau'                      : ['pDoublePuppiTau52_52'],
+        'pDoubleTkEle'                       : ['pDoubleTkEle25_12'],
+        'pDoubleTkEle_HTSum'                 : ['pDoubleTkElePuppiHT_8_8_390'],
+        'pDoubleTkMu_HTSum'                  : ['pDoubleTkMuPuppiHT_3_3_300'],
+        'pDoubleTkMu'                        : ['pDoubleTkMuon15_7'],
+        'pDoubleTkMu_TkEle'                  : ['pDoubleTkMuonTkEle5_5_9'],
+        'pDoubleTkMu0er1p4_SQ_OS_dR_Max1p4'  : ['pDoubleTkMuon_OS_Er1p5_Dr1p4'],
+        'pHTSum'                             : ['pPuppiHT450'],
+        'pMETSum'                            : ['pPuppiMET200'],
+        'pTkEleIso_IsoTau'                   : ['pPuppiTauTkIsoEle45_22'],
+        'pTkMu_IsoTau'                       : ['pPuppiTauTkMuon42_18'],
+        'pSingleTkEleIso'                    : ['pSingleIsoTkEle28'],
+        'pSingleTkIsoPhoton'                 : ['pSingleIsoTkPho36'],
+        'pSingleJet'                         : ['pSinglePuppiJet230'],
+        'pSingleTkEle'                       : ['pSingleTkEle36'],
+        'pSingleTkMu'                        : ['pSingleTkMuon22'],
+        'pTkEleIso_HTSum'                    : ['pTkEleIsoPuppiHT_26_190'],
+        'pTkMu20_TkEle10'                    : ['pTkEleTkMuon10_20'],
+        'pTkMu_Jet_METSum'                   : ['pTkMuPuppiJetPuppiMet_3_110_120'],
+        'pTkMu_DoubleTkEle'                  : ['pTkMuonDoubleTkEle6_17_17'],
+        'pTkMu6_HTSum240'                    : ['pTkMuonPuppiHT6_320'],
+        'pTkMu7_TkEle20'                     : ['pTkMuonTkEle7_23', 'pTkMuonTkIsoEle7_20'],
+        'pTripleTkMu'                        : ['pTripleTkMuon5_3_3'],
         # closest
-        'pDoublePuppiJet160_35_mass620'                  : 'pDoubleJet_Mass_Min1000',
-        'pDoubleTkMuPuppiJetPuppiMet_3_3_60_130'         : 'pDoubleTkMu_METSum_HTSum',
-        'pDoubleTkMuon_4_4_OS_Dr1p2'                     : 'pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6',
-        'pDoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18'         : 'pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6',
-        'pSingleDispMu'                                  : 'pSingleDispMu_BMTF',
-        'pTkMuonTkIsoEle7_20'                            : 'pTkMu7_TkEle20',
-        'pTripleTkMuon_5_3_0_DoubleTkMuon_5_3_OS_MassTo9': 'pTripleTkMu_4_2p5_0_OS_Mass_Max12',
-        'pTripleTkMuon_5_3p5_2p5_OS_Mass5to17'           : 'pTripleTkMu_4_2p5_0_OS_Mass_Max12',
-        # no counterpart, HT leg only (see above)
-        'pPuppiHT400_pQuadJet70_55_40_40'                : 'pHTSum',
+        'pDoubleJet_Mass_Min1000'            : ['pDoublePuppiJet160_35_mass620'],
+        'pDoubleTkMu_METSum_HTSum'           : ['pDoubleTkMuPuppiJetPuppiMet_3_3_60_130'],
+        'pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6'  : ['pDoubleTkMuon_4_4_OS_Dr1p2'],
+        'pSingleDispMu_BMTF'                 : ['pSingleDispMu'],
+        'pTripleTkMu_4_2p5_0_OS_Mass_Max12'  : ['pTripleTkMuon_5_3_0_DoubleTkMuon_5_3_OS_MassTo9',
+                                                'pTripleTkMuon_5_3p5_2p5_OS_Mass5to17'],
+        # VBF + X: jet-only VBF seed in step1_2024, no L1 object to match the X leg to
+        'pDoubleJet_METSum'                  : [],
+        'pDoubleJet_TkMu'                    : [],
+        'pDoubleJet_TkEleIso'                : [],
+        'pDoubleJet_IsoTau'                  : [],
+        'pDoubleJet_IsoTau_Ext'              : [],
     }
-    # no counterpart
-    droppedSeeds = [
-        'pIsoTkEleEGEle22_12',
-        'pNNPuppiTauPuppiMet_55_190',
-        'pPuppiMHT140',
-        'pQuadJet70_55_40_40',
-        'pTkElePuppiJet_28_40_MinDR',
-        'pTkMuTriPuppiJet_12_40_dRMax_DoubleJet_dEtaMax',
-    ]
+    # modules for which a v0p0_2026 seed maps to a different step1_2024 seed
+    moduleSeedMap = {
+        'hltL1PuppiHT400'                         : {'pHTSum': ['pPuppiHT400_pQuadJet70_55_40_40']},
+        'hltDoubleTkMuonUpsilonL1TkMuonFilter'    : {'pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6': ['pDoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18']},
+        'hltL3fL1DoubleTkMuonUpsilonPreFiltered0' : {'pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6': ['pDoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18']},
+    }
 
-    # drop the quad-jet leg of the HT + quad-jet seed, the HT leg is re-wired to pHTSum below
-    if hasattr(process, 'hltL1QuadJet70554040'):
-        quadJetFilter = process.hltL1QuadJet70554040
+    def mapSeed(label, name):
+        return moduleSeedMap.get(label, {}).get(name, seedMap.get(name, [name]))
+
+    # VBF + X paths: replace the dedicated v0p0_2026 seeds with the single step1_2024 VBF seed
+    vbfSeedLabel = 'hltL1SeedsForVBFDiPFPuppiJetFilter'
+    vbfDedicatedSeedLabels = [vbfSeedLabel.replace('Filter', suffix + 'Filter') for suffix in ['MET', 'Mu', 'Ele', 'Tau']]
+    vbfDedicatedSeeds = [getattr(process, label) for label in vbfDedicatedSeedLabels if hasattr(process, label)]
+    if vbfDedicatedSeeds and not hasattr(process, vbfSeedLabel):
+        setattr(process, vbfSeedLabel, cms.EDFilter('HLTP2GTSingleObjectFilter',
+            saveTags = cms.bool(True),
+            l1GTAlgoBlockTag = cms.InputTag('l1tGTAlgoBlockProducer'),
+            minN = cms.uint32(2),
+            l1GTAlgos = cms.VPSet(
+                cms.PSet(
+                    name = cms.string('pDoubleJet_Mass_Min1000'),
+                    collection = cms.PSet(
+                        objectType = cms.string('CL2JetsSC4'),
+                        minPt = cms.double(0),
+                        maxAbsEta = cms.double(9999.)
+                    )
+                )
+            )
+        ))
+    for vbfDedicatedSeed in vbfDedicatedSeeds:
+        label = vbfDedicatedSeed.label_()
         for seq in [*process.paths_().values(), *process.endpaths_().values(), *process.sequences_().values()]:
-            while seq.remove(quadJetFilter):
-                pass
-        del process.hltL1QuadJet70554040
+            seq.replace(vbfDedicatedSeed, getattr(process, vbfSeedLabel))
+        # VBF jet categories filters: l1tJetRefs pointing to the dedicated seed
+        for module in filters_by_type(process, 'HLTL1TMatchedPFJetsVBFFilter'):
+            if module.l1tJetRefs.value() == label:
+                module.l1tJetRefs = vbfSeedLabel
+        delattr(process, label)
 
+    # re-wire the seeds
     for module in process.filters_().values():
+        label = module.label_()
         if hasattr(module, 'l1GTAlgos'):
-            module.l1GTAlgos = cms.VPSet([pset for pset in module.l1GTAlgos if pset.name.value() not in droppedSeeds])
+            psets = []
             for pset in module.l1GTAlgos:
-                pset.name = seedMap.get(pset.name.value(), pset.name.value())
+                for name in mapSeed(label, pset.name.value()):
+                    psets.append(pset.clone(name = name))
+            module.l1GTAlgos = cms.VPSet(psets)
         if hasattr(module, 'l1GTAlgoNames'):
-            module.l1GTAlgoNames = [seedMap.get(name, name) for name in module.l1GTAlgoNames if name not in droppedSeeds]
+            module.l1GTAlgoNames = [new for name in module.l1GTAlgoNames for new in mapSeed(label, name)]
         for par in ['l1GTAlgoName1', 'l1GTAlgoName2']:
             if hasattr(module, par):
                 name = getattr(module, par).value()
-                setattr(module, par, seedMap.get(name, name))
+                newNames = mapSeed(label, name)
+                if len(newNames) != 1:
+                    raise RuntimeError('customizeHLTforL1P2GTstep1_2024: %s.%s = %s cannot be mapped to a single step1_2024 seed'
+                                       % (label, par, name))
+                setattr(module, par, newNames[0])
 
-    # VBF paths: step1_2024 has a single VBF seed, so in that menu all the VBF paths share the
-    # same inclusive seed (pDoublePuppiJet160_35_mass620, mapped above to pDoubleJet_Mass_Min1000).
-    # v0p0_2026 has dedicated seeds for some of them, and these need to be added below.
-    vbfSeedLabel = 'hltL1SeedsForVBFDiPFPuppiJetFilter'
-    vbfSeedOverrides = {
-        # path name                                                   : (seed suffix, v0p0_2026 seeds (OR))
-        'HLT_VBF_DiPFPuppiJet118_83_Mjj600_PFPuppiMETTypeOne176'       : ('MET', ['pDoubleJet_METSum']),
-        'HLT_VBF_DiPFPuppiJet93_Mjj600_MediumPFPuppiParTTauh61_eta2p1'  : ('Tau', ['pDoubleJet_IsoTau', 'pDoubleJet_IsoTau_Ext']),
-        'HLT_VBF_DiPFPuppiJet93_Mjj550_Ele24_eta2p1_WPTight_L1Seeded'  : ('Ele', ['pDoubleJet_TkEleIso']),
-        'HLT_VBF_DiPFPuppiJet133_83_Mjj700_Mu5_TrkIsoVVL'              : ('Mu',  ['pDoubleJet_TkMu']),
+    # step1_2024-only seed: add it back to the OR of the isolated double-electron L1 filter
+    if hasattr(process, 'hltEGL1SeedsForDoubleEleIsolatedFilter'):
+        doubleEleIso = process.hltEGL1SeedsForDoubleEleIsolatedFilter
+        names = [pset.name.value() for pset in doubleEleIso.l1GTAlgos]
+        if 'pIsoTkEleEGEle22_12' not in names and len(doubleEleIso.l1GTAlgos) > 0:
+            isoTkEleEGEle = doubleEleIso.l1GTAlgos[0].clone(name = 'pIsoTkEleEGEle22_12')
+            isoTkEleEGEle.collection1.objectType = 'CL2Electrons'
+            isoTkEleEGEle.collection2.objectType = 'CL2Photons'
+            doubleEleIso.l1GTAlgos.insert(0, isoTkEleEGEle)
+
+    # HT + quad-jet seed: add the quad-jet leg after the HT leg (the path short-circuit provides the AND)
+    if hasattr(process, 'hltL1PuppiHT400') and not hasattr(process, 'hltL1QuadJet70554040'):
+        quadJet = cms.PSet(
+            objectType = cms.string('CL2JetsSC4'),
+            minPt      = cms.double(0.),
+            maxAbsEta  = cms.double(99.),
+        )
+        noPairCuts = cms.PSet(
+            minDR      = cms.double(0.),
+            maxDR      = cms.double(1e9),
+            minDEta    = cms.double(-1.),
+            minDPhi    = cms.double(-1.),
+            minInvMass = cms.double(0.),
+            maxInvMass = cms.double(1e9),
+        )
+        process.hltL1QuadJet70554040 = cms.EDFilter('HLTP2GTQuadObjectFilter',
+            saveTags         = cms.bool(True),
+            l1GTAlgoBlockTag = process.hltL1PuppiHT400.l1GTAlgoBlockTag,
+            l1GTAlgos = cms.VPSet(
+                cms.PSet(
+                    name = cms.string('pPuppiHT400_pQuadJet70_55_40_40'),
+                    collection1 = quadJet.clone(),
+                    collection2 = quadJet.clone(),
+                    collection3 = quadJet.clone(),
+                    collection4 = quadJet.clone(),
+                    cuts12 = noPairCuts.clone(),
+                    cuts13 = noPairCuts.clone(),
+                    cuts14 = noPairCuts.clone(),
+                    cuts23 = noPairCuts.clone(),
+                    cuts24 = noPairCuts.clone(),
+                    cuts34 = noPairCuts.clone(),
+                ),
+            ),
+        )
+        insert_modules_after(process, process.hltL1PuppiHT400, process.hltL1QuadJet70554040)
+
+    # HLT b-tag validation (Phase-2): L1 seeds required (AND) to fill the per-path histograms
+    btagSeedMap = {
+        'pHTSum'                 : ['pPuppiHT400', 'pQuadJet70_55_40_40'],
+        'pDoubleJet_dEta_Max1p6' : ['pDoublePuppiJet112_112'],
     }
-    # Cross seeds (two jets + one other L1 object): as for the other cross triggers, the gate is an
-    # HLTP2GTTripleObjectFilter that saves the seed's jets and its third object.
-    vbfSeedThirdObject = {
-        # path name                                                   : third object type
-        'HLT_VBF_DiPFPuppiJet93_Mjj600_MediumPFPuppiParTTauh61_eta2p1' : 'CL2Taus',
-        'HLT_VBF_DiPFPuppiJet93_Mjj550_Ele24_eta2p1_WPTight_L1Seeded'  : 'CL2Electrons',
-    }
-    noPairCuts = cms.PSet(
-        minDR = cms.double(0.),
-        maxDR = cms.double(1e9),
-        minDEta = cms.double(-1.),
-        minDPhi = cms.double(-1.),
-        minInvMass = cms.double(0.),
-        maxInvMass = cms.double(1e9),
-    )
-    if hasattr(process, vbfSeedLabel):
-        vbfSeed = getattr(process, vbfSeedLabel)
-        for pathName, (suffix, seeds) in vbfSeedOverrides.items():
-            if not hasattr(process, pathName):
-                continue
-            path = getattr(process, pathName)
-            seedLabel = vbfSeedLabel.replace('Filter', suffix + 'Filter')
-            jets = vbfSeed.l1GTAlgos[0].collection
-            if pathName in vbfSeedThirdObject:
-                setattr(process, seedLabel, cms.EDFilter('HLTP2GTTripleObjectFilter',
-                    saveTags = vbfSeed.saveTags,
-                    l1GTAlgoBlockTag = vbfSeed.l1GTAlgoBlockTag,
-                    l1GTAlgos = cms.VPSet([
-                        cms.PSet(
-                            name = cms.string(seed),
-                            collection1 = jets.clone(),
-                            collection2 = jets.clone(),
-                            collection3 = jets.clone(objectType = vbfSeedThirdObject[pathName]),
-                            cuts12 = noPairCuts.clone(),
-                            cuts13 = noPairCuts.clone(),
-                            cuts23 = noPairCuts.clone()
-                        ) for seed in seeds
-                    ])
-                ))
-            else:
-                setattr(process, seedLabel, vbfSeed.clone(
-                    l1GTAlgos = cms.VPSet([
-                        cms.PSet(
-                            name = cms.string(seed),
-                            collection = jets.clone()
-                        ) for seed in seeds
-                    ])
-                ))
-            path.replace(vbfSeed, getattr(process, seedLabel))
-            for module in process.filters_().values():
-                if not path.contains(module):
-                    continue
-                # VBF jet categories filters: keep l1tJetRefs pointing to the path's seed. A filter
-                # shared by several paths is left unchanged: l1tJetRefs is only read when
-                # matchJetsByDeltaR is True, and then each path needs its own clone.
-                if module.type_() == 'HLTL1TMatchedPFJetsVBFFilter' and module.l1tJetRefs.value() == vbfSeedLabel:
-                    users = [p for p in process.paths_().values() if p.contains(module)]
-                    if len(users) == 1:
-                        module.l1tJetRefs = seedLabel
-                    elif module.matchJetsByDeltaR.value():
-                        raise RuntimeError('customizeHLTforL1P2GTv0p0_2026: %s is shared by several paths and '
-                                           'matches to L1 jets; give each VBF path its own copy' % module.label_())
-                # muon legs written without L1 matching (jet-only seed): match to the seed's tracker muons
-                if module.type_() == 'HLTMuonTrkL1TkMuFilter' and len(module.l1GTAlgoNames) == 0:
-                    module.l1GTAlgoNames = seeds
+    for module in modules_by_type(process, 'HLTBTagPerformanceAnalyzer'):
+        if hasattr(module, 'L1Seeds'):
+            for pset in module.L1Seeds:
+                pset.seeds = [new for name in pset.seeds for new in btagSeedMap.get(name, [name])]
 
     return process
 

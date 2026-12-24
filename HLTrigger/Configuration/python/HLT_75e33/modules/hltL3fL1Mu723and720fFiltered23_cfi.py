@@ -11,9 +11,6 @@ hltL3fL1Mu723and720fFiltered23 = cms.EDFilter("HLTMuonTrkL1TkMuFilter",
     minPt = cms.double(23.0),
     minTrkHits = cms.int32(2),
     l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
-    l1GTAlgoNames = cms.vstring(
-        "pTkMuonTkEle7_23",
-        "pTkMuonTkIsoEle7_20"
-    ),
+    l1GTAlgoNames = cms.vstring("pTkMu7_TkEle20"),
     saveTags = cms.bool(True)
 )
