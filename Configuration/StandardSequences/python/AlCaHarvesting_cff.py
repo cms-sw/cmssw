@@ -14,6 +14,7 @@ from Alignment.CommonAlignmentProducer.AlcaSiPixelAliHarvesterHG_cff import *
 from Alignment.CommonAlignmentProducer.AlcaSiPixelAliHarvesterHGCombined_cff import *
 from Alignment.CommonAlignmentProducer.AlcaSiPixelAliHarvesterHLTHGCombined_cff import *
 from Calibration.EcalCalibAlgos.AlcaEcalPedestalsHarvester_cff import *
+from Calibration.HcalCalibAlgos.AlcaHcalPedestalsHarvester_cff import *
 from Calibration.LumiAlCaRecoProducers.AlcaLumiPCCHarvester_cff import *
 from CalibTracker.SiPixelQuality.SiPixelStatusHarvester_cfi import *
 from CalibTracker.SiPixelQuality.DQMEventInfoSiPixelQuality_cff import *
@@ -234,6 +235,21 @@ ALCAHARVESTEcalPedestals_dbOutput = cms.PSet(record = cms.string('EcalPedestalsR
                                              )
 
 # --------------------------------------------------------------------------------------
+# HCAL Pedestals
+ALCAHARVESTHcalPedestals_metadata = cms.VPSet(cms.PSet(record = cms.untracked.string('HcalPedestalsRcd')),
+                                              cms.PSet(record = cms.untracked.string('HcalPedestalWidthsRcd')))
+
+ALCAHARVESTHcalPedestals_dbOutput = cms.VPSet(cms.PSet(record = cms.string('HcalPedestalsRcd'),
+                                                       tag = cms.string('HcalPedestals_pcl'),
+                                                       timetype = cms.untracked.string('runnumber')
+                                                       ),
+                                              cms.PSet(record = cms.string('HcalPedestalWidthsRcd'),
+                                                       tag = cms.string('HcalPedestalWidths_pcl'),
+                                                       timetype = cms.untracked.string('runnumber')
+                                                       )
+                                              )
+
+# --------------------------------------------------------------------------------------
 # Lumi PCC
 ALCAHARVESTLumiPCC_metadata = cms.PSet(record = cms.untracked.string('LumiCorrectionsRcd'))
 
@@ -321,6 +337,7 @@ SiPixelAliHLTHGCombined = cms.Path(ALCAHARVESTSiPixelAliHLTHGCombined)
 SiPixelLA      = cms.Path(ALCAHARVESTSiPixelLorentzAngle)
 SiPixelLAMCS      = cms.Path(ALCAHARVESTSiPixelLorentzAngleMCS)
 EcalPedestals  = cms.Path(ALCAHARVESTEcalPedestals)
+HcalPedestals  = cms.Path(ALCAHARVESTHcalPedestals)
 LumiPCC = cms.Path(ALCAHARVESTLumiPCC)
 SiPixelQuality = cms.Path(dqmEnvSiPixelQuality+ALCAHARVESTSiPixelQuality)#+siPixelPhase1DQMHarvester)
 PPSTimingCalibration = cms.Path(ALCAHARVESTPPSTimingCalibration)
