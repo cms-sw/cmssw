@@ -22,6 +22,8 @@ from Validation.SiTrackerPhase2V.HLTPhase2TrackerValidationFirstStep_cff import 
 # Gen-level Validation
 from Validation.HLTrigger.HLTGenValidation_cff import *
 from Validation.Configuration.globalValidation_cff import *
+# PF
+from Validation.RecoParticleFlow.hltPFValidation_cfi import *
 #MTD
 from Validation.MtdValidation.hltMtdValidation_cff import *
 
@@ -35,7 +37,12 @@ hgcalHitCalibrationHLT = _hgcalHitCalibrationDefault.clone(
     recHitsBH = ("hltHGCalRecHit", "HGCHEBRecHits", "HLT"),
     hgcalMultiClusters = "None",
     electrons = "None",
-    photons = "None"
+    photons = "None",
+    caloParticles = cms.InputTag("mix", "MergedCaloTruth")
+)
+from Configuration.ProcessModifiers.premix_stage2_cff import premix_stage2
+premix_stage2.toModify(hgcalHitCalibrationHLT,
+    caloParticles = cms.InputTag("mixData", "MergedCaloTruth")
 )
 
 # HGCAL validation
@@ -137,10 +144,11 @@ _hltvalidationWithMC_Phase2 = hltvalidationWithMC.copyAndExclude([#HLTMuonVal,
   hltHCALRecoAnalyzer,
   hltHCALNoiseRates])
 _hltvalidationWithMC_Phase2.insert(-1, hgcalHitCalibrationHLT)
-_hltvalidationWithMC_Phase2.insert(-1, hltHgcalValidator)
+_hltvalidationWithMC_Phase2.insert(-1, hltHgcalValSeq)
 _hltvalidationWithMC_Phase2.insert(-1, hltTICLPFValidation)
 _hltvalidationWithMC_Phase2.insert(-1, hltPFDQM)
 _hltvalidationWithMC_Phase2.insert(0, hltGENValidation)
+_hltvalidationWithMC_Phase2.insert(-1, PFValSeq)
 
 # Add at the end only when mtd_at_hlt is active
 from Configuration.ProcessModifiers.mtd_at_hlt_cff import mtd_at_hlt
@@ -150,6 +158,12 @@ mtd_at_hlt.toModify(
 )
 
 phase2_common.toReplaceWith(hltvalidationWithMC, _hltvalidationWithMC_Phase2)
+
+# PF validation runs for Run-3 and Phase-2 only (not Run-2)
+from Configuration.Eras.Modifier_run3_common_cff import run3_common
+_hltvalidationWithMC_Run3 = hltvalidationWithMC.copy()
+_hltvalidationWithMC_Run3 += PFValSeq
+run3_common.toReplaceWith(hltvalidationWithMC, _hltvalidationWithMC_Run3)
 
 hltvalidationWithData = cms.Sequence(
 )

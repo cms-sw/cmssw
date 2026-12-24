@@ -119,6 +119,12 @@ theDigitizers.mergedtruth.select.signalOnlyTP = True
 #No calo clustering for fastsim phase2
 (fastSim & phase2_timing_layer).toModify(theDigitizersValid, MC_fastTimingLayer = None)
 
+# Run-3 calo truth only in validation (not in production pdigi)
+from Configuration.ProcessModifiers.fastSimPU_cff import fastSimPU
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+(run3_common & ~phase2_common & ~fastSim & ~fastSimPU & ~premix_stage2).toModify(theDigitizersValid,
+    calotruth = cms.PSet(caloParticlesRun3))
+
 from Configuration.ProcessModifiers.run3_ecalclustering_cff import run3_ecalclustering
 run3_ecalclustering.toModify( theDigitizersValid, 
                               calotruth = cms.PSet( caloParticles ) )

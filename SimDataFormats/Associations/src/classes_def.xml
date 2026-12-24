@@ -201,6 +201,11 @@
   <class name="edm::helpers::KeyVal<edm::RefProd<vector<io_v1::CaloParticle> >,edm::RefProd<vector<reco::io_v1::PFCluster> > >" />
   <class name="edm::helpers::KeyVal<edm::RefProd<vector<reco::io_v1::PFCluster> >,edm::RefProd<vector<io_v1::CaloParticle> > >" />
 
+  <class name="edm::OneToManyWithQualityGeneric<
+  std::vector<io_v1::SimCluster>, std::vector<reco::io_v1::PFCluster>, std::pair<float,float>, unsigned int,
+  edm ::RefProd<std::vector<io_v1::SimCluster>>, edm::RefProd<std::vector<reco::io_v1::PFCluster>>,
+  edm::Ref<std::vector<io_v1::SimCluster>>, edm::Ref<std::vector<reco::io_v1::PFCluster>>>"/>
+
   <class name="edm::AssociationMap<edm::OneToManyWithQualityGeneric<
                std::vector<io_v1::SimCluster>, std::vector<reco::io_v1::PFCluster>, std::pair<float,float>, unsigned int,
                edm ::RefProd<std::vector<io_v1::SimCluster>>, edm::RefProd<std::vector<reco::io_v1::PFCluster>>,
@@ -208,7 +213,12 @@
 			   >>">
 		 <field name="transientMap_" transient="true"/>
   </class>
-  
+
+  <class name="edm::OneToManyWithQualityGeneric<
+  std::vector<reco::io_v1::PFCluster>, std::vector<io_v1::SimCluster>, float, unsigned int,
+  edm::RefProd<std::vector<reco::io_v1::PFCluster>>, edm::RefProd<std::vector<io_v1::SimCluster>>,
+  edm::Ref<std::vector<reco::io_v1::PFCluster>>, edm::Ref<std::vector<io_v1::SimCluster>>>"/>
+
   <class name="edm::AssociationMap<edm::OneToManyWithQualityGeneric<
                std::vector<reco::io_v1::PFCluster>, std::vector<io_v1::SimCluster>, float, unsigned int,
                edm::RefProd<std::vector<reco::io_v1::PFCluster>>, edm::RefProd<std::vector<io_v1::SimCluster>>,
