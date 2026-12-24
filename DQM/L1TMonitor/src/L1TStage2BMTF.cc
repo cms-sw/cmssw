@@ -139,7 +139,7 @@ void L1TStage2BMTF::analyze(const edm::Event& eve, const edm::EventSetup& eveSet
       bmtf_hwDXY->Fill(itMuon->hwDXY());
       bmtf_hwPtUnconstrained->Fill(itMuon->hwPtUnconstrained());
 
-      if (fabs(bmtfMuon->getLastBX() - bmtfMuon->getFirstBX()) > 3) {
+      if (std::fabs(bmtfMuon->getLastBX() - bmtfMuon->getFirstBX()) > 3) {
         bmtf_wedge_bx->Fill(itMuon->processor(), itBX);
         bmtf_hwEta_bx->Fill(itMuon->hwEta(), itBX);
         bmtf_hwLocalPhi_bx->Fill(itMuon->hwPhi(), itBX);

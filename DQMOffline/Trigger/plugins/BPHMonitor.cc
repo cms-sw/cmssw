@@ -1326,7 +1326,7 @@ bool BPHMonitor::matchToTrigger(const std::string& theTriggerName, T t) {
   //loop over all the modules for this trigger
   //by default use the last one
   unsigned int Nmodules = hltConfig_.size(trigger_index);
-  const vector<string>& moduleLabels(hltConfig_.moduleLabels(trigger_index));
+  const std::vector<std::string>& moduleLabels(hltConfig_.moduleLabels(trigger_index));
   unsigned int fIdx = 0;
   for (unsigned int i = 0; i < Nmodules; i++) {
     const unsigned int tmp_fIdx =

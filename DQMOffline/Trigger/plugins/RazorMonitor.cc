@@ -196,7 +196,7 @@ void RazorMonitor::analyze(edm::Event const& iEvent, edm::EventSetup const& iSet
     return;
 
   //razor hemisphere clustering from previous step
-  edm::Handle<vector<math::XYZTLorentzVector> > hemispheres;
+  edm::Handle<std::vector<math::XYZTLorentzVector> > hemispheres;
   iEvent.getByToken(theHemispheres_, hemispheres);
 
   if (not hemispheres.isValid()) {
@@ -207,7 +207,7 @@ void RazorMonitor::analyze(edm::Event const& iEvent, edm::EventSetup const& iSet
           ->empty()) {  // the Hemisphere Maker will produce an empty collection of hemispheres if # of jets is too high
     edm::LogError("DQM_HLT_Razor") << "Cannot calculate M_R and R^2 because there are too many jets! (trigger passed "
                                       "automatically without forming the hemispheres)"
-                                   << endl;
+                                   << std::endl;
     return;
   }
 
@@ -215,7 +215,7 @@ void RazorMonitor::analyze(edm::Event const& iEvent, edm::EventSetup const& iSet
   // retaining check for hemisphere size 5 or 10 which correspond to the one or two muon case for possible future use
   if (!hemispheres->empty() && hemispheres->size() != 2 && hemispheres->size() != 5 && hemispheres->size() != 10) {
     edm::LogError("DQM_HLT_Razor") << "Invalid hemisphere collection!  hemispheres->size() = " << hemispheres->size()
-                                   << endl;
+                                   << std::endl;
     return;
   }
 
