@@ -6,7 +6,7 @@ hltL1SeedsForDoublePuppiJetBtagFilter = cms.EDFilter("HLTP2GTSingleObjectFilter"
                                            minN = cms.uint32(2),
                                            l1GTAlgos = cms.VPSet(
                                                cms.PSet(
-                                                   name = cms.string('pDoublePuppiJet112_112'),
+                                                   name = cms.string('L1T_DoublePuppiJet112_112'),
                                                    collection = cms.PSet(
                                                        objectType = cms.string('CL2JetsSC4'),
                                                        minPt = cms.double(0),

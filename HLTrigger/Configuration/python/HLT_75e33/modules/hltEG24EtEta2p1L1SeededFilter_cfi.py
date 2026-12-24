@@ -2,7 +2,7 @@ import FWCore.ParameterSet.Config as cms
 
 # e/gamma candidate with ET > 24 GeV and |eta| < 2.1.
 # For now, thresholds aligned to the v0p0_2026
-# L1 seed pDoubleJet_TkEleIso.
+# L1 seed L1T_DoubleJet_TkEleIso.
 hltEG24EtEta2p1L1SeededFilter = cms.EDFilter("HLTEgammaEtFilter",
     etcutEB = cms.double(24.0),
     etcutEE = cms.double(24.0),

@@ -126,9 +126,9 @@ phase2_common.toModify(
     hltbTagValidation,
     isPhase2 = True,
     L1Seeds = [
-        cms.PSet(seeds = cms.vstring("pPuppiHT400", "pQuadJet70_55_40_40")),
-        cms.PSet(seeds = cms.vstring("pPuppiHT400", "pQuadJet70_55_40_40")),
-        cms.PSet(seeds = cms.vstring("pDoublePuppiJet112_112")),
+        cms.PSet(seeds = cms.vstring("L1T_PuppiHT400", "L1T_QuadJet70_55_40_40")),
+        cms.PSet(seeds = cms.vstring("L1T_PuppiHT400", "L1T_QuadJet70_55_40_40")),
+        cms.PSet(seeds = cms.vstring("L1T_DoublePuppiJet112_112")),
         cms.PSet(seeds = cms.vstring())
     ],
     JetTag = [

@@ -11,7 +11,7 @@
 //       l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
 //       l1GTAlgos = cms.VPSet(
 //           cms.PSet(
-//               name = cms.string("pTripleMu_5_3_3"),
+//               name = cms.string("L1T_TripleMu_5_3_3"),
 //               collection1 = cms.PSet(objectType=cms.string("GMTTkMuons"),
 //                                     minPt=cms.double(5.), maxAbsEta=cms.double(2.4)),
 //               collection2 = cms.PSet(objectType=cms.string("GMTTkMuons"),

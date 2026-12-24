@@ -8,7 +8,7 @@ hltEGL1SeedsForSinglePhotonNonIsolatedFilter = cms.EDFilter(
     minN=cms.uint32(1),
     l1GTAlgos=cms.VPSet(
         cms.PSet(
-            name=cms.string("pSingleEGEle51"),
+            name=cms.string("L1T_SingleEGEle51"),
             collection=cms.PSet(
                 objectType=cms.string("CL2Photons"),
                 minPt=cms.double(0),

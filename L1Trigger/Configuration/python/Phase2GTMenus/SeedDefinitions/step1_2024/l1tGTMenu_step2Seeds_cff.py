@@ -26,14 +26,14 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.step1_2024.l1tGTMenuO
 # L1_SinglePfJet8_Mass and L1_DoublePFJet8_dEtaMax_Mass are not implemented:
 # the P2GT jet word carries no jet mass.
 
-SinglePfJet8 = l1tGTSingleObjectCond.clone(
+l1tSinglePfJet8 = l1tGTSingleObjectCond.clone(
     l1tGTsc8Jet_er5.clone(),
     regionsMinPt = get_object_thrs(230, "CL2JetsSC8", "default"),
 )
-pSinglePfJet8 = cms.Path(SinglePfJet8)
-algorithms.append(cms.PSet(expression = cms.string("pSinglePfJet8")))
+L1T_SinglePfJet8 = cms.Path(l1tSinglePfJet8)
+algorithms.append(cms.PSet(expression = cms.string("L1T_SinglePfJet8")))
 
-DoublePFJet8dEtaMax = l1tGTDoubleObjectCond.clone(
+l1tDoublePFJet8dEtaMax = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTsc8Jet_er5.clone(
         regionsMinPt = get_object_thrs(200, "CL2JetsSC8", "default"),
     ),
@@ -42,8 +42,8 @@ DoublePFJet8dEtaMax = l1tGTDoubleObjectCond.clone(
     ),
     maxDEta = cms.double(1.6),
 )
-pDoublePFJet8_dEtaMax = cms.Path(DoublePFJet8dEtaMax)
-algorithms.append(cms.PSet(expression = cms.string("pDoublePFJet8_dEtaMax")))
+L1T_DoublePFJet8_dEtaMax = cms.Path(l1tDoublePFJet8dEtaMax)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoublePFJet8_dEtaMax")))
 
 ####### DISPLACED MUON SEEDS ###########
 # GMT standalone displaced muons have no online-to-offline scalings: online thresholds.
@@ -52,7 +52,7 @@ from L1Trigger.Phase2L1GT.l1tGTScales import scale_parameter
 _ptLSB = scale_parameter.pT_lsb.value()
 
 # Quality >= 15 in the endcap: the 4-bit quality word must have all bits set
-SingleDispMu = l1tGTSingleObjectCond.clone(
+l1tSingleDispMu = l1tGTSingleObjectCond.clone(
     l1tGTsaDisplacedMuon.clone(
         minEta = cms.double(-2.0),
         maxEta = cms.double(2.0),
@@ -61,10 +61,10 @@ SingleDispMu = l1tGTSingleObjectCond.clone(
     ),
     minPt = cms.double(22 - _ptLSB),
 )
-pSingleDispMu = cms.Path(SingleDispMu)
-algorithms.append(cms.PSet(expression = cms.string("pSingleDispMu")))
+L1T_SingleDispMu = cms.Path(l1tSingleDispMu)
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleDispMu")))
 
-DoubleDispMu = l1tGTDoubleObjectCond.clone(
+l1tDoubleDispMu = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTsaDisplacedMuon.clone(
         minPt = cms.double(15 - _ptLSB),
     ),
@@ -72,5 +72,5 @@ DoubleDispMu = l1tGTDoubleObjectCond.clone(
         minPt = cms.double(7 - _ptLSB),
     ),
 )
-pDoubleDispMu = cms.Path(DoubleDispMu)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleDispMu")))
+L1T_DoubleDispMu = cms.Path(l1tDoubleDispMu)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleDispMu")))

@@ -1,7 +1,7 @@
 import FWCore.ParameterSet.Config as cms
 
 # For now, threshold aligned to the v0p0_2026
-# L1 seed pDoubleJet_METSum.
+# L1 seed L1T_DoubleJet_METSum.
 hltPFPuppiMETTypeOne176 = cms.EDFilter("HLT1PFMET",
     MaxEta = cms.double(-1.0),
     MaxMass = cms.double(-1.0),

@@ -18,7 +18,7 @@ from L1Trigger.Phase2L1GT.l1tGTAlgoBlockProducer_cff import algorithms
 from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.step1_2024.l1tGTObject_constants import *
 from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.step1_2024.l1tGTMenuObjects_cff import *
 
-TkMuonTkIsoEle720 = l1tGTDoubleObjectCond.clone(
+l1tTkMuonTkIsoEle720 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkMuonLoose.clone(
         regionsMinPt=cms.vdouble(7,7,7), # no scaling used below 8 GeV
     ),
@@ -27,10 +27,10 @@ TkMuonTkIsoEle720 = l1tGTDoubleObjectCond.clone(
     ),
     maxDz = cms.double(1),
 )
-pTkMuonTkIsoEle7_20 = cms.Path(TkMuonTkIsoEle720)
-algorithms.append(cms.PSet(expression = cms.string("pTkMuonTkIsoEle7_20")))
+L1T_TkMuonTkIsoEle7_20 = cms.Path(l1tTkMuonTkIsoEle720)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMuonTkIsoEle7_20")))
 
-TkMuonTkEle723 = l1tGTDoubleObjectCond.clone(
+l1tTkMuonTkEle723 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkMuonLoose.clone(
         regionsMinPt=cms.vdouble(7,7,7), # no scaling used below 8 GeV
     ),
@@ -39,10 +39,10 @@ TkMuonTkEle723 = l1tGTDoubleObjectCond.clone(
     ),
     maxDz = cms.double(1),
 )
-pTkMuonTkEle7_23 = cms.Path(TkMuonTkEle723)
-algorithms.append(cms.PSet(expression = cms.string("pTkMuonTkEle7_23")))
+L1T_TkMuonTkEle7_23 = cms.Path(l1tTkMuonTkEle723)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMuonTkEle7_23")))
 
-TkEleTkMuon1020 = l1tGTDoubleObjectCond.clone(
+l1tTkEleTkMuon1020 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkElectron.clone(
         regionsMinPt = get_object_thrs(10, "CL2Electrons","NoIso"),
     ),
@@ -51,10 +51,10 @@ TkEleTkMuon1020 = l1tGTDoubleObjectCond.clone(
     ),
     maxDz = cms.double(1),
 )
-pTkEleTkMuon10_20 = cms.Path(TkEleTkMuon1020)
-algorithms.append(cms.PSet(expression = cms.string("pTkEleTkMuon10_20")))
+L1T_TkEleTkMuon10_20 = cms.Path(l1tTkEleTkMuon1020)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkEleTkMuon10_20")))
 
-TkMuonDoubleTkEle61717 = l1tGTTripleObjectCond.clone(
+l1tTkMuonDoubleTkEle61717 = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTtkMuonLoose.clone(
         regionsMinPt=cms.vdouble(6,6,6),
     ),
@@ -71,10 +71,10 @@ TkMuonDoubleTkEle61717 = l1tGTTripleObjectCond.clone(
         maxDz = cms.double(1)
     ),
 )
-pTkMuonDoubleTkEle6_17_17 = cms.Path(TkMuonDoubleTkEle61717)
-algorithms.append(cms.PSet(expression = cms.string("pTkMuonDoubleTkEle6_17_17")))
+L1T_TkMuonDoubleTkEle6_17_17 = cms.Path(l1tTkMuonDoubleTkEle61717)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMuonDoubleTkEle6_17_17")))
 
-DoubleTkMuonTkEle559 = l1tGTTripleObjectCond.clone(
+l1tDoubleTkMuonTkEle559 = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTtkMuonLoose.clone(
         regionsMinPt=cms.vdouble(5,5,5),
     ),
@@ -92,10 +92,10 @@ DoubleTkMuonTkEle559 = l1tGTTripleObjectCond.clone(
         maxDz = cms.double(1)
     ),
 )
-pDoubleTkMuonTkEle5_5_9 = cms.Path(DoubleTkMuonTkEle559)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleTkMuonTkEle5_5_9")))
+L1T_DoubleTkMuonTkEle5_5_9 = cms.Path(l1tDoubleTkMuonTkEle559)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleTkMuonTkEle5_5_9")))
 
-PuppiTauTkMuon4218 = l1tGTDoubleObjectCond.clone(  ###NB We need puppivertex here
+l1tPuppiTauTkMuon4218 = l1tGTDoubleObjectCond.clone(  ###NB We need puppivertex here
     collection1 = l1tGTtkMuonVLoose.clone(
         minEta = cms.double(-2.1),
         maxEta = cms.double(2.1),
@@ -107,10 +107,10 @@ PuppiTauTkMuon4218 = l1tGTDoubleObjectCond.clone(  ###NB We need puppivertex her
         regionsMinPt = get_object_thrs(42, "CL2Taus","default"),
     ),
 )
-pPuppiTauTkMuon42_18 = cms.Path(PuppiTauTkMuon4218)
-algorithms.append(cms.PSet(expression = cms.string("pPuppiTauTkMuon42_18")))
+L1T_PuppiTauTkMuon42_18 = cms.Path(l1tPuppiTauTkMuon4218)
+algorithms.append(cms.PSet(expression = cms.string("L1T_PuppiTauTkMuon42_18")))
 
-PuppiTauTkIsoEle4522 = l1tGTDoubleObjectCond.clone(  ###NB We need puppivertex here
+l1tPuppiTauTkIsoEle4522 = l1tGTDoubleObjectCond.clone(  ###NB We need puppivertex here
     collection1 = l1tGTtkIsoElectron.clone(
         minEta = cms.double(-2.1),
         maxEta = cms.double(2.1),
@@ -122,7 +122,7 @@ PuppiTauTkIsoEle4522 = l1tGTDoubleObjectCond.clone(  ###NB We need puppivertex h
         regionsMinPt = get_object_thrs(45, "CL2Taus","default"),
     ),
 )
-pPuppiTauTkIsoEle45_22 = cms.Path(PuppiTauTkIsoEle4522)
-algorithms.append(cms.PSet(expression = cms.string("pPuppiTauTkIsoEle45_22")))
+L1T_PuppiTauTkIsoEle45_22 = cms.Path(l1tPuppiTauTkIsoEle4522)
+algorithms.append(cms.PSet(expression = cms.string("L1T_PuppiTauTkIsoEle45_22")))
 
 

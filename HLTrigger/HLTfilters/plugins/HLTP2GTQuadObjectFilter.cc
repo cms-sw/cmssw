@@ -10,7 +10,7 @@
 //       l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
 //       l1GTAlgos = cms.VPSet(
 //           cms.PSet(
-//               name = cms.string("pQuadJet70_55_40_40"),
+//               name = cms.string("L1T_QuadJet70_55_40_40"),
 //               collection1 = cms.PSet(objectType=cms.string("CL2JetsSC4"),
 //                                      minPt=cms.double(70.), maxAbsEta=cms.double(2.4)),
 //               collection2 = cms.PSet(objectType=cms.string("CL2JetsSC4"),
