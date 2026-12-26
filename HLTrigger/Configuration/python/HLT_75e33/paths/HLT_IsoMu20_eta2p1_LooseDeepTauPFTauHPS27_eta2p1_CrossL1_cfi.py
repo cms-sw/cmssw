@@ -1,19 +1,24 @@
 import FWCore.ParameterSet.Config as cms
 
 from ..sequences.HLTTICLLocalRecoSequence_cfi import *
-from ..sequences.HLTAK4PFJetsReconstruction_cfi import *
 from ..sequences.HLTBeginSequence_cfi import *
 from ..sequences.HLTEndSequence_cfi import *
 from ..sequences.HLTMuonsSequence_cfi import *
 from ..sequences.HLTPFTauHPS_cfi import *
 from ..sequences.HLTTrackingSequence_cfi import *
+from ..sequences.HLTItLocalRecoSequence_cfi import *
+from ..sequences.HLTOtLocalRecoSequence_cfi import *
+from ..sequences.HLTPFHcalClusteringForEgammaSequence_cfi import *
 from ..sequences.HLTLocalrecoSequence_cfi import *
 from ..sequences.HLTRawToDigiSequence_cfi import *
 from ..sequences.HLTHPSDeepTauPFTauSequence_cfi import *
 from ..sequences.HLTParticleFlowSequence_cfi import *
 from ..sequences.HLTPhase2L3MuonIsoTracksSequence_cfi import *
-from ..modules.hltAK4PFJetsForTaus_cfi import *
+from ..modules.hltHpsPFTau27PreDeepTau_cfi import *
+from ..modules.hltAK4PFJets_cfi import *
 from ..modules.hltPhase2L3MuonCandidates_cfi import *
+from ..modules.hltPhase2PixelFitterByHelixProjections_cfi import *
+from ..modules.hltPhase2PixelTrackFilterByKinematics_cfi import *
 from ..modules.hltHpsSelectedPFTauLooseTauWPDeepTau_cfi import *
 from ..modules.hltHpsPFTau27LooseTauWPDeepTau_cfi import *
 from ..modules.hltL3crIsoL1TkSingleMu22EcalIso0p41_cfi import *
@@ -36,10 +41,13 @@ HLT_IsoMu20_eta2p1_LooseDeepTauPFTauHPS27_eta2p1_CrossL1 = cms.Path(
     + HLTRawToDigiSequence
     + HLTLocalrecoSequence
     + HLTTICLLocalRecoSequence
-    + HLTTrackingSequence
+    + HLTItLocalRecoSequence
+    + HLTOtLocalRecoSequence
+    + hltPhase2PixelFitterByHelixProjections
+    + hltPhase2PixelTrackFilterByKinematics
     + HLTMuonsSequence
-    + HLTParticleFlowSequence
     + hltParticleFlowRecHitECALUnseeded
+    + HLTPFHcalClusteringForEgammaSequence
     + hltParticleFlowClusterECALUncorrectedUnseeded
     + hltParticleFlowClusterECALUnseeded
     + hltPhase2L3MuonCandidates
@@ -53,9 +61,11 @@ HLT_IsoMu20_eta2p1_LooseDeepTauPFTauHPS27_eta2p1_CrossL1 = cms.Path(
     + HLTPhase2L3MuonIsoTracksSequence
     + hltPhase2L3MuonsTrkIsoRegionalNewdR0p3dRVeto0p005dz0p25dr0p20ChisqInfPtMin0p0Cut0p07
     + hltL3crIsoL1TkSingleMu22TrkIsoRegionalNewFiltered0p07EcalHcalHgcalTrk
-    + HLTAK4PFJetsReconstruction
-    + hltAK4PFJetsForTaus
+    + HLTTrackingSequence
+    + HLTParticleFlowSequence
+    + hltAK4PFJets
     + HLTPFTauHPS
+    + hltHpsPFTau27PreDeepTau
     + HLTHPSDeepTauPFTauSequence
     + hltHpsSelectedPFTauLooseTauWPDeepTau
     + hltHpsPFTau27LooseTauWPDeepTau
