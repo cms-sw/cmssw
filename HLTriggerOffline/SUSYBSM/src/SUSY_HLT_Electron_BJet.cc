@@ -86,11 +86,11 @@ void SUSY_HLT_Electron_BJet::analyze(edm::Event const &e, edm::EventSetup const 
     const trigger::Keys &keys = triggerSummary->filterKeys(filterIndex);
     for (size_t j = 0; j < keys.size(); ++j) {
       trigger::TriggerObject foundObject = triggerObjects[keys[j]];
-      if (fabs(foundObject.id()) == 11) {  // It's an electron
+      if (std::fabs(foundObject.id()) == 11) {  // It's an electron
 
         bool same = false;
         for (unsigned int x = 0; x < ptElectron.size(); x++) {
-          if (fabs(ptElectron[x] - foundObject.pt()) < 0.01)
+          if (std::fabs(ptElectron[x] - foundObject.pt()) < 0.01)
             same = true;
         }
 

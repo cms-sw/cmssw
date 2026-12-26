@@ -74,7 +74,7 @@ l1t::MuonStub L1TPhase2GMTBarrelStubProcessor::buildStub(const L1Phase2MuDTPhDig
 
 l1t::MuonStub L1TPhase2GMTBarrelStubProcessor::buildStubNoEta(const L1Phase2MuDTPhDigi& phiS) {
   int wheel = phiS.whNum();
-  int abswheel = fabs(phiS.whNum());
+  int abswheel = std::fabs(phiS.whNum());
   int sign = wheel > 0 ? 1 : -1;
   int sector = phiS.scNum();
   int station = phiS.stNum();
@@ -121,7 +121,7 @@ l1t::MuonStub L1TPhase2GMTBarrelStubProcessor::buildStubwithZandkSlope(const L1P
   static constexpr int ZCenterDigitizedZero[] = {22};
   static constexpr float RadiusStationPhys[] = {445., 526., 635., 730.};
   int wheel = phiS.whNum();
-  int abswheel = fabs(phiS.whNum());
+  int abswheel = std::fabs(phiS.whNum());
   int sector = phiS.scNum();
   int station = phiS.stNum();
 

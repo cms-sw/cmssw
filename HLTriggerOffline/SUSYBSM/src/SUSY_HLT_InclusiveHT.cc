@@ -89,7 +89,7 @@ void SUSY_HLT_InclusiveHT::analyze(edm::Event const &e, edm::EventSetup const &e
     for (size_t j = 0; j < keys.size(); ++j) {
       trigger::TriggerObject foundObject = triggerObjects[keys[j]];
       // if(foundObject.id() == 85 && foundObject.pt() > 40.0 &&
-      // fabs(foundObject.eta()) < 3.0){
+      // std::fabs(foundObject.eta()) < 3.0){
       //  h_triggerJetPt->Fill(foundObject.pt());
       //  h_triggerJetEta->Fill(foundObject.eta());
       //  h_triggerJetPhi->Fill(foundObject.phi());
@@ -123,7 +123,7 @@ void SUSY_HLT_InclusiveHT::analyze(edm::Event const &e, edm::EventSetup const &e
          ++i_pfjet) {
       if (i_pfjet->pt() < ptThrJet_)
         continue;
-      if (fabs(i_pfjet->eta()) > etaThrJet_)
+      if (std::fabs(i_pfjet->eta()) > etaThrJet_)
         continue;
       pfHT += i_pfjet->pt();
     }
@@ -134,7 +134,7 @@ void SUSY_HLT_InclusiveHT::analyze(edm::Event const &e, edm::EventSetup const &e
            ++i_calojet) {
         if (i_calojet->pt() < ptThrJet_)
           continue;
-        if (fabs(i_calojet->eta()) > etaThrJet_)
+        if (std::fabs(i_calojet->eta()) > etaThrJet_)
           continue;
         h_caloJetPt->Fill(i_calojet->pt());
         h_caloJetEta->Fill(i_calojet->eta());
@@ -145,7 +145,7 @@ void SUSY_HLT_InclusiveHT::analyze(edm::Event const &e, edm::EventSetup const &e
            ++i_pfjet) {
         if (i_pfjet->pt() < ptThrJet_)
           continue;
-        if (fabs(i_pfjet->eta()) > etaThrJet_)
+        if (std::fabs(i_pfjet->eta()) > etaThrJet_)
           continue;
         h_pfJetPt->Fill(i_pfjet->pt());
         h_pfJetEta->Fill(i_pfjet->eta());

@@ -137,7 +137,7 @@ void SUSY_HLT_Muon_Hadronic::analyze(edm::Event const &e, edm::EventSetup const 
     const trigger::Keys &keys = triggerSummary->filterKeys(filterIndex);
     for (size_t j = 0; j < keys.size(); ++j) {
       trigger::TriggerObject foundObject = triggerObjects[keys[j]];
-      if (fabs(foundObject.id()) == 13) {  // It's a muon
+      if (std::fabs(foundObject.id()) == 13) {  // It's a muon
         h_triggerMuPt->Fill(foundObject.pt());
         h_triggerMuEta->Fill(foundObject.eta());
         h_triggerMuPhi->Fill(foundObject.phi());
@@ -170,7 +170,7 @@ void SUSY_HLT_Muon_Hadronic::analyze(edm::Event const &e, edm::EventSetup const 
   if (hasFiredAuxiliaryForMuonLeg || hasFiredAuxiliaryForHadronicLeg || !e.isRealData()) {
     std::vector<Lepton> offlineMuons;
     for (reco::MuonCollection::const_iterator muon = MuonCollection->begin(); muon != MuonCollection->end(); ++muon) {
-      if (fabs(muon->eta()) > etaMuonOffline_)
+      if (std::fabs(muon->eta()) > etaMuonOffline_)
         continue;
       Lepton theMuon;
       theMuon.pt = muon->pt();
@@ -216,7 +216,7 @@ void SUSY_HLT_Muon_Hadronic::analyze(edm::Event const &e, edm::EventSetup const 
          ++i_pfjet) {
       if (i_pfjet->pt() < ptThrJet_)
         continue;
-      if (fabs(i_pfjet->eta()) > etaThrJet_)
+      if (std::fabs(i_pfjet->eta()) > etaThrJet_)
         continue;
       pfHT += i_pfjet->pt();
     }
@@ -225,7 +225,7 @@ void SUSY_HLT_Muon_Hadronic::analyze(edm::Event const &e, edm::EventSetup const 
          ++i_calojet) {
       if (i_calojet->pt() < ptThrJet_)
         continue;
-      if (fabs(i_calojet->eta()) > etaThrJet_)
+      if (std::fabs(i_calojet->eta()) > etaThrJet_)
         continue;
     }
     // Need to apply the MET offline cut to be in the MET plateau

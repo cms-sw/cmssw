@@ -141,7 +141,7 @@ void SUSY_HLT_DiJet_MET::analyze(edm::Event const &e, edm::EventSetup const &eSe
       h_triggerJetPt->Fill(foundObject.pt());
       h_triggerJetEta->Fill(foundObject.eta());
       h_triggerJetPhi->Fill(foundObject.phi());
-      if (foundObject.pt() > ptThrJetTrig_ && fabs(foundObject.eta()) < etaThrJetTrig_) {
+      if (foundObject.pt() > ptThrJetTrig_ && std::fabs(foundObject.eta()) < etaThrJetTrig_) {
         ptJet.push_back(foundObject.pt());
         etaJet.push_back(foundObject.eta());
         phiJet.push_back(foundObject.phi());
@@ -169,7 +169,7 @@ void SUSY_HLT_DiJet_MET::analyze(edm::Event const &e, edm::EventSetup const &eSe
 
     for (reco::PFJetCollection::const_iterator i_pfjet = pfJetCollection->begin(); i_pfjet != pfJetCollection->end();
          ++i_pfjet) {
-      if (i_pfjet->pt() > ptThrJet_ && fabs(i_pfjet->eta()) < etaThrJet_) {
+      if (i_pfjet->pt() > ptThrJet_ && std::fabs(i_pfjet->eta()) < etaThrJet_) {
         offlineCentralJets++;
         if (offlineCentralJets == 2 && pfMETCollection->begin()->et() > metCut_)
           h_pfJet2PtTurnOn_den->Fill(i_pfjet->pt());
@@ -207,7 +207,7 @@ void SUSY_HLT_DiJet_MET::analyze(edm::Event const &e, edm::EventSetup const &eSe
 
       if (jet1Index > -1 && jet2Index > -1) {
         h_pfJet1Jet2DPhi->Fill(
-            fabs(reco::deltaPhi(pfJetCollection->at(jet1Index).phi(), pfJetCollection->at(jet2Index).phi())));
+            std::fabs(reco::deltaPhi(pfJetCollection->at(jet1Index).phi(), pfJetCollection->at(jet2Index).phi())));
       }
     }
 

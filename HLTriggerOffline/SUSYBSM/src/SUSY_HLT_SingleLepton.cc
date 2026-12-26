@@ -60,7 +60,7 @@ namespace {
 
     float ooemoop = 1e30;
     if (el.ecalEnergy() > 0.0 && std::isfinite(el.ecalEnergy())) {
-      ooemoop = fabs(1.0 / el.ecalEnergy() - el.eSuperClusterOverP() / el.ecalEnergy());
+      ooemoop = std::fabs(1.0 / el.ecalEnergy() - el.eSuperClusterOverP() / el.ecalEnergy());
     }
     const auto &iso = el.pfIsolationVariables();
     const float absiso =
@@ -81,41 +81,41 @@ namespace {
       return false;
     }
     etasc = el.superCluster()->eta();
-    if (fabs(etasc) > 2.5) {
+    if (std::fabs(etasc) > 2.5) {
       return false;
-    } else if (fabs(etasc) > 1.479) {
-      if (fabs(dEtaIn) > 0.0106)
+    } else if (std::fabs(etasc) > 1.479) {
+      if (std::fabs(dEtaIn) > 0.0106)
         return false;
-      if (fabs(dPhiIn) > 0.0359)
+      if (std::fabs(dPhiIn) > 0.0359)
         return false;
       if (sigmaietaieta > 0.0305)
         return false;
       if (hOverE > 0.0835)
         return false;
-      if (fabs(d0) > 0.0163)
+      if (std::fabs(d0) > 0.0163)
         return false;
-      if (fabs(dz) > 0.5999)
+      if (std::fabs(dz) > 0.5999)
         return false;
-      if (fabs(ooemoop) > 0.1126)
+      if (std::fabs(ooemoop) > 0.1126)
         return false;
       if (relisowithdb > 0.2075)
         return false;
       if (!pass_conversion)
         return false;
     } else {
-      if (fabs(dEtaIn) > 0.0091)
+      if (std::fabs(dEtaIn) > 0.0091)
         return false;
-      if (fabs(dPhiIn) > 0.031)
+      if (std::fabs(dPhiIn) > 0.031)
         return false;
       if (sigmaietaieta > 0.0106)
         return false;
       if (hOverE > 0.0532)
         return false;
-      if (fabs(d0) > 0.0126)
+      if (std::fabs(d0) > 0.0126)
         return false;
-      if (fabs(dz) > 0.0116)
+      if (std::fabs(dz) > 0.0116)
         return false;
-      if (fabs(ooemoop) > 0.0609)
+      if (std::fabs(ooemoop) > 0.0609)
         return false;
       if (relisowithdb > 0.1649)
         return false;
@@ -144,9 +144,9 @@ namespace {
       edm::LogWarning("SUSY_HLT_SingleLepton") << "Could not read muon.muonBestTrack().\n";
       return false;
     }
-    if (fabs(mu.muonBestTrack()->dxy(pv_position)) >= 0.2)
+    if (std::fabs(mu.muonBestTrack()->dxy(pv_position)) >= 0.2)
       return false;
-    if (fabs(mu.muonBestTrack()->dz(pv_position)) >= 0.5)
+    if (std::fabs(mu.muonBestTrack()->dz(pv_position)) >= 0.5)
       return false;
     if (mu.innerTrack().isNull()) {
       edm::LogWarning("SUSY_HLT_SingleLepton") << "Could not read muon.innerTrack().\n";
@@ -531,7 +531,7 @@ void SUSY_HLT_SingleLepton::analyze(const edm::Event &e, const edm::EventSetup &
     for (const auto &pfjet : *pfJetCollection) {
       if (pfjet.pt() < jetPtCut_)
         continue;
-      if (fabs(pfjet.eta()) > jetEtaCut_)
+      if (std::fabs(pfjet.eta()) > jetEtaCut_)
         continue;
       pfHT += pfjet.pt();
     }

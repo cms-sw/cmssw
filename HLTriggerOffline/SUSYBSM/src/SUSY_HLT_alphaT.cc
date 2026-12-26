@@ -124,7 +124,7 @@ void SUSY_HLT_alphaT::analyze(edm::Event const &e, edm::EventSetup const &eSetup
       trigger::TriggerObject foundObject = triggerObjects[keys[j]];
 
       //  if(foundObject.id() == 85){ //It's a jet
-      if (foundObject.pt() > ptThrJet_ && fabs(foundObject.eta()) < etaThrJet_) {
+      if (foundObject.pt() > ptThrJet_ && std::fabs(foundObject.eta()) < etaThrJet_) {
         hltPfHt += foundObject.pt();
         LorentzV JetLVec(foundObject.pt(), foundObject.eta(), foundObject.phi(), foundObject.mass());
         hltPfJets.push_back(JetLVec);
@@ -144,7 +144,7 @@ void SUSY_HLT_alphaT::analyze(edm::Event const &e, edm::EventSetup const &eSetup
   //         trigger::TriggerObject foundObject = triggerObjects[keys[j]];
 
   //         //  if(foundObject.id() == 85){ //It's a jet
-  //         if(foundObject.pt()>ptThrJet_ && fabs(foundObject.eta()) <
+  //         if(foundObject.pt()>ptThrJet_ && std::fabs(foundObject.eta()) <
   //         etaThrJet_){
   //             hltCaloHt += foundObject.pt();
   //             LorentzV
@@ -190,7 +190,7 @@ void SUSY_HLT_alphaT::analyze(edm::Event const &e, edm::EventSetup const &eSetup
          ++i_pfjet) {
       if (i_pfjet->pt() < ptThrJet_)
         continue;
-      if (fabs(i_pfjet->eta()) > etaThrJet_)
+      if (std::fabs(i_pfjet->eta()) > etaThrJet_)
         continue;
       pfHT += i_pfjet->pt();
       LorentzV JetLVec(i_pfjet->pt(), i_pfjet->eta(), i_pfjet->phi(), i_pfjet->mass());
@@ -204,7 +204,7 @@ void SUSY_HLT_alphaT::analyze(edm::Event const &e, edm::EventSetup const &eSetup
     // caloJetCollection->begin(); i_calojet != caloJetCollection->end();
     // ++i_calojet){
     //   if (i_calojet->pt() < ptThrJet_) continue;
-    //   if (fabs(i_calojet->eta()) > etaThrJet_) continue;
+    //   if (std::fabs(i_calojet->eta()) > etaThrJet_) continue;
     //   caloHT += i_calojet->pt();
     //   LorentzV
     //   JetLVec(i_calojet->pt(),i_calojet->eta(),i_calojet->phi(),i_calojet->mass());
