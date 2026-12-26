@@ -1,6 +1,5 @@
 import FWCore.ParameterSet.Config as cms
 
-from ..sequences.HLTCaloTowersRecSequence_cfi import *
 from ..sequences.HLTIterTICLSequence_cfi import *
 from ..sequences.HLTPhase2MuonsForPFSequence_cfi import *
 from ..sequences.HLTPfRecHitUnseededSequence_cfi import *
@@ -14,5 +13,4 @@ HLTParticleFlowSequence = cms.Sequence(HLTPhase2MuonsForPFSequence+
                                        HLTParticleFlowClusterSequence+
                                        HLTIterTICLSequence+HLTVertexRecoSequence+
                                        HLTParticleFlowSuperClusteringSequence+
-                                       HLTCaloTowersRecSequence+
                                        HLTParticleFlowRecoSequence)

@@ -36,14 +36,6 @@ hltUnsortedOfflinePrimaryVertices = cms.EDProducer("PrimaryVertexProducer",
             maxDistanceToBeam = cms.double(1.0),
             minNdof = cms.double(0.0),
             useBeamConstraint = cms.bool(False)
-        ),
-        cms.PSet(
-            algorithm = cms.string('AdaptiveVertexFitter'),
-            chi2cutoff = cms.double(2.5),
-            label = cms.string('WithBS'),
-            maxDistanceToBeam = cms.double(1.0),
-            minNdof = cms.double(2.0),
-            useBeamConstraint = cms.bool(True)
         )
     )
 )
@@ -76,10 +68,6 @@ mtd_at_hlt.toModify(hltUnsortedOfflinePrimaryVertices,
     vertexCollections = cms.VPSet(
         cms.PSet(
             **hltUnsortedOfflinePrimaryVertices.vertexCollections[0].parameters_(),
-            vertexTimeParameters = _mtdVertexTimeParameters
-        ),
-        cms.PSet(
-            **hltUnsortedOfflinePrimaryVertices.vertexCollections[1].parameters_(),
             vertexTimeParameters = _mtdVertexTimeParameters
         )
     )
