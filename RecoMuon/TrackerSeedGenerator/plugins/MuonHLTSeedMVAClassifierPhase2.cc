@@ -36,11 +36,7 @@
 #include "TrackingTools/Records/interface/TrackingComponentsRecord.h"
 #include "TrackingTools/TrajectoryState/interface/FreeTrajectoryState.h"
 #include "RecoTracker/TkDetLayers/interface/GeometricSearchTracker.h"
-#include "RecoTracker/TkDetLayers/interface/GeometricSearchTrackerBuilder.h"
-#include "Geometry/TrackerNumberingBuilder/interface/GeometricDet.h"
-#include "Geometry/Records/interface/IdealGeometryRecord.h"
-#include "DataFormats/TrackerCommon/interface/TrackerTopology.h"
-#include "Geometry/Records/interface/TrackerTopologyRcd.h"
+#include "RecoTracker/Record/interface/TrackerRecoGeometryRecord.h"
 
 #include "RecoMuon/TrackerSeedGenerator/interface/SeedMvaEstimatorPhase2.h"
 
@@ -85,10 +81,9 @@ private:
 
   const double baseScore_;
 
-  const edm::ESGetToken<TrackerTopology, TrackerTopologyRcd> trackerTopologyESToken_;
   const edm::ESGetToken<TrackerGeometry, TrackerDigiGeometryRecord> trackerGeometryESToken_;
   const edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> magFieldESToken_;
-  const edm::ESGetToken<GeometricDet, IdealGeometryRecord> geomDetESToken_;
+  const edm::ESGetToken<GeometricSearchTracker, TrackerRecoGeometryRecord> geomSearchTrackerESToken_;
   const edm::ESGetToken<Propagator, TrackingComponentsRecord> propagatorESToken_;
 
   double getSeedMva(const pairSeedMvaEstimator& pairMvaEstimator,
@@ -124,10 +119,9 @@ MuonHLTSeedMVAClassifierPhase2::MuonHLTSeedMVAClassifierPhase2(const edm::Parame
 
       baseScore_(iConfig.getParameter<double>("baseScore")),
 
-      trackerTopologyESToken_(esConsumes<TrackerTopology, TrackerTopologyRcd>()),
       trackerGeometryESToken_(esConsumes<TrackerGeometry, TrackerDigiGeometryRecord>()),
       magFieldESToken_(esConsumes<MagneticField, IdealMagneticFieldRecord>()),
-      geomDetESToken_(esConsumes<GeometricDet, IdealGeometryRecord>()),
+      geomSearchTrackerESToken_(esConsumes<GeometricSearchTracker, TrackerRecoGeometryRecord>()),
       propagatorESToken_(
           esConsumes<Propagator, TrackingComponentsRecord>(edm::ESInputTag("", "PropagatorWithMaterialParabolicMf"))) {
   produces<TrajectorySeedCollection>();
@@ -169,11 +163,7 @@ void MuonHLTSeedMVAClassifierPhase2::produce(edm::Event& iEvent, const edm::Even
   }
 
   edm::ESHandle<TrackerGeometry> trkGeom = iSetup.getHandle(trackerGeometryESToken_);
-  edm::ESHandle<GeometricDet> geomDet = iSetup.getHandle(geomDetESToken_);
-  edm::ESHandle<TrackerTopology> trkTopo = iSetup.getHandle(trackerTopologyESToken_);
-
-  GeometricSearchTrackerBuilder builder;
-  GeometricSearchTracker geomTracker = *(builder.build(&(*geomDet), &(*trkGeom), &(*trkTopo)));
+  GeometricSearchTracker const& geomTracker = iSetup.getData(geomSearchTrackerESToken_);
 
   edm::ESHandle<MagneticField> magfieldH = iSetup.getHandle(magFieldESToken_);
   edm::ESHandle<Propagator> propagatorAlongH = iSetup.getHandle(propagatorESToken_);
