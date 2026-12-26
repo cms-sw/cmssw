@@ -445,6 +445,10 @@ void TracksterLinkingbySkeletons::linkTracksters(
     auto const &trackster = tracksters[t_idx];
     auto const &skeleton = skeletons[t_idx];
 
+    // only good tracksters can start a link
+    if (!isGoodTrackster(trackster, skeleton, min_num_lcs_, min_trackster_energy_, pca_quality_th_))
+      continue;
+
     auto const &bary = trackster.barycenter();
     int tileIndex = bary.eta() > 0.f;
     const auto &tiles = tracksterTile[tileIndex];
