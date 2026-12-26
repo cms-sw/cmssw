@@ -808,8 +808,9 @@ bool KMTFCore::updateOffline(l1t::KMTFTrack& track, const l1t::MuonStubRef& stub
     return false;
   }
 
-  track.setResidual(stub->depthRegion() - 1,
-                    std::fabs(phi - phiNew) + std::fabs(phiB - phiBNew) + std::fabs(z - zNew) + std::fabs(kSlope - kSlopeNew));
+  track.setResidual(
+      stub->depthRegion() - 1,
+      std::fabs(phi - phiNew) + std::fabs(phiB - phiBNew) + std::fabs(z - zNew) + std::fabs(kSlope - kSlopeNew));
 
   if (verbose_) {
     edm::LogInfo("KMTFCore") << "residual(0): " << phi << "-" << trackPhi << " = " << residual(0) << "\n";

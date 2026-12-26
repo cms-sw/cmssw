@@ -140,7 +140,8 @@ void SUSY_HLT_MuEle_Hadronic::analyze(edm::Event const &e, edm::EventSetup const
 
         bool same = false;
         for (unsigned int x = 0; x < ptElectron.size(); x++) {
-          if (std::fabs(ptElectron[x] - foundObject.pt()) < 0.01 || std::fabs(etaElectron[x] - foundObject.eta()) < 0.001 ||
+          if (std::fabs(ptElectron[x] - foundObject.pt()) < 0.01 ||
+              std::fabs(etaElectron[x] - foundObject.eta()) < 0.001 ||
               std::fabs(phiElectron[x] - foundObject.phi()) < 0.001)
             same = true;
         }

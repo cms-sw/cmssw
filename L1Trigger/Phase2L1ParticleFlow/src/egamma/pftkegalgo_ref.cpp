@@ -532,11 +532,11 @@ void PFTkEGAlgoEmulator::link_emCalo2tk_elliptic(const PFRegionEmu &r,
       float d_phi = deltaPhi(tk.floatPhi(), calo.floatPhi());
       float d_eta = tk.floatEta() - calo.floatEta();  // We only use it squared
 
-      auto eta_index =
-          std::distance(cfg.absEtaBoundaries.begin(),
-                        std::lower_bound(
-                            cfg.absEtaBoundaries.begin(), cfg.absEtaBoundaries.end(), std::abs(r.floatGlbEta(calo.hwEta)))) -
-          1;
+      auto eta_index = std::distance(cfg.absEtaBoundaries.begin(),
+                                     std::lower_bound(cfg.absEtaBoundaries.begin(),
+                                                      cfg.absEtaBoundaries.end(),
+                                                      std::abs(r.floatGlbEta(calo.hwEta)))) -
+                       1;
 
       float dEtaMax = cfg.dEtaValues[eta_index];
       float dPhiMax = cfg.dPhiValues[eta_index];
