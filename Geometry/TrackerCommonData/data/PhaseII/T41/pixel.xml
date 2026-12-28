@@ -1,11 +1,11 @@
 <?xml version="1.0"?>
 <!--
 ============= XML GENERATION METADATA HEADER =============
-tkLayout revision: t41-export-3868-7cb39961
+tkLayout revision: t40-t41-export-3876-a9a9ea07
 tkLayout developed by https://github.com/tkLayout/tkLayout/graphs/contributors .
-Gabriel (garibeir on cmxpc1.dyndns.cern.ch) responsible for cross-check of the automatically-generated description below.
-generation date: 2026-11-20.13:32:36
-note: see OT808_IT850_2026_11_20.cfg for full config files
+Nazar (nbartosi on lxplus928.cern.ch) responsible for cross-check of the automatically-generated description below.
+generation date: 2026-12-18.18:05:42
+note: see OT808_IT850_2026_12_18.cfg for full config files
 =========== END XML GENERATION METADATA HEADER ===========
 -->
 <DDDefinition xmlns="http://www.cern.ch/cms/DDL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.cern.ch/cms/DDL ../../../DetectorDescription/Schema/DDLSchema.xsd">
@@ -266,338 +266,346 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR274Z2775" density="1.92207*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00683229">
+<CompositeMaterial name="servicecompositeR274Z2775" density="1.90703*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00668684">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.309329">
+<MaterialFraction fraction="0.310458">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0222188">
+<MaterialFraction fraction="0.022394">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0786121">
+<MaterialFraction fraction="0.0792319">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0594999">
+<MaterialFraction fraction="0.0595135">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00264431">
+<MaterialFraction fraction="0.00266516">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R1_4chipmodules"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00277653">
+<MaterialFraction fraction="0.00279842">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R2_4chipmodules"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00237988">
+<MaterialFraction fraction="0.00239865">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00290874">
+<MaterialFraction fraction="0.00293168">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00317318">
+<MaterialFraction fraction="0.00319819">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R5"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00585625">
+<MaterialFraction fraction="0.00573158">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="1.19353e-06">
+<MaterialFraction fraction="1.20294e-06">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.370816">
+<MaterialFraction fraction="0.36799">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.132952">
+<MaterialFraction fraction="0.134">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR278Z2784" density="1.90112*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00683229">
+<CompositeMaterial name="servicecompositeR278Z2784" density="1.88625*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00668684">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.309329">
+<MaterialFraction fraction="0.310458">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0222188">
+<MaterialFraction fraction="0.022394">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0786121">
+<MaterialFraction fraction="0.0792319">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0594999">
+<MaterialFraction fraction="0.0595135">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00264431">
+<MaterialFraction fraction="0.00266516">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R1_4chipmodules"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00277653">
+<MaterialFraction fraction="0.00279842">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R2_4chipmodules"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00237988">
+<MaterialFraction fraction="0.00239865">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00290874">
+<MaterialFraction fraction="0.00293168">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00317318">
+<MaterialFraction fraction="0.00319819">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TEPX_R5"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00585625">
+<MaterialFraction fraction="0.00573158">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="1.19353e-06">
+<MaterialFraction fraction="1.20294e-06">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.370816">
+<MaterialFraction fraction="0.36799">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.132952">
+<MaterialFraction fraction="0.134">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR180Z1536" density="1.89876*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00821183">
+<CompositeMaterial name="servicecompositeR180Z1536" density="1.87585*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00800339">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.29644">
+<MaterialFraction fraction="0.298032">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0223645">
+<MaterialFraction fraction="0.0226376">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.075106">
+<MaterialFraction fraction="0.0760232">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596915">
+<MaterialFraction fraction="0.0597148">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00703871">
+<MaterialFraction fraction="0.00686005">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.404252">
+<MaterialFraction fraction="0.400284">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.126895">
+<MaterialFraction fraction="0.128445">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR252Z1605" density="1.30817*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00821183">
+<CompositeMaterial name="servicecompositeR252Z1605" density="1.29239*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00800339">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.29644">
+<MaterialFraction fraction="0.298032">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0223645">
+<MaterialFraction fraction="0.0226376">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.075106">
+<MaterialFraction fraction="0.0760232">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596915">
+<MaterialFraction fraction="0.0597148">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00703871">
+<MaterialFraction fraction="0.00686005">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.404252">
+<MaterialFraction fraction="0.400284">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.126895">
+<MaterialFraction fraction="0.128445">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR232Z1605" density="1.42256*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00821183">
+<CompositeMaterial name="servicecompositeR232Z1605" density="1.40539*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00800339">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.29644">
+<MaterialFraction fraction="0.298032">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0223645">
+<MaterialFraction fraction="0.0226376">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.075106">
+<MaterialFraction fraction="0.0760232">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596915">
+<MaterialFraction fraction="0.0597148">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00703871">
+<MaterialFraction fraction="0.00686005">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.404252">
+<MaterialFraction fraction="0.400284">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.126895">
+<MaterialFraction fraction="0.128445">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR213Z1605" density="1.54694*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00821183">
+<CompositeMaterial name="servicecompositeR213Z1605" density="1.52828*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00800339">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.29644">
+<MaterialFraction fraction="0.298032">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0223645">
+<MaterialFraction fraction="0.0226376">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.075106">
+<MaterialFraction fraction="0.0760232">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596915">
+<MaterialFraction fraction="0.0597148">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00703871">
+<MaterialFraction fraction="0.00686005">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.404252">
+<MaterialFraction fraction="0.400284">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.126895">
+<MaterialFraction fraction="0.128445">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR196Z1605" density="1.6822*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00821183">
+<CompositeMaterial name="servicecompositeR196Z1605" density="1.66191*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00800339">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.29644">
+<MaterialFraction fraction="0.298032">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0223645">
+<MaterialFraction fraction="0.0226376">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.075106">
+<MaterialFraction fraction="0.0760232">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596915">
+<MaterialFraction fraction="0.0597148">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00703871">
+<MaterialFraction fraction="0.00686005">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.404252">
+<MaterialFraction fraction="0.400284">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.126895">
+<MaterialFraction fraction="0.128445">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR180Z1605" density="1.8293*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00821183">
+<CompositeMaterial name="servicecompositeR180Z1605" density="1.80723*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00800339">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.29644">
+<MaterialFraction fraction="0.298032">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0223645">
+<MaterialFraction fraction="0.0226376">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.075106">
+<MaterialFraction fraction="0.0760232">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596915">
+<MaterialFraction fraction="0.0597148">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00703871">
+<MaterialFraction fraction="0.00686005">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.404252">
+<MaterialFraction fraction="0.400284">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.126895">
+<MaterialFraction fraction="0.128445">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR274Z2188" density="1.25057*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00821183">
+<CompositeMaterial name="servicecompositeR274Z2188" density="1.23548*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00800339">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.29644">
+<MaterialFraction fraction="0.298032">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0223645">
+<MaterialFraction fraction="0.0226376">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.075106">
+<MaterialFraction fraction="0.0760232">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596915">
+<MaterialFraction fraction="0.0597148">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00703871">
+<MaterialFraction fraction="0.00686005">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.404252">
+<MaterialFraction fraction="0.400284">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.126895">
+<MaterialFraction fraction="0.128445">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR180Z572" density="0.562038*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.209468">
+<CompositeMaterial name="servicecompositeR180Z572" density="0.54647*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.215435">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0300456">
+<MaterialFraction fraction="0.0309015">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0978796">
+<MaterialFraction fraction="0.100668">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0391238">
+<MaterialFraction fraction="0.0402383">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0949153">
+<MaterialFraction fraction="0.0878573">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0619989">
+<MaterialFraction fraction="0.0573885">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0516657">
+<MaterialFraction fraction="0.0478238">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0482213">
+<MaterialFraction fraction="0.0446355">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0201831">
+<MaterialFraction fraction="0.0186823">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.181508">
+<MaterialFraction fraction="0.186679">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.164991">
+<MaterialFraction fraction="0.169691">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR36Z209" density="0.33551*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.106453">
+<CompositeMaterial name="servicecompositeR36Z209" density="0.316523*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.112823">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0239519">
+<MaterialFraction fraction="0.0253852">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0546354">
+<MaterialFraction fraction="0.0579048">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0231379">
+<MaterialFraction fraction="0.0245224">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.529655">
+<MaterialFraction fraction="0.505215">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0349625">
+<MaterialFraction fraction="0.0333492">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.135153">
+<MaterialFraction fraction="0.143241">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0920505">
+<MaterialFraction fraction="0.0975588">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR36Z11" density="0.139502*g/cm3" method="mixture by weight">
+<CompositeMaterial name="servicecompositeR26Z207" density="1.07728*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.93805">
+<rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
+</MaterialFraction>
+<MaterialFraction fraction="0.0619496">
+<rMaterial name="tracker:tkLayout_Kapton"/>
+</MaterialFraction>
+</CompositeMaterial>
+<CompositeMaterial name="servicecompositeR36Z11" density="0.139447*g/cm3" method="mixture by weight">
 <MaterialFraction fraction="0.36855">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
@@ -617,45 +625,45 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR180Z944" density="0.577936*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.0031829">
+<CompositeMaterial name="servicecompositeR180Z944" density="0.560779*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00295226">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.224622">
+<MaterialFraction fraction="0.229339">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0292191">
+<MaterialFraction fraction="0.030113">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.095187">
+<MaterialFraction fraction="0.0980993">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0453227">
+<MaterialFraction fraction="0.0459596">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0602933">
+<MaterialFraction fraction="0.0559242">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0502444">
+<MaterialFraction fraction="0.0466035">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0468948">
+<MaterialFraction fraction="0.0434966">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0027282">
+<MaterialFraction fraction="0.00253051">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0135349">
+<MaterialFraction fraction="0.0125541">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.268319">
+<MaterialFraction fraction="0.267067">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.160452">
+<MaterialFraction fraction="0.165361">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR182Z921" density="4.07939*g/cm3" method="mixture by weight">
+<CompositeMaterial name="servicecompositeR182Z921" density="3.67145*g/cm3" method="mixture by weight">
 <MaterialFraction fraction="0.650302">
 <rMaterial name="tracker:tkLayout_2S-SEH-mix"/>
 </MaterialFraction>
@@ -669,42 +677,42 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_Epoxy"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR180Z990" density="0.604776*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00574534">
+<CompositeMaterial name="servicecompositeR180Z990" density="0.584934*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.0053462">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.232421">
+<MaterialFraction fraction="0.236401">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0279223">
+<MaterialFraction fraction="0.0288695">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0909627">
+<MaterialFraction fraction="0.0940482">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0494912">
+<MaterialFraction fraction="0.0498122">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0480146">
+<MaterialFraction fraction="0.044679">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0448136">
+<MaterialFraction fraction="0.0417004">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00492458">
+<MaterialFraction fraction="0.00458246">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00798071">
+<MaterialFraction fraction="0.00742628">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.334393">
+<MaterialFraction fraction="0.328603">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.153331">
+<MaterialFraction fraction="0.158532">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR182Z967" density="3.62612*g/cm3" method="mixture by weight">
+<CompositeMaterial name="servicecompositeR182Z967" density="3.26351*g/cm3" method="mixture by weight">
 <MaterialFraction fraction="0.650302">
 <rMaterial name="tracker:tkLayout_2S-SEH-mix"/>
 </MaterialFraction>
@@ -718,39 +726,39 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_Epoxy"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR180Z1036" density="0.627142*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00771316">
+<CompositeMaterial name="servicecompositeR180Z1036" density="0.605064*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00719514">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.23841">
+<MaterialFraction fraction="0.241855">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0269265">
+<MaterialFraction fraction="0.027909">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0877186">
+<MaterialFraction fraction="0.0909194">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0526924">
+<MaterialFraction fraction="0.0527877">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0432154">
+<MaterialFraction fraction="0.0403131">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00661128">
+<MaterialFraction fraction="0.00616726">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00371535">
+<MaterialFraction fraction="0.00346583">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.385135">
+<MaterialFraction fraction="0.376129">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.147863">
+<MaterialFraction fraction="0.153258">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR182Z1013" density="3.02177*g/cm3" method="mixture by weight">
+<CompositeMaterial name="servicecompositeR182Z1013" density="2.71959*g/cm3" method="mixture by weight">
 <MaterialFraction fraction="0.650302">
 <rMaterial name="tracker:tkLayout_2S-SEH-mix"/>
 </MaterialFraction>
@@ -764,33 +772,33 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_Epoxy"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR180Z1264" density="0.63544*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.00911348">
+<CompositeMaterial name="servicecompositeR180Z1264" density="0.612532*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.00850888">
 <rMaterial name="tracker:tkLayout_Acrylate"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.24516">
+<MaterialFraction fraction="0.248116">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0265749">
+<MaterialFraction fraction="0.0275688">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0865731">
+<MaterialFraction fraction="0.0898108">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0554352">
+<MaterialFraction fraction="0.0553474">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00781155">
+<MaterialFraction fraction="0.00729332">
 <rMaterial name="tracker:tkLayout_Glass"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.4234">
+<MaterialFraction fraction="0.411965">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.145932">
+<MaterialFraction fraction="0.151389">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR182Z1059" density="2.11524*g/cm3" method="mixture by weight">
+<CompositeMaterial name="servicecompositeR182Z1059" density="1.90371*g/cm3" method="mixture by weight">
 <MaterialFraction fraction="0.650302">
 <rMaterial name="tracker:tkLayout_2S-SEH-mix"/>
 </MaterialFraction>
@@ -804,162 +812,32 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_Epoxy"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR36Z44" density="0.194041*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.264962">
+<CompositeMaterial name="servicecompositeR72Z209" density="0.418495*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.14837">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596165">
+<MaterialFraction fraction="0.0333833">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000135988">
-<rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0575903">
-<rMaterial name="tracker:tkLayout_Cu"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.263663">
-<rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0174044">
-<rMaterial name="tracker:tkLayout_Kapton"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.336398">
-<rMaterial name="tracker:tkLayout_PE"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.000229114">
-<rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
-</MaterialFraction>
-</CompositeMaterial>
-<CompositeMaterial name="servicecompositeR36Z89" density="0.248579*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.206829">
-<rMaterial name="tracker:tkLayout_Al"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0465366">
-<rMaterial name="tracker:tkLayout_Al_HV"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.000106152">
-<rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0449549">
-<rMaterial name="tracker:tkLayout_Cu"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.411631">
-<rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0271717">
-<rMaterial name="tracker:tkLayout_Kapton"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.262592">
-<rMaterial name="tracker:tkLayout_PE"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.000178846">
-<rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
-</MaterialFraction>
-</CompositeMaterial>
-<CompositeMaterial name="servicecompositeR36Z133" density="0.303118*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.169615">
-<rMaterial name="tracker:tkLayout_Al"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0381635">
-<rMaterial name="tracker:tkLayout_Al_HV"/>
-</MaterialFraction>
-<MaterialFraction fraction="8.70526e-05">
-<rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0368664">
-<rMaterial name="tracker:tkLayout_Cu"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.506352">
-<rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0334242">
-<rMaterial name="tracker:tkLayout_Kapton"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.215345">
-<rMaterial name="tracker:tkLayout_PE"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.000146667">
-<rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
-</MaterialFraction>
-</CompositeMaterial>
-<CompositeMaterial name="servicecompositeR36Z177" density="0.357657*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.143751">
-<rMaterial name="tracker:tkLayout_Al"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.032344">
-<rMaterial name="tracker:tkLayout_Al_HV"/>
-</MaterialFraction>
-<MaterialFraction fraction="7.37781e-05">
-<rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0312447">
-<rMaterial name="tracker:tkLayout_Cu"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.572185">
-<rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0377699">
-<rMaterial name="tracker:tkLayout_Kapton"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.182507">
-<rMaterial name="tracker:tkLayout_PE"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.000124302">
-<rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
-</MaterialFraction>
-</CompositeMaterial>
-<CompositeMaterial name="servicecompositeR36Z203" density="0.412195*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.124731">
-<rMaterial name="tracker:tkLayout_Al"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0280644">
-<rMaterial name="tracker:tkLayout_Al_HV"/>
-</MaterialFraction>
-<MaterialFraction fraction="6.40163e-05">
-<rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0271106">
-<rMaterial name="tracker:tkLayout_Cu"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.620597">
-<rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0409655">
-<rMaterial name="tracker:tkLayout_Kapton"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.158359">
-<rMaterial name="tracker:tkLayout_PE"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.000107856">
-<rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
-</MaterialFraction>
-</CompositeMaterial>
-<CompositeMaterial name="servicecompositeR72Z209" density="0.436777*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.14216">
-<rMaterial name="tracker:tkLayout_Al"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0319859">
-<rMaterial name="tracker:tkLayout_Al_HV"/>
-</MaterialFraction>
-<MaterialFraction fraction="0.0729613">
+<MaterialFraction fraction="0.0761488">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0308988">
+<MaterialFraction fraction="0.0322487">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.235771">
+<MaterialFraction fraction="0.221464">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.154006">
+<MaterialFraction fraction="0.144661">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0288036">
+<MaterialFraction fraction="0.0270557">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.180487">
+<MaterialFraction fraction="0.188372">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.122926">
+<MaterialFraction fraction="0.128297">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
@@ -983,165 +861,165 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR72Z44" density="0.162991*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.326128">
+<CompositeMaterial name="servicecompositeR72Z44" density="0.15361*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.346044">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0733788">
+<MaterialFraction fraction="0.0778598">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00016738">
+<MaterialFraction fraction="0.000177602">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0708849">
+<MaterialFraction fraction="0.0752136">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.105992">
+<MaterialFraction fraction="0.0562321">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0091124">
+<MaterialFraction fraction="0.00483443">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.414055">
+<MaterialFraction fraction="0.43934">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000282005">
+<MaterialFraction fraction="0.000299226">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR72Z89" density="0.181752*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.292464">
+<CompositeMaterial name="servicecompositeR72Z89" density="0.172371*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.30838">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0658045">
+<MaterialFraction fraction="0.0693855">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000150103">
+<MaterialFraction fraction="0.000158272">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.063568">
+<MaterialFraction fraction="0.0670273">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.190102">
+<MaterialFraction fraction="0.150335">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0163436">
+<MaterialFraction fraction="0.0129248">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.371315">
+<MaterialFraction fraction="0.391522">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000252896">
+<MaterialFraction fraction="0.000266658">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR72Z134" density="0.200513*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.2651">
+<CompositeMaterial name="servicecompositeR72Z134" density="0.191132*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.278111">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0596475">
+<MaterialFraction fraction="0.0625749">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000136059">
+<MaterialFraction fraction="0.000142736">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0576203">
+<MaterialFraction fraction="0.0604482">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.258472">
+<MaterialFraction fraction="0.225965">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0222216">
+<MaterialFraction fraction="0.0194268">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.336573">
+<MaterialFraction fraction="0.353091">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000229233">
+<MaterialFraction fraction="0.000240484">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR72Z179" density="0.219273*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.242418">
+<CompositeMaterial name="servicecompositeR72Z179" density="0.209893*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.253252">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0545441">
+<MaterialFraction fraction="0.0569817">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000124418">
+<MaterialFraction fraction="0.000129978">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0526903">
+<MaterialFraction fraction="0.0550451">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.315144">
+<MaterialFraction fraction="0.288074">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0270938">
+<MaterialFraction fraction="0.0247666">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.307776">
+<MaterialFraction fraction="0.321531">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00020962">
+<MaterialFraction fraction="0.000218989">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR72Z204" density="0.238034*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.223312">
+<CompositeMaterial name="servicecompositeR72Z204" density="0.228654*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.232473">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0502451">
+<MaterialFraction fraction="0.0523064">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000114611">
+<MaterialFraction fraction="0.000119313">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0485375">
+<MaterialFraction fraction="0.0505287">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.362882">
+<MaterialFraction fraction="0.339992">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.031198">
+<MaterialFraction fraction="0.0292301">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.283518">
+<MaterialFraction fraction="0.29515">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000193099">
+<MaterialFraction fraction="0.000201021">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR116Z209" density="0.496054*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.181556">
+<CompositeMaterial name="servicecompositeR116Z209" density="0.479289*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.187907">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0301389">
+<MaterialFraction fraction="0.0311932">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0883766">
+<MaterialFraction fraction="0.0914679">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0354463">
+<MaterialFraction fraction="0.0366862">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.142815">
+<MaterialFraction fraction="0.13303">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0932872">
+<MaterialFraction fraction="0.0868953">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0777393">
+<MaterialFraction fraction="0.0724127">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0241308">
+<MaterialFraction fraction="0.0224774">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.177569">
+<MaterialFraction fraction="0.183781">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.148941">
+<MaterialFraction fraction="0.15415">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
@@ -1165,168 +1043,168 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR116Z44" density="0.120713*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.458464">
+<CompositeMaterial name="servicecompositeR116Z44" density="0.115817*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.477842">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.051704">
+<MaterialFraction fraction="0.0538893">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000212223">
+<MaterialFraction fraction="0.000221193">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0803608">
+<MaterialFraction fraction="0.0837574">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0746835">
+<MaterialFraction fraction="0.0389201">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00642076">
+<MaterialFraction fraction="0.00334607">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.327796">
+<MaterialFraction fraction="0.341651">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00035776">
+<MaterialFraction fraction="0.000372881">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR116Z89" density="0.130503*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.424071">
+<CompositeMaterial name="servicecompositeR116Z89" density="0.125608*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.440597">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0478252">
+<MaterialFraction fraction="0.049689">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000196302">
+<MaterialFraction fraction="0.000203952">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0743322">
+<MaterialFraction fraction="0.077229">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.138162">
+<MaterialFraction fraction="0.107659">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0118781">
+<MaterialFraction fraction="0.00925579">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.303205">
+<MaterialFraction fraction="0.315022">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000330921">
+<MaterialFraction fraction="0.000343817">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR116Z134" density="0.140293*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.394477">
+<CompositeMaterial name="servicecompositeR116Z134" density="0.135398*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.408739">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0444877">
+<MaterialFraction fraction="0.0460961">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000182603">
+<MaterialFraction fraction="0.000189205">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0691449">
+<MaterialFraction fraction="0.0716448">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.19278">
+<MaterialFraction fraction="0.166458">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0165738">
+<MaterialFraction fraction="0.0143109">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.282046">
+<MaterialFraction fraction="0.292243">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000307828">
+<MaterialFraction fraction="0.000318957">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR116Z178" density="0.150083*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.368744">
+<CompositeMaterial name="servicecompositeR116Z178" density="0.145188*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.381177">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0415857">
+<MaterialFraction fraction="0.0429878">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000170691">
+<MaterialFraction fraction="0.000176446">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0646344">
+<MaterialFraction fraction="0.0668136">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.240273">
+<MaterialFraction fraction="0.217327">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0206569">
+<MaterialFraction fraction="0.0186842">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.263648">
+<MaterialFraction fraction="0.272537">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000287747">
+<MaterialFraction fraction="0.000297449">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR116Z204" density="0.159874*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.346163">
+<CompositeMaterial name="servicecompositeR116Z204" density="0.154979*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.357097">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.039039">
+<MaterialFraction fraction="0.0402721">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000160239">
+<MaterialFraction fraction="0.0001653">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0606764">
+<MaterialFraction fraction="0.0625929">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.281949">
+<MaterialFraction fraction="0.261769">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0242399">
+<MaterialFraction fraction="0.022505">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.247502">
+<MaterialFraction fraction="0.25532">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000270126">
+<MaterialFraction fraction="0.000278659">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR157Z209" density="0.603754*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.209468">
+<CompositeMaterial name="servicecompositeR157Z209" density="0.587031*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.215435">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0300456">
+<MaterialFraction fraction="0.0309015">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0978796">
+<MaterialFraction fraction="0.100668">
 <rMaterial name="tracker:tkLayout_CO2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0391238">
+<MaterialFraction fraction="0.0402383">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0949153">
+<MaterialFraction fraction="0.0878573">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L1_v202602"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0619989">
+<MaterialFraction fraction="0.0573885">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L2"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0516657">
+<MaterialFraction fraction="0.0478238">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L3"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0482213">
+<MaterialFraction fraction="0.0446355">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0201831">
+<MaterialFraction fraction="0.0186823">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.181508">
+<MaterialFraction fraction="0.186679">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.164991">
+<MaterialFraction fraction="0.169691">
 <rMaterial name="tracker:tkLayout_StainlessSteel"/>
 </MaterialFraction>
 </CompositeMaterial>
@@ -1350,133 +1228,133 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR157Z44" density="0.12128*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.471216">
+<CompositeMaterial name="servicecompositeR157Z44" density="0.11791*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.484684">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0531421">
+<MaterialFraction fraction="0.054661">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000207706">
+<MaterialFraction fraction="0.000213642">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.082596">
+<MaterialFraction fraction="0.0849567">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0511739">
+<MaterialFraction fraction="0.0263182">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00439956">
+<MaterialFraction fraction="0.00226265">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.336914">
+<MaterialFraction fraction="0.346543">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000350228">
+<MaterialFraction fraction="0.000360238">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR157Z89" density="0.12802*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.446408">
+<CompositeMaterial name="servicecompositeR157Z89" density="0.12465*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.458477">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0503443">
+<MaterialFraction fraction="0.0517054">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000196771">
+<MaterialFraction fraction="0.00020209">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0782475">
+<MaterialFraction fraction="0.080363">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0969594">
+<MaterialFraction fraction="0.0746856">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00833588">
+<MaterialFraction fraction="0.00642093">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.319176">
+<MaterialFraction fraction="0.327805">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.00033179">
+<MaterialFraction fraction="0.00034076">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR157Z134" density="0.13476*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.424081">
+<CompositeMaterial name="servicecompositeR157Z134" density="0.13139*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.434958">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0478264">
+<MaterialFraction fraction="0.049053">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000186929">
+<MaterialFraction fraction="0.000191724">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.074334">
+<MaterialFraction fraction="0.0762406">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.138165">
+<MaterialFraction fraction="0.118091">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0118784">
+<MaterialFraction fraction="0.0101526">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.303213">
+<MaterialFraction fraction="0.31099">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000315195">
+<MaterialFraction fraction="0.00032328">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR157Z179" density="0.1415*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.403881">
+<CompositeMaterial name="servicecompositeR157Z179" density="0.13813*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.413735">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0455483">
+<MaterialFraction fraction="0.0466595">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000178025">
+<MaterialFraction fraction="0.000182369">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0707933">
+<MaterialFraction fraction="0.0725205">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.175445">
+<MaterialFraction fraction="0.15726">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0150835">
+<MaterialFraction fraction="0.0135201">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.28877">
+<MaterialFraction fraction="0.295815">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000300182">
+<MaterialFraction fraction="0.000307506">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="servicecompositeR157Z204" density="0.14824*g/cm3" method="mixture by weight">
-<MaterialFraction fraction="0.385518">
+<CompositeMaterial name="servicecompositeR157Z204" density="0.14487*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="0.394486">
 <rMaterial name="tracker:tkLayout_Al"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0434774">
+<MaterialFraction fraction="0.0444887">
 <rMaterial name="tracker:tkLayout_Al_HV"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000169931">
+<MaterialFraction fraction="0.000173884">
 <rMaterial name="tracker:tkLayout_CO2_fake1000factor"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0675746">
+<MaterialFraction fraction="0.0691465">
 <rMaterial name="tracker:tkLayout_Cu"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.209335">
+<MaterialFraction fraction="0.192785">
 <rMaterial name="tracker:tkLayout_Cu_Elinks_TBPX_L4"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.0179972">
+<MaterialFraction fraction="0.0165742">
 <rMaterial name="tracker:tkLayout_Kapton"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.275641">
+<MaterialFraction fraction="0.282053">
 <rMaterial name="tracker:tkLayout_PE"/>
 </MaterialFraction>
-<MaterialFraction fraction="0.000286534">
+<MaterialFraction fraction="0.000293199">
 <rMaterial name="tracker:tkLayout_StainlessSteel_fake1000factor"/>
 </MaterialFraction>
 </CompositeMaterial>
@@ -3093,16 +2971,21 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rMaterial name="tracker:tkLayout_CFRP_ITST"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="supportcompositeR161Z100" density="2.5025*g/cm3" method="mixture by weight">
+<CompositeMaterial name="supportcompositeR40Z41" density="1.27962*g/cm3" method="mixture by weight">
 <MaterialFraction fraction="1">
-<rMaterial name="tracker:tkLayout_CFRP"/>
+<rMaterial name="tracker:tkLayout_Carbon_PEEK"/>
 </MaterialFraction>
 </CompositeMaterial>
-<CompositeMaterial name="supportcompositeR40Z41" density="0.875*g/cm3" method="mixture by weight">
+<CompositeMaterial name="supportcompositeR76Z41" density="0.875*g/cm3" method="mixture by weight">
 <MaterialFraction fraction="0.182857">
 <rMaterial name="tracker:tkLayout_Airex"/>
 </MaterialFraction>
 <MaterialFraction fraction="0.817143">
+<rMaterial name="tracker:tkLayout_CFRP"/>
+</MaterialFraction>
+</CompositeMaterial>
+<CompositeMaterial name="supportcompositeR161Z100" density="2.5025*g/cm3" method="mixture by weight">
+<MaterialFraction fraction="1">
 <rMaterial name="tracker:tkLayout_CFRP"/>
 </MaterialFraction>
 </CompositeMaterial>
@@ -3542,18 +3425,18 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <Rotation name="EMod_Phi990_Yaw-90_ZPlus" thetaX="90*deg" phiX="180*deg" thetaY="90*deg" phiY="270*deg" thetaZ="0*deg" phiZ="0*deg"/>
 <Rotation name="INNERTRACKERRODTOFLIPPEDMODULE" thetaX="90*deg" phiX="90*deg" thetaY="180*deg" phiY="0*deg" thetaZ="90*deg" phiZ="180*deg"/>
 <Rotation name="INNERTRACKERRODTOMODULE" thetaX="90*deg" phiX="270*deg" thetaY="180*deg" phiY="0*deg" thetaZ="90*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi1101" thetaX="90*deg" phiX="110.054*deg" thetaY="90*deg" phiY="200.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi1401" thetaX="90*deg" phiX="140.054*deg" thetaY="90*deg" phiY="230.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi1701" thetaX="90*deg" phiX="170.054*deg" thetaY="90*deg" phiY="260.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi2001" thetaX="90*deg" phiX="200.054*deg" thetaY="90*deg" phiY="290.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi201" thetaX="90*deg" phiX="20.0535*deg" thetaY="90*deg" phiY="110.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi2301" thetaX="90*deg" phiX="230.054*deg" thetaY="90*deg" phiY="320.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi2601" thetaX="90*deg" phiX="260.054*deg" thetaY="90*deg" phiY="350.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi2901" thetaX="90*deg" phiX="290.054*deg" thetaY="90*deg" phiY="20.0535*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi3201" thetaX="90*deg" phiX="320.054*deg" thetaY="90*deg" phiY="50.0535*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi3501" thetaX="90*deg" phiX="350.054*deg" thetaY="90*deg" phiY="80.0535*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi501" thetaX="90*deg" phiX="50.0535*deg" thetaY="90*deg" phiY="140.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
-<Rotation name="ITLayer1_LadderPhi801" thetaX="90*deg" phiX="80.0535*deg" thetaY="90*deg" phiY="170.054*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi1194" thetaX="90*deg" phiX="119.384*deg" thetaY="90*deg" phiY="209.384*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi1465" thetaX="90*deg" phiX="146.524*deg" thetaY="90*deg" phiY="236.524*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi1851" thetaX="90*deg" phiX="185.098*deg" thetaY="90*deg" phiY="275.098*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi2144" thetaX="90*deg" phiX="214.429*deg" thetaY="90*deg" phiY="304.429*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi2433" thetaX="90*deg" phiX="243.296*deg" thetaY="90*deg" phiY="333.296*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi2716" thetaX="90*deg" phiX="271.631*deg" thetaY="90*deg" phiY="1.63146*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi2994" thetaX="90*deg" phiX="299.384*deg" thetaY="90*deg" phiY="29.3838*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi3265" thetaX="90*deg" phiX="326.524*deg" thetaY="90*deg" phiY="56.5241*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi344" thetaX="90*deg" phiX="34.4289*deg" thetaY="90*deg" phiY="124.429*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi51" thetaX="90*deg" phiX="5.09829*deg" thetaY="90*deg" phiY="95.0983*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi633" thetaX="90*deg" phiX="63.2961*deg" thetaY="90*deg" phiY="153.296*deg" thetaZ="0*deg" phiZ="0*deg"/>
+<Rotation name="ITLayer1_LadderPhi916" thetaX="90*deg" phiX="91.6314*deg" thetaY="90*deg" phiY="181.631*deg" thetaZ="0*deg" phiZ="0*deg"/>
 <Rotation name="ITLayer2_LadderPhi1111" thetaX="90*deg" phiX="111.055*deg" thetaY="90*deg" phiY="201.055*deg" thetaZ="0*deg" phiZ="0*deg"/>
 <Rotation name="ITLayer2_LadderPhi1262" thetaX="90*deg" phiX="126.187*deg" thetaY="90*deg" phiY="216.187*deg" thetaZ="0*deg" phiZ="0*deg"/>
 <Rotation name="ITLayer2_LadderPhi1413" thetaX="90*deg" phiX="141.32*deg" thetaY="90*deg" phiY="231.32*deg" thetaZ="0*deg" phiZ="0*deg"/>
@@ -8829,6 +8712,10 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rSolid name="pixel:serviceR36Z209"/>
 <rMaterial name="pixel:servicecompositeR36Z209"/>
 </LogicalPart>
+<LogicalPart name="serviceR26Z207" category="unspecified">
+<rSolid name="pixel:serviceR26Z207"/>
+<rMaterial name="pixel:servicecompositeR26Z207"/>
+</LogicalPart>
 <LogicalPart name="serviceR36Z11" category="unspecified">
 <rSolid name="pixel:serviceR36Z11"/>
 <rMaterial name="pixel:servicecompositeR36Z11"/>
@@ -8867,23 +8754,23 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 </LogicalPart>
 <LogicalPart name="serviceR36Z44" category="unspecified">
 <rSolid name="pixel:serviceR36Z44"/>
-<rMaterial name="pixel:servicecompositeR36Z44"/>
+<rMaterial name="pixel:servicecompositeR36Z11"/>
 </LogicalPart>
 <LogicalPart name="serviceR36Z89" category="unspecified">
 <rSolid name="pixel:serviceR36Z89"/>
-<rMaterial name="pixel:servicecompositeR36Z89"/>
+<rMaterial name="pixel:servicecompositeR36Z11"/>
 </LogicalPart>
 <LogicalPart name="serviceR36Z133" category="unspecified">
 <rSolid name="pixel:serviceR36Z133"/>
-<rMaterial name="pixel:servicecompositeR36Z133"/>
+<rMaterial name="pixel:servicecompositeR36Z11"/>
 </LogicalPart>
 <LogicalPart name="serviceR36Z177" category="unspecified">
 <rSolid name="pixel:serviceR36Z177"/>
-<rMaterial name="pixel:servicecompositeR36Z177"/>
+<rMaterial name="pixel:servicecompositeR36Z11"/>
 </LogicalPart>
 <LogicalPart name="serviceR36Z203" category="unspecified">
 <rSolid name="pixel:serviceR36Z203"/>
-<rMaterial name="pixel:servicecompositeR36Z203"/>
+<rMaterial name="pixel:servicecompositeR36Z11"/>
 </LogicalPart>
 <LogicalPart name="serviceR72Z209" category="unspecified">
 <rSolid name="pixel:serviceR72Z209"/>
@@ -9573,33 +9460,33 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rSolid name="pixel:supportR167Z1600"/>
 <rMaterial name="pixel:supportcompositeR167Z237"/>
 </LogicalPart>
-<LogicalPart name="supportR161Z100" category="unspecified">
-<rSolid name="pixel:supportR161Z100"/>
-<rMaterial name="pixel:supportcompositeR161Z100"/>
-</LogicalPart>
 <LogicalPart name="supportR40Z41" category="unspecified">
 <rSolid name="pixel:supportR40Z41"/>
 <rMaterial name="pixel:supportcompositeR40Z41"/>
 </LogicalPart>
 <LogicalPart name="supportR76Z41" category="unspecified">
 <rSolid name="pixel:supportR76Z41"/>
-<rMaterial name="pixel:supportcompositeR40Z41"/>
+<rMaterial name="pixel:supportcompositeR76Z41"/>
 </LogicalPart>
 <LogicalPart name="supportR120Z41" category="unspecified">
 <rSolid name="pixel:supportR120Z41"/>
-<rMaterial name="pixel:supportcompositeR40Z41"/>
+<rMaterial name="pixel:supportcompositeR76Z41"/>
+</LogicalPart>
+<LogicalPart name="supportR161Z100" category="unspecified">
+<rSolid name="pixel:supportR161Z100"/>
+<rMaterial name="pixel:supportcompositeR161Z100"/>
 </LogicalPart>
 <LogicalPart name="supportR40Z216" category="unspecified">
 <rSolid name="pixel:supportR40Z216"/>
-<rMaterial name="pixel:supportcompositeR40Z41"/>
+<rMaterial name="pixel:supportcompositeR76Z41"/>
 </LogicalPart>
 <LogicalPart name="supportR76Z216" category="unspecified">
 <rSolid name="pixel:supportR76Z216"/>
-<rMaterial name="pixel:supportcompositeR40Z41"/>
+<rMaterial name="pixel:supportcompositeR76Z41"/>
 </LogicalPart>
 <LogicalPart name="supportR120Z216" category="unspecified">
 <rSolid name="pixel:supportR120Z216"/>
-<rMaterial name="pixel:supportcompositeR40Z41"/>
+<rMaterial name="pixel:supportcompositeR76Z41"/>
 </LogicalPart>
 </LogicalPartSection>
 <SolidSection label="pixel.xml">
@@ -9670,7 +9557,7 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <Box name="ITLayer1R5BModuleDeadAreaBack" dx="8.575*mm" dy="0.0875*mm" dz="0.075*mm"/>
 <Box name="ITLayer1RodFlipped" dx="0.685*mm" dy="9.41*mm" dz="200.31*mm"/>
 <Box name="ITLayer1RodUnflipped" dx="0.685*mm" dy="9.41*mm" dz="200.31*mm"/>
-<Tubs name="ITLayer1" rMin="27.5005*mm" rMax="34.9521*mm" dz="200.32*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="ITLayer1" rMin="27.241*mm" rMax="34.9665*mm" dz="200.32*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Box name="ITLayer2R1BModule" dx="9.4*mm" dy="22.175*mm" dz="0.575*mm"/>
 <Box name="ITLayer2R1BModuleInnerPixelwafer" dx="8.4*mm" dy="21.725*mm" dz="0.075*mm"/>
 <Box name="ITLayer2R1BModuleInnerPixelActive" dx="8.4*mm" dy="21.725*mm" dz="0.075*mm"/>
@@ -10902,8 +10789,9 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <Tubs name="serviceR274Z2188" rMin="274.866*mm" rMax="276.866*mm" dz="584.975*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR180Z572BarrelPart" rMin="180.692*mm" rMax="182.692*mm" dz="2.0525*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR180Z572EndcapsPart" rMin="180.692*mm" rMax="182.692*mm" dz="347.19*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="serviceR36Z209" rMin="36.89*mm" rMax="72.196*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="serviceR36Z11" rMin="36.89*mm" rMax="38.89*mm" dz="11.1625*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="serviceR36Z209" rMin="36.905*mm" rMax="72.196*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="serviceR26Z207" rMin="26.905*mm" rMax="46.905*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="serviceR36Z11" rMin="36.905*mm" rMax="38.905*mm" dz="11.1625*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR180Z944" rMin="180.692*mm" rMax="182.692*mm" dz="22.95*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR182Z921" rMin="182.792*mm" rMax="184.792*mm" dz="21.5*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR180Z990" rMin="180.692*mm" rMax="182.692*mm" dz="22.95*mm" startPhi="0*deg" deltaPhi="360*deg"/>
@@ -10912,11 +10800,11 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <Tubs name="serviceR182Z1013" rMin="182.792*mm" rMax="184.792*mm" dz="21.5*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR180Z1264" rMin="180.692*mm" rMax="182.692*mm" dz="204.988*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR182Z1059" rMin="182.792*mm" rMax="184.792*mm" dz="21.5*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="serviceR36Z44" rMin="36.89*mm" rMax="38.89*mm" dz="22.15*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="serviceR36Z89" rMin="36.89*mm" rMax="38.89*mm" dz="22.15*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="serviceR36Z133" rMin="36.89*mm" rMax="38.89*mm" dz="22.1495*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="serviceR36Z177" rMin="36.89*mm" rMax="38.89*mm" dz="22.15*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="serviceR36Z203" rMin="36.89*mm" rMax="38.89*mm" dz="3.3755*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="serviceR36Z44" rMin="36.905*mm" rMax="38.905*mm" dz="22.15*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="serviceR36Z89" rMin="36.905*mm" rMax="38.905*mm" dz="22.15*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="serviceR36Z133" rMin="36.905*mm" rMax="38.905*mm" dz="22.1495*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="serviceR36Z177" rMin="36.905*mm" rMax="38.905*mm" dz="22.15*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="serviceR36Z203" rMin="36.905*mm" rMax="38.905*mm" dz="3.3755*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR72Z209" rMin="72.296*mm" rMax="115.946*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR72Z10" rMin="72.296*mm" rMax="74.296*mm" dz="10.4125*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="serviceR72Z44" rMin="72.296*mm" rMax="74.296*mm" dz="23.025*mm" startPhi="0*deg" deltaPhi="360*deg"/>
@@ -11089,11 +10977,11 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <Tubs name="supportR167Z910" rMin="167.7*mm" rMax="169.7*mm" dz="10*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="supportR167Z1160" rMin="167.7*mm" rMax="169.7*mm" dz="10*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="supportR167Z1600" rMin="167.7*mm" rMax="169.7*mm" dz="10*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="supportR161Z100" rMin="161.685*mm" rMax="163.685*mm" dz="100.938*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="supportR40Z41" rMin="40.8909*mm" rMax="57.425*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="supportR40Z41" rMin="40.9056*mm" rMax="57.425*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="supportR76Z41" rMin="76.297*mm" rMax="100.425*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="supportR120Z41" rMin="120.047*mm" rMax="142.425*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
-<Tubs name="supportR40Z216" rMin="40.8909*mm" rMax="57.425*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="supportR161Z100" rMin="161.685*mm" rMax="163.685*mm" dz="100.938*mm" startPhi="0*deg" deltaPhi="360*deg"/>
+<Tubs name="supportR40Z216" rMin="40.9056*mm" rMax="57.425*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="supportR76Z216" rMin="76.297*mm" rMax="100.425*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 <Tubs name="supportR120Z216" rMin="120.047*mm" rMax="142.425*mm" dz="1*mm" startPhi="0*deg" deltaPhi="360*deg"/>
 </SolidSection>
@@ -17168,6 +17056,17 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 </PosPart>
 <PosPart copyNumber="1">
 <rParent name="pixbar:Phase2PixelBarrel"/>
+<rChild name="pixel:serviceR26Z207"/>
+<Translation x="0*mm" y="0*mm" z="207.975*mm"/>
+</PosPart>
+<PosPart copyNumber="2">
+<rParent name="pixbar:Phase2PixelBarrel"/>
+<rChild name="pixel:serviceR26Z207"/>
+<rRotation name="pixel:Y180"/>
+<Translation x="0*mm" y="0*mm" z="-207.975*mm"/>
+</PosPart>
+<PosPart copyNumber="1">
+<rParent name="pixbar:Phase2PixelBarrel"/>
 <rChild name="pixel:serviceR36Z11"/>
 <Translation x="0*mm" y="0*mm" z="11.2625*mm"/>
 </PosPart>
@@ -18266,6 +18165,39 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 </PosPart>
 <PosPart copyNumber="1">
 <rParent name="pixbar:Phase2PixelBarrel"/>
+<rChild name="pixel:supportR40Z41"/>
+<Translation x="0*mm" y="0*mm" z="41*mm"/>
+</PosPart>
+<PosPart copyNumber="2">
+<rParent name="pixbar:Phase2PixelBarrel"/>
+<rChild name="pixel:supportR40Z41"/>
+<rRotation name="pixel:Y180"/>
+<Translation x="0*mm" y="0*mm" z="-41*mm"/>
+</PosPart>
+<PosPart copyNumber="1">
+<rParent name="pixbar:Phase2PixelBarrel"/>
+<rChild name="pixel:supportR76Z41"/>
+<Translation x="0*mm" y="0*mm" z="41*mm"/>
+</PosPart>
+<PosPart copyNumber="2">
+<rParent name="pixbar:Phase2PixelBarrel"/>
+<rChild name="pixel:supportR76Z41"/>
+<rRotation name="pixel:Y180"/>
+<Translation x="0*mm" y="0*mm" z="-41*mm"/>
+</PosPart>
+<PosPart copyNumber="1">
+<rParent name="pixbar:Phase2PixelBarrel"/>
+<rChild name="pixel:supportR120Z41"/>
+<Translation x="0*mm" y="0*mm" z="41*mm"/>
+</PosPart>
+<PosPart copyNumber="2">
+<rParent name="pixbar:Phase2PixelBarrel"/>
+<rChild name="pixel:supportR120Z41"/>
+<rRotation name="pixel:Y180"/>
+<Translation x="0*mm" y="0*mm" z="-41*mm"/>
+</PosPart>
+<PosPart copyNumber="1">
+<rParent name="pixbar:Phase2PixelBarrel"/>
 <rChild name="pixel:supportR161Z100"/>
 <Translation x="0*mm" y="0*mm" z="100.938*mm"/>
 </PosPart>
@@ -18274,39 +18206,6 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <rChild name="pixel:supportR161Z100"/>
 <rRotation name="pixel:Y180"/>
 <Translation x="0*mm" y="0*mm" z="-100.938*mm"/>
-</PosPart>
-<PosPart copyNumber="1">
-<rParent name="pixbar:Phase2PixelBarrel"/>
-<rChild name="pixel:supportR40Z41"/>
-<Translation x="0*mm" y="0*mm" z="41*mm"/>
-</PosPart>
-<PosPart copyNumber="2">
-<rParent name="pixbar:Phase2PixelBarrel"/>
-<rChild name="pixel:supportR40Z41"/>
-<rRotation name="pixel:Y180"/>
-<Translation x="0*mm" y="0*mm" z="-41*mm"/>
-</PosPart>
-<PosPart copyNumber="1">
-<rParent name="pixbar:Phase2PixelBarrel"/>
-<rChild name="pixel:supportR76Z41"/>
-<Translation x="0*mm" y="0*mm" z="41*mm"/>
-</PosPart>
-<PosPart copyNumber="2">
-<rParent name="pixbar:Phase2PixelBarrel"/>
-<rChild name="pixel:supportR76Z41"/>
-<rRotation name="pixel:Y180"/>
-<Translation x="0*mm" y="0*mm" z="-41*mm"/>
-</PosPart>
-<PosPart copyNumber="1">
-<rParent name="pixbar:Phase2PixelBarrel"/>
-<rChild name="pixel:supportR120Z41"/>
-<Translation x="0*mm" y="0*mm" z="41*mm"/>
-</PosPart>
-<PosPart copyNumber="2">
-<rParent name="pixbar:Phase2PixelBarrel"/>
-<rChild name="pixel:supportR120Z41"/>
-<rRotation name="pixel:Y180"/>
-<Translation x="0*mm" y="0*mm" z="-41*mm"/>
 </PosPart>
 <PosPart copyNumber="1">
 <rParent name="pixbar:Phase2PixelBarrel"/>
@@ -18346,120 +18245,120 @@ note: see OT808_IT850_2026_11_20.cfg for full config files
 <String name="ChildName" value="pixel:ITLayer1RodUnflipped"/>
 <Numeric name="StartCopyNo" value="1"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">1.83697e-15 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">30 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">27.4056 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">7.90933 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi1101</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi51</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodFlipped"/>
 <Numeric name="StartCopyNo" value="2"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">-15 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">25.9808 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">19.4404 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">21.1627 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi1401</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi344</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodUnflipped"/>
 <Numeric name="StartCopyNo" value="3"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">-25.9808 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">15 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">5.88029 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">28.385 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi1701</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi633</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodFlipped"/>
 <Numeric name="StartCopyNo" value="4"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">-30 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">3.67394e-15 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">-9.354 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">27.7445 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi2001</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi916</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodUnflipped"/>
 <Numeric name="StartCopyNo" value="5"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">-25.9808 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">-15 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">-22.1178 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">19.6483 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi2301</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi1194</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodFlipped"/>
 <Numeric name="StartCopyNo" value="6"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">-15 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">-25.9808 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">-29.1839 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">6.45706 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi2601</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi1465</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodUnflipped"/>
 <Numeric name="StartCopyNo" value="7"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">-4.82437e-15 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">-30 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">-27.4056 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">-7.90935 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi2901</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi1851</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodFlipped"/>
 <Numeric name="StartCopyNo" value="8"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">15 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">-25.9808 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">-19.4404 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">-21.1627 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi3201</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi2144</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodUnflipped"/>
 <Numeric name="StartCopyNo" value="9"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">25.9808 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">-15 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">-5.88027 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">-28.385 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi3501</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi2433</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodFlipped"/>
 <Numeric name="StartCopyNo" value="10"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">30 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">-2.13163e-14 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">9.35401 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">-27.7445 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi201</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi2716</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodUnflipped"/>
 <Numeric name="StartCopyNo" value="11"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">25.9808 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">15 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">22.1178 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">-19.6483 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi501</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi2994</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer1"/>
 <String name="ChildName" value="pixel:ITLayer1RodFlipped"/>
 <Numeric name="StartCopyNo" value="12"/>
 <Numeric name="IncrCopyNo" value="1"/>
-<Vector name="XPositions" type="numeric" nEntries="1">15 </Vector>
-<Vector name="YPositions" type="numeric" nEntries="1">25.9808 </Vector>
+<Vector name="XPositions" type="numeric" nEntries="1">29.1839 </Vector>
+<Vector name="YPositions" type="numeric" nEntries="1">-6.45705 </Vector>
 <Vector name="ZPositions" type="numeric" nEntries="1">0 </Vector>
-<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi801</Vector>
+<Vector name="Rotations" type="string" nEntries="1">pixel:ITLayer1_LadderPhi3265</Vector>
 </Algorithm>
 <Algorithm name="track:DDTrackerXYZPosAlgo">
 <rParent name="pixel:ITLayer2"/>
