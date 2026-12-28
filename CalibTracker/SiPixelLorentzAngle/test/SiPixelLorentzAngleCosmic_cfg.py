@@ -51,24 +51,12 @@ process.source = cms.Source("PoolSource",
 #   skipEvents = cms.untracked.uint32(100) 
 )
 
-process.lorentzAngle = cms.EDAnalyzer("SiPixelLorentzAngle",
-	TTRHBuilder= cms.string("WithTrackAngle"),
-	Fitter = cms.string("FittingSmootherRKP5"),
-  Propagator = cms.string("RungeKuttaTrackerPropagator"),
-#what type of tracks should be used: 
-	src = cms.string("CosmicTFRefit"),
-	fileName = cms.string("lorentzangle.root"),
-	fileNameFit	= cms.string("lorentzFit.txt"),
-	binsDepth	= cms.int32(50),
-	binsDrift =	cms.int32(200),
-	ptMin = cms.double(0),
-	#in case of MC set this to true to save the simhits
-	simData = cms.bool(False),
-  normChi2Max = cms.double(6),	
-	clustSizeYMin = cms.int32(3),
-	residualMax = cms.double(0.005),
-	clustChargeMax = cms.double(120000)
+process.load("CalibTracker.SiPixelLorentzAngle.SiPixelLorentzAngle_cfi")
+process.lorentzAngle = process.SiPixelLorentzAngle.clone(
+    src = "CosmicTFRefit",
+    ptMin = 0.
 )
+process.TFileService = cms.Service("TFileService", fileName = cms.string("lorentzangle.root"))
 
 process.myout = cms.OutputModule("PoolOutputModule",
     fileName = cms.untracked.string('LA_CMSSW.root')

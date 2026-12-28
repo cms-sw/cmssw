@@ -1,23 +1,14 @@
-# The following comments couldn't be translated into the new config version:
-
-# 	bool MTCCtrack= false
-
 import FWCore.ParameterSet.Config as cms
 
-read = cms.EDAnalyzer("SiPixelLorentzAngle",
-    #what type of tracks should be used: 
-    #   	string src = "generalTracks"
-    src = cms.string('globalMuons'),
-    binsDepth = cms.int32(50),
-    Fitter = cms.string('KFFittingSmoother'),
-    fileNameFit = cms.string('lorentzFit.txt'),
-    #in case of MC set this to true to save the simhits
-    simData = cms.bool(False),
-    TTRHBuilder = cms.string('WithTrackAngle'),
-    ptMin = cms.double(3.0),
-    fileName = cms.string('lorentzangle.root'),
-    Propagator = cms.string('PropagatorWithMaterial'),
-    binsDrift = cms.int32(60)
-)
+from CalibTracker.SiPixelLorentzAngle.siPixelLorentzAngle_cfi import siPixelLorentzAngle as _siPixelLorentzAngle
+SiPixelLorentzAngle = _siPixelLorentzAngle.clone()
 
+# names of the pixel digi-sim links, used only with simData = True
+from Configuration.Eras.Modifier_phase2_tracker_cff import phase2_tracker
+phase2_tracker.toModify(SiPixelLorentzAngle,
+                        associator = dict(usePhase2Tracker = True,
+                                          pixelSimLinkSrc = ("simSiPixelDigis", "Pixel")))
 
+from Configuration.ProcessModifiers.premix_stage2_cff import premix_stage2
+premix_stage2.toModify(SiPixelLorentzAngle,
+                       associator = dict(pixelSimLinkSrc = "mixData:PixelDigiSimLink"))
