@@ -31,28 +31,12 @@
 namespace edm {
   namespace eventsetup {
 
-    //Recursively desend container while adding first type's info to set
-    template <typename TFirst, typename TRemaining>
-    void addRecordToDependencies(const TFirst*, const TRemaining*, std::set<EventSetupRecordKey>& oSet) {
-      oSet.insert(EventSetupRecordKey::makeKey<TFirst>());
-      using Pop = edm::mpl::Pop<TRemaining>;
-      if constexpr (not Pop::empty) {
-        const typename Pop::Item* next(nullptr);
-        const typename Pop::Remaining* remaining(nullptr);
-        addRecordToDependencies(next, remaining, oSet);
-      }
-    }
-
     template <typename T>
     std::set<EventSetupRecordKey> findDependentRecordsFor() {
       std::set<EventSetupRecordKey> returnValue;
       if constexpr (std::is_base_of_v<edm::eventsetup::DependentRecordTag, T>) {
-        using list_type = typename T::list_type;
-        using Pop = edm::mpl::Pop<list_type>;
-
-        const typename Pop::Item* begin(nullptr);
-        const typename Pop::Remaining* remaining(nullptr);
-        addRecordToDependencies(begin, remaining, returnValue);
+        edm::mpl::forEach<typename T::list_type>(
+            [&returnValue]<typename Record>() { returnValue.insert(EventSetupRecordKey::makeKey<Record>()); });
       }
       return returnValue;
     }
