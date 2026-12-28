@@ -28,7 +28,7 @@
  * Declare accessors for the View of each block
  */
 #define _DECLARE_ACCESSORS_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)                   \
-  SOA_HOST_DEVICE SOA_INLINE ViewFor<LayoutFor<LAYOUT_NAME>> NAME() {                        \
+  SOA_HOST_DEVICE SOA_INLINE constexpr ViewFor<LayoutFor<LAYOUT_NAME>> NAME() {              \
     return LayoutFor<LAYOUT_NAME>::const_cast_View(base_type::EDM_CONCATENATE(NAME, View_)); \
   }
 
@@ -50,12 +50,12 @@
 /**
  * Pointers to blocks for referencing by name
  */
-#define _DECLARE_BLOCKS_POINTERS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)                 \
-  SOA_HOST_DEVICE SOA_INLINE auto const* EDM_CONCATENATE(addressOf_, NAME)() const { \
-    return parent_.EDM_CONCATENATE(NAME, _).metadata().data();                       \
-  }                                                                                  \
-  SOA_HOST_DEVICE SOA_INLINE auto* EDM_CONCATENATE(addressOf_, NAME)() {             \
-    return parent_.EDM_CONCATENATE(NAME, _).metadata().data();                       \
+#define _DECLARE_BLOCKS_POINTERS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)                           \
+  SOA_HOST_DEVICE SOA_INLINE constexpr auto const* EDM_CONCATENATE(addressOf_, NAME)() const { \
+    return parent_.EDM_CONCATENATE(NAME, _).metadata().data();                                 \
+  }                                                                                            \
+  SOA_HOST_DEVICE SOA_INLINE constexpr auto* EDM_CONCATENATE(addressOf_, NAME)() {             \
+    return parent_.EDM_CONCATENATE(NAME, _).metadata().data();                                 \
   }
 
 #define _DECLARE_BLOCKS_POINTERS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_BLOCKS_POINTERS_IMPL)
@@ -63,9 +63,9 @@
 /*
  * Declare accessors for the ConstView of each block
  */
-#define _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)       \
-  SOA_HOST_DEVICE SOA_INLINE const ConstViewFor<LayoutFor<LAYOUT_NAME>> NAME() const { \
-    return EDM_CONCATENATE(NAME, View_);                                               \
+#define _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME)                 \
+  SOA_HOST_DEVICE SOA_INLINE constexpr const ConstViewFor<LayoutFor<LAYOUT_NAME>> NAME() const { \
+    return EDM_CONCATENATE(NAME, View_);                                                         \
   }
 
 #define _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_ACCESSORS_CONST_VIEW_BLOCKS_IMPL)
@@ -131,7 +131,7 @@
  * Declare accessors for the Layout of each block
  */
 #define _DECLARE_LAYOUTS_ACCESSORS_IMPL(VALUE_TYPE, NAME, LAYOUT_NAME) \
-  LayoutFor<LAYOUT_NAME> NAME() { return EDM_CONCATENATE(NAME, _); }
+  constexpr LayoutFor<LAYOUT_NAME> NAME() { return EDM_CONCATENATE(NAME, _); }
 
 #define _DECLARE_LAYOUTS_ACCESSORS(SPEC) _EXEC_IF_BLOCK(SPEC, _DECLARE_LAYOUTS_ACCESSORS_IMPL)
 
@@ -316,9 +316,13 @@
      */                                                                                                                \
     struct Metadata {                                                                                                  \
       friend CLASS;                                                                                                    \
-      SOA_HOST_DEVICE SOA_INLINE std::array<size_type, blocksNumberFlat> size() const { return parent_.sizes_; }   \
-      SOA_HOST_DEVICE SOA_INLINE byte_size_type byteSize() const { return CLASS::computeDataSize(parent_.sizes_); }    \
-      SOA_HOST_DEVICE SOA_INLINE byte_size_type alignment() const { return CLASS::alignment; }                         \
+      SOA_HOST_DEVICE SOA_INLINE constexpr std::array<size_type, blocksNumberFlat> size() const {                      \
+        return parent_.sizes_;                                                                                         \
+      }                                                                                                                \
+      SOA_HOST_DEVICE SOA_INLINE constexpr byte_size_type byteSize() const {                                           \
+        return CLASS::computeDataSize(parent_.sizes_);                                                                 \
+      }                                                                                                                \
+      SOA_HOST_DEVICE SOA_INLINE constexpr byte_size_type alignment() const { return CLASS::alignment; }               \
       SOA_HOST_DEVICE SOA_INLINE CLASS cloneToNewAddress(std::byte* _soa_impl_addr) const {                            \
         return CLASS(_soa_impl_addr, parent_.sizes_);                                                                  \
       }                                                                                                                \
@@ -330,14 +334,14 @@
       Metadata(const Metadata&) = delete;                                                                              \
                                                                                                                        \
       private:                                                                                                         \
-        SOA_HOST_DEVICE SOA_INLINE Metadata(const CLASS& _soa_impl_parent) : parent_(_soa_impl_parent) {}              \
+        SOA_HOST_DEVICE SOA_INLINE constexpr Metadata(const CLASS& _soa_impl_parent) : parent_(_soa_impl_parent) {}    \
         const CLASS& parent_;                                                                                          \
     };                                                                                                                 \
                                                                                                                        \
     friend Metadata;                                                                                                   \
                                                                                                                        \
-    SOA_HOST_DEVICE SOA_INLINE const Metadata metadata() const { return Metadata(*this); }                             \
-    SOA_HOST_DEVICE SOA_INLINE Metadata metadata() { return Metadata(*this); }                                         \
+    SOA_HOST_DEVICE SOA_INLINE constexpr const Metadata metadata() const { return Metadata(*this); }                   \
+    SOA_HOST_DEVICE SOA_INLINE constexpr Metadata metadata() { return Metadata(*this); }                               \
                                                                                                                        \
     _ITERATE_ON_ALL(_DECLARE_LAYOUTS_ACCESSORS, __VA_ARGS__)                                                           \
                                                                                                                        \
@@ -370,20 +374,22 @@
       struct Metadata {                                                                                                \
         friend ConstViewTemplateFreeParams;                                                                            \
         using TypeOf_Layout = EDM_CONCATENATE(CLASS, _parametrized);                                                   \
-        SOA_HOST_DEVICE SOA_INLINE std::array<size_type, blocksNumberFlat> size() const { return parent_.sizes_; }     \
+        SOA_HOST_DEVICE SOA_INLINE constexpr std::array<size_type, blocksNumberFlat> size() const {                    \
+          return parent_.sizes_;                                                                                       \
+        }                                                                                                              \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
         Metadata& operator=(const Metadata&) = delete;                                                                 \
         Metadata(const Metadata&) = delete;                                                                            \
                                                                                                                        \
       private:                                                                                                         \
-        SOA_HOST_DEVICE SOA_INLINE Metadata(const ConstViewTemplateFreeParams& _soa_impl_parent)                       \
+        SOA_HOST_DEVICE SOA_INLINE constexpr Metadata(const ConstViewTemplateFreeParams& _soa_impl_parent)             \
           : parent_(_soa_impl_parent) {}                                                                               \
         const ConstViewTemplateFreeParams& parent_;                                                                    \
       };                                                                                                               \
                                                                                                                        \
       friend Metadata;                                                                                                 \
-      SOA_HOST_DEVICE SOA_INLINE const Metadata metadata() const { return Metadata(*this); }                           \
+      SOA_HOST_DEVICE SOA_INLINE constexpr const Metadata metadata() const { return Metadata(*this); }                 \
                                                                                                                        \
       /* Trivial constuctor */                                                                                         \
       ConstViewTemplateFreeParams() = default;                                                                         \
@@ -405,7 +411,7 @@
             sizes_{blocks.sizes_} {}                                                                                   \
                                                                                                                        \
       /* Constructor relying on user provided const views for each block */                                            \
-      SOA_HOST_DEVICE ConstViewTemplateFreeParams(                                                                     \
+      SOA_HOST_DEVICE constexpr ConstViewTemplateFreeParams(                                                           \
             _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_VIEW_CONSTRUCTOR_BLOCKS, __VA_ARGS__))                                \
           : _ITERATE_ON_ALL_COMMA(_INITIALIZE_MEMBER_CONST_VIEW_BLOCKS, __VA_ARGS__){                                  \
               std::size_t idx = 0; _ITERATE_ON_ALL(_DECLARE_CONST_VIEW_SIZES, __VA_ARGS__)}                            \
@@ -455,21 +461,23 @@
       struct Metadata {                                                                                                \
         friend ViewTemplateFreeParams;                                                                                 \
         using TypeOf_Layout = EDM_CONCATENATE(CLASS, _parametrized);                                                   \
-        SOA_HOST_DEVICE SOA_INLINE std::array<size_type, blocksNumberFlat> size() const { return parent_.sizes_; }     \
+        SOA_HOST_DEVICE SOA_INLINE constexpr std::array<size_type, blocksNumberFlat> size() const {                    \
+          return parent_.sizes_;                                                                                       \
+        }                                                                                                              \
                                                                                                                        \
         /* Forbid copying to avoid const correctness evasion */                                                        \
         Metadata& operator=(const Metadata&) = delete;                                                                 \
         Metadata(const Metadata&) = delete;                                                                            \
                                                                                                                        \
       private:                                                                                                         \
-        SOA_HOST_DEVICE SOA_INLINE Metadata(const ViewTemplateFreeParams& _soa_impl_parent)                            \
+        SOA_HOST_DEVICE SOA_INLINE constexpr Metadata(const ViewTemplateFreeParams& _soa_impl_parent)                  \
           : parent_(_soa_impl_parent) {}                                                                               \
         const ViewTemplateFreeParams& parent_;                                                                         \
       };                                                                                                               \
                                                                                                                        \
       friend Metadata;                                                                                                 \
-      SOA_HOST_DEVICE SOA_INLINE const Metadata metadata() const { return Metadata(*this); }                           \
-      SOA_HOST_DEVICE SOA_INLINE Metadata metadata() { return Metadata(*this); }                                       \
+      SOA_HOST_DEVICE SOA_INLINE constexpr const Metadata metadata() const { return Metadata(*this); }                 \
+      SOA_HOST_DEVICE SOA_INLINE constexpr Metadata metadata() { return Metadata(*this); }                             \
                                                                                                                        \
       /* Trivial constuctor */                                                                                         \
       ViewTemplateFreeParams() = default;                                                                              \
@@ -490,7 +498,8 @@
           : base_type{blocks} {}                                                                                       \
                                                                                                                        \
       /* Constructor relying on user provided views for each block */                                                  \
-      SOA_HOST_DEVICE ViewTemplateFreeParams(_ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_CONSTRUCTOR_BLOCKS, __VA_ARGS__)) :   \
+      SOA_HOST_DEVICE constexpr ViewTemplateFreeParams(                                                                \
+            _ITERATE_ON_ALL_COMMA(_DECLARE_VIEW_CONSTRUCTOR_BLOCKS, __VA_ARGS__)) :                                    \
         base_type{_ITERATE_ON_ALL_COMMA(_INITIALIZE_MEMBER_VIEW_BLOCKS, __VA_ARGS__)} {}                               \
                                                                                                                        \
       /* Accessors for the views for each block */                                                                     \
@@ -506,7 +515,7 @@
     struct Descriptor {                                                                                                \
       Descriptor() = default;                                                                                          \
                                                                                                                        \
-      explicit Descriptor(View view)                                                                                   \
+      constexpr explicit Descriptor(View view)                                                                         \
           : buff(std::make_tuple(_ITERATE_ON_ALL_COMMA(_ASSIGN_SPANS_TO_BLOCKS, __VA_ARGS__))) {}                      \
                                                                                                                        \
       static constexpr size_type blocksNumber = CLASS::blocksNumber;                                                   \
@@ -519,7 +528,7 @@
     struct ConstDescriptor {                                                                                           \
       ConstDescriptor() = default;                                                                                     \
                                                                                                                        \
-      explicit ConstDescriptor(ConstView const view)                                                                   \
+      constexpr explicit ConstDescriptor(ConstView const view)                                                         \
           : buff(std::make_tuple(_ITERATE_ON_ALL_COMMA(_ASSIGN_CONST_SPANS_TO_BLOCKS, __VA_ARGS__))) {}                \
                                                                                                                        \
       static constexpr size_type blocksNumber = CLASS::blocksNumber;                                                   \
@@ -530,7 +539,7 @@
     };                                                                                                                 \
                                                                                                                        \
     /* Trivial constuctor */                                                                                           \
-    CLASS() : sizes_{}, _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS, __VA_ARGS__) {}             \
+    constexpr CLASS() : sizes_{}, _ITERATE_ON_ALL_COMMA(_DECLARE_MEMBER_TRIVIAL_CONSTRUCTION_BLOCKS, __VA_ARGS__) {}   \
                                                                                                                        \
     /* Constructor relying on user provided storage and array of sizes */                                              \
     SOA_HOST_ONLY CLASS(std::byte* mem, std::array<size_type, blocksNumberFlat> elements) : sizes_(elements) {         \
@@ -540,11 +549,11 @@
     }                                                                                                                  \
                                                                                                                        \
     /* Explicit copy constructor and assignment operator */                                                            \
-    SOA_HOST_ONLY CLASS(CLASS const& _soa_impl_other)                                                                  \
+    SOA_HOST_ONLY constexpr CLASS(CLASS const& _soa_impl_other)                                                        \
         : sizes_(_soa_impl_other.sizes_),                                                                              \
           _ITERATE_ON_ALL_COMMA(_DECLARE_BLOCK_MEMBER_COPY_CONSTRUCTION, __VA_ARGS__) {}                               \
                                                                                                                        \
-    SOA_HOST_ONLY CLASS& operator=(CLASS const& _soa_impl_other) {                                                     \
+    SOA_HOST_ONLY constexpr CLASS& operator=(CLASS const& _soa_impl_other) {                                           \
       sizes_ = _soa_impl_other.sizes_;                                                                                 \
       _ITERATE_ON_ALL(_DECLARE_BLOCKS_MEMBER_ASSIGNMENT, __VA_ARGS__)                                                  \
       return *this;                                                                                                    \
@@ -552,7 +561,7 @@
                                                                                                                        \
     /* Helper to implement View as derived from ConstView in SoABlocks implementation */                               \
     template <bool RESTRICT_QUALIFY, cms::soa::RangeChecking::Mode RANGE_CHECKING>                                     \
-    SOA_HOST_DEVICE SOA_INLINE static ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING> const_cast_View(                  \
+    SOA_HOST_DEVICE SOA_INLINE static constexpr ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING> const_cast_View(        \
       ConstViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING> const& view)  {                                              \
       return ViewTemplate<RESTRICT_QUALIFY, RANGE_CHECKING>{                                                           \
         _ITERATE_ON_ALL_COMMA(_DECLARE_CONST_CAST_VIEWS, __VA_ARGS__)};                                                \
