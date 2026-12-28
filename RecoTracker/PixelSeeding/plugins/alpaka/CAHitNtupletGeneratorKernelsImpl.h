@@ -941,25 +941,26 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       using HitsMultiView = caStructures::HitsViewT<TrackerTraits>;
       static constexpr uint32_t kChunk = 128;  // outer cells per chunk = threads per block on the GPU backends
 
-      ALPAKA_FN_ACC void operator()(Acc1D const &acc,
-                                    cms::alpakatools::AtomicPairCounter *apc,  // just to zero them
-                                    HitsMultiView hh,
-                                    ::reco::CAGraphSoAConstView cc,
-                                    ::reco::CATripletCutsSoAConstView tripletCuts,
-                                    bool useTripletDNN,
-                                    float tripletDNNThreshold,
+      ALPAKA_FN_ACC ALPAKA_FN_INLINE void operator()(
+          Acc1D const &acc,
+          cms::alpakatools::AtomicPairCounter *apc,  // just to zero them
+          HitsMultiView hh,
+          ::reco::CAGraphSoAConstView cc,
+          ::reco::CATripletCutsSoAConstView tripletCuts,
+          bool useTripletDNN,
+          float tripletDNNThreshold,
 #ifdef CA_TRIPLET_DUMP
-                                    caStructures::TripletDumpSoAView tripletDump,  // per-triplet feature capture
+          caStructures::TripletDumpSoAView tripletDump,  // per-triplet feature capture
 #endif
-                                    caStructures::CAPairSoAView cn,
-                                    CACell<TrackerTraits> *cells,
-                                    uint32_t const *nCells,
-                                    uint32_t *nTrips,
-                                    HitToCell const *__restrict__ outerHitHisto,
-                                    CellToCell *cellNeighborsHisto,
-                                    uint32_t *__restrict__ candidates,
-                                    uint32_t *__restrict__ nCandidates,
-                                    uint32_t maxCandidates) const {
+          caStructures::CAPairSoAView cn,
+          CACell<TrackerTraits> *cells,
+          uint32_t const *nCells,
+          uint32_t *nTrips,
+          HitToCell const *__restrict__ outerHitHisto,
+          CellToCell *cellNeighborsHisto,
+          uint32_t *__restrict__ candidates,
+          uint32_t *__restrict__ nCandidates,
+          uint32_t maxCandidates) const {
         if (cms::alpakatools::once_per_grid(acc)) {
           *apc = 0;
         }  // ready for next kernel
@@ -1382,28 +1383,28 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       using HitsMultiView = caStructures::HitsViewT<TrackerTraits>;
       static constexpr uint32_t kNodesPerCell = 1;  // node storage of the level-by-level search, per cell
 
-      ALPAKA_FN_ACC void operator()(Acc1D const &acc,
-                                    HitsMultiView hh,
-                                    const ::reco::CAGraphSoAConstView &cc,
-                                    const ::reco::CANtupletCutsSoAConstView &ntupletCuts,
-                                    TkSoAView tracks_view,
-                                    HitContainer *foundNtuplets,
-                                    CellToCell const *__restrict__ cellNeighborsHisto,
-                                    CellToTrack *cellTracksHisto,
-                                    caStructures::CAPairSoAView ct,
-                                    CACell<TrackerTraits> *__restrict__ cells,
-                                    uint32_t *nCellTracks,
-                                    uint32_t const *__restrict__ starts,
-                                    uint32_t const *nStarts,
-                                    uint32_t *__restrict__ nodeCell,
-                                    uint32_t *__restrict__ nodeParent,
-                                    float *__restrict__ nodeCurvature,
-                                    uint32_t *levelCount,
-                                    uint32_t capacity,
-                                    int level,
-                                    cms::alpakatools::AtomicPairCounter *apc,
-                                    AlgoParams const &params,
-                                    OverflowRecords records) const {
+      ALPAKA_FN_ACC ALPAKA_FN_INLINE void operator()(Acc1D const &acc,
+                                                     HitsMultiView hh,
+                                                     const ::reco::CAGraphSoAConstView &cc,
+                                                     const ::reco::CANtupletCutsSoAConstView &ntupletCuts,
+                                                     TkSoAView tracks_view,
+                                                     HitContainer *foundNtuplets,
+                                                     CellToCell const *__restrict__ cellNeighborsHisto,
+                                                     CellToTrack *cellTracksHisto,
+                                                     caStructures::CAPairSoAView ct,
+                                                     CACell<TrackerTraits> *__restrict__ cells,
+                                                     uint32_t *nCellTracks,
+                                                     uint32_t const *__restrict__ starts,
+                                                     uint32_t const *nStarts,
+                                                     uint32_t *__restrict__ nodeCell,
+                                                     uint32_t *__restrict__ nodeParent,
+                                                     float *__restrict__ nodeCurvature,
+                                                     uint32_t *levelCount,
+                                                     uint32_t capacity,
+                                                     int level,
+                                                     cms::alpakatools::AtomicPairCounter *apc,
+                                                     AlgoParams const &params,
+                                                     OverflowRecords records) const {
         using Cell = CACell<TrackerTraits>;
         constexpr int maxDepth = TrackerTraits::maxLayersPerTrack - 1;
         // an earlier launch did not fit its children (of depth overflowDepth <= level) in the node storage: the search is

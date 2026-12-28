@@ -18,18 +18,18 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE::caPixelDoublets {
     // #ifdef __CUDACC__
     //       __launch_bounds__(getDoubletsFromHistoMaxBlockSize, getDoubletsFromHistoMinBlocksPerMP)  // TODO: Alapakafy
     // #endif
-    ALPAKA_FN_ACC void operator()(Acc2D const& acc,
-                                  uint32_t maxNumOfDoublets,
-                                  CACell<TrackerTraits>* cells,
-                                  uint32_t* nCells,
-                                  caStructures::HitsViewT<TrackerTraits> hh,
-                                  ::reco::CAGraphSoAConstView cc,
-                                  ::reco::CALayersSoAConstView ll,
-                                  ::reco::CADoubletCutsSoAConstView doubletCuts,
-                                  uint32_t const* __restrict__ offsets,
-                                  PhiBinner<TrackerTraits> const* phiBinner,
-                                  HitToCell* outerHitHisto,
-                                  MapToHitConstView maskView) const {
+    ALPAKA_FN_ACC ALPAKA_FN_INLINE void operator()(Acc2D const& acc,
+                                                   uint32_t maxNumOfDoublets,
+                                                   CACell<TrackerTraits>* cells,
+                                                   uint32_t* nCells,
+                                                   caStructures::HitsViewT<TrackerTraits> hh,
+                                                   ::reco::CAGraphSoAConstView cc,
+                                                   ::reco::CALayersSoAConstView ll,
+                                                   ::reco::CADoubletCutsSoAConstView doubletCuts,
+                                                   uint32_t const* __restrict__ offsets,
+                                                   PhiBinner<TrackerTraits> const* phiBinner,
+                                                   HitToCell* outerHitHisto,
+                                                   MapToHitConstView maskView) const {
       doubletsFromHisto<TrackerTraits, CountOnly>(
           acc, maxNumOfDoublets, cells, nCells, hh, cc, ll, doubletCuts, offsets, phiBinner, outerHitHisto, maskView);
     }
