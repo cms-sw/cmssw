@@ -1,5 +1,8 @@
 // system includes
+#include <array>
 #include <map>
+#include <sstream>
+#include <string>
 #include <vector>
 #include <algorithm>
 
@@ -21,7 +24,9 @@
 #include "FWCore/Framework/interface/Event.h"
 #include "FWCore/Framework/interface/Frameworkfwd.h"
 #include "FWCore/Framework/interface/MakerMacros.h"
+#include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
+#include "FWCore/Utilities/interface/Exception.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
 #include "FWCore/ServiceRegistry/interface/Service.h"
 #include "FWCore/Utilities/interface/InputTag.h"
@@ -46,7 +51,7 @@ struct ClusterHistos {
   TH1D* numberClusters[3];
   TH1D* clusterSize[3];
 
-  TH2F* globalPosXY[3];
+  TH2F* globalPos[3];  // barrel: (z, r), endcap: (x, y)
   TH2F* localPosXY[3];
 
   TH1F* deltaX[3];
@@ -54,8 +59,8 @@ struct ClusterHistos {
   TH1F* deltaX_P[3];
   TH1F* deltaY_P[3];
 
-  TH1D* primarySimHits[3];
-  TH1D* otherSimHits[3];
+  TH1D* primaryClusters[3];
+  TH1D* otherClusters[3];
 };
 
 class Phase2TrackerClusterizerValidation : public edm::one::EDAnalyzer<edm::one::SharedResources> {
@@ -67,6 +72,7 @@ public:
   ~Phase2TrackerClusterizerValidation();
   void beginJob() override;
   void analyze(const edm::Event&, const edm::EventSetup&) override;
+  void endJob() override;
 
 private:
   std::map<unsigned int, ClusterHistos>::iterator createLayerHistograms(unsigned int);
@@ -113,10 +119,14 @@ void Phase2TrackerClusterizerValidation::beginJob() {
   fs->file().cd("/");
   TFileDirectory td = fs->mkdir("Common");
   // Create common histograms
-  trackerLayout_ = td.make<TH2F>("RVsZ", "R vs. z position", 6000, -300.0, 300.0, 1200, 0.0, 120.0);
-  trackerLayoutXY_ = td.make<TH2F>("XVsY", "x vs. y position", 2400, -120.0, 120.0, 2400, -120.0, 120.0);
-  trackerLayoutXYBar_ = td.make<TH2F>("XVsYBar", "x vs. y position", 2400, -120.0, 120.0, 2400, -120.0, 120.0);
-  trackerLayoutXYEC_ = td.make<TH2F>("XVsYEC", "x vs. y position", 2400, -120.0, 120.0, 2400, -120.0, 120.0);
+  trackerLayout_ =
+      td.make<TH2F>("RVsZ", "Global position of matched clusters;z [cm];r [cm]", 6000, -300.0, 300.0, 1200, 0.0, 120.0);
+  trackerLayoutXY_ = td.make<TH2F>(
+      "XVsY", "Global position of matched clusters;x [cm];y [cm]", 2400, -120.0, 120.0, 2400, -120.0, 120.0);
+  trackerLayoutXYBar_ = td.make<TH2F>(
+      "XVsYBar", "Global position of matched clusters, barrel;x [cm];y [cm]", 2400, -120.0, 120.0, 2400, -120.0, 120.0);
+  trackerLayoutXYEC_ = td.make<TH2F>(
+      "XVsYEC", "Global position of matched clusters, endcaps;x [cm];y [cm]", 2400, -120.0, 120.0, 2400, -120.0, 120.0);
 }
 
 void Phase2TrackerClusterizerValidation::analyze(const edm::Event& event, const edm::EventSetup& eventSetup) {
@@ -164,8 +174,8 @@ void Phase2TrackerClusterizerValidation::analyze(const edm::Event& event, const 
 
   // Number of clusters
   std::map<unsigned int, unsigned int> nClusters[3];
-  std::map<unsigned int, unsigned int> nPrimarySimHits[3];
-  std::map<unsigned int, unsigned int> nOtherSimHits[3];
+  std::map<unsigned int, unsigned int> nPrimaryClusters[3];
+  std::map<unsigned int, unsigned int> nOtherClusters[3];
 
   // Loop over modules
   for (Phase2TrackerCluster1DCollectionNew::const_iterator DSViter = clusters->begin(); DSViter != clusters->end();
@@ -186,7 +196,11 @@ void Phase2TrackerClusterizerValidation::analyze(const edm::Event& event, const 
     } else if (mType == TrackerGeometry::ModuleType::Ph2PSS || mType == TrackerGeometry::ModuleType::Ph2SS) {
       det = 2;
     } else {
-      std::cout << "UNKNOWN DETECTOR TYPE!" << std::endl;
+      // only outer tracker modules are booked (indices 1 and 2); filling index 0 would
+      // dereference a null histogram pointer
+      edm::LogWarning("Phase2TrackerClusterizerValidation")
+          << "Skipping clusters on module " << rawid << " of unknown detector type";
+      continue;
     }
 
     // Get the geomdet
@@ -198,8 +212,8 @@ void Phase2TrackerClusterizerValidation::analyze(const edm::Event& event, const 
     auto nhitit(nClusters[det].find(layer));
     if (nhitit == nClusters[det].end()) {
       nClusters[det].emplace(layer, 0);
-      nPrimarySimHits[det].emplace(layer, 0);
-      nOtherSimHits[det].emplace(layer, 0);
+      nPrimaryClusters[det].emplace(layer, 0);
+      nOtherClusters[det].emplace(layer, 0);
     }
 
     // Create histograms for the layer if they do not yet exist
@@ -264,9 +278,9 @@ void Phase2TrackerClusterizerValidation::analyze(const edm::Event& event, const 
              * Cluster related variables
              */
 
-      // cluster size
+      // count the cluster, as non primary until shown otherwise below
       ++(nClusters[det].at(layer));
-      ++(nOtherSimHits[det].at(layer));
+      ++(nOtherClusters[det].at(layer));
 
       // cluster size
       histogramLayer->second.clusterSize[det]->Fill(clustIt->size());
@@ -282,9 +296,9 @@ void Phase2TrackerClusterizerValidation::analyze(const edm::Event& event, const 
 
       histogramLayer->second.localPosXY[det]->Fill(localPosClu.x(), localPosClu.y());
       if (layer < 1000) {
-        histogramLayer->second.globalPosXY[det]->Fill(globalPosClu.z(), globalPosClu.perp());
+        histogramLayer->second.globalPos[det]->Fill(globalPosClu.z(), globalPosClu.perp());
       } else {
-        histogramLayer->second.globalPosXY[det]->Fill(globalPosClu.x(), globalPosClu.y());
+        histogramLayer->second.globalPos[det]->Fill(globalPosClu.x(), globalPosClu.y());
       }
 
       // now get the position of the closest hit
@@ -297,35 +311,45 @@ void Phase2TrackerClusterizerValidation::analyze(const edm::Event& event, const 
       unsigned int procT(simhit->processType());
       if (simTrackIt->second.vertIndex() == 0 and
           (procT == 2 || procT == 7 || procT == 9 || procT == 11 || procT == 13 || procT == 15)) {
-        ++(nPrimarySimHits[det].at(layer));
-        --(nOtherSimHits[det].at(layer));  // avoid double counting
+        ++(nPrimaryClusters[det].at(layer));
+        --(nOtherClusters[det].at(layer));  // avoid double counting
         histogramLayer->second.deltaX_P[det]->Fill(localPosClu.x() - localPosHit.x());
         histogramLayer->second.deltaY_P[det]->Fill(localPosClu.y() - localPosHit.y());
       }
     }
   }
 
-  // fill the counter histos per layer
+  // fill the counter histos per layer; every counter was created next to its layer's
+  // histograms above, so a missing entry is a logic error
+  auto layerHistograms = [this](unsigned int layer) -> ClusterHistos& {
+    auto histogramLayer(histograms_.find(layer));
+    if (histogramLayer == histograms_.end())
+      throw cms::Exception("LogicError") << "No histograms booked for layer key " << layer
+                                         << " although a counter exists for it";
+    return histogramLayer->second;
+  };
   for (unsigned int det = 1; det < 3; ++det) {
-    for (auto it : nClusters[det]) {
-      auto histogramLayer(histograms_.find(it.first));
-      if (histogramLayer == histograms_.end())
-        std::cout << "*** SL *** No histogram for an existing counter! This should not happen!" << std::endl;
-      histogramLayer->second.numberClusters[det]->Fill(it.second);
-    }
-    for (auto it : nPrimarySimHits[det]) {
-      auto histogramLayer(histograms_.find(it.first));
-      if (histogramLayer == histograms_.end())
-        std::cout << "*** SL *** No histogram for an existing counter! This should not happen!" << std::endl;
-      histogramLayer->second.primarySimHits[det]->Fill(it.second);
-    }
-    for (auto it : nOtherSimHits[det]) {
-      auto histogramLayer(histograms_.find(it.first));
-      if (histogramLayer == histograms_.end())
-        std::cout << "*** SL *** No histogram for an existing counter! This should not happen!" << std::endl;
-      histogramLayer->second.otherSimHits[det]->Fill(it.second);
-    }
+    for (auto it : nClusters[det])
+      layerHistograms(it.first).numberClusters[det]->Fill(it.second);
+    for (auto it : nPrimaryClusters[det])
+      layerHistograms(it.first).primaryClusters[det]->Fill(it.second);
+    for (auto it : nOtherClusters[det])
+      layerHistograms(it.first).otherClusters[det]->Fill(it.second);
   }
+}
+
+// Histograms booked without a fixed range keep their entries in a fill buffer until it is
+// full. Fill the bins from the buffer before TFileService writes the file, otherwise viewers
+// that do not process the buffer (e.g. JSROOT based ones) show them empty.
+void Phase2TrackerClusterizerValidation::endJob() {
+  for (auto& [layer, h] : histograms_)
+    for (unsigned int det = 1; det < 3; ++det)
+      for (TH1* hist : {static_cast<TH1*>(h.numberClusters[det]),
+                        static_cast<TH1*>(h.localPosXY[det]),
+                        static_cast<TH1*>(h.primaryClusters[det]),
+                        static_cast<TH1*>(h.otherClusters[det])})
+        if (hist && hist->GetBuffer())
+          hist->BufferEmpty(1);
 }
 
 // Create the histograms
@@ -338,24 +362,22 @@ std::map<unsigned int, ClusterHistos>::iterator Phase2TrackerClusterizerValidati
 
   std::string tag;
   unsigned int id;
+  // barrel layers are shown as r vs. z, endcap rings/disks as y vs. x
+  const std::string globalPosName = (ival < 1000) ? "Global_Position_RZ" : "Global_Position_XY";
   if (ival < 1000) {
     id = ival;
     fname1 << "Barrel";
     fname2 << "Layer_" << id;
     tag = "_layer_";
   } else {
-    int side = ival / 1000;
-    id = ival - side * 1000;
-    if (ival > 10) {
+    // endcap keys are 1000 + ring * 10 (ECasRings) or 1000 + disk, see analyze()
+    id = ival - 1000;
+    fname1 << "EndCap";
+    if (catECasRings_) {
       id /= 10;
-      //        fname1 << "EndCap_Side_" << side;
-      fname1 << "EndCap";
       fname2 << "Ring_" << id;
       tag = "_ring_";
     } else {
-      id = ival;
-      //        fname1 << "EndCap_Side_" << side;
-      fname1 << "EndCap";
       fname2 << "Disk_" << id;
       tag = "_disk_";
     }
@@ -366,111 +388,121 @@ std::map<unsigned int, ClusterHistos>::iterator Phase2TrackerClusterizerValidati
 
   ClusterHistos local_histos;
 
-  std::ostringstream histoName;
+  // Titles: "<what>, <module type>, <region>;<x axis>;<y axis>", readable in the ROOT browser
+  const bool barrel = ival < 1000;
+  std::ostringstream regionStream;
+  regionStream << (barrel ? "barrel layer " : (catECasRings_ ? "endcap ring " : "endcap disk ")) << id;
+  const std::string region = regionStream.str();
+  std::ostringstream selectionStream;
+  selectionStream << "clusters matched to a SimTrack with p_{T} > " << simtrackminpt_ << " GeV";
+  const std::string selection = selectionStream.str();
+  // index 1: PS macro-pixel sensors, index 2: PS strip and 2S sensors
+  const std::array<std::string, 3> typeName = {{"", "Pixel", "Strip"}};
+  const std::array<std::string, 3> typeLabel = {{"", "PS-p (macro-pixel)", "PS-s and 2S (strip)"}};
 
-  /*
-     * Number of clusters
+  const auto name = [&](const std::string& what, unsigned int det) {
+    return what + "_" + typeName[det] + tag + std::to_string(id);
+  };
+  const auto title = [&](const std::string& what, unsigned int det, const std::string& axes) {
+    return what + ", " + typeLabel[det] + ", " + region + ";" + axes;
+  };
+
+  for (unsigned int det = 1; det < 3; ++det) {
+    /*
+     * Number of clusters per event
      */
+    local_histos.numberClusters[det] =
+        td.make<TH1D>(name("Number_Clusters", det).c_str(),
+                      title("Number of " + selection + ", per event", det, "clusters per event;events").c_str(),
+                      50,
+                      0.,
+                      0.);
 
-  histoName.str("");
-  histoName << "Number_Clusters_Pixel" << tag.c_str() << id;
-  local_histos.numberClusters[1] = td.make<TH1D>(histoName.str().c_str(), histoName.str().c_str(), 50, 0., 0.);
-  histoName.str("");
-  histoName << "Number_Clusters_Strip" << tag.c_str() << id;
-  local_histos.numberClusters[2] = td.make<TH1D>(histoName.str().c_str(), histoName.str().c_str(), 50, 0., 0.);
-
-  /*
+    /*
      * Cluster size
      */
+    local_histos.clusterSize[det] = td.make<TH1D>(name("Cluster_Size", det).c_str(),
+                                                  title("Cluster size, " + selection, det, "strips;clusters").c_str(),
+                                                  21,
+                                                  -0.5,
+                                                  20.5);
 
-  histoName.str("");
-  histoName << "Cluster_Size_Pixel" << tag.c_str() << id;
-  local_histos.clusterSize[1] = td.make<TH1D>(histoName.str().c_str(), histoName.str().c_str(), 21, -0.5, 20.5);
-  histoName.str("");
-  histoName << "Cluster_Size_Strip" << tag.c_str() << id;
-  local_histos.clusterSize[2] = td.make<TH1D>(histoName.str().c_str(), histoName.str().c_str(), 21, -0.5, 20.5);
-
-  /*
-     * Local and Global positions
+    /*
+     * Local and global positions
      */
+    local_histos.localPosXY[det] = td.make<TH2F>(
+        name("Local_Position_XY", det).c_str(),
+        title(
+            "Local cluster position, " + selection, det, "x_{local} (across strips) [cm];y_{local} (along strips) [cm]")
+            .c_str(),
+        500,
+        0.,
+        0.,
+        500,
+        0.,
+        0.);
+    local_histos.globalPos[det] =
+        td.make<TH2F>((globalPosName + "_" + typeName[det] + tag + std::to_string(id)).c_str(),
+                      title("Global cluster position, " + selection,
+                            det,
+                            barrel ? "z_{global} [cm];r_{global} [cm]" : "x_{global} [cm];y_{global} [cm]")
+                          .c_str(),
+                      500,
+                      -120.0,
+                      120.0,
+                      2400,
+                      -120.0,
+                      120.0);
 
-  histoName.str("");
-  histoName << "Local_Position_XY_Pixel" << tag.c_str() << id;
-  local_histos.localPosXY[1] =
-      td.make<TH2F>(histoName.str().c_str(), histoName.str().c_str(), 500, 0., 0., 500, 0., 0.);
-
-  histoName.str("");
-  histoName << "Local_Position_XY_Strip" << tag.c_str() << id;
-  local_histos.localPosXY[2] =
-      td.make<TH2F>(histoName.str().c_str(), histoName.str().c_str(), 500, 0., 0., 500, 0., 0.);
-
-  histoName.str("");
-  histoName << "Global_Position_XY_Pixel" << tag.c_str() << id;
-  local_histos.globalPosXY[1] =
-      td.make<TH2F>(histoName.str().c_str(), histoName.str().c_str(), 500, -120.0, 120.0, 2400, -120.0, 120.0);
-
-  histoName.str("");
-  histoName << "Global_Position_XY_Strip" << tag.c_str() << id;
-  local_histos.globalPosXY[2] =
-      td.make<TH2F>(histoName.str().c_str(), histoName.str().c_str(), 500, -120.0, 120.0, 2400, -120.0, 120.0);
-
-  /*
-     * Delta positions with SimHits
+    /*
+     * Residuals with respect to the closest SimHit of the cluster's SimTracks
      */
+    const double yRange = det == 1 ? 0.2 : 3.;  // macro-pixels are 1.5 mm long, strips 2.5 or 5 cm
+    local_histos.deltaX[det] = td.make<TH1F>(
+        name("Delta_X", det).c_str(),
+        title("Residual across strips, " + selection, det, "x_{cluster} - x_{SimHit} [cm];clusters").c_str(),
+        100,
+        -0.02,
+        0.02);
+    local_histos.deltaY[det] = td.make<TH1F>(
+        name("Delta_Y", det).c_str(),
+        title("Residual along strips, " + selection, det, "y_{cluster} - y_{SimHit} [cm];clusters").c_str(),
+        100,
+        -yRange,
+        yRange);
 
-  histoName.str("");
-  histoName << "Delta_X_Pixel" << tag.c_str() << id;
-  local_histos.deltaX[1] = td.make<TH1F>(histoName.str().c_str(), histoName.str().c_str(), 100, -0.02, 0.02);
-
-  histoName.str("");
-  histoName << "Delta_X_Strip" << tag.c_str() << id;
-  local_histos.deltaX[2] = td.make<TH1F>(histoName.str().c_str(), histoName.str().c_str(), 100, -0.02, 0.02);
-
-  histoName.str("");
-  histoName << "Delta_Y_Pixel" << tag.c_str() << id;
-  local_histos.deltaY[1] = td.make<TH1F>(histoName.str().c_str(), histoName.str().c_str(), 100, -0.2, 0.2);
-
-  histoName.str("");
-  histoName << "Delta_Y_Strip" << tag.c_str() << id;
-  local_histos.deltaY[2] = td.make<TH1F>(histoName.str().c_str(), histoName.str().c_str(), 100, -3., 3.);
-
-  /*
-     * Delta position with simHits for primary tracks only
+    /*
+     * Residuals for clusters from primary particles only
      */
+    local_histos.deltaX_P[det] = td.make<TH1F>(
+        name("Delta_X_P", det).c_str(),
+        title("Residual across strips, primary particles", det, "x_{cluster} - x_{SimHit} [cm];clusters").c_str(),
+        100,
+        -0.02,
+        0.02);
+    local_histos.deltaY_P[det] = td.make<TH1F>(
+        name("Delta_Y_P", det).c_str(),
+        title("Residual along strips, primary particles", det, "y_{cluster} - y_{SimHit} [cm];clusters").c_str(),
+        100,
+        -yRange,
+        yRange);
 
-  histoName.str("");
-  histoName << "Delta_X_P" << tag.c_str() << id;
-  local_histos.deltaX_P[1] = td.make<TH1F>(histoName.str().c_str(), histoName.str().c_str(), 100, -0.02, 0.02);
-
-  histoName.str("");
-  histoName << "Delta_X_P" << tag.c_str() << id;
-  local_histos.deltaX_P[2] = td.make<TH1F>(histoName.str().c_str(), histoName.str().c_str(), 100, -0.02, 0.02);
-
-  histoName.str("");
-  histoName << "Delta_Y_P" << tag.c_str() << id;
-  local_histos.deltaY_P[1] = td.make<TH1F>(histoName.str().c_str(), histoName.str().c_str(), 100, -0.2, 0.2);
-
-  histoName.str("");
-  histoName << "Delta_Y_P" << tag.c_str() << id;
-  local_histos.deltaY_P[2] = td.make<TH1F>(histoName.str().c_str(), histoName.str().c_str(), 100, -3., 3.);
-
-  /*
-     * Information on the Digis per cluster
+    /*
+     * Number of clusters from primary and from other particles, per event
      */
-
-  histoName.str("");
-  histoName << "Primary_Digis_Pixel" << tag.c_str() << id;
-  local_histos.primarySimHits[1] = td.make<TH1D>(histoName.str().c_str(), histoName.str().c_str(), 100, 0., 0.);
-  histoName.str("");
-  histoName << "Primary_Digis_Strip" << tag.c_str() << id;
-  local_histos.primarySimHits[2] = td.make<TH1D>(histoName.str().c_str(), histoName.str().c_str(), 100, 0., 0.);
-
-  histoName.str("");
-  histoName << "Other_Digis_Pixel" << tag.c_str() << id;
-  local_histos.otherSimHits[1] = td.make<TH1D>(histoName.str().c_str(), histoName.str().c_str(), 100, 0., 0.);
-  histoName.str("");
-  histoName << "Other_Digis_Strip" << tag.c_str() << id;
-  local_histos.otherSimHits[2] = td.make<TH1D>(histoName.str().c_str(), histoName.str().c_str(), 100, 0., 0.);
+    local_histos.primaryClusters[det] =
+        td.make<TH1D>(name("Primary_Clusters", det).c_str(),
+                      title("Clusters from primary particles, per event", det, "clusters per event;events").c_str(),
+                      100,
+                      0.,
+                      0.);
+    local_histos.otherClusters[det] =
+        td.make<TH1D>(name("Other_Clusters", det).c_str(),
+                      title("Clusters from non-primary particles, per event", det, "clusters per event;events").c_str(),
+                      100,
+                      0.,
+                      0.);
+  }
 
   /*
      * End
