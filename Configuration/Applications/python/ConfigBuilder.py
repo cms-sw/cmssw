@@ -699,7 +699,7 @@ class ConfigBuilder(object):
                 streamType = streamType[:-1]
             eventContent=streamType
             ## override streamType to eventContent in case NANOEDM
-            if streamType.startswith("NANOEDMAOD"):
+            if "NANOEDMAOD" in streamType:
                 eventContent = eventContent.replace("NANOEDM","NANO")
             theEventContent = getattr(self.process, eventContent+"EventContent")
             if i==0:
