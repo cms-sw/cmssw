@@ -389,8 +389,8 @@ id_score_t l1ct::TkEgCID_EB_v1::compute_score(const CompositeCandidate &cand,
   float tk_ptFrac = sumTkPt * tk_invPt.to_float();
   float cltk_ptRatio = calo.hwPt * tk_invPt;
   float cltk_nTkMatch = nTkMatch;
-  float cltk_absDeta = std::fabs(tk.hwEta.to_int() - calo.hwEta.to_int());
-  float cltk_absDphi = std::fabs(tk.hwPhi.to_int() - calo.hwPhi.to_int());
+  float cltk_absDeta = std::abs(tk.hwEta.to_int() - calo.hwEta.to_int());
+  float cltk_absDphi = std::abs(tk.hwPhi.to_int() - calo.hwPhi.to_int());
 
   // Scaling
   bdt_feature_t scaled_cl_pt = scale(cl_pt, 1.5, 5);

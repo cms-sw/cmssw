@@ -47,7 +47,7 @@ l1t::MuonStub L1TPhase2GMTEndcapStubProcessor::buildCSCOnlyStub(const CSCDetId& 
   else if (ring == 1)
     wheel = sign * 5;
 
-  int sector = std::fabs(chamber);
+  int sector = std::abs(chamber);
 
   int bx = digi.getBX() - 8;
   int quality = 1;

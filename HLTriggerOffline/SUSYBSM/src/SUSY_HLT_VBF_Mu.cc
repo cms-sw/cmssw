@@ -161,7 +161,7 @@ void SUSY_HLT_VBF_Mu::analyze(edm::Event const &e, edm::EventSetup const &eSetup
     const trigger::Keys &keys = triggerSummary->filterKeys(filterIndexMu);
     for (size_t j = 0; j < keys.size(); ++j) {
       trigger::TriggerObject foundObject = triggerObjects[keys[j]];
-      if (std::fabs(foundObject.id()) == 13) {  // It's a muon
+      if (std::abs(foundObject.id()) == 13) {  // It's a muon
 
         bool same = false;
         for (unsigned int x = 0; x < ptMuon.size(); x++) {

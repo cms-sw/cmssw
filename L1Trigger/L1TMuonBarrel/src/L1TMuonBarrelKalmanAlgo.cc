@@ -223,7 +223,7 @@ std::pair<bool, uint> L1TMuonBarrelKalmanAlgo::match(const L1MuKBMTCombinedStubR
       continue;
 
     uint distance =
-        std::fabs(wrapAround(((correctedPhi(seed, seed->scNum()) - correctedPhi(stub, seed->scNum())) >> 3), 1024));
+        std::abs(wrapAround(((correctedPhi(seed, seed->scNum()) - correctedPhi(stub, seed->scNum())) >> 3), 1024));
 
     if (stub->scNum() == previousSector) {
       if (stub->whNum() == wheel) {
@@ -345,7 +345,7 @@ void L1TMuonBarrelKalmanAlgo::propagate(L1MuKBMTrack& track) {
   //      offset=4096*offset/fabs(offset);
   int charge = 1;
   if (K != 0)
-    charge = K / std::fabs(K);
+    charge = K / std::abs(K);
 
   int KBound = K;
 
@@ -519,16 +519,16 @@ bool L1TMuonBarrelKalmanAlgo::updateOffline(L1MuKBMTrack& track, const L1MuKBMTC
   Matrix32 Gain = cov * ROOT::Math::Transpose(H) * S;
 
   track.setKalmanGain(
-      track.step(), std::fabs(trackK), Gain(0, 0), Gain(0, 1), Gain(1, 0), Gain(1, 1), Gain(2, 0), Gain(2, 1));
+      track.step(), std::abs(trackK), Gain(0, 0), Gain(0, 1), Gain(1, 0), Gain(1, 1), Gain(2, 0), Gain(2, 1));
 
   int KNew = (trackK + int(Gain(0, 0) * residual(0) + Gain(0, 1) * residual(1)));
-  if (std::fabs(KNew) > 8192)
+  if (std::abs(KNew) > 8192)
     return false;
 
   int phiNew = wrapAround(trackPhi + residual(0), 8192);
   int phiBNew = wrapAround(trackPhiB + int(Gain(2, 0) * residual(0) + Gain(2, 1) * residual(1)), 4096);
 
-  track.setResidual(stub->stNum() - 1, std::fabs(phi - phiNew) + std::fabs(phiB - phiBNew) / 8);
+  track.setResidual(stub->stNum() - 1, std::abs(phi - phiNew) + std::abs(phiB - phiBNew) / 8);
 
   if (verbose_) {
     printf("residual %d - %d = %d %d - %d = %d\n", phi, trackPhi, int(residual[0]), phiB, trackPhiB, int(residual[1]));
@@ -587,7 +587,7 @@ bool L1TMuonBarrelKalmanAlgo::updateOffline1D(L1MuKBMTrack& track, const L1MuKBM
     return false;
   Matrix31 Gain = cov * ROOT::Math::Transpose(H) / S;
 
-  track.setKalmanGain(track.step(), std::fabs(trackK), Gain(0, 0), 0.0, Gain(1, 0), 0.0, Gain(2, 0), 0.0);
+  track.setKalmanGain(track.step(), std::abs(trackK), Gain(0, 0), 0.0, Gain(1, 0), 0.0, Gain(2, 0), 0.0);
   if (verbose_)
     printf("Gains: %f %f\n", Gain(0, 0), Gain(2, 0));
 
@@ -642,7 +642,7 @@ bool L1TMuonBarrelKalmanAlgo::updateLUT(L1MuKBMTrack& track,
            trackPhiB,
            residualPhiB.to_int());
 
-  uint absK = std::fabs(trackK);
+  uint absK = std::abs(trackK);
   if (absK > 4095)
     absK = 4095;
 
@@ -672,7 +672,7 @@ bool L1TMuonBarrelKalmanAlgo::updateLUT(L1MuKBMTrack& track,
              ap_ufixed<GAIN2_5, GAIN2_5INT>(GAIN[3]).to_float());
   }
 
-  track.setKalmanGain(track.step(), std::fabs(trackK), GAIN[0], GAIN[1], 1, 0, GAIN[2], GAIN[3]);
+  track.setKalmanGain(track.step(), std::abs(trackK), GAIN[0], GAIN[1], 1, 0, GAIN[2], GAIN[3]);
 
   int KNew;
   if (!(mask == 3 || mask == 5 || mask == 9 || mask == 6 || mask == 10 || mask == 12)) {
@@ -683,7 +683,7 @@ bool L1TMuonBarrelKalmanAlgo::updateLUT(L1MuKBMTrack& track,
     ap_fixed<BITSPHIB + 4, BITSPHIB + 4> k12 = ap_ufixed<GAIN2_1, GAIN2_1INT>(GAIN[1]) * residualPhiB;
     KNew = ap_fixed<BITSPHI + 9, BITSPHI + 9>(ap_fixed<BITSCURV, BITSCURV>(trackK) + k11 - k12);
   }
-  if (std::fabs(KNew) >= 8191)
+  if (std::abs(KNew) >= 8191)
     return false;
   KNew = wrapAround(KNew, 8192);
   int phiNew = phi;
@@ -702,11 +702,11 @@ bool L1TMuonBarrelKalmanAlgo::updateLUT(L1MuKBMTrack& track,
     phiBNew = ap_fixed<BITSPHI + 8, BITSPHI + 8>(ap_fixed<BITSPHIB, BITSPHIB>(trackPhiB) -
                                                  ap_ufixed<GAIN_4, GAIN_4INT>(GAIN[2]) * residualPhi);
 
-    if (std::fabs(phiBNew) >= 4095)
+    if (std::abs(phiBNew) >= 4095)
       return false;
   } else {
     phiBNew = ap_fixed<BITSPHI + 7, BITSPHI + 7>(ap_fixed<BITSPHIB, BITSPHIB>(trackPhiB) + pb_1 - pbdouble_0);
-    if (std::fabs(phiBNew) >= 4095)
+    if (std::abs(phiBNew) >= 4095)
       return false;
   }
   track.setCoordinates(track.step(), KNew, phiNew, phiBNew);
@@ -737,7 +737,7 @@ void L1TMuonBarrelKalmanAlgo::vertexConstraintOffline(L1MuKBMTrack& track) {
   double S = (ROOT::Math::Similarity(H, cov))(0, 0) + pointResolutionVertex_;
   S = 1.0 / S;
   Matrix31 Gain = cov * (ROOT::Math::Transpose(H)) * S;
-  track.setKalmanGain(track.step(), std::fabs(track.curvature()), Gain(0, 0), Gain(1, 0), Gain(2, 0));
+  track.setKalmanGain(track.step(), std::abs(track.curvature()), Gain(0, 0), Gain(1, 0), Gain(2, 0));
 
   if (verbose_) {
     printf("sigma3=%f sigma6=%f\n", cov(0, 3), cov(3, 3));
@@ -767,12 +767,12 @@ void L1TMuonBarrelKalmanAlgo::vertexConstraintOffline(L1MuKBMTrack& track) {
 
 void L1TMuonBarrelKalmanAlgo::vertexConstraintLUT(L1MuKBMTrack& track) {
   double residual = -track.dxy();
-  uint absK = std::fabs(track.curvature());
+  uint absK = std::abs(track.curvature());
   if (absK > 2047)
     absK = 2047;
 
   std::pair<float, float> GAIN = lutService_->vertexGain(track.hitPattern(), absK / 2);
-  track.setKalmanGain(track.step(), std::fabs(track.curvature()), GAIN.first, GAIN.second, -1);
+  track.setKalmanGain(track.step(), std::abs(track.curvature()), GAIN.first, GAIN.second, -1);
 
   ap_fixed<BITSCURV, BITSCURV> k_0 =
       -(ap_ufixed<GAIN_V0, GAIN_V0INT>(std::fabs(GAIN.first))) * ap_fixed<BITSPHIB, BITSPHIB>(residual);
@@ -818,9 +818,9 @@ void L1TMuonBarrelKalmanAlgo::setFloatingPointValues(L1MuKBMTrack& track, bool v
     if (K == 0)
       K = 1;
 
-    if (std::fabs(K) < 46)
-      K = 46 * K / std::fabs(K);
-    double pt = 1.0 / (lsb * std::fabs(K));
+    if (std::abs(K) < 46)
+      K = 46 * K / std::abs(K);
+    double pt = 1.0 / (lsb * std::abs(K));
     if (pt < 1.6)
       pt = 1.6;
     track.setPtUnconstrained(pt);
@@ -861,15 +861,15 @@ std::pair<bool, L1MuKBMTrack> L1TMuonBarrelKalmanAlgo::chain(const L1MuKBMTCombi
     if (phiB == 0)
       charge = 0;
     else
-      charge = phiB / std::fabs(phiB);
+      charge = phiB / std::abs(phiB);
 
     int address = phiB;
-    if (track.step() == 4 && (std::fabs(seed->phiB()) > 15))
+    if (track.step() == 4 && (std::abs(seed->phiB()) > 15))
       address = charge * 15 * 8;
 
-    if (track.step() == 3 && (std::fabs(seed->phiB()) > 30))
+    if (track.step() == 3 && (std::abs(seed->phiB()) > 30))
       address = charge * 30 * 8;
-    if (track.step() == 2 && (std::fabs(seed->phiB()) > 127))
+    if (track.step() == 2 && (std::abs(seed->phiB()) > 127))
       address = charge * 127 * 8;
     int initialK = int(initK_[seed->stNum() - 1] * address / (1 + initK2_[seed->stNum() - 1] * charge * address));
     if (initialK > 8191)
@@ -1058,7 +1058,7 @@ bool L1TMuonBarrelKalmanAlgo::estimateChiSquare(L1MuKBMTrack& track) {
 
   track.setApproxChi2(chi);
   for (uint i = 0; i < chiSquareCutPattern_.size(); ++i) {
-    if (track.hitPattern() == chiSquareCutPattern_[i] && std::fabs(K) < chiSquareCutCurv_[i] &&
+    if (track.hitPattern() == chiSquareCutPattern_[i] && std::abs(K) < chiSquareCutCurv_[i] &&
         track.approxChi2() > chiSquareCut_[i])
       return false;
   }
@@ -1257,7 +1257,7 @@ int L1TMuonBarrelKalmanAlgo::fp_product(float a, int b, uint bits) {
 int L1TMuonBarrelKalmanAlgo::ptLUT(int K) {
   int charge = (K >= 0) ? +1 : -1;
   float lsb = 1.25 / float(1 << 13);
-  float FK = std::fabs(K);
+  float FK = std::abs(K);
 
   if (FK > 2047)
     FK = 2047.;
@@ -1341,14 +1341,14 @@ uint L1TMuonBarrelKalmanAlgo::etaStubRank(const L1MuKBMTCombinedStubRef& stub) {
 void L1TMuonBarrelKalmanAlgo::calculateEta(L1MuKBMTrack& track) {
   uint pattern = track.hitPattern();
   int wheel = track.stubs()[0]->whNum();
-  uint awheel = std::fabs(wheel);
+  int awheel = std::abs(wheel);
   int sign = 1;
   if (wheel < 0)
     sign = -1;
   uint nstubs = track.stubs().size();
   uint mask = 0;
   for (unsigned int i = 0; i < track.stubs().size(); ++i) {
-    if (std::fabs(track.stubs()[i]->whNum()) != awheel)
+    if (std::abs(track.stubs()[i]->whNum()) != awheel)
       mask = mask | (1 << i);
   }
   mask = (awheel << nstubs) | mask;
@@ -1385,7 +1385,7 @@ void L1TMuonBarrelKalmanAlgo::calculateEta(L1MuKBMTrack& track) {
   if (sums > 0)
     eta = fp_product(factor, sums, 10);
   else
-    eta = -fp_product(factor, std::fabs(sums), 10);
+    eta = -fp_product(factor, std::abs(sums), 10);
 
   //int eta=int(factor*sums);
   //    printf("Eta debug %f *%d=%d\n",factor,sums,eta);

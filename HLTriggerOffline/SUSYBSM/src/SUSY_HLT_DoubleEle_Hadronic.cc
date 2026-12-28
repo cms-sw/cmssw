@@ -125,7 +125,7 @@ void SUSY_HLT_DoubleEle_Hadronic::analyze(edm::Event const &e, edm::EventSetup c
     const trigger::Keys &keys = triggerSummary->filterKeys(filterIndex);
     for (size_t j = 0; j < keys.size(); ++j) {
       trigger::TriggerObject foundObject = triggerObjects[keys[j]];
-      if (std::fabs(foundObject.id()) == 11) {  // It's an electron
+      if (std::abs(foundObject.id()) == 11) {  // It's an electron
 
         bool same = false;
         for (unsigned int x = 0; x < ptElectron.size(); x++) {
