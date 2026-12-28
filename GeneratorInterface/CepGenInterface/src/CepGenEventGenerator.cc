@@ -1,5 +1,5 @@
 // CepGen-CMSSW interfacing module
-//   2022-2024, Laurent Forthomme
+//   2022-2026, Laurent Forthomme
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
@@ -18,7 +18,7 @@
 #include <CepGen/Modules/EventModifierFactory.h>
 #include <CepGen/Modules/ProcessFactory.h>
 #include <CepGen/Process/Process.h>
-#include <CepGenAddOns/HepMC2Wrapper/HepMC2EventInterface.h>
+#include <CepGenHepMC2/CepGenEvent.h>
 
 #include <memory>
 
