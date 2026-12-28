@@ -56,6 +56,7 @@ def update_jets_AK4(process):
         btagDiscriminators=_btagDiscriminators,
         postfix='PuppiWithDeepInfo',
         btagInfos=["pfUnifiedParticleTransformerAK4TagInfos"],
+        sortByPt=False, # Don't change order (would mess with Jetindex)
     )
     process.load("Configuration.StandardSequences.MagneticField_cff")
     process.jetPuppiCorrFactorsNano.src = "selectedUpdatedPatJetsPuppiWithDeepInfo"
@@ -356,66 +357,6 @@ def get_ParticleNetAK4_outputs():
 
     return ParticleNetAK4OutputVars
 
-def get_ParticleTransformerAK4_outputs():
-    ParticleTransformerAK4OutputVars = cms.PSet(       
-        btagRobustParTAK4B_b=Var("bDiscriminator('pfParticleTransformerAK4JetTags:probb')",
-                            float,
-                            doc="RobustParTAK4 b tag probability",
-                            precision=10),
-        btagRobustParTAK4B_bb=Var("bDiscriminator('pfParticleTransformerAK4JetTags:probbb')",
-                            float,
-                            doc="RobustParTAK4 bb tag probability",
-                            precision=10),
-        btagRobustParTAK4B_lepb=Var("bDiscriminator('pfParticleTransformerAK4JetTags:problepb')",
-                            float,
-                            doc="RobustParTAK4 lepb tag probability",
-                            precision=10),
-        btagRobustParTAK4UDS=Var("bDiscriminator('pfParticleTransformerAK4JetTags:probuds')",
-                            float,
-                            doc="RobustParTAK4 uds tag probability",
-                            precision=10),
-        btagRobustParTAK4G=Var("bDiscriminator('pfParticleTransformerAK4JetTags:probg')",
-                            float,
-                            doc="RobustParTAK4 gluon tag probability",
-                            precision=10),
-
-        # negative taggers
-        btagNegRobustParTAK4B = Var("bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probb')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probbb')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:problepb')",
-                            float,
-                            doc="Negative RobustParTAK4 b+bb+lepb tag discriminator",
-                            precision=10),
-        btagNegRobustParTAK4CvL = Var("?(bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probc')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probuds')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probg'))>0?bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probc')/(bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probc')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probuds')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probg')):-1",
-                            float,
-                            doc="Negative RobustParTAK4 c vs uds+g discriminator",
-                            precision=10),
-        btagNegRobustParTAK4CvB = Var("?(bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probc')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probb')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probbb')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:problepb'))>0?bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probc')/(bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probc')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probb')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probbb')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:problepb')):-1",
-                            float,
-                            doc="Negative RobustParTAK4 c vs b+bb+lepb discriminator",
-                            precision=10),
-        btagNegRobustParTAK4QG = Var("?(bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probg')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probuds'))>0?bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probg')/(bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probg')+bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probuds')):-1",
-                            float,
-                            doc="Negative RobustParTAK4 g vs uds discriminator",
-                            precision=10),
-        btagNegRobustParTAK4B_b = Var("bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probb')",
-                            float,
-                            doc="Negative RobustParTAK4 b tag probability",
-                            precision=10),
-        btagNegRobustParTAK4B_bb = Var("bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probbb')",
-                            float,
-                            doc="Negative RobustParTAK4 bb tag probability",
-                            precision=10),
-        btagNegRobustParTAK4B_lepb = Var("bDiscriminator('pfNegativeParticleTransformerAK4JetTags:problepb')",
-                            float,
-                            doc="Negative RobustParTAK4 lepb tag probability",
-                            precision=10),
-        btagNegRobustParTAK4G = Var("bDiscriminator('pfNegativeParticleTransformerAK4JetTags:probg')",
-                            float,
-                            doc="Negative RobustParTAK4 gluon tag probability",
-                            precision=10),
-    )
-
-    return ParticleTransformerAK4OutputVars
-
 def get_UnifiedParticleTransformerAK4_outputs():
     UnifiedParticleTransformerAK4OutputVars = cms.PSet(       
         btagUParTAK4B_b=Var("bDiscriminator('pfUnifiedParticleTransformerAK4JetTags:probb')",
@@ -517,14 +458,16 @@ def add_BTV(process,  addAK4=False, addAK8=False, scheme="btvSF"):
             _n_cpf = 2
             _n_npf = 2
             _n_sv = 2
+            _n_lt = 2
         elif scheme == "DeepJet":
             _n_cpf = 25 
             _n_npf = 25
             _n_sv = 4
-        elif scheme == "RobustParTAK4":
+        elif scheme == "UParT":
             _n_cpf = 25 
-            _n_npf = 25
-            _n_sv = 12
+            _n_npf = 20
+            _n_sv = 5
+            _n_lt = 6
         process = update_jets_AK4(process)
             
         process.customJetExtTable = cms.EDProducer(
@@ -541,7 +484,6 @@ def add_BTV(process,  addAK4=False, addAK8=False, scheme="btvSF"):
                 get_DeepJet_outputs(),  # outputs are added in any case, inputs only if requested
                 get_ParticleNetAK4_outputs(),
                 get_UnifiedParticleTransformerAK4_outputs(),
-                get_ParticleTransformerAK4_outputs(),# removed in 2024
             ))
     
          # from Run3 onwards, always set storeAK4Truth to True for MC
@@ -549,7 +491,8 @@ def add_BTV(process,  addAK4=False, addAK8=False, scheme="btvSF"):
                                                                         jets = cms.InputTag("linkedObjects","jets"),
                                                                         n_cpf=cms.uint32(_n_cpf),
                                                                         n_npf=cms.uint32(_n_npf),
-                                                                        n_sv=cms.uint32(_n_sv)
+                                                                        n_sv=cms.uint32(_n_sv),
+                                                                        n_lt=cms.uint32(_n_lt)
                                                                       )
         process.customizeJetTask.add(process.customJetExtTable)
         process.customizeJetTask.add(process.customAK4ConstituentsForJetTaggerTable)
