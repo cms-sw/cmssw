@@ -49,6 +49,9 @@ namespace trklet {
     const std::pair<const Stub*, const Stub*>& peek() const { return candpairs_.peek(); }
 
     bool idle() const { return idle_; }
+    bool initlast() const { return initlast_; }
+    bool idlelast() const { return idlelast_; }
+    void clearinitlast() { initlast_ = false; }
 
     void setNearFull() { nearfull_ = candpairs_.nearfull(); }
 
@@ -82,6 +85,8 @@ namespace trklet {
     unsigned int nstub_;
 
     bool idle_;
+    bool idlelast_;
+    bool initlast_;
 
     const TrackletLUT* pttableinnernew_;
     const TrackletLUT* pttableouternew_;

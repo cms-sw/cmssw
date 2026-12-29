@@ -18,6 +18,8 @@ TrackletEngineUnit::TrackletEngineUnit(const Settings* const settings,
     : settings_(settings),
       nearfull_(false),
       idle_(true),
+      idlelast_(true),
+      initlast_(false),
       pttableinnernew_(pttableinnernew),
       pttableouternew_(pttableouternew),
       goodpair_(false),
@@ -37,19 +39,23 @@ void TrackletEngineUnit::init(const TEData& tedata) {
   nreg_ = 0;
   istub_ = 0;
   idle_ = false;
+  initlast_ = true;
   assert(!tedata_.regions_.empty());
   std::tie(next_, ireg_, nstub_) = tedata_.regions_[0];
 }
 
 void TrackletEngineUnit::reset() {
   idle_ = true;
+  initlast_ = false;
   goodpair_ = false;
   goodpair__ = false;
   candpairs_.reset();
 }
 
-void TrackletEngineUnit::step(bool, int, int) {
-  if (goodpair__) {
+void TrackletEngineUnit::step(bool, int istep, int) {
+  constexpr int vhdlpipelineoffset = 4;
+
+  if (goodpair__ && istep < (int)settings_->maxStep("TP") + vhdlpipelineoffset) {
     candpairs_.store(candpair__);
   }
 
@@ -57,6 +63,8 @@ void TrackletEngineUnit::step(bool, int, int) {
   candpair__ = candpair_;
 
   goodpair_ = false;
+
+  idlelast_ = idle_;
 
   if (idle_ || nearfull_) {
     return;

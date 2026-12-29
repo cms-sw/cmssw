@@ -12,3 +12,9 @@ AnalyzerKF  = cms.EDAnalyzer( 'trackerTFP::AnalyzerKF' , TrackerTFPAnalyzer_para
 AnalyzerDR  = cms.EDAnalyzer( 'trackerTFP::AnalyzerDR' , TrackerTFPAnalyzer_params, TrackerTFPProducer_params )
 AnalyzerTQ  = cms.EDAnalyzer( 'trackerTFP::AnalyzerTQ', TrackerTFPAnalyzer_params, TrackerTFPProducer_params )
 AnalyzerTFP = cms.EDAnalyzer( 'trackerTFP::AnalyzerTFP', TrackerTFPAnalyzer_params, TrackerTFPProducer_params )
+
+# Service module to collect and print EDAnalyzer performance summaries.
+
+SummaryCollector = cms.Service("tt::SummaryCollector",
+  order = cms.vstring("AnalyzerMC","AnalyzerDTC","AnalyzerGP","AnalyzerHT","AnalyzerCTB","AnalyzerKF","AnalyzerDR","AnalyzerTQ","AnalyzerTFP"))
+

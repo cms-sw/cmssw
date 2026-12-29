@@ -23,9 +23,9 @@ namespace trklet {
 
     void resize(int nbins) { stubsbinnedvm_.resize(nbins); }
 
-    bool addVMStub(VMStubTE vmstub, int bin, int ivmte = 0, bool combined = true);
+    bool addVMStub(const VMStubTE& vmstub, int bin, int ivmte = 0, bool combined = true);
 
-    bool addVMStub(VMStubTE vmstub);
+    bool addVMStub(const VMStubTE& vmstub);
 
     unsigned int nVMStubs() const { return stubsvm_.size(); }
 

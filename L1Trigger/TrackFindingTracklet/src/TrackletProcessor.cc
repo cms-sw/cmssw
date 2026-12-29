@@ -3,38 +3,32 @@
 #include "L1Trigger/TrackFindingTracklet/interface/Globals.h"
 #include "L1Trigger/TrackFindingTracklet/interface/AllStubsMemory.h"
 #include "L1Trigger/TrackFindingTracklet/interface/AllInnerStubsMemory.h"
+#include "L1Trigger/TrackFindingTracklet/interface/TrackletParametersMemory.h"
+#include "L1Trigger/TrackFindingTracklet/interface/HistBase.h"
+#include "L1Trigger/TrackFindingTracklet/interface/Tracklet.h"
 #include "L1Trigger/TrackFindingTracklet/interface/Util.h"
-#include "L1Trigger/TrackFindingTracklet/interface/IMATH_TrackletCalculator.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Utilities/interface/Exception.h"
 #include "DataFormats/Math/interface/deltaPhi.h"
+#include "L1Trigger/L1TCommon/interface/BitShift.h"
 
 #include <utility>
 #include <tuple>
+#include <sstream>
 
 using namespace std;
 using namespace trklet;
 
 TrackletProcessor::TrackletProcessor(string name, Settings const& settings, Globals* globals)
-    : TrackletCalculatorBase(name, settings, globals),
-      tebuffer_(CircularBuffer<TEData>(3), 0, 0, 0, 0),
+    : ProcessBase(name, settings, globals),
+      tebuffer_(CircularBuffer<TEData>(TEBufferAddrWidth), 0, 0, 0, 0),
       pttableinner_(settings),
       pttableouter_(settings),
       useregiontable_(settings),
       innerTable_(settings),
       innerOverlapTable_(settings) {
   iAllStub_ = -1;
-
-  for (unsigned int ilayer = 0; ilayer < N_LAYER; ilayer++) {
-    vector<TrackletProjectionsMemory*> tmp(settings_.nallstubs(ilayer), nullptr);
-    trackletprojlayers_.push_back(tmp);
-  }
-
-  for (unsigned int idisk = 0; idisk < N_DISK; idisk++) {
-    vector<TrackletProjectionsMemory*> tmp(settings_.nallstubs(idisk + N_LAYER), nullptr);
-    trackletprojdisks_.push_back(tmp);
-  }
 
   outervmstubs_ = nullptr;
 
@@ -58,6 +52,8 @@ TrackletProcessor::TrackletProcessor(string name, Settings const& settings, Glob
       rmin = rmax * settings_.zmean(layerdisk2_ - N_LAYER - 1) / settings_.zmean(layerdisk2_ - N_LAYER);
     }
   }
+
+  init(iSeed_);
 
   double dphimax = asin(0.5 * settings_.maxrinv() * rmax) - asin(0.5 * settings_.maxrinv() * rmin);
 
@@ -102,11 +98,6 @@ TrackletProcessor::TrackletProcessor(string name, Settings const& settings, Glob
   maxStep_ = settings_.maxStep("TP");
 }
 
-void TrackletProcessor::addOutputProjection(TrackletProjectionsMemory*& outputProj, MemoryBase* memory) {
-  outputProj = dynamic_cast<TrackletProjectionsMemory*>(memory);
-  assert(outputProj != nullptr);
-}
-
 void TrackletProcessor::addOutput(MemoryBase* memory, string output) {
   if (settings_.writetrace()) {
     edm::LogVerbatim("Tracklet") << "In " << name_ << " adding output to " << memory->getName() << " to output "
@@ -119,32 +110,10 @@ void TrackletProcessor::addOutput(MemoryBase* memory, string output) {
     return;
   }
 
-  if (output.substr(0, 7) == "projout") {
-    //output is on the form 'projoutL2PHIC' or 'projoutD3PHIB'
-    auto* tmp = dynamic_cast<TrackletProjectionsMemory*>(memory);
-    assert(tmp != nullptr);
-
-    unsigned int layerdisk = output[8] - '1';   //layer or disk counting from 0
-    unsigned int phiregion = output[12] - 'A';  //phiregion counting from 0
-
-    if (output[7] == 'L') {
-      assert(layerdisk < N_LAYER);
-      assert(phiregion < trackletprojlayers_[layerdisk].size());
-      //check that phiregion not already initialized
-      assert(trackletprojlayers_[layerdisk][phiregion] == nullptr);
-      trackletprojlayers_[layerdisk][phiregion] = tmp;
-      return;
-    }
-
-    if (output[7] == 'D') {
-      assert(layerdisk < N_DISK);
-      assert(phiregion < trackletprojdisks_[layerdisk].size());
-      //check that phiregion not already initialized
-      assert(trackletprojdisks_[layerdisk][phiregion] == nullptr);
-      trackletprojdisks_[layerdisk][phiregion] = tmp;
-      return;
-    }
-  }
+  //if (output.substr(0,4) == "proj") {
+  //Hack to keep proj output in config - but ignore in application
+  //  return;
+  //}
 
   throw cms::Exception("BadConfig") << __FILE__ << " " << __LINE__ << " Could not find output : " << output;
 }
@@ -175,8 +144,8 @@ void TrackletProcessor::addInput(MemoryBase* memory, string input) {
 
     unsigned int iTP = getName()[7] - 'A';
 
-    pttableinner_.initTPlut(true, iSeed_, layerdisk1_, layerdisk2_, nbitsfinephidiff_, iTP);
-    pttableouter_.initTPlut(false, iSeed_, layerdisk1_, layerdisk2_, nbitsfinephidiff_, iTP);
+    pttableinner_.initTPlut(true, iSeed_, layerdisk1_, layerdisk2_, nbitsfinephidiff_, iTP, false);
+    pttableouter_.initTPlut(false, iSeed_, layerdisk1_, layerdisk2_, nbitsfinephidiff_, iTP, false);
 
     //need iAllStub_ set before building the table
 
@@ -202,15 +171,11 @@ void TrackletProcessor::addInput(MemoryBase* memory, string input) {
   if (input == "innerallstubin") {
     auto* tmp = dynamic_cast<AllInnerStubsMemory*>(memory);
     assert(tmp != nullptr);
-    if (innerallstubs_.size() == 2) {  //FIXME this should be done with better logic with reading the input stubs
-      innerallstubs_.insert(innerallstubs_.begin(), tmp);
-    } else {
-      innerallstubs_.push_back(tmp);
-    }
+    innerallstubs_.push_back(tmp);
 
     //FIXME should be done once after all inputs are added
     tebuffer_ = tuple<CircularBuffer<TEData>, unsigned int, unsigned int, unsigned int, unsigned int>(
-        CircularBuffer<TEData>(3), 0, 0, 0, innerallstubs_.size());
+        CircularBuffer<TEData>(TEBufferAddrWidth), 0, 0, 0, innerallstubs_.size());
 
     return;
   }
@@ -224,7 +189,7 @@ void TrackletProcessor::addInput(MemoryBase* memory, string input) {
 }
 
 void TrackletProcessor::execute(unsigned int iSector, double phimin, double phimax) {
-  // bool print = (iSector == 3) && (getName() == "TP_L1L2D");
+  //bool print = getName() == "TP_L5L6B" and iSector == 1;
   bool print = false;
 
   phimin_ = phimin;
@@ -234,7 +199,8 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
   if (!settings_.useSeed(iSeed_))
     return;
 
-  //Not most elegant solution; but works
+  //Not most elegant solution; but works - firmware will run for all clocks, but to save
+  //CPU we stop processig when there is nothing more to do
   int donecount = 0;
 
   //Consistency checks
@@ -265,31 +231,38 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
   TEData tedata;
   TEData tedata__;
   TEData tedata___;
+  TEData tedata____;
   bool goodtedata = false;
   bool goodtedata__ = false;
   bool goodtedata___ = false;
+  bool goodtedata____ = false;
+
+  bool emptylast = true;
 
   bool tebuffernearfull;
 
-  for (unsigned int istep = 0; istep < maxStep_; istep++) {
-    // These print statements are not on by defaul but can be enabled for the
+  constexpr int vhdl_pipeliningsteps = 5;  //depth of VHDL pipeline
+
+  for (unsigned int istep = 0; istep < maxStep_ + vhdl_pipeliningsteps; istep++) {
+    // These print statements are not on by default but can be enabled for the
     // comparison with HLS code to track differences.
     if (print) {
       CircularBuffer<TEData>& tedatabuffer = std::get<0>(tebuffer_);
       unsigned int& istub = std::get<1>(tebuffer_);
       unsigned int& imem = std::get<2>(tebuffer_);
-      cout << "istep=" << istep << " TEBuffer: " << istub << " " << imem << " " << tedatabuffer.rptr() << " "
+      std::stringstream mess;
+      mess << "istep=" << istep << " TEBuffer: " << istub << " " << imem << " " << tedatabuffer.rptr() << " "
            << tedatabuffer.wptr();
       int k = -1;
       for (auto& teunit : teunits_) {
         k++;
-        cout << " [" << k << " " << teunit.rptr() << " " << teunit.wptr() << " " << teunit.idle() << "]";
+        mess << " [" << k << " " << teunit.rptr() << " " << teunit.wptr() << " " << teunit.idle() << "]";
       }
-      cout << endl;
+      edm::LogVerbatim("Tracklet") << mess.str();
     }
 
     CircularBuffer<TEData>& tedatabuffer = std::get<0>(tebuffer_);
-    tebuffernearfull = tedatabuffer.nearfull();
+    tebuffernearfull = tedatabuffer.nearfull4();
 
     //
     // First block here checks if there is a teunit with data that should should be used
@@ -300,7 +273,7 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
 
     for (auto& teunit : teunits_) {
       teunit.setNearFull();
-      if (!teunit.empty()) {
+      if ((!teunit.empty()) and teunitptr == nullptr) {
         teunitptr = &teunit;
       }
     }
@@ -324,17 +297,11 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
       }
 
       bool accept = false;
+      accept = processStubPair(innerFPGAStub, innerStub, outerFPGAStub, outerStub, print);
 
-      if (iSeed_ == Seed::L1L2 || iSeed_ == Seed::L2L3 || iSeed_ == Seed::L3L4 || iSeed_ == Seed::L5L6) {
-        accept = barrelSeeding(innerFPGAStub, innerStub, outerFPGAStub, outerStub);
-      } else if (iSeed_ == Seed::D1D2 || iSeed_ == Seed::D3D4) {
-        accept = diskSeeding(innerFPGAStub, innerStub, outerFPGAStub, outerStub);
-      } else {
-        accept = overlapSeeding(outerFPGAStub, outerStub, innerFPGAStub, innerStub);
-      }
-
-      if (accept)
+      if (accept) {
         countsel++;
+      }
 
       if (trackletpars_->nTracklets() >= settings_.ntrackletmax()) {
         edm::LogVerbatim("Tracklet") << "Will break on number of tracklets in " << getName();
@@ -357,22 +324,27 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
     int ite = -1;
     for (auto& teunit : teunits_) {
       ite++;
-      if (teunit.idle()) {
+      if (teunit.idle() and (not teunit.initlast()) and teunit.idlelast() and (not emptylast)) {
         if (notemptytebuffer) {
           teunit.init(std::get<0>(tebuffer_).read());
           notemptytebuffer = false;  //prevent initialzing another TE unit
         }
+      } else {
+        teunit.clearinitlast();
       }
       teunit.step(print, istep, ite);
     }
+
+    emptylast = std::get<0>(tebuffer_).empty();
 
     //
     // The third block here checks if we have input stubs to process
     //
     //
 
-    if (goodtedata___)
-      tedatabuffer.store(tedata___);
+    if (goodtedata____) {
+      tedatabuffer.store(tedata____);
+    }
 
     goodtedata = false;
 
@@ -402,16 +374,20 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
         if (negdisk) {
           indexz = ((1 << nbitszfinebintable_) - 1) - indexz;
         }
-        indexr = stub->r().value() >> (stub->r().nbits() - nbitsrfinebintable_);
+        indexr =
+            stub->rvalue() >>
+            (stub->r().nbits() + 1 -
+             nbitsrfinebintable_);  // + 1 required to offset artificial decrease in # of diskps r bits from 12 -> 11 to make space for negDisk bit
       } else {  //Take the top nbitsfinebintable_ bits of the z coordinate
-        indexr = (stub->r().value() >> (stub->r().nbits() - nbitsrfinebintable_)) & ((1 << nbitsrfinebintable_) - 1);
+        indexr = (stub->rvalue() >> (stub->r().nbits() - nbitsrfinebintable_)) & ((1 << nbitsrfinebintable_) - 1);
       }
 
       int lutval = -1;
-      if (iSeed_ < 6) {  //FIXME should only be one table - but will need coordination with HLS code.
-        lutval = innerTable_.lookup((indexz << nbitsrfinebintable_) + indexr);
-      } else {
+      if (iSeed_ == Seed::L1D1 ||
+          iSeed_ == Seed::L2D1) {  //FIXME should only be one table - but will need coordination with HLS code.
         lutval = innerOverlapTable_.lookup((indexz << nbitsrfinebintable_) + indexr);
+      } else {
+        lutval = innerTable_.lookup((indexz << nbitsrfinebintable_) + indexr);
       }
 
       if (lutval != -1) {
@@ -475,7 +451,8 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
         }
 
         if (!tedata.regions_.empty()) {
-          goodtedata = true;
+          constexpr int pipelineOffset = 6;  //VHDL offset in pipeline
+          goodtedata = istep < (maxStep_ - pipelineOffset);
         }
       }
       istub++;
@@ -487,9 +464,11 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
       imem++;
     }
 
+    goodtedata____ = goodtedata___;
     goodtedata___ = goodtedata__;
     goodtedata__ = goodtedata;
 
+    tedata____ = tedata___;
     tedata___ = tedata__;
     tedata__ = tedata;
 
@@ -513,7 +492,7 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
     }
 
     //FIXME This should be done cleaner... Not too hard, but need to check fully the TEBuffer and TEUnit buffer.
-    if (donecount > 4) {
+    if (donecount > 5) {
       break;
     }
   }
@@ -530,4 +509,500 @@ void TrackletProcessor::execute(unsigned int iSector, double phimin, double phim
                                                 << " " << countsel                   //# tracklets found
                                                 << endl;
   }
+}
+
+void TrackletProcessor::init(int iSeed) {
+  phiHG_ = settings_.dphisectorHG();
+
+  //Constants used for tracklet parameter calculations
+  //These controls the number of bits that are kept in the intermediate
+  //calculations. They are in some sense arbitrary, but should be
+  //tuned to get an accurate result without using too much
+  //resources
+  std::map<int, int> na = {{Seed::L1L2, 15},
+                           {Seed::L2L3, 15},
+                           {Seed::L3L4, 15},
+                           {Seed::L5L6, 15},
+                           {Seed::D1D2, 15},
+                           {Seed::D3D4, 15},
+                           {Seed::L1D1, 14},
+                           {Seed::L2D1, 14}};
+  std::map<int, int> ndelta0 = {{Seed::L1L2, 12},
+                                {Seed::L2L3, 12},
+                                {Seed::L3L4, 12},
+                                {Seed::L5L6, 12},
+                                {Seed::D1D2, 12},
+                                {Seed::D3D4, 12},
+                                {Seed::L1D1, 12},
+                                {Seed::L2D1, 12}};
+  std::map<int, int> ndelta02 = {{Seed::L1L2, 15},
+                                 {Seed::L2L3, 15},
+                                 {Seed::L3L4, 15},
+                                 {Seed::L5L6, 15},
+                                 {Seed::D1D2, 15},
+                                 {Seed::D3D4, 15},
+                                 {Seed::L1D1, 15},
+                                 {Seed::L2D1, 15}};
+  std::map<int, int> ndelta1 = {{Seed::L1L2, 11},
+                                {Seed::L2L3, 11},
+                                {Seed::L3L4, 11},
+                                {Seed::L5L6, 11},
+                                {Seed::D1D2, 11},
+                                {Seed::D3D4, 11},
+                                {Seed::L1D1, 11},
+                                {Seed::L2D1, 11}};
+  std::map<int, int> ndelta2 = {{Seed::L1L2, 15},
+                                {Seed::L2L3, 15},
+                                {Seed::L3L4, 15},
+                                {Seed::L5L6, 15},
+                                {Seed::D1D2, 15},
+                                {Seed::D3D4, 15},
+                                {Seed::L1D1, 15},
+                                {Seed::L2D1, 15}};
+  std::map<int, int> ndelta12 = {{Seed::L1L2, 15},
+                                 {Seed::L2L3, 15},
+                                 {Seed::L3L4, 15},
+                                 {Seed::L5L6, 15},
+                                 {Seed::D1D2, 15},
+                                 {Seed::D3D4, 15},
+                                 {Seed::L1D1, 15},
+                                 {Seed::L2D1, 15}};
+  std::map<int, int> ndeltaz = {{Seed::L1L2, 9},
+                                {Seed::L2L3, 9},
+                                {Seed::L3L4, 9},
+                                {Seed::L5L6, 9},
+                                {Seed::D1D2, 9},
+                                {Seed::D3D4, 9},
+                                {Seed::L1D1, 7},
+                                {Seed::L2D1, 7}};
+  std::map<int, int> nr6 = {{Seed::L1L2, 0},
+                            {Seed::L2L3, 0},
+                            {Seed::L3L4, 0},
+                            {Seed::L5L6, 0},
+                            {Seed::D1D2, 0},
+                            {Seed::D3D4, 0},
+                            {Seed::L1D1, 0},
+                            {Seed::L2D1, 0}};
+  std::map<int, int> nifact = {{Seed::L1L2, 11},
+                               {Seed::L2L3, 12},
+                               {Seed::L3L4, 12},
+                               {Seed::L5L6, 13},
+                               {Seed::D1D2, 11},
+                               {Seed::D3D4, 12},
+                               {Seed::L1D1, 9},
+                               {Seed::L2D1, 9}};
+  std::map<int, int> nx6 = {{Seed::L1L2, 16},
+                            {Seed::L2L3, 16},
+                            {Seed::L3L4, 16},
+                            {Seed::L5L6, 16},
+                            {Seed::D1D2, 16},
+                            {Seed::D3D4, 16},
+                            {Seed::L1D1, 16},
+                            {Seed::L2D1, 16}};
+  std::map<int, int> nit1 = {{Seed::L1L2, 5},
+                             {Seed::L2L3, 5},
+                             {Seed::L3L4, 5},
+                             {Seed::L5L6, 5},
+                             {Seed::D1D2, 5},
+                             {Seed::D3D4, 5},
+                             {Seed::L1D1, 5},
+                             {Seed::L2D1, 5}};
+  std::map<int, int> nHG = {{Seed::L1L2, 10},
+                            {Seed::L2L3, 11},
+                            {Seed::L3L4, 11},
+                            {Seed::L5L6, 11},
+                            {Seed::D1D2, 11},
+                            {Seed::D3D4, 11},
+                            {Seed::L1D1, 10},
+                            {Seed::L2D1, 11}};
+  std::map<int, int> ndeltar = {{Seed::L1L2, 25},
+                                {Seed::L2L3, 25},
+                                {Seed::L3L4, 25},
+                                {Seed::L5L6, 25},
+                                {Seed::D1D2, 25},
+                                {Seed::D3D4, 25},
+                                {Seed::L1D1, 25},
+                                {Seed::L2D1, 25}};
+
+  //The offests that are commented out here are useful for adjusting the number of bits
+  n_delta0_ = ndelta0[iSeed];    // + stoi(getenv("N_DELTA0"));
+  n_deltaz_ = ndeltaz[iSeed];    // + stoi(getenv("N_DELTAZ"));
+  n_delta1_ = ndelta1[iSeed];    // + stoi(getenv("N_DELTA1"));
+  n_delta2_ = ndelta2[iSeed];    // + stoi(getenv("N_DELTA2"));
+  n_delta12_ = ndelta12[iSeed];  // + stoi(getenv("N_DELTA12"));
+  n_a_ = na[iSeed];              // + stoi(getenv("N_A"));
+  n_r6_ = nr6[iSeed];            // + stoi(getenv("N_R6"));
+  n_ifact_ = nifact[iSeed];      // + stoi(getenv("N_IFACT"));
+  n_delta02_ = ndelta02[iSeed];  // + stoi(getenv("N_DELTA02"));
+  n_x6_ = nx6[iSeed];            // + stoi(getenv("N_X6"));
+  n_it1_ = nit1[iSeed];          // + stoi(getenv("N_IT1"));
+  n_HG_ = nHG[iSeed];            // + stoi(getenv("N_HG"));
+  n_Deltar_ = ndeltar[iSeed];    // + stoi(getenv("N_DELTAR"));
+
+  //Constants for coordinates and track parameter definitions
+  n_phi_ = settings_.nphibitsstub(N_LAYER - 1);
+  n_r_ = settings_.nrbitsstub(N_LAYER) + 1;
+  n_z_ = settings_.nzbitsstub(0) - 1;
+  n_z0_ = settings_.nbitsz0() + 1;
+  n_phi0_ = settings_.nbitsphi0() - 2;
+  n_rinv_ = settings_.nbitsrinv() - 1;
+  n_t_ = settings_.nbitst() - 5;
+
+  if (settings_.barrelSeed(iSeed)) {
+    LUT_idrinv_.resize(512);
+    for (int idr = -256; idr < 256; idr++) {
+      int uidr = idr;
+      if (uidr < 0)
+        uidr += 512;
+      int idrabs = idr + settings_.irmean(layerdisk2_) - settings_.irmean(layerdisk1_);
+      LUT_idrinv_[uidr] = 0.5 + float(1 << n_Deltar_) / idrabs;
+    }
+  }
+
+  if (settings_.diskSeed(iSeed)) {
+    LUT_idrinv_.resize(512);
+    for (unsigned int idr = 1; idr < 512; idr++) {
+      LUT_idrinv_[idr] = 0.5 + float(1 << n_Deltar_) / idr;
+    }
+  }
+
+  if (settings_.overlapSeed(iSeed)) {
+    LUT_idrinv_.resize(1024);
+    for (unsigned int idr = 1; idr < 1024; idr++) {
+      LUT_idrinv_[idr] = 0.5 + float(1 << n_Deltar_) / idr;
+    }
+  }
+}
+
+void TrackletProcessor::exacttracklet(double r1,
+                                      double z1,
+                                      double phi1,
+                                      double r2,
+                                      double z2,
+                                      double phi2,
+                                      double,
+                                      double& rinv,
+                                      double& phi0,
+                                      double& t,
+                                      double& z0) {
+  double deltaphi = reco::reducePhiRange(phi1 - phi2);
+
+  double dist = sqrt(r2 * r2 + r1 * r1 - 2 * r1 * r2 * cos(deltaphi));
+
+  rinv = 2 * sin(deltaphi) / dist;
+
+  if (r1 > r2) {
+    rinv = -rinv;
+  }
+
+  double phi1tmp = phi1 - phimin_;
+
+  phi0 = reco::reducePhiRange(phi1tmp + asin(0.5 * r1 * rinv));
+
+  double rhopsi1 = 2 * asin(0.5 * r1 * rinv) / rinv;
+  double rhopsi2 = 2 * asin(0.5 * r2 * rinv) / rinv;
+
+  t = (z1 - z2) / (rhopsi1 - rhopsi2);
+
+  z0 = z1 - t * rhopsi1;
+}
+
+void TrackletProcessor::calcPars(unsigned int idr,
+                                 int iphi1,
+                                 int ir1,
+                                 int iz1,
+                                 int iphi2,
+                                 int ir2,
+                                 int iz2,
+                                 int& irinv_new,
+                                 int& iphi0_new,
+                                 int& iz0_new,
+                                 int& it_new,
+                                 bool print) {
+  long int idz = iz2 - iz1;
+
+  assert(idr < LUT_idrinv_.size());
+  long int invdr = LUT_idrinv_[idr];
+
+  long int idelta0 = ((iphi2 - iphi1) * invdr) >> n_delta0_;
+  long int ideltaz = (idz * invdr) >> n_deltaz_;
+
+  long int idelta1 = (ir1 * idelta0) >> n_delta1_;
+  long int idelta2 = (ir2 * idelta0) >> n_delta2_;
+
+  long int idelta12 = (idelta1 * idelta2) >> n_delta12_;
+
+  long int iHG = phiHG_ * phiHG_ * (1 << n_HG_);
+
+  long int ia = ((1 << n_a_) - ((idelta12 * iHG) >> (2 * n_Deltar_ + 2 * n_phi_ + n_HG_ - 2 * n_delta0_ - n_delta1_ -
+                                                     n_delta2_ - n_delta12_ + 1 - n_a_)));
+
+  long int ifact = (1 << n_ifact_) * phiHG_ * phiHG_ / 6.0;
+
+  long ir6 = ((ir1 + ir2) * ifact) >> (n_ifact_ - n_r6_);
+
+  long int idelta02 = (idelta0 * idelta2) >> n_delta02_;
+
+  long int ix6 =
+      (-(1 << n_x6_) +
+       ((ir6 * idelta02) >> (n_r6_ + 2 * n_Deltar_ + 2 * n_phi_ - n_x6_ - n_delta2_ - n_delta02_ - 2 * n_delta0_)));
+
+  //Temporary hack here
+  long int it1 = (ir1 * ideltaz) >> (n_Deltar_ - n_deltaz_ - n_it1_);
+
+  irinv_new = (((-idelta0 * ia) >> (n_phi_ + n_a_ - n_rinv_ + n_Deltar_ - n_delta0_ - n_r_ - 1 - 1)) + 1) >> 1;
+
+  iphi0_new =
+      (((iphi1 + ((idelta1 * ix6) >> (n_Deltar_ + n_x6_ - n_delta0_ - n_delta1_))) >> (n_phi_ - n_phi0_ - 1)) + 1) >> 1;
+
+  long int shift_tmp = n_Deltar_ + n_a_ + n_z_ - n_t_ - n_deltaz_ - n_r_;
+  it_new = (((ideltaz * ia) >> (shift_tmp - 1)) + 1) >> 1;
+
+  iz0_new = (iz1 << 1) + ((((it1 * ix6) >> (n_x6_ + n_it1_ - 2)) + 1) >> 1);
+}
+
+bool TrackletProcessor::goodTrackPars(bool goodrinv, bool goodz0) {
+  bool success = true;
+  if (!goodrinv) {
+    if (settings_.debugTracklet()) {
+      edm::LogVerbatim("Tracklet") << getName() << " TrackletCalculatorBase irinv too large";
+    }
+    success = false;
+  }
+  if (!goodz0) {
+    if (settings_.debugTracklet()) {
+      edm::LogVerbatim("Tracklet") << getName() << " TrackletCalculatorBase z0 cut to large";
+    }
+    success = false;
+  }
+  return success;
+}
+
+bool TrackletProcessor::inSector(int iphi0, int irinv, double phi0approx, double rinvapprox) {
+  double phicritapprox = phi0approx - asin(0.5 * settings_.rcrit() * rinvapprox);
+
+  int ifactor = 0.5 * settings_.rcrit() * settings_.krinvpars() / settings_.kphi0pars() * (1 << 8);
+  int iphicrit = iphi0 - (irinv >> 8) * ifactor;
+
+  int iphicritmincut = settings_.phicritminmc() / settings_.kphi0pars();
+  int iphicritmaxcut = settings_.phicritmaxmc() / settings_.kphi0pars();
+
+  bool keepapprox = (phi0approx >= 0) && (phicritapprox > settings_.phicritminmc()) &&
+                    (phicritapprox < settings_.phicritmaxmc()),
+       keep = (iphi0 >= 0) && (iphicrit > iphicritmincut) && (iphicrit < iphicritmaxcut);
+  if (settings_.debugTracklet())
+    if (keepapprox && !keep)
+      edm::LogVerbatim("Tracklet") << getName()
+                                   << " Tracklet kept with exact phicrit cut but not approximate, phicritapprox: "
+                                   << phicritapprox;
+  if (settings_.usephicritapprox()) {
+    return keepapprox;
+  } else {
+    return keep;
+  }
+
+  return true;
+}
+
+bool TrackletProcessor::processStubPair(const Stub* innerFPGAStub,
+                                        const L1TStub* innerStub,
+                                        const Stub* outerFPGAStub,
+                                        const L1TStub* outerStub,
+                                        bool print) {
+  if (settings_.debugTracklet()) {
+    edm::LogVerbatim("Tracklet") << "TrackletCalculatorBase " << getName()
+                                 << " trying stub pair in layer (inner outer): " << innerFPGAStub->layer().value()
+                                 << " " << outerFPGAStub->layer().value();
+  }
+
+  double r1 = innerStub->r();
+  double z1 = innerStub->z();
+  double phi1 = innerStub->phi();
+
+  double r2 = outerStub->r();
+  double z2 = outerStub->z();
+  double phi2 = outerStub->phi();
+
+  double rinv, phi0, t, z0;
+
+  exacttracklet(r1, z1, phi1, r2, z2, phi2, outerStub->sigmaz(), rinv, phi0, t, z0);
+
+  //now binary
+
+  int ir1 = innerFPGAStub->rvalue();
+  int iphi1 = innerFPGAStub->phi().value();
+  int iz1 = innerFPGAStub->z().value();
+
+  int ir2 = outerFPGAStub->rvalue();
+  int iphi2 = outerFPGAStub->phi().value();
+  int iz2 = outerFPGAStub->z().value();
+
+  int idr, ir1abs, ir2abs, iz1abs, iz2abs;
+
+  //barrel
+
+  if (settings_.barrelSeed(iSeed_)) {
+    iphi1 <<= (settings_.nphibitsstub(5) - settings_.nphibitsstub(layerdisk1_));
+    iphi2 <<= (settings_.nphibitsstub(5) - settings_.nphibitsstub(layerdisk2_));
+    ir1 <<= (8 - settings_.nrbitsstub(layerdisk1_));
+    ir2 <<= (8 - settings_.nrbitsstub(layerdisk2_));
+
+    iz1abs = iz1 << (settings_.nzbitsstub(0) - settings_.nzbitsstub(layerdisk1_));
+    iz2abs = iz2 << (settings_.nzbitsstub(0) - settings_.nzbitsstub(layerdisk2_));
+
+    //Each of ir1 and ir2 are signed 8 bit integers. idr is signed 9 bit integer
+    idr = ir2 - ir1;
+
+    if (idr < 0)
+      idr += 512;
+
+    unsigned int ir1mean = settings_.irmean(layerdisk1_);
+    unsigned int ir2mean = settings_.irmean(layerdisk2_);
+
+    ir1abs = ir1 + ir1mean;
+    ir2abs = ir2 + ir2mean;
+  } else if (settings_.diskSeed(iSeed_)) {
+    //disk
+
+    //To get same precission as for layers.
+    iphi1 <<= (settings_.nphibitsstub(5) - settings_.nphibitsstub(0));
+    iphi2 <<= (settings_.nphibitsstub(5) - settings_.nphibitsstub(0));
+
+    //Each of ir1 and ir2 are signed 8 bit integers. idr is signed 9 bit integer
+    idr = ir2 - ir1;
+
+    int sign = (innerFPGAStub->disk().value() < 0) ? -1 : 1;
+
+    unsigned int iz1mean = sign * settings_.izmean(layerdisk1_ - N_LAYER);
+    unsigned int iz2mean = sign * settings_.izmean(layerdisk2_ - N_LAYER);
+
+    iz1abs = iz1 + iz1mean;
+    iz2abs = iz2 + iz2mean;
+
+    ir1abs = ir1;
+    ir2abs = ir2;
+  } else {
+    //overlap
+
+    //Protection for wrong radii. Could be handled cleaner to avoid problem with floating point calculation and with overflows in the integer calculation.
+    if (r2 < r1 + 1.5) {
+      return false;
+    }
+
+    //To get global precission
+    int ll = innerFPGAStub->layer().value() + 1;
+    ir1 = l1t::bitShift(ir1, (8 - settings_.nrbitsstub(ll - 1)));
+    iphi1 <<= (settings_.nphibitsstub(5) - settings_.nphibitsstub(0));
+    iphi2 <<= (settings_.nphibitsstub(5) - settings_.nphibitsstub(0));
+
+    unsigned int ir1mean = settings_.irmean(layerdisk1_);
+
+    ir1abs = ir1 + ir1mean;
+    ir2abs = ir2;
+
+    idr = ir2 - ir1abs;
+
+    if (idr >= (int)LUT_idrinv_.size()) {
+      return false;
+    }
+
+    int iz2mean = settings_.izmean(layerdisk2_ - N_LAYER);
+
+    if (iz1 < 0) {
+      iz2mean = -iz2mean;
+    }
+
+    iz1abs = iz1;
+    iz2abs = iz2 + iz2mean;
+  }
+
+  int irinv_new, iphi0_new, iz0_new, it_new;
+
+  calcPars(idr, iphi1, ir1abs, iz1abs, iphi2, ir2abs, iz2abs, irinv_new, iphi0_new, iz0_new, it_new, print);
+
+  bool rinvcut = abs(irinv_new) < settings_.rinvcut() * (settings_.zlength() * (1 << n_rinv_)) / phiHG_;
+  bool z0cut = abs(iz0_new) < settings_.z0cut() * (1 << n_z0_) / settings_.zlength();
+  if (settings_.barrelSeed(iSeed_) && (iSeed_ != 0)) {
+    z0cut = abs(iz0_new) < 1.5 * settings_.z0cut() * (1 << n_z0_) / settings_.zlength();
+  }
+
+  if (!goodTrackPars(rinvcut, z0cut)) {
+    if (settings_.debugTracklet()) {
+      edm::LogVerbatim("Tracklet") << getName() << " Failed rinv or z0 cut";
+    }
+    return false;
+  }
+
+  if (!inSector(iphi0_new, irinv_new, phi0, rinv)) {
+    if (settings_.debugTracklet()) {
+      edm::LogVerbatim("Tracklet") << getName() << " Failed in sector check";
+    }
+    return false;
+  }
+
+  if (settings_.writeMonitorData("TPars")) {
+    globals_->ofstream("trackletpars.txt")
+        << "Trackpars " << layerdisk1_ + 1 << "   "
+        << " " << rinv << " " << irinv_new << "   " << phi0 << " " << iphi0_new << "   " << t << " " << it_new << "   "
+        << " " << iz0_new << endl;
+  }
+
+  Tracklet* tracklet = new Tracklet(settings_,
+                                    globals_,
+                                    iSeed_,
+                                    innerFPGAStub,
+                                    nullptr,
+                                    outerFPGAStub,
+                                    rinv,
+                                    phi0,
+                                    0.0,
+                                    z0,
+                                    t,
+                                    rinv,
+                                    phi0,
+                                    0.0,
+                                    z0,
+                                    t,
+                                    irinv_new,
+                                    iphi0_new,
+                                    0,
+                                    iz0_new,
+                                    it_new,
+                                    settings_.diskSeed(iSeed_),
+                                    settings_.overlapSeed(iSeed_));
+
+  if (settings_.debugTracklet()) {
+    edm::LogVerbatim("Tracklet") << "TrackletCalculator " << getName() << " Found tracklet for seed = " << iSeed_ << " "
+                                 << iSector_ << " phi0 = " << phi0;
+  }
+
+  tracklet->setTrackletIndex(trackletpars_->nTracklets());
+  tracklet->setTCIndex(TCIndex_);
+
+  if (settings_.writeMonitorData("Seeds")) {
+    ofstream fout("seeds.txt", ofstream::app);
+    fout << __FILE__ << ":" << __LINE__ << " " << name_ << "_" << iSector_ << " " << tracklet->getISeed() << endl;
+    fout.close();
+  }
+  trackletpars_->addTracklet(tracklet);
+
+  if (settings_.bookHistos()) {
+    HistBase* hists = globals_->histograms();
+    int tp = tracklet->tpseed();
+    hists->fillTrackletParams(settings_,
+                              globals_,
+                              iSeed_,
+                              iSector_,
+                              rinv,
+                              irinv_new * settings_.krinvpars(),
+                              phi0,
+                              iphi0_new * settings_.kphi0pars(),
+                              asinh(t),
+                              asinh(it_new * settings_.ktpars()),
+                              z0,
+                              iz0_new * settings_.kz0pars(),
+                              tp);
+  }
+
+  return true;
 }

@@ -1,6 +1,5 @@
 <use name="L1Trigger/TrackTrigger"/>
-<use name="L1Trigger/TrackerTFP"/>
-<use name="SimTracker/TrackTriggerAssociation"/>
+<use name="CondFormats/BeamSpotObjects"/>
 <export>
   <lib name="1"/>
 </export>

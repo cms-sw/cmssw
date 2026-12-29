@@ -25,6 +25,7 @@
 #include "SimDataFormats/Associations/interface/MtdRecoMergedClusterToSimMergedClusterAssociator.h"
 #include "SimDataFormats/Associations/interface/MtdSimMergedClusterToTPAssociator.h"
 #include "SimDataFormats/Associations/interface/TTTypes.h"
+#include "SimDataFormats/Associations/interface/StubAssociation.h"
 #include "SimDataFormats/TrackingAnalysis/interface/TrackingParticle.h"
 #include "SimDataFormats/TrackingAnalysis/interface/TrackingParticleFwd.h"
 #include "DataFormats/CaloRecHit/interface/CaloCluster.h"

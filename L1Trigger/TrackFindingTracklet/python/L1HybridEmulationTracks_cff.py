@@ -25,3 +25,11 @@ L1TExtendedHybridTracksWithAssociators = cms.Sequence(offlineBeamSpot*l1tTTTrack
 # both (prompt + extended) hybrid emulation 
 L1TPromptExtendedHybridTracks = cms.Sequence(offlineBeamSpot*l1tTTTracksFromTrackletEmulation*l1tTTTracksFromExtendedTrackletEmulation)
 L1TPromptExtendedHybridTracksWithAssociators = cms.Sequence(offlineBeamSpot*l1tTTTracksFromTrackletEmulation*TrackTriggerAssociatorTracks*l1tTTTracksFromExtendedTrackletEmulation*TTTrackAssociatorFromPixelDigisExtended)
+
+# Needed if using StubKiller to model partially dead Tracker
+from IOMC.RandomEngine.IOMC_cff import *
+RandomNumberGeneratorService.l1tTTTracksFromTrackletEmulation = cms.PSet(
+  initialSeed = cms.untracked.uint32(123456),
+  engineName = cms.untracked.string('TRandom3')
+)
+RandomNumberGeneratorService.l1tTTTracksFromExtendedTrackletEmulation = RandomNumberGeneratorService.l1tTTTracksFromTrackletEmulation.clone()
