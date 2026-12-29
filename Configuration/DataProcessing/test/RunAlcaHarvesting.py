@@ -10,6 +10,7 @@ testing with a few input files etc from the command line
 import sys
 import getopt
 import pickle
+import traceback
 
 from Configuration.DataProcessing.GetScenario import getScenario
 
