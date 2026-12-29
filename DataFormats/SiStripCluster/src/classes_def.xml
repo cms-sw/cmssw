@@ -81,9 +81,5 @@
  <class name="std::vector<edm::Ref<edmNew::DetSetVector<v1::SiStripApproximateCluster>,v1::SiStripApproximateCluster,edmNew::DetSetVector<v1::SiStripApproximateCluster>::FindForDetSetVector> >" />
  <class name="edmNew::DetSetVector<edm::Ref<edmNew::DetSetVector<v1::SiStripApproximateCluster>,v1::SiStripApproximateCluster,edmNew::DetSetVector<v1::SiStripApproximateCluster>::FindForDetSetVector> >" />
  <class name="edm::Wrapper<edmNew::DetSetVector<edm::Ref<edmNew::DetSetVector<v1::SiStripApproximateCluster>,v1::SiStripApproximateCluster,edmNew::DetSetVector<v1::SiStripApproximateCluster>::FindForDetSetVector> > >" />
- <class name="SiStripClustersSOA" ClassVersion="3">
-  <version ClassVersion="3" checksum="2739562998"/>
- </class>
- <class name="edm::Wrapper<SiStripClustersSOA>"/>
 
 </lcgdict>
