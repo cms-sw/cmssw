@@ -26,9 +26,9 @@ namespace {
   const std::string kDirectory = "RecoEgamma/PhotonIdentification/data/PhotonTransformerID/Run3_2024_v1/";
 
   // python reference: sigmoid(logit) and the four features of each photon, evaluated alone
-  const float kExpectedScore[2] = {0.0394388, 0.358999};
-  const float kExpectedFeatures[2][4] = {{0.316854, -2.33651, -1.01425, 2.4435},
-                                         {1.11427, 0.339961, 0.0339673, -0.763421}};
+  const float kExpectedScore[2] = {0.00790479, 0.207801};
+  const float kExpectedFeatures[2][4] = {{0.203846, -2.17662, -1.45109, 1.5789},
+                                         {1.04847, 0.0808339, 0.369358, -0.629233}};
   constexpr float kTolerance = 1e-4;
 
   struct Photon {

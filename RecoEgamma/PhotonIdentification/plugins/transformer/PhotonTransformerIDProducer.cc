@@ -211,7 +211,7 @@ namespace {
 
   // Standardised kGrid x kGrid log-energy image of the ECAL crystals around the supercluster seed.
   // EB: ieta x iphi window of 33 x 33 crystals centred on the seed, trimmed to 32 x 32 by dropping the outer row
-  // (column) with the smaller energy sum, as in training (no iphi wrap-around).
+  // (column) with the smaller energy sum, as in training. Crystal distances: no gap at ieta = 0, iphi wraps at 360.
   // EE: ix x iy window with the angular size of kGrid EB crystals, with the seed at cell (kGrid / 2, kGrid / 2).
   void fillImage(const pat::Photon& photon,
                  const EcalRecHitCollection& ebHits,
@@ -256,8 +256,13 @@ namespace {
       const EBDetId seed(seedId);
       for (const auto& hit : ebHits) {
         const EBDetId id(hit.detid());
-        const int dieta = id.ieta() - seed.ieta();
-        const int diphi = id.iphi() - seed.iphi();
+        const int dieta =
+            (id.ieta() > 0 ? id.ieta() - 1 : id.ieta()) - (seed.ieta() > 0 ? seed.ieta() - 1 : seed.ieta());
+        int diphi = id.iphi() - seed.iphi();
+        if (diphi > EBDetId::MAX_IPHI / 2)
+          diphi -= EBDetId::MAX_IPHI;
+        else if (diphi <= -EBDetId::MAX_IPHI / 2)
+          diphi += EBDetId::MAX_IPHI;
         if (std::abs(dieta) > half || std::abs(diphi) > half)
           continue;
         window[(dieta + half) * raw + (diphi + half)] = hit.energy();
