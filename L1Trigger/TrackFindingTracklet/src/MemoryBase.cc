@@ -76,9 +76,9 @@ std::string MemoryBase::fnameWithSuffix(const std::string& fname) {
   std::string newFname(fname);
 
   if (settings_.splitmembysect()) {
-    newFname += "_";
+    newFname += '_';
     if (iSector_ + 1 < 10)
-      newFname += "0";
+      newFname += '0';
     newFname += std::to_string(iSector_ + 1);
   }
   newFname += ".dat";

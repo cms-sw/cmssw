@@ -53,7 +53,7 @@ namespace trackerDTC {
     s += noAlpha ? "" : TTBV(alpha, setup->stubBaseAlpha(type), setup->stubWidthAlpha(type), true).str();
     s += TTBV(bend, setup->stubWidthBend(type), true).str();
     s += TTBV(layer, setup->stubWidthLayerId()).str();
-    s += "1";
+    s += '1';
     // assemble final bitset
     frame_.second = tt::Frame(s);
     frame_.first = stubFE->ttStubRef();
