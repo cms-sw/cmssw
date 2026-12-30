@@ -37,9 +37,10 @@ namespace trklet {
     void produce(edm::Event&, const edm::EventSetup&) override;
     void endStream() override {
       std::stringstream ss;
-      if (printDebug_)
+      if (printDebug_) {
         kalmanFilterFormats_.endJob(ss);
-      edm::LogPrint(moduleDescription().moduleName()) << ss.str();
+        edm::LogPrint(moduleDescription().moduleName()) << ss.str();
+      }
     }
     // call old KF
     void oldKF(const tt::StreamsTrack&, const tt::StreamsStub&, tt::StreamsTrack&, tt::StreamsStub&);

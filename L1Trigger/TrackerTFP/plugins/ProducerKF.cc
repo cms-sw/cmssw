@@ -39,9 +39,10 @@ namespace trackerTFP {
     void produce(edm::Event&, const edm::EventSetup&) override;
     void endStream() override {
       std::stringstream ss;
-      if (printDebug_)
+      if (printDebug_) {
         kalmanFilterFormats_.endJob(ss);
-      edm::LogPrint(moduleDescription().moduleName()) << ss.str();
+        edm::LogPrint(moduleDescription().moduleName()) << ss.str();
+      }
     }
     // ED input token of sf stubs and tracks
     edm::EDGetTokenT<tt::StreamsStub> edGetTokenStubs_;
