@@ -336,14 +336,13 @@ class _Parameterizable(object):
             usings = []
             for name in sortedNames:
                 param = self.__dict__[name]
-                # we don't want minuses in names
-                name2 = name.replace('-','_')
                 options.indent()
                 #_UsingNodes don't get assigned variables
                 if name.startswith("using_"):
                     usings.append(options.indentation()+param.dumpPython(options))
                 else:
-                    others.append((name2, param.dumpPython(options)))
+                    # the name is kept as is, because it is a dictionary key here
+                    others.append((name, param.dumpPython(options)))
                 options.unindent()
 
             resultList = ',\n'.join(usings)
@@ -375,16 +374,19 @@ class _Parameterizable(object):
         #Standard case, small number of parameters
         others = []
         usings = []
+        # names that are not valid python identifiers (e.g. containing a '-')
+        # can not be passed as keyword arguments, they are passed via **{...}
+        nonIdentifiers = []
         for name in sortedNames:
             param = self.__dict__[name]
-            # we don't want minuses in names
-            name2 = name.replace('-','_')
             options.indent()
             #_UsingNodes don't get assigned variables
             if name.startswith("using_"):
                 usings.append(options.indentation()+param.dumpPython(options))
+            elif name.isidentifier():
+                others.append(options.indentation()+name+' = '+param.dumpPython(options))
             else:
-                others.append(options.indentation()+name2+' = '+param.dumpPython(options))
+                nonIdentifiers.append((name, param.dumpPython(options)))
             options.unindent()
         # usings need to go first
         resultList = usings
@@ -392,6 +394,11 @@ class _Parameterizable(object):
         if self.__validator is not None:
             options.indent()
             resultList.append(options.indentation()+"allowAnyLabel_="+self.__validator.dumpPython(options))
+            options.unindent()
+        if nonIdentifiers:
+            options.indent()
+            entries = ",\n".join(options.indentation()+"  "+repr(n)+" : "+v for n,v in nonIdentifiers)
+            resultList.append(options.indentation()+"**{\n"+entries+"\n"+options.indentation()+"}")
             options.unindent()
         return ',\n'.join(resultList)+'\n'
     def __repr__(self) -> str:
