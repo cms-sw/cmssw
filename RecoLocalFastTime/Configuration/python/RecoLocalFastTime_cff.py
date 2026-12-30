@@ -4,6 +4,8 @@ from RecoLocalFastTime.FTLRecProducers.mtdUncalibratedRecHits_cfi import mtdUnca
 from RecoLocalFastTime.FTLRecProducers.btlDigiSoAProducer_cfi import btlDigiSoAProducer
 from RecoLocalFastTime.FTLRecProducers.etlDigiSoAProducer_cfi import etlDigiSoAProducer
 from RecoLocalFastTime.FTLRecProducers.mtdRecHits_cfi import mtdRecHits, btlRecHitsSoA, etlRecHitsSoA
+from RecoLocalFastTime.FTLRecProducers.etlRecHitsAoS_cfi import etlBaseRecHitsAoS, etlRecHitsAoS
+from RecoLocalFastTime.FTLRecProducers.btlRecHitsAoS_cfi import btlBaseRecHitsAoS, btlRecHitsAoS
 from RecoLocalFastTime.FTLRecProducers.mtdTrackingRecHits_cfi import mtdTrackingRecHits
 from RecoLocalFastTime.FTLClusterizer.mtdClusters_cfi import mtdClusters
 from RecoLocalFastTime.FTLClusterizer.mtdMergedClusters_cfi import mtdMergedClusters
@@ -11,7 +13,7 @@ from RecoLocalFastTime.FTLClusterizer.mtdMergedClusters_cfi import mtdMergedClus
 from RecoLocalFastTime.FTLClusterizer.MTDCPEESProducers_cff import *
 from RecoLocalFastTime.FTLRecProducers.MTDTimeCalibESProducers_cff import *
 
-fastTimingLocalRecoTask = cms.Task(mtdUncalibratedRecHits,mtdRecHits,btlDigiSoAProducer,btlBaseRecHitsSoA,btlRecHitsSoA,etlDigiSoAProducer,etlBaseRecHitsSoA,etlRecHitsSoA,mtdClusters,mtdMergedClusters,mtdTrackingRecHits)
+fastTimingLocalRecoTask = cms.Task(mtdUncalibratedRecHits,mtdRecHits,btlDigiSoAProducer,btlBaseRecHitsSoA,btlRecHitsSoA,etlDigiSoAProducer,etlBaseRecHitsSoA,etlRecHitsSoA,btlBaseRecHitsAoS,etlBaseRecHitsAoS,btlRecHitsAoS,etlRecHitsAoS,mtdClusters,mtdMergedClusters,mtdTrackingRecHits)
 fastTimingLocalReco = cms.Sequence(fastTimingLocalRecoTask)
 
 from Configuration.ProcessModifiers.premix_stage2_cff import premix_stage2
