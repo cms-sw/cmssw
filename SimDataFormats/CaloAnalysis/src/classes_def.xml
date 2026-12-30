@@ -1,5 +1,6 @@
 <lcgdict>
-   <class name="io_v1::CaloParticle"  ClassVersion="3">
+   <class name="io_v1::CaloParticle"  ClassVersion="4">
+    <version ClassVersion="4" checksum="2110177570"/>
     <version ClassVersion="3" checksum="489431184"/>
   </class>
   <class name="CaloParticleCollection"/>
@@ -10,7 +11,8 @@
   <class name="CaloParticleRefProd"/>
   <class name="CaloParticleContainer"/>
 
-  <class name="io_v1::MtdCaloParticle"  ClassVersion="3">
+  <class name="io_v1::MtdCaloParticle"  ClassVersion="4">
+    <version ClassVersion="4" checksum="1522167083"/>
     <version ClassVersion="3" checksum="2823088021"/>
   </class>
   <class name="MtdCaloParticleCollection"/>
@@ -20,9 +22,22 @@
   <class name="MtdCaloParticleRefProd"/>
   <class name="MtdCaloParticleContainer"/>
 
-  <class name="io_v1::SimCluster"  ClassVersion="3">
+  <class name="io_v1::SimCluster"  ClassVersion="4">
+   <version ClassVersion="4" checksum="2253109319"/>
    <version ClassVersion="3" checksum="2253109319"/>
   </class>
+  <!-- v<=3: unsorted hits, no energies; sort on read. -->
+  <ioread sourceClass="io_v1::SimCluster" version="[-3]"
+          source="std::vector<uint32_t> hits_; std::vector<float> fractions_; std::vector<float> energies_"
+          targetClass="io_v1::SimCluster" target="hits_,fractions_,energies_"
+          include="SimDataFormats/CaloAnalysis/interface/SimCluster.h">
+    <![CDATA[
+      hits_ = onfile.hits_;
+      fractions_ = onfile.fractions_;
+      energies_ = onfile.energies_;
+      newObj->sortHits();
+    ]]>
+  </ioread>
   <class name="SimClusterCollection"/>
   <class name="edm::Wrapper<SimClusterCollection>"/>
   <class name="SimClusterRef"/>
