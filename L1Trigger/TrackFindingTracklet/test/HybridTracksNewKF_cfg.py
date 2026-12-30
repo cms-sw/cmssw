@@ -57,11 +57,9 @@ options = VarParsing.VarParsing( 'analysis' )
 # specify input MC
 #from MCsamples.Scripts.getCMSdata_cfi import *
 #from MCsamples.Scripts.getCMSlocaldata_cfi import *
-#from MCsamples.RelVal_1260_D88.PU200_TTbar_14TeV_cfi import *
+#from MCsamples.RelVal_2010_D121.PU200_TTbar_14TeV_cfi import *
 #inputMC = getCMSdataFromCards()
-Samples = [ "/store/relval/CMSSW_20_0_0_pre1/RelValTTbar_14TeV/GEN-SIM-DIGI-RAW/PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU-v1/2590000/0033230b-a131-453a-95c0-fe14d5027d1f.root", #"file:/data/store/CMSSW_20_0_0_pre1_RelValTTbar_14TeV_GEN-SIM-DIGI-RAW_PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU-v1_2590000.root"
-]
-#Samples = ["/store/trimmed.root"]
+Samples = [ "/store/relval/CMSSW_20_0_0_pre1/RelValTTbar_14TeV/GEN-SIM-DIGI-RAW/PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU-v1/2590000/0033230b-a131-453a-95c0-fe14d5027d1f.root" ]
 options.register( 'inputMC', Samples, VarParsing.VarParsing.multiplicity.singleton, VarParsing.VarParsing.varType.string, "Files to be processed" )
 # specify number of events to process.
 options.register( 'Events',-1,VarParsing.VarParsing.multiplicity.singleton, VarParsing.VarParsing.varType.int, "Number of Events to analyze" )
@@ -77,8 +75,12 @@ process.source = cms.Source(
   duplicateCheckMode = cms.untracked.string( 'noDuplicateCheck' )
 )
 process.Timing = cms.Service( "Timing", summaryOnly = cms.untracked.bool( True ) )
-process.MessageLogger.cerr.enableStatistics = False
+
+process.MessageLogger.cerr.enableStatistics = True
 process.MessageLogger.L1track = dict(limit = -1)
+process.MessageLogger.Tracklet = dict(limit = -1)
+process.MessageLogger.SummaryCollector = dict(limit = -1)
+
 process.TFileService = cms.Service( "TFileService", fileName = cms.string( "Hist.root" ) )
 
 if ( False ):

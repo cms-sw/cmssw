@@ -43,10 +43,10 @@ process.load('Configuration.EventContent.EventContent_cff')
 process.load('Configuration.StandardSequences.MagneticField_cff')
 
 process.load('FWCore.MessageService.MessageLogger_cfi')
+process.MessageLogger.cerr.enableStatistics = True
 process.MessageLogger.L1track = dict(limit = -1)
 process.MessageLogger.Tracklet = dict(limit = -1)
-process.MessageLogger.cout.enableStatistics = True
-process.MessageLogger.cerr.enableStatistics = True
+process.MessageLogger.SummaryCollector = dict(limit = -1)
 
 print("using geometry " + GEOMETRY + " (tilted)")
 process.load('Configuration.Geometry.GeometryExtendedRun4' + GEOMETRY + 'Reco_cff')

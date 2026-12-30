@@ -37,16 +37,16 @@ namespace tt {
 
   private:
     void postEndJob() {
-      edm::LogPrint("SummaryCollector") << "\n %%%%%%%%%%%%%%% performance summaries %%%%%%%%%%%%%%%\n";
+      edm::LogVerbatim("SummaryCollector") << "\n %%%%%%%%%%%%%%% performance summaries %%%%%%%%%%%%%%%\n";
       for (auto const& label : order_) {  // Requested EDAnalyzer print order
         if (auto it = texts_.find(label); it != texts_.end()) {
-          edm::LogPrint(label) << it->second;
+          edm::LogVerbatim("SummaryCollector") << it->second;
           texts_.erase(it);
         }
       }
       for (auto const& [label, text] : texts_) {  // Forgotten EDAnalyzers not mentioned in order
-        edm::LogWarning(label) << "Module " << label << " not declared in SummaryCollector cfg";
-        edm::LogPrint(label) << text;
+        edm::LogWarning("SummaryCollector") << "Module " << label << " not declared in SummaryCollector cfg";
+        edm::LogVerbatim("SummaryCollector") << text;
       }
     }
 

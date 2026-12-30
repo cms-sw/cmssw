@@ -33,11 +33,12 @@ process.load('L1Trigger.TrackTrigger.TrackTrigger_cff')
 # create options
 import FWCore.ParameterSet.VarParsing as VarParsing
 options = VarParsing.VarParsing( 'analysis' )
+Samples = [ "/store/relval/CMSSW_20_0_0_pre1/RelValTTbar_14TeV/GEN-SIM-DIGI-RAW/PU_150X_mcRun4_realistic_v1_STD_D121_RegeneratedGS_PU-v1/2590000/0033230b-a131-453a-95c0-fe14d5027d1f.root" ]
+options.register( 'inputMC', Samples, VarParsing.VarParsing.multiplicity.singleton, VarParsing.VarParsing.varType.string, "Files to be processed" )
 options.register( 'Events',100,VarParsing.VarParsing.multiplicity.singleton, VarParsing.VarParsing.varType.int, "Number of Events to analyze" )
 options.parseArguments()
 process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(options.Events) )
-inputMC = [""]
-process.source = cms.Source("PoolSource", fileNames = cms.untracked.vstring(*inputMC), skipEvents = cms.untracked.uint32( 17 ))
+process.source = cms.Source("PoolSource", fileNames = cms.untracked.vstring(options.inputMC))
 
 # ----------------------------------------------------------------------------------
 # DTC emulation
@@ -64,9 +65,12 @@ process.TTTracksEmulationWithTruth = cms.Path(process.L1THybridTracksWithAssocia
 #process.TTTracksEmulation = cms.Path(process.L1TPromptExtendedHybridTracks)
 #process.TTTracksEmulationWithTruth = cms.Path(process.L1TPromptExtendedHybridTracksWithAssociators)
 
+process.MessageLogger.cerr.enableStatistics = True
 process.MessageLogger.L1track = dict(limit = -1)
+process.MessageLogger.Tracklet = dict(limit = -1)
+process.MessageLogger.SummaryCollector = dict(limit = -1)
 
-# ----------------------------------------------------------------------------------
+#----------------------------------------------------------------------------------
 # output module
 # ----------------------------------------------------------------------------------
 
