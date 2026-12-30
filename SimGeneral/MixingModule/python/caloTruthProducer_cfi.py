@@ -50,7 +50,6 @@ caloParticlesRun3 = caloParticles.clone(
 
 from Configuration.ProcessModifiers.premix_stage1_cff import premix_stage1
 premix_stage1.toModify(caloParticles, premixStage1 = True)
-premix_stage1.toModify(caloParticlesRun3, premixStage1 = True)
 
 from Configuration.Eras.Modifier_phase2_hfnose_cff import phase2_hfnose
 phase2_hfnose.toModify(

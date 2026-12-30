@@ -13,7 +13,6 @@
 #include <tuple>
 #include <utility>
 #include <vector>
-#include <string>
 #include <unordered_map>
 
 #include "FWCore/Utilities/interface/EDMException.h"
@@ -433,9 +432,8 @@ namespace io_v1 {
 
     void assertFractions_() const {
       if (hits_.size() != fractions_.size()) {
-        throw edm::Exception(edm::errors::LogicError) << "fractions (" + std::to_string(fractions_.size()) +
-                                                             ") and hits (" + std::to_string(hits_.size()) +
-                                                             ") must have the same size.";
+        throw edm::Exception(edm::errors::LogicError) << "SimCluster fractions (" << fractions_.size() << ") and hits ("
+                                                      << hits_.size() << ") must have the same size.";
       }
     }
 

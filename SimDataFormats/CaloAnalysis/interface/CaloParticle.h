@@ -1,6 +1,7 @@
 #ifndef SimDataFormats_CaloParticle_h
 #define SimDataFormats_CaloParticle_h
 
+#include "FWCore/Utilities/interface/EDMException.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
 #include "DataFormats/Math/interface/LorentzVector.h"
 #include "DataFormats/Math/interface/Point3D.h"
@@ -176,9 +177,11 @@ namespace io_v1 {
     /** @brief add rechit fraction */
     void addHitFraction(float fraction) { fractions_.emplace_back(fraction); }
 
+    bool hasHitEnergies() const { return energies_.size() == hits_.size(); }
+
     /** @brief Returns list of rechit IDs and fractions for this CaloParticle */
     std::vector<std::pair<uint32_t, float>> hits_and_fractions() const {
-      assert(hits_.size() == fractions_.size());
+      assertFractions_();
       std::vector<std::pair<uint32_t, float>> result;
       result.reserve(hits_.size());
       for (size_t i = 0; i < hits_.size(); ++i) {
@@ -189,7 +192,7 @@ namespace io_v1 {
 
     /** @brief Returns list of rechit IDs and energies for this CaloParticle */
     std::vector<std::pair<uint32_t, float>> hits_and_energies() const {
-      assert(hits_.size() == energies_.size());
+      assertEnergies_();
       std::vector<std::pair<uint32_t, float>> result;
       result.reserve(hits_.size());
       for (size_t i = 0; i < hits_.size(); ++i) {
@@ -198,7 +201,7 @@ namespace io_v1 {
       return result;
     }
 
-    /** @brief Copy of hits and energies; view planned. */
+    /** @brief Copy of hits and energies. */
     std::vector<std::pair<uint32_t, float>> hits_and_energies_view() const { return hits_and_energies(); }
 
     /** @brief clear the hits and energies list */
@@ -221,6 +224,19 @@ namespace io_v1 {
 
     /** @brief add vertex time to the caloparticle */
     void setSimTime(const float time) { time_ = time; }
+
+  private:
+    void assertEnergies_() const {
+      if (!hasHitEnergies())
+        throw edm::Exception(edm::errors::LogicError)
+            << "CaloParticle energies (" << energies_.size() << ") and hits (" << hits_.size()
+            << ") must have the same size. ClassVersion 3 files store no hit energies.";
+    }
+    void assertFractions_() const {
+      if (hits_.size() != fractions_.size())
+        throw edm::Exception(edm::errors::LogicError) << "CaloParticle fractions (" << fractions_.size()
+                                                      << ") and hits (" << hits_.size() << ") must have the same size.";
+    }
 
   protected:
     uint64_t nsimhits_{0};
