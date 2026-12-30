@@ -7,6 +7,7 @@ hltHgcalSoALayerClustersProducer = cms.EDProducer("HGCalSoALayerClustersProducer
     ),
     hgcalRecHitsLayerClustersSoA = cms.InputTag("hltHgcalSoARecHitsLayerClustersProducer"),
     hgcalRecHitsSoA = cms.InputTag("hltHgcalSoARecHitsProducer"),
+    detector = cms.string('EE'),
     positionDeltaRho2 = cms.float(1.69),
     thresholdW0 = cms.float(2.9)
 )
