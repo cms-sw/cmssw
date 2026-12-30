@@ -20,6 +20,7 @@
 #include "FWCore/Framework/interface/limited/OutputModuleBase.h"
 
 #include "FWCore/ServiceRegistry/interface/ModuleConsumesInfo.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 
 #include <type_traits>
 
@@ -153,7 +154,7 @@ namespace edm {
         ServiceRegistry::Operate guard(iToken);
 
         ModuleCallingContext mcc(&this->module().moduleDescription(),
-                                 iTransformIndex + 1,
+                                 static_cast<std::uintptr_t>(TransitionAction::NumberOfTransitions) + iTransformIndex,
                                  ModuleCallingContext::State::kRunning,
                                  iParent,
                                  nullptr);

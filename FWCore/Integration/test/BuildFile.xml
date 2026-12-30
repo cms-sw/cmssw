@@ -59,6 +59,7 @@
   </bin>
 
   <test name="testFWCoreIntegrationTransform" command="cmsRun ${LOCALTOP}/src/FWCore/Integration/test/transformTest_cfg.py"/>
+  <test name="testFWCoreIntegrationTransformCallIDs" command="python3 ${LOCALTOP}/src/FWCore/Integration/test/test_transform_call_id.py"/>
   <test name="testFWCoreIntegrationTransform_untyped" command="cmsRun ${LOCALTOP}/src/FWCore/Integration/test/transformTest_cfg.py --untyped"/>
   <test name="testFWCoreIntegrationTransform_async" command="cmsRun ${LOCALTOP}/src/FWCore/Integration/test/transformTest_cfg.py --async_"/>
   <test name="testFWCoreIntegrationTransform_async_tracer" command="cmsRun ${LOCALTOP}/src/FWCore/Integration/test/transformTest_cfg.py --async_ --addTracer 2>&amp;1 | fgrep 'transform in event' | wc | awk '{print $1}' | fgrep 24"/>

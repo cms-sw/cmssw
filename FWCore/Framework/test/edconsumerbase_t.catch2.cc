@@ -42,6 +42,7 @@ namespace {
   class TestConsumer : public edm::EDConsumerBase {
   public:
     using edm::EDConsumerBase::consumes;
+    using edm::EDConsumerBase::consumesCollector;
   };
 
   struct InvalidTransition {};
@@ -128,6 +129,44 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
     STATIC_REQUIRE((!CanConsumeUntyped<edm::ConsumesCollector, InvalidTransition>));
   }
 
+  SECTION("consumes call IDs") {
+    TestConsumer consumer;
+    auto event = consumer.consumes<int>(edm::InputTag("event"));
+    auto runDuringEvent = consumer.consumes<int, edm::Run, edm::TransitionAction::Event>(edm::InputTag("run"));
+    auto beginRun = consumer.consumes<int, edm::Run, edm::TransitionAction::BeginRun>(edm::InputTag("begin"));
+    auto endRun =
+        consumer.consumes<edm::Run, edm::TransitionAction::EndRun>(edm::TypeToGet::make<int>(), edm::InputTag("end"));
+    auto collector = consumer.consumesCollector();
+    edm::EDGetTokenT<int, edm::LuminosityBlock> endLumi{
+        collector.consumes<edm::TransitionAction::EndLuminosityBlock>(edm::InputTag("lumi"))};
+    auto input = collector.consumes<int, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(
+        edm::InputTag("input"));
+    auto untypedEvent = collector.consumes(edm::TypeToGet::make<int>(), edm::InputTag("untyped"));
+    auto untypedBegin = collector.consumes<edm::Run, edm::TransitionAction::BeginRun>(edm::TypeToGet::make<int>(),
+                                                                                      edm::InputTag("collector"));
+
+    REQUIRE(event.callID() == static_cast<unsigned int>(edm::TransitionAction::Event));
+    REQUIRE(runDuringEvent.callID() == static_cast<unsigned int>(edm::TransitionAction::Event));
+    REQUIRE(beginRun.callID() == static_cast<unsigned int>(edm::TransitionAction::BeginRun));
+    REQUIRE(endRun.callID() == static_cast<unsigned int>(edm::TransitionAction::EndRun));
+    REQUIRE(endLumi.callID() == static_cast<unsigned int>(edm::TransitionAction::EndLuminosityBlock));
+    REQUIRE(input.callID() == static_cast<unsigned int>(edm::TransitionAction::AccessInputProcessBlock));
+    REQUIRE(untypedEvent.callID() == static_cast<unsigned int>(edm::TransitionAction::Event));
+    REQUIRE(untypedBegin.callID() == static_cast<unsigned int>(edm::TransitionAction::BeginRun));
+
+    edm::EDGetToken erased = beginRun;
+    REQUIRE(erased.callID() == beginRun.callID());
+    edm::InputTag tag("begin");
+    auto registered = consumer.getRegisteredToken(edm::TypeID(typeid(int)), "begin", "", "", edm::InRun, false);
+    REQUIRE(registered.index() == beginRun.index());
+    REQUIRE(registered.callID() == beginRun.callID());
+    tag.cacheToken(registered);
+    REQUIRE(tag.cachedToken().callID() == beginRun.callID());
+    auto missing = consumer.getRegisteredToken(edm::TypeID(typeid(int)), "missing", "", "", edm::InRun, false);
+    REQUIRE(missing.isUninitialized());
+    REQUIRE(missing.callID() == edm::EDGetToken{}.callID());
+  }
+
   SECTION("testRegularType") {
     edm::ProductResolverIndexHelper helper;
 
@@ -182,8 +221,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(vint_blank ==
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint).productResolverIndex());
 
-      std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+          intConsumer.itemsToGetFrom(edm::TransitionAction::Event);
 
       REQUIRE(2 == indices.size());
       REQUIRE(indices.end() !=
@@ -204,8 +243,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(vint_blank ==
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint).productResolverIndex());
 
-      std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+          intConsumer.itemsToGetFrom(edm::TransitionAction::Event);
 
       REQUIRE(2 == indices.size());
       REQUIRE(indices.end() !=
@@ -226,8 +265,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(vint_blank ==
               intConsumerRev.indexFrom(intConsumerRev.m_tokens[1], edm::InEvent, typeID_vint).productResolverIndex());
 
-      std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumerRev.itemsToGet(edm::InEvent, indices);
+      std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+          intConsumerRev.itemsToGetFrom(edm::TransitionAction::Event);
 
       REQUIRE(2 == indices.size());
       REQUIRE(indices.end() !=
@@ -248,8 +287,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(edm::ProductResolverIndexAndSkipBit(vint_blank, false) ==
               intConsumerRev.indexFrom(intConsumerRev.m_tokens[1], edm::InEvent, typeID_vint));
 
-      std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumerRev.itemsToGet(edm::InEvent, indices);
+      std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+          intConsumerRev.itemsToGetFrom(edm::TransitionAction::Event);
 
       REQUIRE(2 == indices.size());
       REQUIRE(indices.end() !=
@@ -271,8 +310,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(edm::ProductResolverIndexAndSkipBit(vint_blank_no_proc, false) ==
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint));
 
-      std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+          intConsumer.itemsToGetFrom(edm::TransitionAction::Event);
 
       REQUIRE(1 == indices.size());
       REQUIRE(indices.end() ==
@@ -291,8 +330,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(edm::ProductResolverIndexInvalid ==
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint).productResolverIndex());
 
-      std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+          intConsumer.itemsToGetFrom(edm::TransitionAction::Event);
       //nothing to get since not here
       REQUIRE(0 == indices.size());
     }
@@ -307,8 +346,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(edm::ProductResolverIndexInvalid ==
               intConsumer.indexFrom(intConsumer.m_tokens[0], edm::InEvent, typeID_vint).productResolverIndex());
 
-      std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-      intConsumer.itemsToGet(edm::InEvent, indices);
+      std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+          intConsumer.itemsToGetFrom(edm::TransitionAction::Event);
       //nothing to get since not here
       REQUIRE(0 == indices.size());
     }
@@ -369,8 +408,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
               consumer.indexFrom(consumer.m_tokens[1], edm::InEvent, typeID_Simple));
 
       {
-        std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-        consumer.itemsToGet(edm::InEvent, indices);
+        std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+            consumer.itemsToGetFrom(edm::TransitionAction::Event);
 
         REQUIRE(2 == indices.size());
         REQUIRE(indices.end() !=
@@ -393,8 +432,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(edm::ProductResolverIndexAndSkipBit(v_simple_skip, true) ==
               consumer.indexFrom(consumer.m_tokens[1], edm::InEvent, typeID_Simple));
       {
-        std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-        consumer.itemsToGet(edm::InEvent, indices);
+        std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+            consumer.itemsToGetFrom(edm::TransitionAction::Event);
 
         REQUIRE(1 == indices.size());
         REQUIRE(indices.end() !=
@@ -415,8 +454,8 @@ TEST_CASE("EDConsumerBase", "[Framework]") {
       REQUIRE(edm::ProductResolverIndexInvalid ==
               consumer.indexFrom(consumer.m_tokens[0], edm::InEvent, typeID_int).productResolverIndex());
       {
-        std::vector<edm::ProductResolverIndexAndSkipBit> indices;
-        consumer.itemsToGet(edm::InEvent, indices);
+        std::vector<edm::ProductResolverIndexAndSkipBit> indices =
+            consumer.itemsToGetFrom(edm::TransitionAction::Event);
 
         REQUIRE(0 == indices.size());
       }

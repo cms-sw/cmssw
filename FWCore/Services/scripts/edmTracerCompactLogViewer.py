@@ -49,6 +49,8 @@ kSourceFindEvent = "sourceFindEvent"
 kSourceDelayedRead ="sourceDelayedRead"
 #this value is defined in the framework itself
 kLargestLumiNumber = 4294967295
+# Must match TransitionAction::NumberOfTransitions in TransitionAction.h.
+kStartIDforTransforms = 8
 
 #these values must match the enum class Phase in tracer_setupFile.cc
 class Phase (object):
@@ -499,8 +501,8 @@ class EDModuleTransitionParser(object):
     def textPostfix(self):
         return f'{self.moduleName} during {transitionName(self.transition)} : id={self.index}'
     def textIfTransform(self):
-        if self.callID:
-            return f' transform {self.callID-1}'
+        if self.transition == Phase.Event and self.callID >= kStartIDforTransforms:
+            return f' transform {self.callID-kStartIDforTransforms}'
         return ''
     def text(self, context):
         return f'{self.textPrefix(context)} {self.textSpecial()}{self.textIfTransform()}: {self.textPostfix()}'
@@ -1294,6 +1296,20 @@ class DummyFile(list):
         pass
 
 class TestModuleCommand(unittest.TestCase):
+    def testTransformLabel(self):
+        names = {1: ('Module', 'ModuleType')}
+        for phase in (Phase.globalBeginRun, Phase.streamEndLumi, Phase.beginProcessBlock, Phase.accessInputProcessBlock):
+            parser = EDModuleTransitionParser([phase, 0, 1, 3, 0, 0, 1], names)
+            self.assertEqual(parser.textIfTransform(), '')
+        parser = EDModuleTransitionParser([Phase.Event, 0, 1, 0, 0, 0, 1], names)
+        self.assertEqual(parser.textIfTransform(), '')
+        parser = EDModuleTransitionParser([Phase.Event, 0, 1, kStartIDforTransforms - 1, 0, 0, 1], names)
+        self.assertEqual(parser.textIfTransform(), '')
+        parser = EDModuleTransitionParser([Phase.Event, 0, 1, kStartIDforTransforms, 0, 0, 1], names)
+        self.assertEqual(parser.textIfTransform(), ' transform 0')
+        parser = EDModuleTransitionParser([Phase.Event, 0, 1, kStartIDforTransforms + 2, 0, 0, 1], names)
+        self.assertEqual(parser.textIfTransform(), ' transform 2')
+
     def setUp(self):
         self.tracerFile = DummyFile()
         t = [0]

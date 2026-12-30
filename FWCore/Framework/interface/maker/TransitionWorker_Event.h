@@ -92,7 +92,9 @@ namespace edm {
           numberOfPathsOn_(0),
           numberOfPathsLeftToRun_(0),
           earlyDeleteHelper_(nullptr),
-          ranAcquireWithoutException_(false) {}
+          ranAcquireWithoutException_(false) {
+      moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::Event));
+    }
 
     virtual bool hasAccumulator() const noexcept = 0;
 

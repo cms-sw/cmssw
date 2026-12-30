@@ -29,6 +29,7 @@ Test program for edm::Event.
 #include "FWCore/Framework/interface/ProcessBlock.h"
 #include "FWCore/Framework/interface/Run.h"
 #include "FWCore/Framework/interface/RunPrincipal.h"
+#include "FWCore/Framework/interface/OccurrenceForOutput.h"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Framework/interface/ProducerBase.h"
 #include "FWCore/Framework/interface/ProductResolversFactory.h"
@@ -171,6 +172,7 @@ public:
   std::shared_ptr<EventPrincipal> principal_;
   std::shared_ptr<Event> currentEvent_;
   std::shared_ptr<ModuleDescription> currentModuleDescription_;
+  std::unique_ptr<ModuleCallingContext> currentModuleCallingContext_;
   typedef std::map<std::string, ModuleDescription> modCache_t;
   typedef modCache_t::iterator iterator_t;
 
@@ -469,8 +471,8 @@ void testEvent::setUp() {
                                            edm::StreamID::invalidStreamID()));
   principal_->fillEventPrincipal(eventAux, processHistoryRegistry_.getMapped(eventAux.processHistoryID()));
   principal_->setLuminosityBlockPrincipal(lbp_.get());
-  ModuleCallingContext mcc(currentModuleDescription_.get());
-  currentEvent_.reset(new Event(*principal_, *currentModuleDescription_, &mcc));
+  currentModuleCallingContext_ = std::make_unique<ModuleCallingContext>(currentModuleDescription_.get());
+  currentEvent_.reset(new Event(*principal_, *currentModuleDescription_, currentModuleCallingContext_.get()));
 }
 
 void testEvent::emptyEvent() {
@@ -793,6 +795,22 @@ void testEvent::getByToken() {
   handle_t h;
   REQUIRE(currentEvent_->getByToken(modMultiToken, h));
   REQUIRE(h->value == 3);
+  currentModuleCallingContext_->setCallID(static_cast<std::uintptr_t>(TransitionAction::BeginRun));
+  REQUIRE_THROWS_WITH(currentEvent_->getByToken(modMultiToken, h),
+                      Catch::Matchers::ContainsSubstring("token call ID: 0, current call ID: 3"));
+  EDGetToken untypedToken = modMultiToken;
+  REQUIRE_THROWS_AS(currentEvent_->getByToken(untypedToken, h), edm::Exception);
+  REQUIRE_THROWS_AS(currentEvent_->getHandle(modMultiToken), edm::Exception);
+  REQUIRE_THROWS_AS(currentEvent_->get(modMultiToken), edm::Exception);
+  REQUIRE_THROWS_AS(eb->getByToken(modMultiToken, h), edm::Exception);
+  OccurrenceForOutput output(*principal_, *currentModuleDescription_, currentModuleCallingContext_.get(), true);
+  output.setConsumer(&consumer);
+  REQUIRE_THROWS_AS(output.getByToken(untypedToken, TypeID(typeid(product_t))), edm::Exception);
+  currentModuleCallingContext_->setCallID(static_cast<std::uintptr_t>(TransitionAction::Event));
+  REQUIRE(output.getByToken(untypedToken, TypeID(typeid(product_t))).isValid());
+  Event eventWithoutContext(*principal_, *currentModuleDescription_, nullptr);
+  eventWithoutContext.setConsumer(&consumer);
+  REQUIRE(eventWithoutContext.getByToken(modMultiToken, h));
   REQUIRE(eb->getByToken(modMultiToken, h));
   REQUIRE(h->value == 3);
 

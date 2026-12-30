@@ -95,17 +95,17 @@ namespace edm {
     }
 
     template <typename T>
-    void ProducingModuleAdaptorBase<T>::itemsToGet(BranchType iType,
-                                                   std::vector<ProductResolverIndexAndSkipBit>& iIndices) const {
-      assert(not m_streamModules.empty());
-      m_streamModules[0]->itemsToGet(iType, iIndices);
-    }
-
-    template <typename T>
     std::vector<edm::ProductResolverIndexAndSkipBit> const& ProducingModuleAdaptorBase<T>::itemsToGetFrom(
         TransitionAction iTransition) const {
       assert(not m_streamModules.empty());
       return m_streamModules[0]->itemsToGetFrom(iTransition);
+    }
+
+    template <typename T>
+    std::vector<edm::BranchType> const& ProducingModuleAdaptorBase<T>::transitionsToGetFrom(
+        TransitionAction iTransition) const {
+      assert(not m_streamModules.empty());
+      return m_streamModules[0]->transitionsToGetFrom(iTransition);
     }
 
     template <typename T>

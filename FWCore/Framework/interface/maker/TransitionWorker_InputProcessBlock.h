@@ -90,7 +90,9 @@ namespace edm {
     using Types = edm::modules::Type;
     using ConcurrencyTypes = edm::modules::Concurrency;
     TransitionWorker(ModuleDescription const& iMD, ExceptionToActionTable const* iActions)
-        : TransitionWorkerBase(iMD, iActions) {}
+        : TransitionWorkerBase(iMD, iActions) {
+      moduleCallingContext_.setCallID(static_cast<std::uintptr_t>(TransitionAction::AccessInputProcessBlock));
+    }
 
     void reset() { resetBase(); }
 

@@ -14,6 +14,7 @@
 #include "DataFormats/Common/interface/FunctorHandleExceptionFactory.h"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Framework/interface/ProducerBase.h"
+#include "FWCore/ServiceRegistry/interface/ModuleCallingContext.h"
 
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 
@@ -148,6 +149,14 @@ namespace edm {
                                                EDGetToken token,
                                                ModuleCallingContext const* mcc) const {
     ProductResolverIndexAndSkipBit indexAndBit = consumer_->indexFrom(token, branchType(), id);
+    // Services and standalone tests can retrieve products without a module calling context.
+    if (UNLIKELY(mcc != nullptr and token.callID() != mcc->callID())) {
+      throw Exception(errors::LogicError)
+          << "A product was requested with an EDGetToken declared for a different module call.\n"
+          << "Token index: " << token.index() << ", token call ID: " << token.callID()
+          << ", current call ID: " << mcc->callID() << ".\n"
+          << "Declare a separate consumes token for the transition in which the product is retrieved.\n";
+    }
     ProductResolverIndex index = indexAndBit.productResolverIndex();
     if (UNLIKELY(index == ProductResolverIndexInvalid)) {
       return makeFailToGetException(kindOfType, id, token);

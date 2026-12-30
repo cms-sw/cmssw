@@ -59,12 +59,11 @@ namespace edm {
 
     TransitionWorkerBase::TaskQueueAdaptor serializeRunModule() override;
 
-    void itemsToGet(BranchType branchType, std::vector<ProductResolverIndexAndSkipBit>& indexes) const override {
-      module_->itemsToGet(branchType, indexes);
-    }
-
     std::vector<ProductResolverIndexAndSkipBit> const& itemsToGetFrom(TransitionAction iTransition) const final {
       return module_->itemsToGetFrom(iTransition);
+    }
+    std::vector<BranchType> const& transitionsToGetFrom(TransitionAction iTransition) const final {
+      return module_->transitionsToGetFrom(iTransition);
     }
 
     std::vector<ESResolverIndex> const& esItemsToGetFrom(TransitionAction iTransition) const override {

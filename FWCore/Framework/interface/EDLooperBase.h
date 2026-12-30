@@ -106,12 +106,12 @@ namespace edm {
                        ServiceToken const& token,
                        TransitionAction iTrans,
                        Principal const& iPrincipal,
-                       EventSetupImpl const& iImpl) const noexcept;
+                       EventSetupImpl const& iImpl) noexcept;
 
     void esPrefetchAsync(WaitingTaskHolder iTask,
                          EventSetupImpl const& iImpl,
                          TransitionAction iTrans,
-                         ServiceToken const& iToken) const noexcept;
+                         ServiceToken const& iToken) noexcept;
 
     ///Override this method if you need to monitor the state of the processing
     virtual void attachTo(ActivityRegistry&);

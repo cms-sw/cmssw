@@ -122,12 +122,12 @@ grep -Eq '^ +event$'        acquireTransform.summary.txt || die 'summary missing
 grep -Eq '^ +acquire (.*)$' acquireTransform.summary.txt || die 'summary missing acquire activity' $?
 grep -Eq '^ +process (.*)$' acquireTransform.summary.txt || die 'summary missing process activity' $?
 # ED module (Transform/TransformAsync/ExternalWork) callID must be split, not averaged together
-grep -Eq '^ +process callID 1 (.*)$' acquireTransform.summary.txt || die 'summary missing ED module process callID 1' $?
-grep -Eq '^ +process callID 2 (.*)$' acquireTransform.summary.txt || die 'summary missing ED module process callID 2' $?
-grep -Eq '^ +acquire callID 2 (.*)$' acquireTransform.summary.txt || die 'summary missing ED module acquire callID 2' $?
-# transformAllocProducer has 3 callID-only process lines (1, 2, 3); the
+grep -Eq '^ +process callID 8 (.*)$' acquireTransform.summary.txt || die 'summary missing ED module process callID 8' $?
+grep -Eq '^ +process callID 9 (.*)$' acquireTransform.summary.txt || die 'summary missing ED module process callID 9' $?
+grep -Eq '^ +acquire callID 9 (.*)$' acquireTransform.summary.txt || die 'summary missing ED module acquire callID 9' $?
+# transformAllocProducer has 3 callID-only process lines (8, 9, 10); the
 # 'process' activities for the event transition must be listed with
-# ascending callID even though the underlying trace order is 1, 3, 2.
+# ascending callID even though the underlying trace order is 8, 10, 9.
 awk '/^Module label transformAllocProducer/{p=1} p&&/^[a-zA-Z]/&&!/^Module label transformAllocProducer/{p=0} p&&/^ +process callID [0-9]+ /{print $3}' acquireTransform.summary.txt > transformAllocProducer_callIDs.txt
-printf '1\n2\n3\n' > transformAllocProducer_callIDs_expected.txt
+printf '8\n9\n10\n' > transformAllocProducer_callIDs_expected.txt
 diff transformAllocProducer_callIDs.txt transformAllocProducer_callIDs_expected.txt || die 'transformAllocProducer process callIDs not sorted ascending' $?

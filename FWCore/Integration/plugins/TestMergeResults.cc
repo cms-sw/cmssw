@@ -312,21 +312,21 @@ namespace edmtest {
     {
       edm::InputTag tag("thingWithMergeProducer", "beginLumi", "PROD");
       lumiBeginProdThingToken_ =
-          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiBeginProdMergeToken_ =
-          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiBeginProdIsEqualToken_ =
-          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
     }
 
     {
       edm::InputTag tag("thingWithMergeProducer", "beginLumi");
       lumiBeginNewThingToken_ =
-          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::Thing, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiBeginNewMergeToken_ =
-          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithMerge, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
       lumiBeginNewIsEqualToken_ =
-          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::BeginLuminosityBlock>(tag);
+          consumes<edmtest::ThingWithIsEqual, edm::LuminosityBlock, edm::TransitionAction::EndLuminosityBlock>(tag);
     }
 
     if (expectedDroppedEvent_.size() > 4) {

@@ -1,4 +1,5 @@
 #include <functional>
+#include <limits>
 #include <type_traits>
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "FWCore/Utilities/interface/TransitionAction.h"
@@ -44,7 +45,7 @@ namespace {
       static_assert(std::is_same_v<T, int>);
       static_assert(std::is_same_v<TR, edm::Run>);
       static_assert(TA == edm::TransitionAction::BeginRun);
-      return edm::TestEDGetToken::makeTokenT<T, TR>(12U);
+      return edm::TestEDGetToken::makeTokenT<T, TR>(12U, static_cast<unsigned int>(TA));
     }
   };
 
@@ -74,6 +75,10 @@ TEST_CASE("Test EDGetToken", "[EDGetToken]") {
       edm::EDGetTokenT<int> token1 = edm::TestEDGetToken::makeTokenT<int>();
       REQUIRE(token1.isUninitialized());
       REQUIRE((token1.index() == 0xFFFFFFFF));
+      REQUIRE(token1.callID() == std::numeric_limits<unsigned int>::max());
+      edm::EDGetToken erased = token1;
+      REQUIRE(erased.isUninitialized());
+      REQUIRE(erased.callID() == token1.callID());
     }
     SECTION("1 arg ctr") {
       edm::EDGetTokenT<int> token2 = edm::TestEDGetToken::makeTokenT<int>(11U);
@@ -112,13 +117,20 @@ TEST_CASE("Test EDGetToken", "[EDGetToken]") {
       const edm::EDGetTokenT<int, edm::Run> token{consumes<edm::TransitionAction::BeginRun>()};
       REQUIRE(!token.isUninitialized());
       REQUIRE(token.index() == 12);
+      REQUIRE(token.callID() == static_cast<unsigned int>(edm::TransitionAction::BeginRun));
 
       edm::EDGetTokenT<int, edm::Run> assigned;
       REQUIRE(assigned.isUninitialized());
       assigned = consumes<edm::TransitionAction::BeginRun>();
       REQUIRE(assigned.index() == 12);
+      REQUIRE(assigned.callID() == token.callID());
       edm::EDGetToken erased = assigned;
       REQUIRE(erased.index() == assigned.index());
+      REQUIRE(erased.callID() == assigned.callID());
+      edm::EDGetToken copy = erased;
+      REQUIRE(copy.callID() == erased.callID());
+      edm::EDGetTokenT<int, edm::Run> moved = std::move(assigned);
+      REQUIRE(moved.callID() == token.callID());
     }
   }
 
@@ -127,6 +139,7 @@ TEST_CASE("Test EDGetToken", "[EDGetToken]") {
       edm::EDGetToken token10 = edm::TestEDGetToken::makeToken();
       REQUIRE(token10.isUninitialized());
       REQUIRE(token10.index() == 0xFFFFFFFF);
+      REQUIRE(token10.callID() == std::numeric_limits<unsigned int>::max());
     }
 
     SECTION("1 arg ctr") {

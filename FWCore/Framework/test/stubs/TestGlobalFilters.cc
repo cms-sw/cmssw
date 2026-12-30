@@ -702,7 +702,7 @@ namespace edmtest {
 
       void globalEndRun(edm::Run const& iRun, edm::EventSetup const&) const override {}
 
-      ~TestEndRunFilter() {
+      void endJob() override {
         if (m_count != trans_) {
           throw cms::Exception("transitions")
               << "TestEndRunFilter transitions " << m_count << " but it was supposed to be " << trans_;
@@ -811,13 +811,14 @@ namespace edmtest {
           auto tag = pset.getParameter<edm::InputTag>("consumesBeginProcessBlock");
           if (not tag.label().empty()) {
             getTokenBegin_ =
-                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::BeginProcessBlock>(tag);
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
           }
         }
         {
           auto tag = pset.getParameter<edm::InputTag>("consumesEndProcessBlock");
           if (not tag.label().empty()) {
-            getTokenEnd_ = consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::EndProcessBlock>(tag);
+            getTokenEnd_ =
+                consumes<IntProduct, edm::InputProcessBlock, edm::TransitionAction::AccessInputProcessBlock>(tag);
           }
         }
         {

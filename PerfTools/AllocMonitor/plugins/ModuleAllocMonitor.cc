@@ -21,6 +21,7 @@
 #include "FWCore/ServiceRegistry/interface/ServiceRegistry.h"
 #include "FWCore/ServiceRegistry/interface/ServiceMaker.h"
 #include "FWCore/ServiceRegistry/interface/ModuleCallingContext.h"
+#include "FWCore/Utilities/interface/TransitionAction.h"
 #include "DataFormats/Provenance/interface/ModuleDescription.h"
 
 #if defined(ALLOC_USE_PTHREADS)
@@ -35,6 +36,9 @@
 #include "ThreadTracker.h"
 
 namespace {
+  static_assert(static_cast<unsigned int>(edm::TransitionAction::NumberOfTransitions) == 8,
+                "Update the edmModuleAllocMonitorAnalyzer.py for the new transition count");
+
   using namespace cms::perftools::allocMon;
   using namespace edm::service::moduleAlloc;
   class MonitorAdaptor : public cms::perftools::AllocMonitorBase {

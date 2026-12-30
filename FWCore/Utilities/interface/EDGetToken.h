@@ -25,6 +25,9 @@
   Converting a typed token to EDGetToken erases both types; untyped retrieval cannot enforce
   the record type at compile time.
 
+  callID() identifies the consuming call. For tokens returned by consumes, it is the
+  numeric value of the declared TransitionAction. An uninitialized token has no call ID.
+
 */
 //
 // Original Author:  Chris Jones
@@ -53,10 +56,10 @@ namespace edm {
     friend class EDConsumerBase;
 
   public:
-    constexpr EDGetToken() noexcept : m_value{s_uninitializedValue} {}
+    constexpr EDGetToken() noexcept = default;
 
     template <typename T, typename TR>
-    constexpr EDGetToken(EDGetTokenT<T, TR> iOther) noexcept : m_value{iOther.m_value} {}
+    constexpr EDGetToken(EDGetTokenT<T, TR> iOther) noexcept : m_value{iOther.m_value}, m_callID{iOther.m_callID} {}
 
     constexpr EDGetToken(const EDGetToken&) noexcept = default;
     constexpr EDGetToken(EDGetToken&&) noexcept = default;
@@ -65,18 +68,21 @@ namespace edm {
 
     // ---------- const member functions ---------------------
     constexpr unsigned int index() const noexcept { return m_value; }
+    constexpr unsigned int callID() const noexcept { return m_callID; }
     constexpr bool isUninitialized() const noexcept { return m_value == s_uninitializedValue; }
 
   private:
     //for testing
     friend class TestEDGetToken;
 
-    static const unsigned int s_uninitializedValue = 0xFFFFFFFF;
+    static constexpr unsigned int s_uninitializedValue = 0xFFFFFFFF;
 
-    constexpr explicit EDGetToken(unsigned int iValue) noexcept : m_value(iValue) {}
+    constexpr explicit EDGetToken(unsigned int iValue, unsigned int iCallID = 0) noexcept
+        : m_value(iValue), m_callID(iCallID) {}
 
     // ---------- member data --------------------------------
-    unsigned int m_value;
+    unsigned int m_value = s_uninitializedValue;
+    unsigned int m_callID = s_uninitializedValue;
   };
 
   template <typename T, typename TR = gettoken::DefaultTransition>
@@ -86,7 +92,7 @@ namespace edm {
     friend class ::fwlite::EventBase;
 
   public:
-    constexpr EDGetTokenT() : m_value{s_uninitializedValue} {}
+    constexpr EDGetTokenT() = default;
 
     constexpr EDGetTokenT(const EDGetTokenT<T, TR>&) noexcept = default;
     constexpr EDGetTokenT(EDGetTokenT<T, TR>&&) noexcept = default;
@@ -102,24 +108,28 @@ namespace edm {
     constexpr EDGetTokenT& operator=(ADAPTER&& iAdapter) {
       EDGetTokenT<T, TR> temp(iAdapter.template consumes<T, TR>());
       m_value = temp.m_value;
+      m_callID = temp.m_callID;
 
       return *this;
     }
 
     // ---------- const member functions ---------------------
     constexpr unsigned int index() const noexcept { return m_value; }
+    constexpr unsigned int callID() const noexcept { return m_callID; }
     constexpr bool isUninitialized() const noexcept { return m_value == s_uninitializedValue; }
 
   private:
     //for testing
     friend class TestEDGetToken;
 
-    static const unsigned int s_uninitializedValue = 0xFFFFFFFF;
+    static constexpr unsigned int s_uninitializedValue = 0xFFFFFFFF;
 
-    constexpr explicit EDGetTokenT(unsigned int iValue) noexcept : m_value(iValue) {}
+    constexpr explicit EDGetTokenT(unsigned int iValue, unsigned int iCallID = 0) noexcept
+        : m_value(iValue), m_callID(iCallID) {}
 
     // ---------- member data --------------------------------
-    unsigned int m_value;
+    unsigned int m_value = s_uninitializedValue;
+    unsigned int m_callID = s_uninitializedValue;
   };
 }  // namespace edm
 
