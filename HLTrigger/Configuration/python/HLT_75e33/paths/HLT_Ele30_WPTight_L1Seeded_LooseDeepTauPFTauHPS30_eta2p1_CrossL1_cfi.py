@@ -8,7 +8,6 @@ from ..sequences.HLTFastJetForEgammaSequence_cfi import *
 from ..sequences.HLTPFHcalClusteringForEgammaSequence_cfi import *
 from ..sequences.HLTElePixelMatchL1SeededSequence_cfi import *
 from ..sequences.HLTGsfElectronL1SeededSequence_cfi import *
-from ..sequences.HLTAK4PFJetsReconstruction_cfi import *
 from ..sequences.HLTPFTauHPS_cfi import *
 from ..sequences.HLTHPSDeepTauPFTauSequence_cfi import *
 from ..sequences.HLTRawToDigiSequence_cfi import *
@@ -18,6 +17,7 @@ from ..sequences.HLTTrackingSequence_cfi import *
 from ..sequences.HLTMuonsSequence_cfi import *
 from ..sequences.HLTParticleFlowSequence_cfi import *
 from ..sequences.HLTEndSequence_cfi import *
+from ..modules.hltHpsPFTau30PreDeepTau_cfi import *
 from ..modules.hltPuppiTauTkIsoEle45and22L1TkFilter_cfi import *
 from ..modules.hltEgammaCandidatesL1Seeded_cfi import *
 from ..modules.hltEgammaCandidatesWrapperL1Seeded_cfi import *
@@ -30,7 +30,7 @@ from ..modules.hltEgammaHGCalLayerClusterIsoL1Seeded_cfi import *
 from ..modules.hltEgammaHcalPFClusterIsoL1Seeded_cfi import *
 from ..modules.hltEgammaEleL1TrkIsoL1Seeded_cfi import *
 from ..modules.hltEgammaEleGsfTrackIsoL1Seeded_cfi import *
-from ..modules.hltAK4PFJetsForTaus_cfi import *
+from ..modules.hltAK4PFJets_cfi import *
 from ..modules.hltHpsSelectedPFTauLooseTauWPDeepTau_cfi import * 
 from ..modules.hltHpsPFTau30LooseTauWPDeepTau_cfi import *
 from ..modules.hltEle30WPTightClusterShapeL1SeededFilter_cfi import *
@@ -56,8 +56,6 @@ HLT_Ele30_WPTight_L1Seeded_LooseDeepTauPFTauHPS30_eta2p1_CrossL1 = cms.Path(
     HLTBeginSequence +
     hltPuppiTauTkIsoEle45and22L1TkFilter +
     HLTRawToDigiSequence +
-    HLTLocalrecoSequence +
-    HLTTICLLocalRecoSequence +
     HLTDoFullUnpackingEgammaEcalL1SeededSequence +
     HLTPFClusteringForEgammaL1SeededSequence +
     HLTHgcalTiclPFClusteringForEgammaL1SeededSequence +
@@ -92,14 +90,16 @@ HLT_Ele30_WPTight_L1Seeded_LooseDeepTauPFTauHPS30_eta2p1_CrossL1 = cms.Path(
     hltEle30WPTightBestGsfChi2L1SeededFilter + 
     hltEgammaEleL1TrkIsoL1Seeded + 
     hltEle30WPTightGsfTrackIsoFromL1TracksL1SeededFilter + 
+    HLTLocalrecoSequence +
+    HLTTICLLocalRecoSequence +
     HLTTrackingSequence +
     hltEgammaEleGsfTrackIsoL1Seeded +
     hltEle30WPTightGsfTrackIsoL1SeededFilter + 
     HLTMuonsSequence +
     HLTParticleFlowSequence +
-    HLTAK4PFJetsReconstruction +
-    hltAK4PFJetsForTaus +
+    hltAK4PFJets +
     HLTPFTauHPS +
+    hltHpsPFTau30PreDeepTau +
     HLTHPSDeepTauPFTauSequence +
     hltHpsSelectedPFTauLooseTauWPDeepTau +
     hltHpsPFTau30LooseTauWPDeepTau +

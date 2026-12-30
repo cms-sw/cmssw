@@ -275,6 +275,9 @@ fragment.load("HLTrigger/Configuration/HLT_75e33/services/ThroughputService_cfi"
 fragment.load("HLTrigger/Configuration/HLT_75e33/services/PyTorchService_cfi")
 fragment.load("HLTrigger/Configuration/HLT_75e33/services/ONNXService_cfi")
 
+# The CLUE3D PID scores are used only by the unseeded e/gamma superclustering, which is not in this menu
+fragment.hltTiclTrackstersCLUE3DHigh.inferenceAlgo = ""
+
 fragment.schedule = cms.Schedule(*[
 
     fragment.HLT_AK4PFPuppiJet520,

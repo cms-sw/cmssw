@@ -1,11 +1,11 @@
 import FWCore.ParameterSet.Config as cms
 
-from ..modules.hltAK4PFJetsForTaus_cfi import *
+from ..modules.hltHpsDoublePFTau35PreDeepTau_cfi import *
+from ..modules.hltAK4PFJets_cfi import *
 from ..modules.hltHpsDoublePFTau35MediumDitauWPDeepTau_cfi import *
 from ..modules.hltHpsSelectedPFTausMediumDitauWPDeepTau_cfi import *
 from ..modules.hltPreDoublePFTauHPS_cfi import *
 from ..sequences.HLTTICLLocalRecoSequence_cfi import *
-from ..sequences.HLTAK4PFJetsReconstruction_cfi import *
 from ..sequences.HLTBeginSequence_cfi import *
 from ..sequences.HLTEndSequence_cfi import *
 from ..sequences.HLTHPSDeepTauPFTauSequence_cfi import *
@@ -27,9 +27,9 @@ HLT_DoubleMediumDeepTauPFTauHPS35_eta2p1 = cms.Path(
     + HLTTrackingSequence
     + HLTMuonsSequence
     + HLTParticleFlowSequence
-    + HLTAK4PFJetsReconstruction
-    + hltAK4PFJetsForTaus
+    + hltAK4PFJets
     + HLTPFTauHPS
+    + hltHpsDoublePFTau35PreDeepTau
     + HLTHPSDeepTauPFTauSequence
     + hltHpsSelectedPFTausMediumDitauWPDeepTau
     + hltHpsDoublePFTau35MediumDitauWPDeepTau
