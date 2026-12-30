@@ -239,12 +239,14 @@ namespace edm::rntuple_temp {
     }
 
     // The compression settings of the first column range which has them.
-    std::optional<std::uint32_t> compressionSettingsOf(ROOT::RNTupleReader* reader) {
-      if (reader == nullptr) {
+    std::optional<std::uint32_t> compressionSettingsOf(ROOT::RNTupleReader* reader, std::string const& auxiliaryName) {
+      if (reader == nullptr or reader->GetNEntries() == 0) {
         return {};
       }
+      // The cluster metadata are loaded only when needed, so read a field to load those of the first entry
+      reader->GetView<void>(auxiliaryName)(0);
       auto const& desc = reader->GetDescriptor();
-      for (auto const& cluster : desc.GetClusterIterable()) {
+      for (auto const& cluster : desc.GetActiveClusterIterable()) {
         for (auto const& columnRange : cluster.GetColumnRangeIterable()) {
           if (not columnRange.IsSuppressed() and columnRange.GetCompressionSettings()) {
             return columnRange.GetCompressionSettings();
@@ -356,9 +358,10 @@ namespace edm::rntuple_temp {
       }
       if (mergeJob_ && rntupleFileBlock) {
         // Use the first of Events, LuminosityBlocks, and Runs that has compression information
-        for (auto* reader :
-             {rntupleFileBlock->eventReader(), rntupleFileBlock->lumiReader(), rntupleFileBlock->runReader()}) {
-          inputCompressionSettings_ = compressionSettingsOf(reader);
+        for (auto const& [reader, branchType] : {std::pair{rntupleFileBlock->eventReader(), InEvent},
+                                                 std::pair{rntupleFileBlock->lumiReader(), InLumi},
+                                                 std::pair{rntupleFileBlock->runReader(), InRun}}) {
+          inputCompressionSettings_ = compressionSettingsOf(reader, BranchTypeToAuxiliaryBranchName(branchType));
           if (inputCompressionSettings_) {
             break;
           }

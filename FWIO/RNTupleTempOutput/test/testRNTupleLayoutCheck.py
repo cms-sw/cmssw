@@ -47,7 +47,7 @@ def columnTypes(desc, fieldId, qualifiedName):
 
 def compression(desc):
     """Return the compression settings of the first column range of the first cluster, or None if not found"""
-    for cluster in desc.GetClusterIterable():
+    for cluster in desc.GetActiveClusterIterable():
         for columnRange in cluster.GetColumnRangeIterable():
             settings = columnRange.GetCompressionSettings()
             if settings.has_value():
@@ -65,7 +65,9 @@ def check(what, actual, expected):
 
 def checkFile(args):
     """Return the list of messages about the differences between the file and the expectations"""
-    readers = {name: ROOT.RNTupleReader.Open(name, args.input)
+    options = ROOT.RNTupleReadOptions()
+    options.SetMetadataMode(ROOT.RNTupleReadOptions.EMetadataMode.kEager)
+    readers = {name: ROOT.RNTupleReader.Open(name, args.input, options)
                for name in ('Events', 'LuminosityBlocks', 'Runs', 'ProcessBlocksLAYOUT')}
     eventsDesc = readers['Events'].GetDescriptor()
 
