@@ -722,12 +722,12 @@ void L1TCorrelatorLayer1Producer::rawHgcalClusterEncode(ap_uint<256> &cwrd,
   // NOTE: this number is not consistent with the iPt interpretation nor with hoe.
   // hoe uses the total cluster em and had energies while eot computed in the showershapes only accounts for a
   // a max radius from the cluster center. This is the value used by the ID models
-  ap_uint<8> w_emfrac = std::min(float(round(c.eot() * 256)), float(255.));
+  ap_uint<8> w_emfrac = std::min(std::round(c.eot() * 256), float(255.));
 
   // NOTE II: we compute a second eot value to propagate the value of the total hadronic energy as in
   // the hoe computation
   float em_frac_tot = c.hOverE() < 0 ? 0. : 1. / (c.hOverE() + 1.);
-  ap_uint<8> w_emfrac_tot = std::min(float(round(em_frac_tot * 256)), float(255.));
+  ap_uint<8> w_emfrac_tot = std::min(std::round(em_frac_tot * 256), float(255.));
 
   // LSB defintions according to the HGC/Correlator interface document
   static constexpr float ETAPHI_LSB = M_PI / 720;
@@ -735,19 +735,19 @@ void L1TCorrelatorLayer1Producer::rawHgcalClusterEncode(ap_uint<256> &cwrd,
   static constexpr float SIGMAPHIPHI_LSB = 0.12822 / (1 << 7);
   static constexpr float SIGMAETAETA_LSB = 0.148922 / (1 << 5);
 
-  ap_uint<10> w_eta = round(fabs(c.eta()) / ETAPHI_LSB);
-  ap_int<9> w_phi = round(sec.region.localPhi(c.phi()) / ETAPHI_LSB);
+  ap_uint<10> w_eta = std::round(std::fabs(c.eta()) / ETAPHI_LSB);
+  ap_int<9> w_phi = std::round(sec.region.localPhi(c.phi()) / ETAPHI_LSB);
   // FIXME: we keep subtracting an arbitrary number different from the HLGCal FW one
-  ap_ufixed<12, 11, AP_RND_CONV, AP_SAT> w_meanz = fabs(c.zBarycenter()) - 320;  // LSB = 0.5cm
+  ap_ufixed<12, 11, AP_RND_CONV, AP_SAT> w_meanz = std::fabs(c.zBarycenter()) - 320;  // LSB = 0.5cm
 
   ap_uint<6> w_showerlength = c.showerLength();
-  ap_uint<7> w_sigmazz = round(c.sigmaZZ() / SIGMAZZ_LSB);
-  ap_uint<7> w_sigmaphiphi = round(c.sigmaPhiPhiTot() / SIGMAPHIPHI_LSB);
+  ap_uint<7> w_sigmazz = std::round(c.sigmaZZ() / SIGMAZZ_LSB);
+  ap_uint<7> w_sigmaphiphi = std::round(c.sigmaPhiPhiTot() / SIGMAPHIPHI_LSB);
   ap_uint<6> w_coreshowerlength = c.coreShowerLength();
-  ap_uint<5> w_sigmaetaeta = round(c.sigmaEtaEtaTot() / SIGMAETAETA_LSB);
+  ap_uint<5> w_sigmaetaeta = std::round(c.sigmaEtaEtaTot() / SIGMAETAETA_LSB);
   // NOTE: this is an arbitrary choice to keep the rounding consistent with the "addDecodedHadCalo" one
   // FIXME: the scaling here is added to the encoded word...
-  ap_uint<13> w_sigmarrtot = round(c.sigmaRRTot() * l1ct::Scales::SRRTOT_SCALE / l1ct::Scales::SRRTOT_LSB);
+  ap_uint<13> w_sigmarrtot = std::round(c.sigmaRRTot() * l1ct::Scales::SRRTOT_SCALE / l1ct::Scales::SRRTOT_LSB);
 
   // Word 0
   cwrd(13, 0) = w_pt.range();     // 14 bits: 13-0
@@ -1079,7 +1079,7 @@ void L1TCorrelatorLayer1Producer::addDecodedTrack(l1ct::DetectorSector<l1ct::TkO
     tkAndSel.second = t.quality() > 0;
   }
   // CMSSW-only extra info
-  tkAndSel.first.hwChi2 = round(t.chi2() * 10);
+  tkAndSel.first.hwChi2 = std::round(t.chi2() * 10);
   tkAndSel.first.simPt = t.pt();
   tkAndSel.first.simCaloEta = t.caloEta();
   tkAndSel.first.simCaloPhi = t.caloPhi();
