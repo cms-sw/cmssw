@@ -80,7 +80,6 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
             //get the offset to start reading the cell info from sequential
             uint32_t cellInfoOffset = cellIndexer.offsets_[typeidx];
-
             //now fill the information sequentially on the cells of this module
             for (uint32_t ich = 0; ich < nch; ich++) {
               //finalize assigning the dense index
