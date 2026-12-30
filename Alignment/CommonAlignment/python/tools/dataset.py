@@ -1,6 +1,7 @@
 
 import abc
 import csv
+import json
 import os
 import re
 
@@ -229,7 +230,7 @@ class Dataset(DatasetBase):
     if not dasoutput:
       raise DatasetError("No files are available for the dataset '{}'. This can be "
                          "due to a typo or due to a DAS problem. Please check the "
-                         "spelling of the dataset and/or try again.".format(datasetname))
+                         "spelling of the dataset and/or try again.".format(self.datasetname))
     result = [DataFile(findinjson(_, "file", "name"), findinjson(_, "file", "nevents")) for _ in dasoutput if int(findinjson(_, "file", "nevents"))]
     try:
       with open(filename, "w") as f:
@@ -248,7 +249,7 @@ class Dataset(DatasetBase):
 class MultipleDatasets(DatasetBase):
   def __init__(self, *datasets, **kwargs):
     dasinstance = defaultdasinstance
-    for kw, kwarg in kwargs.iteritems():
+    for kw, kwarg in kwargs.items():
       if kw == "dasinstance":
         dasinstance = kwarg
       else:
