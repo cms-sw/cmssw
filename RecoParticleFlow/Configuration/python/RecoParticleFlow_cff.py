@@ -47,6 +47,17 @@ particleFlowLinks = cms.Sequence(particleFlowLinksTask)
 from Configuration.ProcessModifiers.mlpf_cff import mlpf
 from RecoParticleFlow.PFProducer.mlpfProducer_cfi import mlpfProducer
 mlpf.toReplaceWith(particleFlowTmp, mlpfProducer)
+#For MLPF_SONIC
+from Configuration.ProcessModifiers.MLPFSonicTriton_cff import MLPFSonicTriton
+from RecoParticleFlow.PFProducer.mlpfsonicProducer_cfi import mlpfsonicProducer
+MLPFSonicTriton.toReplaceWith(particleFlowTmp, mlpfsonicProducer.clone(
+    Client = dict(
+        timeout = cms.untracked.uint32(300),
+        modelName = cms.string("MLPF"),
+        modelConfigPath = cms.FileInPath("RecoParticleFlow/PFProducer/data/models/MLPF/config.pbtxt"),
+        modelVersion = cms.string(""),
+    ),
+))
 
 # the MLPF producer uses the ONNX Runtime, which requires the ONNXService
 def _addONNXService(process):
@@ -68,13 +79,13 @@ _phase2_hgcal_particleFlowTmp = cms.EDProducer(
 
 from Configuration.Eras.Modifier_phase2_hgcal_cff import phase2_hgcal
 phase2_hgcal.toReplaceWith( particleFlowTmp, _phase2_hgcal_particleFlowTmp )
-(phase2_hgcal & ~mlpf).toModify(
+(phase2_hgcal & ~(mlpf | MLPFSonicTriton)).toModify(
     particleFlowTmpBarrel,
     vetoEndcap = True
     # If true, PF(Muon)Algo will ignore muon candidates incorporated via pfTICL
     # in addMissingMuons. This will prevent potential double-counting.
 )
-(phase2_hgcal & mlpf).toModify(
+(phase2_hgcal & (mlpf | MLPFSonicTriton)).toModify(
     particleFlowTmpBarrel,
     # Treat residual tracks in the endcap region, after vetoEndcap, in a similar was as in PFAlgo
     # Apply additional cuts to tracks without a link to HCAL cluster
