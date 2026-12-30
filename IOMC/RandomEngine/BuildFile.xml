@@ -1,4 +1,5 @@
 <use name="FWCore/Utilities"/>
+<use name="alpaka"/>
 <use name="clhep"/>
 <use name="rootcore"/>
 <use name="rootmath"/>
