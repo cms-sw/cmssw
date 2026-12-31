@@ -514,9 +514,10 @@ namespace {
   namespace candFunc {
     inline auto getTauDz(const reco::PFCandidate& cand) { return cand.bestTrack()->dz(); }
     inline auto getTauDz(const pat::PackedCandidate& cand) { return cand.dz(); }
+    //For consistency with the buggy pat::PackedCandidate::dzError(), which returns dszError (#45612) check dszError
     inline auto getTauDZSigValid(const reco::PFCandidate& cand) {
-      return cand.bestTrack() != nullptr && std::isnormal(cand.bestTrack()->dz()) && std::isnormal(cand.dzError()) &&
-             cand.dzError() > 0;
+      return cand.bestTrack() != nullptr && std::isnormal(cand.bestTrack()->dz()) &&
+             std::isnormal(cand.bestTrack()->dszError()) && cand.bestTrack()->dszError() > 0;
     }
     inline auto getTauDZSigValid(const pat::PackedCandidate& cand) {
       return cand.hasTrackDetails() && std::isnormal(cand.dz()) && std::isnormal(cand.dzError()) && cand.dzError() > 0;
@@ -531,18 +532,27 @@ namespace {
     inline auto getPuppiWeightNoLep(const pat::PackedCandidate& cand, const float aod_value) {
       return cand.puppiWeightNoLep();
     }
-    inline auto getLostInnerHits(const reco::PFCandidate& cand, float default_value) {
-      return cand.bestTrack() != nullptr
-                 ? cand.bestTrack()->hitPattern().numberOfLostHits(reco::HitPattern::MISSING_INNER_HITS)
-                 : default_value;
+    inline auto getLostInnerHits(const reco::PFCandidate& cand, int default_value) {
+      const auto* track = cand.bestTrack();
+      pat::PackedCandidate::LostInnerHits lostHits = pat::PackedCandidate::noLostInnerHits;
+      //Implement logic from pat::PackedCandidate
+      if (track != nullptr) {
+        int nlost = track->hitPattern().numberOfLostHits(reco::HitPattern::MISSING_INNER_HITS);
+        if (nlost == 0) {
+          if (track->hitPattern().hasValidHitInPixelLayer(PixelSubdetector::SubDetector::PixelBarrel, 1)) {
+            lostHits = pat::PackedCandidate::validHitInFirstPixelBarrelLayer;
+          }
+        } else {
+          lostHits = (nlost == 1 ? pat::PackedCandidate::oneLostInnerHit : pat::PackedCandidate::moreLostInnerHits);
+        }
+      }
+      return track != nullptr ? lostHits : default_value;
     }
-    inline auto getLostInnerHits(const pat::PackedCandidate& cand, float default_value) { return cand.lostInnerHits(); }
-    inline auto getNumberOfPixelHits(const reco::PFCandidate& cand, float default_value) {
-      return cand.bestTrack() != nullptr
-                 ? cand.bestTrack()->hitPattern().numberOfLostHits(reco::HitPattern::MISSING_INNER_HITS)
-                 : default_value;
+    inline auto getLostInnerHits(const pat::PackedCandidate& cand, int default_value) { return cand.lostInnerHits(); }
+    inline auto getNumberOfPixelHits(const reco::PFCandidate& cand, int default_value) {
+      return cand.bestTrack() != nullptr ? cand.bestTrack()->hitPattern().numberOfValidPixelHits() : default_value;
     }
-    inline auto getNumberOfPixelHits(const pat::PackedCandidate& cand, float default_value) {
+    inline auto getNumberOfPixelHits(const pat::PackedCandidate& cand, int default_value) {
       return cand.numberOfPixelHits();
     }
     inline auto getHasTrackDetails(const reco::PFCandidate& cand) { return cand.bestTrack() != nullptr; }
@@ -552,7 +562,7 @@ namespace {
     inline auto getFromPV(const reco::PFCandidate& cand) { return 0.9994f; }
     inline auto getFromPV(const pat::PackedCandidate& cand) { return cand.fromPV(); }
     inline auto getHCalFraction(const reco::PFCandidate& cand, bool disable_hcalFraction_workaround) {
-      return cand.rawHcalEnergy() / (cand.rawHcalEnergy() + cand.rawEcalEnergy());
+      return cand.hcalEnergy() / (cand.ecalEnergy() + cand.hcalEnergy());
     }
     inline auto getHCalFraction(const pat::PackedCandidate& cand, bool disable_hcalFraction_workaround) {
       float hcal_fraction = 0.;
@@ -571,7 +581,8 @@ namespace {
       return hcal_fraction;
     }
     inline auto getRawCaloFraction(const reco::PFCandidate& cand) {
-      return (cand.rawEcalEnergy() + cand.rawHcalEnergy()) / cand.energy();
+      return abs(cand.pdgId()) == 211 && cand.pt() > 3 ? (cand.rawEcalEnergy() + cand.rawHcalEnergy()) / cand.energy()
+                                                       : 0;
     }
     inline auto getRawCaloFraction(const pat::PackedCandidate& cand) { return cand.rawCaloFraction(); }
   };  // namespace candFunc
@@ -1351,7 +1362,8 @@ protected:
       get(dnn::tau_dz) = sp.scale(tau_dz, tauInputs_indices_[dnn::tau_dz]);
       get(dnn::tau_dz_sig_valid) =
           sp.scale(candFunc::getTauDZSigValid(*leadChargedHadrCand), tauInputs_indices_[dnn::tau_dz_sig_valid]);
-      const double dzError = hasTrackDetails ? leadChargedHadrCand->dzError() : -999.;
+      //For consistency with the buggy pat::PackedCandidate::dzError(), which returns dszError (#45612) use explicitly dszError from track
+      const double dzError = hasTrackDetails ? leadChargedHadrCand->bestTrack()->dszError() : -999.;
       get(dnn::tau_dz_sig) = sp.scale(std::abs(tau_dz) / dzError, tauInputs_indices_[dnn::tau_dz_sig]);
     }
     get(dnn::tau_flightLength_x) =
@@ -1493,8 +1505,10 @@ protected:
         get(dnn::pfCand_ele_dxy_sig) = sp.scale(std::abs(candFunc::getTauDxy(ele_cand)) / ele_cand.dxyError(),
                                                 dnn::pfCand_ele_dxy_sig - PFe_index_offset);
         get(dnn::pfCand_ele_dz) = sp.scale(candFunc::getTauDz(ele_cand), dnn::pfCand_ele_dz - PFe_index_offset);
-        get(dnn::pfCand_ele_dz_sig) = sp.scale(std::abs(candFunc::getTauDz(ele_cand)) / ele_cand.dzError(),
-                                               dnn::pfCand_ele_dz_sig - PFe_index_offset);
+        //For consistency with the buggy pat::PackedCandidate::dzError(), which returns dszError (#45612) use explicitly dszError from track
+        get(dnn::pfCand_ele_dz_sig) =
+            sp.scale(std::abs(candFunc::getTauDz(ele_cand)) / ele_cand.bestTrack()->dszError(),
+                     dnn::pfCand_ele_dz_sig - PFe_index_offset);
         get(dnn::pfCand_ele_track_chi2_ndof) =
             candFunc::getPseudoTrack(ele_cand).ndof() > 0
                 ? sp.scale(candFunc::getPseudoTrack(ele_cand).chi2() / candFunc::getPseudoTrack(ele_cand).ndof(),
@@ -1563,8 +1577,9 @@ protected:
                      dnn::pfCand_gamma_dxy_sig - PFg_index_offset);
         get(dnn::pfCand_gamma_dz + fill_index_offset_PFg) =
             sp.scale(candFunc::getTauDz(gamma_cand), dnn::pfCand_gamma_dz - PFg_index_offset);
+        //For consistency with the buggy pat::PackedCandidate::dzError(), which returns dszError (#45612) use explicitly dszError from track
         get(dnn::pfCand_gamma_dz_sig + fill_index_offset_PFg) =
-            sp.scale(std::abs(candFunc::getTauDz(gamma_cand)) / gamma_cand.dzError(),
+            sp.scale(std::abs(candFunc::getTauDz(gamma_cand)) / gamma_cand.bestTrack()->dszError(),
                      dnn::pfCand_gamma_dz_sig - PFg_index_offset);
         get(dnn::pfCand_gamma_track_chi2_ndof + fill_index_offset_PFg) =
             candFunc::getPseudoTrack(gamma_cand).ndof() > 0
@@ -1762,8 +1777,10 @@ protected:
         get(dnn::pfCand_muon_dxy_sig) = sp.scale(std::abs(candFunc::getTauDxy(muon_cand)) / muon_cand.dxyError(),
                                                  dnn::pfCand_muon_dxy_sig - PFmu_index_offset);
         get(dnn::pfCand_muon_dz) = sp.scale(candFunc::getTauDz(muon_cand), dnn::pfCand_muon_dz - PFmu_index_offset);
-        get(dnn::pfCand_muon_dz_sig) = sp.scale(std::abs(candFunc::getTauDz(muon_cand)) / muon_cand.dzError(),
-                                                dnn::pfCand_muon_dz_sig - PFmu_index_offset);
+        //For consistency with the buggy pat::PackedCandidate::dzError(), which returns dszError (#45612) use explicitly dszError from track
+        get(dnn::pfCand_muon_dz_sig) =
+            sp.scale(std::abs(candFunc::getTauDz(muon_cand)) / muon_cand.bestTrack()->dszError(),
+                     dnn::pfCand_muon_dz_sig - PFmu_index_offset);
         get(dnn::pfCand_muon_track_chi2_ndof) =
             candFunc::getPseudoTrack(muon_cand).ndof() > 0
                 ? sp.scale(candFunc::getPseudoTrack(muon_cand).chi2() / candFunc::getPseudoTrack(muon_cand).ndof(),
@@ -1923,8 +1940,10 @@ protected:
         get(dnn::pfCand_chHad_dxy_sig) = sp.scale(std::abs(candFunc::getTauDxy(chH_cand)) / chH_cand.dxyError(),
                                                   dnn::pfCand_chHad_dxy_sig - PFchH_index_offset);
         get(dnn::pfCand_chHad_dz) = sp.scale(candFunc::getTauDz(chH_cand), dnn::pfCand_chHad_dz - PFchH_index_offset);
-        get(dnn::pfCand_chHad_dz_sig) = sp.scale(std::abs(candFunc::getTauDz(chH_cand)) / chH_cand.dzError(),
-                                                 dnn::pfCand_chHad_dz_sig - PFchH_index_offset);
+        //For consistency with the buggy pat::PackedCandidate::dzError(), which returns dszError (#45612) use explicitly dszError from track
+        get(dnn::pfCand_chHad_dz_sig) =
+            sp.scale(std::abs(candFunc::getTauDz(chH_cand)) / chH_cand.bestTrack()->dszError(),
+                     dnn::pfCand_chHad_dz_sig - PFchH_index_offset);
         get(dnn::pfCand_chHad_track_chi2_ndof) =
             candFunc::getPseudoTrack(chH_cand).ndof() > 0
                 ? sp.scale(candFunc::getPseudoTrack(chH_cand).chi2() / candFunc::getPseudoTrack(chH_cand).ndof(),
