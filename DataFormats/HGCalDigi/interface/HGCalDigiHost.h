@@ -6,8 +6,16 @@
 
 namespace hgcaldigi {
 
-  // SoA with x, y, z, id fields in host memory
+  // SoA with HGCal Digi fields in host memory
   using HGCalDigiHost = PortableHostCollection<HGCalDigiSoA>;
+
+  // SoA with HGCal Pedestal Accumulators fields in host memory
+  using HGCalPedestalAccumulatorsHost = PortableHostCollection<HGCalPedestalAccumulatorsSoA>;
+  using HGCalCMAccumulatorsHost = PortableHostCollection<HGCalCMAccumulatorsSoA>;
+
+  // SoA with HGCAL Pedestals
+  using HGCalPedestalsHost = PortableHostCollection<HGCalPedestalsSoA>;
+  using HGCalCMPedestalsHost = PortableHostCollection<HGCalCMPedestalsSoA>;
 
 }  // namespace hgcaldigi
 

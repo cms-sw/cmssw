@@ -11,6 +11,18 @@
   <class name="alpaka_rocm_async::hgcaldigi::HGCalDigiDevice" persistent="false"/>
   <class name="edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalDigiDevice>" persistent="false"/>
   <class name="edm::Wrapper<edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalDigiDevice>>" persistent="false"/>
+  <class name="alpaka_rocm_async::hgcaldigi::HGCalPedestalAccumulatorsDevice" persistent="false"/>
+  <class name="edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalPedestalAccumulatorsDevice>" persistent="false"/>
+  <class name="edm::Wrapper<edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalPedestalAccumulatorsDevice>>" persistent="false"/>
+  <class name="alpaka_rocm_async::hgcaldigi::HGCalPedestalsDevice" persistent="false"/>
+  <class name="edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalPedestalsDevice>" persistent="false"/>
+  <class name="edm::Wrapper<edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalPedestalsDevice>>" persistent="false"/>
+  <class name="alpaka_rocm_async::hgcaldigi::HGCalCMAccumulatorsDevice" persistent="false"/>
+  <class name="edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalCMAccumulatorsDevice>" persistent="false"/>
+  <class name="edm::Wrapper<edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalCMAccumulatorsDevice>>" persistent="false"/>
+  <class name="alpaka_rocm_async::hgcaldigi::HGCalCMPedestalsDevice" persistent="false"/>
+  <class name="edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalCMPedestalsDevice>" persistent="false"/>
+  <class name="edm::Wrapper<edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalCMPedestalsDevice>>" persistent="false"/>
   <class name="alpaka_rocm_async::hgcaldigi::HGCalECONDPacketInfoDevice" persistent="false"/>
   <class name="edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalECONDPacketInfoDevice>" persistent="false"/>
   <class name="edm::Wrapper<edm::DeviceProduct<alpaka_rocm_async::hgcaldigi::HGCalECONDPacketInfoDevice>>" persistent="false"/>

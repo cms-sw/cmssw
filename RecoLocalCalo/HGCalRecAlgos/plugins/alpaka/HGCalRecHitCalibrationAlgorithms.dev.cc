@@ -62,7 +62,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         uint32_t erx = info.chNumber() / HGCalMappingCellIndexer::maxChPerErx_;
         auto econdenseidx = info.modInfoIdx();
         auto cmm = econd[econdenseidx].cm();
-        uint32_t cm = cmm(erx, 0) + cmm(erx, 1);  // digi cm from econd
+        uint32_t cm = cmm(2 * erx) + cmm(2 * erx + 1);  // digi cm from econd
         auto calib = calibs[idx];
         bool calibvalid = calib.valid();
         auto digi = digis[idx];

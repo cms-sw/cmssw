@@ -23,8 +23,8 @@ def setupConditionsForSep2024TB(process):
 
     process.load('Configuration.StandardSequences.Accelerators_cff')
 
-    process.load(f"Configuration.Geometry.GeometryExtendedRun4D104Reco_cff")
-    process.load(f"Configuration.Geometry.GeometryExtendedRun4D104_cff")
+    process.load(f"Configuration.Geometry.GeometryExtendedRun4D128Reco_cff")
+    process.load(f"Configuration.Geometry.GeometryExtendedRun4D128_cff")
     from Geometry.HGCalMapping.hgcalmapping_cff import customise_hgcalmapper
     process = customise_hgcalmapper(
         process, modules='Geometry/HGCalMapping/data/ModuleMaps/modulelocator_P5v1.txt')
@@ -137,6 +137,17 @@ def runRecoForSep2024TB(process):
     process.hgcalTestBeamLocalRecoSequence = cms.Path(process.reco_task)
     process.schedule.insert(0, process.hgcalTestBeamLocalRecoSequence)
 
+    process.hgcalPedestals = cms.EDAnalyzer('HGCalPedestalAnalyzer@alpaka',
+        alpaka = cms.untracked.PSet(
+            backend = cms.untracked.string('')
+        ),
+        digis = process.hgcalSoARecHits.digis,
+        econd = process.hgcalSoARecHits.digis,
+        outputJSON = cms.string('hgcal_pedestals_{run}.json')
+    )
+    process.analysis_sequence = cms.Path(process.hgcalPedestals)
+    process.schedule.insert(1, process.analysis_sequence)
+   
     # HGCal DQM clients, saved as DQMIO
     process.load('DQMServices.Core.DQMStore_cfi')
     process.load('DQM.HGCAL.hgcalDQM_cff')

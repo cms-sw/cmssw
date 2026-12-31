@@ -317,9 +317,9 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
           const int32_t mux = fedConfig.econds[globalECONDIdx].rocs[erxIdx].muxMode;
           const uint32_t erxIdx_correct = (mux == -1) ? erxIdx : static_cast<uint32_t>(mux);
 
-          econdPacketInfo.view()[ECONDdenseIdx].cm()(erxIdx_correct, 0) =
+          econdPacketInfo.view()[ECONDdenseIdx].cm()(2 * erxIdx_correct) =
               (econd_payload[iword] >> ECOND_FRAME::COMMONMODE0_POS) & ECOND_FRAME::COMMONMODE0_MASK;
-          econdPacketInfo.view()[ECONDdenseIdx].cm()(erxIdx_correct, 1) =
+          econdPacketInfo.view()[ECONDdenseIdx].cm()(2 * erxIdx_correct + 1) =
               (econd_payload[iword] >> ECOND_FRAME::COMMONMODE1_POS) & ECOND_FRAME::COMMONMODE1_MASK;
           // check if the eRx sub-packet is empty (the "F" flag in the eRx sub-packet header)
           if (((econd_payload[iword] >> ECOND_FRAME::ERXFORMAT_POS) & ECOND_FRAME::ERXFORMAT_MASK) == 1) {
@@ -387,9 +387,9 @@ uint16_t HGCalUnpacker::parseFEDData(unsigned fedId,
           const int32_t mux = fedConfig.econds[globalECONDIdx].rocs[erxIdx].muxMode;
           const uint32_t erxIdx_correct = (mux == -1) ? erxIdx : static_cast<uint32_t>(mux);
 
-          econdPacketInfo.view()[ECONDdenseIdx].cm()(erxIdx_correct, 0) =
+          econdPacketInfo.view()[ECONDdenseIdx].cm()(2 * erxIdx_correct) =
               (econd_payload[iword] >> ECOND_FRAME::COMMONMODE0_POS) & ECOND_FRAME::COMMONMODE0_MASK;
-          econdPacketInfo.view()[ECONDdenseIdx].cm()(erxIdx_correct, 1) =
+          econdPacketInfo.view()[ECONDdenseIdx].cm()(2 * erxIdx_correct + 1) =
               (econd_payload[iword] >> ECOND_FRAME::COMMONMODE1_POS) & ECOND_FRAME::COMMONMODE1_MASK;
           // check if the eRx sub-packet is empty (the "F" flag in the eRx sub-packet header)
           if (((econd_payload[iword] >> ECOND_FRAME::ERXFORMAT_POS) & ECOND_FRAME::ERXFORMAT_MASK) == 1) {
