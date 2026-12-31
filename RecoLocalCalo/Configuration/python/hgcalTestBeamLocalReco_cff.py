@@ -136,17 +136,6 @@ def runRecoForSep2024TB(process):
     )
     process.hgcalTestBeamLocalRecoSequence = cms.Path(process.reco_task)
     process.schedule.insert(0, process.hgcalTestBeamLocalRecoSequence)
-
-    process.hgcalPedestals = cms.EDAnalyzer('HGCalPedestalAnalyzer@alpaka',
-        alpaka = cms.untracked.PSet(
-            backend = cms.untracked.string('')
-        ),
-        digis = process.hgcalSoARecHits.digis,
-        econd = process.hgcalSoARecHits.digis,
-        outputJSON = cms.string('hgcal_pedestals_{run}.json')
-    )
-    process.analysis_sequence = cms.Path(process.hgcalPedestals)
-    process.schedule.insert(1, process.analysis_sequence)
    
     # HGCal DQM clients, saved as DQMIO
     process.load('DQMServices.Core.DQMStore_cfi')
@@ -162,5 +151,24 @@ def runRecoForSep2024TB(process):
 
     # Keep HGCal output
     process.FEVTDEBUGoutput.outputCommands = ['keep *_hgcal*_*_*']
+
+    return process
+
+
+def runPedestalsForSep2024TB(process):
+    """customise for pedestal analysis"""
+
+    proces = setupConditionsForSep2024TB(process)
+    
+    process.hgcalPedestals = cms.EDAnalyzer('HGCalPedestalAnalyzer@alpaka',
+        alpaka = cms.untracked.PSet(
+            backend = cms.untracked.string('')
+        ),
+        digis = cms.InputTag('hgcalDigis', ''),
+        econd = cms.InputTag('hgcalDigis', ''),
+        outputJSON = cms.string('hgcal_pedestals_{run}.json')
+    )
+    process.analysis_sequence = cms.Path(process.hgcalPedestals)
+    process.schedule.insert(0, process.analysis_sequence)
 
     return process
