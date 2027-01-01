@@ -442,6 +442,53 @@ def customizeHLTforL1P2GTv0p0_2026(process):
                 if module.type_() == 'HLTMuonTrkL1TkMuFilter' and len(module.l1GTAlgoNames) == 0:
                     module.l1GTAlgoNames = seeds
 
+    # Customise DST_PFScouting to add the new L1 seeds available with v0p0 menu
+    if hasattr(process, 'hltL1SeedsForDSTPFScoutingJetHT'):
+        process.hltL1SeedsForDSTPFScoutingJetHT.l1GTAlgos.extend([
+            cms.PSet(
+                name = cms.string('pDoubleJet'),
+                collection = cms.PSet(objectType = cms.string('CL2JetsSC4'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+            cms.PSet(
+                name = cms.string('pDoubleJet_Mass_Min250_dEta_Max1p5'),
+                collection = cms.PSet(objectType = cms.string('CL2JetsSC4'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+            cms.PSet(
+                name = cms.string('pSinglePfJet8'),
+                collection = cms.PSet(objectType = cms.string('CL2JetsSC8'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+        ])
+    if hasattr(process, 'hltL1SeedsForDSTPFScoutingDoubleMuon'):
+        process.hltL1SeedsForDSTPFScoutingDoubleMuon.l1GTAlgos.extend([
+            cms.PSet(
+                name = cms.string('pDoubleTkMu0er1p4_SQ_OS_dR_Max1p4'),
+                collection = cms.PSet(objectType = cms.string('GMTTkMuons'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+            cms.PSet(
+                name = cms.string('pDoubleTkMu'),
+                collection = cms.PSet(objectType = cms.string('GMTTkMuons'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+        ])
+    if hasattr(process, 'hltL1SeedsForDSTPFScoutingDoubleEG'):
+        process.hltL1SeedsForDSTPFScoutingDoubleEG.l1GTAlgos.extend([
+            cms.PSet(
+                name = cms.string('pDoubleTkPhoIso_er1p5'),
+                collection = cms.PSet(objectType = cms.string('CL2Photons'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+            cms.PSet(
+                name = cms.string('pDoubleTkEle_er1p2_dR_Max0p6'),
+                collection = cms.PSet(objectType = cms.string('CL2Electrons'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+            cms.PSet(
+                name = cms.string('pDoubleTkEle_er1p5_dEta_Max1p5'),
+                collection = cms.PSet(objectType = cms.string('CL2Electrons'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+            cms.PSet(
+                name = cms.string('pDoubleTkEleIso_er1p5'),
+                collection = cms.PSet(objectType = cms.string('CL2Electrons'), minPt = cms.double(0), maxAbsEta = cms.double(9999.))
+            ),
+        ])
+
     return process
 
 
