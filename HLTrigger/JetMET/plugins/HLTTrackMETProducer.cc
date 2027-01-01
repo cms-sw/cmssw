@@ -1,23 +1,25 @@
-#include "FWCore/Framework/interface/stream/EDProducer.h"
-#include "FWCore/Framework/interface/Event.h"
-#include "FWCore/Framework/interface/EventSetup.h"
-#include "FWCore/ParameterSet/interface/ParameterSet.h"
+#include "DataFormats/Common/interface/Handle.h"
 #include "DataFormats/Common/interface/View.h"
 #include "DataFormats/JetReco/interface/Jet.h"
 #include "DataFormats/JetReco/interface/JetCollection.h"
 #include "DataFormats/METReco/interface/MET.h"
 #include "DataFormats/METReco/interface/METFwd.h"
-#include "DataFormats/TrackReco/interface/Track.h"
-#include "DataFormats/ParticleFlowReco/interface/PFRecTrack.h"
-#include "DataFormats/ParticleFlowReco/interface/PFRecTrackFwd.h"
 #include "DataFormats/ParticleFlowCandidate/interface/PFCandidate.h"
 #include "DataFormats/ParticleFlowCandidate/interface/PFCandidateFwd.h"
-#include <memory>
+#include "DataFormats/ParticleFlowReco/interface/PFRecTrack.h"
+#include "DataFormats/ParticleFlowReco/interface/PFRecTrackFwd.h"
+#include "DataFormats/TrackReco/interface/Track.h"
+#include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/EventSetup.h"
+#include "FWCore/Framework/interface/MakerMacros.h"
+#include "FWCore/Framework/interface/stream/EDProducer.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/ConfigurationDescriptions.h"
+#include "FWCore/ParameterSet/interface/ParameterSet.h"
 #include "FWCore/ParameterSet/interface/ParameterSetDescription.h"
-#include "DataFormats/Common/interface/Handle.h"
-#include "FWCore/Framework/interface/MakerMacros.h"
+
+#include <cmath>
+#include <memory>
 
 /** \class HLTTrackMETProducer
  *
@@ -31,7 +33,11 @@
  *    - PF tracks
  *    - PF charged candidates
  *    - PF candidates
- *  MHT can include or exclude the contribution from muons.
+ *  MHT can include or exclude the contribution from PF muons (excludePFMuons):
+ *    - jets: the muons that are constituents of the jets passing the selection are added back
+ *      (requires jets with PF candidates as daughters, e.g. PFJets)
+ *    - PF (charged) candidates: the muons are not subtracted
+ *    - tracks, PF tracks: not supported
  *
  */
 
@@ -68,7 +74,7 @@ private:
   bool usePFCandidates_;
 
   /// Exclude PF muons in the MHT calculation (but not HT)
-  /// Ignored if pfCandidatesLabel_ is empty.
+  /// Not supported if tracks or PF tracks are used as input.
   bool excludePFMuons_;
 
   /// Minimum number of jets passing pt and eta requirements
@@ -93,14 +99,6 @@ private:
   edm::EDGetTokenT<reco::PFCandidateCollection> m_thePFCandidateToken;
 };
 
-/** \class HLTTrackMETProducer
- *
- * See header file for documentation
- *
- *  \author Steven Lowette
- *
- */
-
 // Constructor
 HLTTrackMETProducer::HLTTrackMETProducer(const edm::ParameterSet& iConfig)
     : usePt_(iConfig.getParameter<bool>("usePt")),
@@ -120,6 +118,22 @@ HLTTrackMETProducer::HLTTrackMETProducer(const edm::ParameterSet& iConfig)
   m_theTrackToken = consumes<reco::TrackCollection>(tracksLabel_);
   m_theRecTrackToken = consumes<reco::PFRecTrackCollection>(pfRecTracksLabel_);
   m_thePFCandidateToken = consumes<reco::PFCandidateCollection>(pfCandidatesLabel_);
+
+  // Each input collection overrides the following ones (see the header)
+  if (useTracks_)
+    usePFRecTracks_ = usePFCandidatesCharged_ = usePFCandidates_ = false;
+  else if (usePFRecTracks_)
+    usePFCandidatesCharged_ = usePFCandidates_ = false;
+  else if (usePFCandidatesCharged_)
+    usePFCandidates_ = false;
+
+  if (excludePFMuons_ && (useTracks_ || usePFRecTracks_))
+    throw cms::Exception("Configuration")
+        << "HLTTrackMETProducer: excludePFMuons is not supported with tracks or PF tracks as input.";
+
+  if ((usePFCandidatesCharged_ || usePFCandidates_) && pfCandidatesLabel_.label().empty())
+    throw cms::Exception("Configuration")
+        << "HLTTrackMETProducer: PF (charged) candidates as input require a non-empty pfCandidatesLabel.";
 
   // Register the products
   produces<reco::METCollection>();
@@ -153,9 +167,6 @@ void HLTTrackMETProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
   // Create a pointer to the products
   std::unique_ptr<reco::METCollection> result = std::make_unique<reco::METCollection>();
 
-  if (pfCandidatesLabel_.label().empty())
-    excludePFMuons_ = false;
-
   bool useJets = !useTracks_ && !usePFRecTracks_ && !usePFCandidatesCharged_ && !usePFCandidates_;
   if (!useJets) {
     minNJet_ = 0;
@@ -174,7 +185,7 @@ void HLTTrackMETProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
     iEvent.getByToken(m_theRecTrackToken, pfRecTracks);
 
   edm::Handle<reco::PFCandidateCollection> pfCandidates;
-  if (excludePFMuons_ || usePFCandidatesCharged_ || usePFCandidates_)
+  if (usePFCandidatesCharged_ || usePFCandidates_)
     iEvent.getByToken(m_thePFCandidateToken, pfCandidates);
 
   int nj = 0;
@@ -193,6 +204,17 @@ void HLTTrackMETProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
         mhy -= py;
         sumet += pt;
         ++nj;
+
+        // Add back the muons clustered in this (selected) jet
+        if (excludePFMuons_) {
+          for (unsigned int i = 0; i < j->numberOfDaughters(); ++i) {
+            auto const& constituent = *j->daughter(i);
+            if (std::abs(constituent.pdgId()) == 13) {
+              mhx += constituent.px();
+              mhy += constituent.py();
+            }
+          }
+        }
       }
     }
 
@@ -236,19 +258,13 @@ void HLTTrackMETProducer::produce(edm::Event& iEvent, const edm::EventSetup& iSe
       double eta = j.eta();
 
       if (pt > minPtJet_ && std::abs(eta) < maxEtaJet_) {
-        mhx -= px;
-        mhy -= py;
+        // Muons are not subtracted from the MHT if they are excluded
+        if (!excludePFMuons_ || std::abs(j.pdgId()) != 13) {
+          mhx -= px;
+          mhy -= py;
+        }
         sumet += pt;
         ++nj;
-      }
-    }
-  }
-
-  if (excludePFMuons_) {
-    for (auto const& j : *pfCandidates) {
-      if (std::abs(j.pdgId()) == 13) {
-        mhx += j.px();
-        mhy += j.py();
       }
     }
   }

@@ -10,6 +10,5 @@ genMht = cms.EDProducer(
     minPtJetHt=cms.double(20.0),
     minPtJetMht=cms.double(20.0),
     excludePFMuons=cms.bool(False),
-    pfCandidatesLabel=cms.InputTag(""),
     usePt=cms.bool(False),
 )

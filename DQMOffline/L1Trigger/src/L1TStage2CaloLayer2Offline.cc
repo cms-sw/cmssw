@@ -207,16 +207,18 @@ void L1TStage2CaloLayer2Offline::fillEnergySums(edm::Event const& e, const unsig
     edm::LogWarning("L1TStage2CaloLayer2Offline") << "invalid collection: PF jets " << std::endl;
     return;
   }
-  if (!caloMETs.isValid()) {
-    edm::LogWarning("L1TStage2CaloLayer2Offline") << "invalid collection: Offline E_{T}^{miss} " << std::endl;
+  if (!caloMETs.isValid() || caloMETs->empty()) {
+    edm::LogWarning("L1TStage2CaloLayer2Offline") << "invalid or empty collection: Offline E_{T}^{miss} " << std::endl;
     return;
   }
-  if (!caloETMHFs.isValid()) {
-    edm::LogWarning("L1TStage2CaloLayer2Offline") << "invalid collection: Offline E_{T}^{miss} (HF) " << std::endl;
+  if (!caloETMHFs.isValid() || caloETMHFs->empty()) {
+    edm::LogWarning("L1TStage2CaloLayer2Offline")
+        << "invalid or empty collection: Offline E_{T}^{miss} (HF) " << std::endl;
     return;
   }
-  if (!pfMETNoMus.isValid()) {
-    edm::LogWarning("L1TStage2CaloLayer2Offline") << "invalid collection: Offline PF E_{T}^{miss} No Mu" << std::endl;
+  if (!pfMETNoMus.isValid() || pfMETNoMus->empty()) {
+    edm::LogWarning("L1TStage2CaloLayer2Offline")
+        << "invalid or empty collection: Offline PF E_{T}^{miss} No Mu" << std::endl;
     return;
   }
   if (!l1EtSums.isValid()) {
