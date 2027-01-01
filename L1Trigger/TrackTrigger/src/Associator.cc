@@ -61,7 +61,7 @@ namespace tt {
       }
     }
     // count matched TPs
-    auto acc = [valid](int sum, const auto& p) { return sum + valid(p.second) ? 1 : 0; };
+    auto acc = [valid](int sum, const auto& p) { return sum + (valid(p.second) ? 1 : 0); };
     const int nTPs = std::accumulate(m.begin(), m.end(), 0, acc);
     std::vector<TPPtr> tpPtrs;
     tpPtrs.reserve(nTPs);

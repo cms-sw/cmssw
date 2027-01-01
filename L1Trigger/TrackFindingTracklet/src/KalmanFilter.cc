@@ -23,7 +23,7 @@ namespace trklet {
 
   // read in and organize input tracks and stubs
   void KalmanFilter::consume(const tt::StreamsTrack& streamsTrack, const tt::StreamsStub& streamsStub) {
-    auto toIndex = [this](int layerId) { return layerId - (layerId < 10 ? 1 : 5); };
+    auto toIndex = [](int layerId) { return layerId - (layerId < 10 ? 1 : 5); };
     auto accT = [](int sum, const tt::FrameTrack& f) { return sum + (f.first.isNull() ? 0 : 1); };
     auto accS = [](int sum, const tt::FrameStub& f) { return sum + (f.first.isNull() ? 0 : 1); };
     const int offset = region_ * setup_->drNumLayers();

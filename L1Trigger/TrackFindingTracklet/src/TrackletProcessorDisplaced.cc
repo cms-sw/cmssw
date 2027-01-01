@@ -369,14 +369,12 @@ void TrackletProcessorDisplaced::execute(unsigned int iSector, double phimin, do
     //
 
     bool notemptytrpbuffer = !trpdatabuffer.empty();
-    int count_trpunits = 0;
     for (auto& trpunit : trpunits_) {
       if (trpunit.idle() && notemptytrpbuffer) {  // only fill one idle unit every step
         trpunit.init(std::get<0>(trpbuffer_).read());
         notemptytrpbuffer = false;  //prevent initializing another triplet engine unit
       }
       trpunit.step();
-      count_trpunits++;
     }
 
     //

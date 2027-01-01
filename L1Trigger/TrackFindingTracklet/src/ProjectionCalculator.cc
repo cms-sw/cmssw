@@ -253,7 +253,7 @@ void ProjectionCalculator::execute(unsigned int iSector, double phimin) {
             int izproj = settings_.izmean(iDisk % N_LAYER);
             projDisk(izproj, irinv, iphi0, it, iz0, izr_LD[iDisk], iphi_LD[iDisk], der_phi_LD[1], der_zr_LD[1], print);
             valid_LD[iDisk] = izr_LD[iDisk] >= irmindisk && izr_LD[iDisk] < irmaxdisk && ((it > tcut) || (it < -tcut));
-            if (settings_.writeMonitorData("ProjectionCalculator") & valid_LD[iDisk]) {
+            if (settings_.writeMonitorData("ProjectionCalculator") && valid_LD[iDisk]) {
               double tsign = fabs(it) / it;
               double sinarg = fabs(tsign * izproj * settings_.kz() - iz0 * settings_.kz0pars()) * irinv *
                               settings_.krinvpars() / (2 * fabs(it) * settings_.ktpars());
