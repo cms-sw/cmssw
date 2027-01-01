@@ -9,7 +9,6 @@
 #include "L1Trigger/TrackFindingTracklet/interface/AllInnerStubsMemory.h"
 #include "L1Trigger/TrackFindingTracklet/interface/VMStubsTEMemory.h"
 #include "L1Trigger/TrackFindingTracklet/interface/VMStubsMEMemory.h"
-#include "L1Trigger/TrackFindingTracklet/interface/StubTripletsMemory.h"
 #include "L1Trigger/TrackFindingTracklet/interface/TrackletParametersMemory.h"
 #include "L1Trigger/TrackFindingTracklet/interface/TrackletProjectionsMemory.h"
 #include "L1Trigger/TrackFindingTracklet/interface/FullMatchMemory.h"
@@ -20,7 +19,8 @@
 #include "L1Trigger/TrackFindingTracklet/interface/VMRouterCM.h"
 #include "L1Trigger/TrackFindingTracklet/interface/TrackletProcessor.h"
 #include "L1Trigger/TrackFindingTracklet/interface/TrackletProcessorDisplaced.h"
-#include "L1Trigger/TrackFindingTracklet/interface/TrackletCalculatorDisplaced.h"
+#include "L1Trigger/TrackFindingTracklet/interface/ProjectionCalculator.h"
+#include "L1Trigger/TrackFindingTracklet/interface/VMStubMERouter.h"
 #include "L1Trigger/TrackFindingTracklet/interface/MatchProcessor.h"
 #include "L1Trigger/TrackFindingTracklet/interface/FitTrack.h"
 #include "L1Trigger/TrackFindingTracklet/interface/PurgeDuplicate.h"
@@ -57,7 +57,7 @@ void Sector::setSector(unsigned int isector) {
   }
 }
 
-bool Sector::addStub(L1TStub stub, string dtc) {
+bool Sector::addStub(L1TStub stub, const string& dtc) {
   unsigned int layerdisk = stub.layerdisk();
   int nrbits = 3;
 
@@ -82,7 +82,7 @@ bool Sector::addStub(L1TStub stub, string dtc) {
     const string& name = DL_[i]->getName();
     if (name.find("_" + dtc) == string::npos)
       continue;
-    DL_[i]->addStub(stub, fpgastub);
+    DL_[i]->addStub(stub, fpgastub);  // Creates its own copy of stub
     nadd++;
   }
 
@@ -92,7 +92,7 @@ bool Sector::addStub(L1TStub stub, string dtc) {
   return true;
 }
 
-void Sector::addMem(string memType, string memName) {
+void Sector::addMem(const string& memType, const string& memName) {
   if (memType == "DTCLink:") {
     addMemToVec(DL_, memName, settings_, phimin_, phimax_);
   } else if (memType == "InputLink:") {
@@ -105,8 +105,6 @@ void Sector::addMem(string memType, string memName) {
     addMemToVec(VMSTE_, memName, settings_);
   } else if (memType == "VMStubsME:") {
     addMemToVec(VMSME_, memName, settings_);
-  } else if (memType == "StubTriplets:") {
-    addMemToVec(ST_, memName, settings_);
   } else if (memType == "TrackletParameters:") {
     addMemToVec(TPAR_, memName, settings_);
   } else if (memType == "TrackletProjections:") {
@@ -118,12 +116,11 @@ void Sector::addMem(string memType, string memName) {
   } else if (memType == "CleanTrack:") {
     addMemToVec(CT_, memName, settings_, phimin_, phimax_);
   } else {
-    edm::LogPrint("Tracklet") << "Don't know of memory type: " << memType;
-    exit(0);
+    throw cms::Exception("BadConfig") << "Sector::addMem - unknown memory type = " << memType;
   }
 }
 
-void Sector::addProc(string procType, string procName) {
+void Sector::addProc(const string& procType, const string& procName) {
   if (procType == "InputRouter:") {
     addProcToVec(IR_, procName, settings_, globals_);
   } else if (procType == "VMRouterCM:") {
@@ -132,8 +129,10 @@ void Sector::addProc(string procType, string procName) {
     addProcToVec(TP_, procName, settings_, globals_);
   } else if (procType == "TrackletProcessorDisplaced:") {
     addProcToVec(TPD_, procName, settings_, globals_);
-  } else if (procType == "TrackletCalculatorDisplaced:") {
-    addProcToVec(TCD_, procName, settings_, globals_);
+  } else if (procType == "ProjectionCalculator:") {
+    addProcToVec(PC_, procName, settings_, globals_);
+  } else if (procType == "VMStubMERouter:") {
+    addProcToVec(VMSMER_, procName, settings_, globals_);
   } else if (procType == "MatchProcessor:") {
     addProcToVec(MP_, procName, settings_, globals_);
   } else if (procType == "FitTrack:") {
@@ -141,12 +140,11 @@ void Sector::addProc(string procType, string procName) {
   } else if (procType == "PurgeDuplicate:") {
     addProcToVec(PD_, procName, settings_, globals_);
   } else {
-    edm::LogPrint("Tracklet") << "Don't know of processing type: " << procType;
-    exit(0);
+    throw cms::Exception("BadConfig") << "Sector::addProc - unknown processing type = " << procType;
   }
 }
 
-void Sector::addWire(string mem, string procinfull, string procoutfull) {
+void Sector::addWire(const string& mem, const string& procinfull, const string& procoutfull) {
   stringstream ss1(procinfull);
   string procin, output;
   getline(ss1, procin, '.');
@@ -170,7 +168,7 @@ void Sector::addWire(string mem, string procinfull, string procoutfull) {
   }
 }
 
-ProcessBase* Sector::getProc(string procName) {
+ProcessBase* Sector::getProc(const string& procName) {
   auto it = Processes_.find(procName);
 
   if (it != Processes_.end()) {
@@ -180,7 +178,7 @@ ProcessBase* Sector::getProc(string procName) {
   return nullptr;
 }
 
-MemoryBase* Sector::getMem(string memName) {
+MemoryBase* Sector::getMem(const string& memName) {
   auto it = Memories_.find(memName);
 
   if (it != Memories_.end()) {
@@ -220,15 +218,18 @@ void Sector::writeAS(bool first) {
   }
 }
 
-void Sector::writeAIS(bool first) {
-  for (auto& i : AIS_) {
-    i->writeStubs(first, isector_);
+void Sector::writeAS(std::vector<std::vector<StubStreamData>>& streamsAllStubRaw) {
+  int id(isector_ * streamsAllStubRaw.size() / trklet::N_SECTOR);
+  for (auto& i : AS_) {
+    if (i->getName().substr(i->getName().size() - 2, 2) != "n1")
+      continue;
+    i->writeStubs(streamsAllStubRaw[id++]);
   }
 }
 
-void Sector::writeST(bool first) {
-  for (auto& i : ST_) {
-    i->writeST(first, isector_);
+void Sector::writeAIS(bool first) {
+  for (auto& i : AIS_) {
+    i->writeStubs(first, isector_);
   }
 }
 
@@ -259,6 +260,42 @@ void Sector::writeTF(bool first) {
 void Sector::writeCT(bool first) {
   for (auto& i : CT_) {
     i->writeCT(first, isector_);
+  }
+}
+
+void Sector::incrBXEvent() {
+  for (auto& i : DL_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : IL_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : VMSTE_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : VMSME_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : AS_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : AIS_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : TPAR_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : TPROJ_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : FM_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : TF_) {
+    i->incrBXEvent();
+  }
+  for (auto& i : CT_) {
+    i->incrBXEvent();
   }
 }
 
@@ -298,9 +335,15 @@ void Sector::executeTPD() {
   }
 }
 
-void Sector::executeTCD() {
-  for (auto& i : TCD_) {
-    i->execute(isector_, phimin_, phimax_);
+void Sector::executePC() {
+  for (auto& i : PC_) {
+    i->execute(isector_, phimin_);
+  }
+}
+
+void Sector::executeVMSMER() {
+  for (auto& i : VMSMER_) {
+    i->execute(isector_);
   }
 }
 
@@ -316,23 +359,19 @@ void Sector::executeMP() {
 
 void Sector::executeFT(vector<vector<string>>& streamsTrackRaw, vector<vector<StubStreamData>>& streamsStubRaw) {
   const int numChannels = streamsTrackRaw.size() / N_SECTOR;
-  const int maxNumProjectionLayers = streamsStubRaw.size() / streamsTrackRaw.size();
-  const int offsetTrack = isector_ * numChannels;
-  int channelTrack(0);
-
+  const int numLayer = streamsStubRaw.size() / streamsTrackRaw.size();
+  int channelTrack(isector_ * numChannels);
+  int channelStub(channelTrack * numLayer);
   for (auto& i : FT_) {
     // Temporary streams for a single TrackBuilder (i.e. seed type)
     deque<string> streamTrackTmp;
-    vector<deque<StubStreamData>> streamsStubTmp(maxNumProjectionLayers);
+    vector<deque<StubStreamData>> streamsStubTmp(numLayer);
     i->execute(streamTrackTmp, streamsStubTmp, isector_);
     if (!settings_.storeTrackBuilderOutput())
       continue;
-    const int offsetStub = (offsetTrack + channelTrack) * maxNumProjectionLayers;
-    streamsTrackRaw[offsetTrack + channelTrack] = vector<string>(streamTrackTmp.begin(), streamTrackTmp.end());
-    channelTrack++;
-    int channelStub(0);
-    for (auto& stream : streamsStubTmp)
-      streamsStubRaw[offsetStub + channelStub++] = vector<StubStreamData>(stream.begin(), stream.end());
+    streamsTrackRaw[channelTrack++] = vector<string>(streamTrackTmp.begin(), streamTrackTmp.end());
+    for (const deque<StubStreamData>& stream : streamsStubTmp)
+      streamsStubRaw[channelStub++] = vector<StubStreamData>(stream.begin(), stream.end());
   }
 }
 

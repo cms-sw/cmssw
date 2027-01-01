@@ -1,0 +1,32 @@
+# Run cmsenv in the checkout first. Workers need access to the same checkout and output directory.
+# List one CMS LFN, root:// URL or absolute file: path per line in inputs.txt.
+# mkdir -p results
+# condor_submit inputList=inputs.txt outputDir=results L1TrackNtupleMaker.sub
+
+if !defined inputList
+    inputList = inputs.txt
+endif
+if !defined outputDir
+    outputDir = .
+endif
+if !defined maxEvents
+    maxEvents = -1
+endif
+
+universe = vanilla
+executable = $ENV(CMSSW_RELEASE_BASE)/bin/$ENV(SCRAM_ARCH)/cmsRun
+config = $ENV(CMSSW_BASE)/src/L1Trigger/TrackFindingTracklet/test/L1TrackNtupleMaker_cfg.py
+initialdir = $(outputDir)
+getenv = True
+should_transfer_files = NO
+
+jobName = L1TrkNtuple_$(ClusterId)_$(ProcId)
+arguments = "'$(config)' 'inputFile=$(inputFile)' outputFile=$(jobName).root maxEvents=$(maxEvents)"
+output = $(jobName).out
+error = $(jobName).err
+log = L1TrkNtuple_$(ClusterId).log
+request_cpus = 1
+request_memory = 4GB
++MaxRuntime = 6500
+
+queue inputFile from $(inputList)

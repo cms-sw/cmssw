@@ -6,7 +6,7 @@
 #include "DataFormats/TrackerCommon/interface/TrackerTopology.h"
 #include "Geometry/CommonTopologies/interface/PixelGeomDetUnit.h"
 #include "Geometry/CommonTopologies/interface/PixelTopology.h"
-#include "TRandom3.h"
+#include "CLHEP/Random/RandomEngine.h"
 #include "TMath.h"
 
 class StubKiller {
@@ -16,7 +16,8 @@ public:
 
   void initialise(unsigned int killScenario,
                   const TrackerTopology* trackerTopology,
-                  const TrackerGeometry* trackerGeometry);
+                  const TrackerGeometry* trackerGeometry,
+                  CLHEP::HepRandomEngine* randomEngine = nullptr);  // Engine required if killScenario > 0.
 
   bool killStub(const TTStub<Ref_Phase2TrackerDigi_>* stub,
                 const std::vector<int> layersToKill,
@@ -42,6 +43,7 @@ private:
   unsigned int killScenario_;
   const TrackerTopology* trackerTopology_;
   const TrackerGeometry* trackerGeometry_;
+  CLHEP::HepRandomEngine* randomEngine_;
 
   std::vector<int> layersToKill_;
   double minPhiToKill_;

@@ -1,4 +1,5 @@
 #include "L1Trigger/TrackFindingTracklet/interface/StubKiller.h"
+#include "FWCore/Utilities/interface/Exception.h"
 
 using namespace std;
 
@@ -10,6 +11,7 @@ StubKiller::StubKiller()
     : killScenario_(0),
       trackerTopology_(nullptr),
       trackerGeometry_(nullptr),
+      randomEngine_(nullptr),
       layersToKill_(vector<int>()),
       minPhiToKill_(0),
       maxPhiToKill_(0),
@@ -23,7 +25,11 @@ StubKiller::StubKiller()
 
 void StubKiller::initialise(unsigned int killScenario,
                             const TrackerTopology* trackerTopology,
-                            const TrackerGeometry* trackerGeometry) {
+                            const TrackerGeometry* trackerGeometry,
+                            CLHEP::HepRandomEngine* randomEngine) {
+  if (killScenario > 0 && randomEngine == nullptr)
+    throw cms::Exception("BadConfig") << "StubKiller: a random engine is required when killScenario > 0.";
+  randomEngine_ = randomEngine;
   killScenario_ = killScenario;
   trackerTopology_ = trackerTopology;
   trackerGeometry_ = trackerGeometry;
@@ -146,13 +152,10 @@ void StubKiller::initialise(unsigned int killScenario,
 }
 
 void StubKiller::chooseModulesToKill() {
-  TRandom3* randomGenerator = new TRandom3();
-  randomGenerator->SetSeed(0);
-
   for (const GeomDetUnit* gd : trackerGeometry_->detUnits()) {
     if (!trackerTopology_->isLower(gd->geographicalId()))
       continue;
-    if (randomGenerator->Uniform(0.0, 1.0) < fractionOfModulesToKillEverywhere_) {
+    if (randomEngine_->flat() < fractionOfModulesToKillEverywhere_) {
       deadModules_[gd->geographicalId()] = 1;
     }
   }
@@ -164,13 +167,14 @@ void StubKiller::addDeadLayerModulesToDeadModuleList() {
     float moduleZ = gd->position().z();
     float modulePhi = gd->position().phi();
     DetId geoDetId = gd->geographicalId();
-    bool isInBarrel = geoDetId.subdetId() == StripSubdetector::TOB || geoDetId.subdetId() == StripSubdetector::TIB;
+    bool isInBarrel =
+        geoDetId.subdetId() == Phase2Tracker::Subdetector::Barrel || geoDetId.subdetId() == StripSubdetector::TIB;
 
     int layerID = 0;
     if (isInBarrel) {
       layerID = trackerTopology_->layer(geoDetId);
     } else {
-      layerID = 10 * trackerTopology_->side(geoDetId) + trackerTopology_->tidWheel(geoDetId);
+      layerID = 10 * trackerTopology_->side(geoDetId) + trackerTopology_->endcapWheelP2(geoDetId);
     }
 
     if (find(layersToKill_.begin(), layersToKill_.end(), layerID) != layersToKill_.end()) {
@@ -229,13 +233,14 @@ bool StubKiller::killStub(const TTStub<Ref_Phase2TrackerDigi_>* stub,
     DetId stackDetid = stub->getDetId();
     DetId geoDetId(stackDetid.rawId() + 1);
 
-    bool isInBarrel = geoDetId.subdetId() == StripSubdetector::TOB || geoDetId.subdetId() == StripSubdetector::TIB;
+    bool isInBarrel =
+        geoDetId.subdetId() == Phase2Tracker::Subdetector::Barrel || geoDetId.subdetId() == StripSubdetector::TIB;
 
     int layerID = 0;
     if (isInBarrel) {
       layerID = trackerTopology_->layer(geoDetId);
     } else {
-      layerID = 10 * trackerTopology_->side(geoDetId) + trackerTopology_->tidWheel(geoDetId);
+      layerID = 10 * trackerTopology_->side(geoDetId) + trackerTopology_->endcapWheelP2(geoDetId);
     }
 
     if (find(layersToKill.begin(), layersToKill.end(), layerID) != layersToKill.end()) {
@@ -260,8 +265,7 @@ bool StubKiller::killStub(const TTStub<Ref_Phase2TrackerDigi_>* stub,
         if (fractionOfStubsToKillInLayers == 1) {
           return true;
         } else {
-          static TRandom randomGenerator;
-          if (randomGenerator.Rndm() < fractionOfStubsToKillInLayers) {
+          if (randomEngine_->flat() < fractionOfStubsToKillInLayers) {
             return true;
           }
         }
@@ -271,8 +275,7 @@ bool StubKiller::killStub(const TTStub<Ref_Phase2TrackerDigi_>* stub,
 
   // Kill fraction of stubs throughout tracker
   if (fractionOfStubsToKillEverywhere > 0) {
-    static TRandom randomGenerator;
-    if (randomGenerator.Rndm() < fractionOfStubsToKillEverywhere) {
+    if (randomEngine_->flat() < fractionOfStubsToKillEverywhere) {
       return true;
     }
   }

@@ -15,17 +15,19 @@ namespace trklet {
 
   class VMStubsMEMemory : public MemoryBase {
   public:
-    VMStubsMEMemory(std::string name, Settings const& settings);
+    VMStubsMEMemory(const std::string& name, Settings const& settings);
 
     ~VMStubsMEMemory() override = default;
 
-    void addStub(VMStubME stub, unsigned int bin) {
+    void addStub(const VMStubME& stub, unsigned int bin) {
       if (binnedstubs_[bin].size() < settings_.maxStubsPerBin()) {
         binnedstubs_[bin].push_back(stub);
       }
     }
 
     void resize(int nbins) { binnedstubs_.resize(nbins); }
+
+    unsigned int size() { return binnedstubs_.size(); }
 
     unsigned int nStubsBin(unsigned int bin) const {
       assert(bin < binnedstubs_.size());
@@ -54,6 +56,7 @@ namespace trklet {
 
   private:
     std::vector<std::vector<VMStubME> > binnedstubs_;
+    unsigned int layerdisk_;
   };
 
 };  // namespace trklet

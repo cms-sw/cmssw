@@ -10,10 +10,10 @@ void SLHCEvent::addL1SimTrack(
   simtracks_.push_back(simtrack);
 }
 
-bool SLHCEvent::addStub(string DTClink,
+bool SLHCEvent::addStub(const string& DTClink,
                         int region,
                         int layerdisk,
-                        string stubword,
+                        const string& stubword,
                         int isPSmodule,
                         int isFlipped,
                         bool tiltedBarrel,
@@ -25,7 +25,7 @@ bool SLHCEvent::addStub(string DTClink,
                         double z,
                         double bend,
                         double strip,
-                        vector<int> tps,
+                        const vector<int>& tps,
                         int stubindex) {
   L1TStub stub(DTClink,
                region,

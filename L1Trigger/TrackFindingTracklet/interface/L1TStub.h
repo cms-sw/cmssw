@@ -15,10 +15,10 @@ namespace trklet {
   public:
     L1TStub();
 
-    L1TStub(std::string DTClink,
+    L1TStub(const std::string& DTClink,
             int region,
             int layerdisk,
-            std::string stubword,
+            const std::string& stubword,
             int isPSmodule,
             int isFlipped,
             bool tiltedBarrel,
@@ -30,7 +30,7 @@ namespace trklet {
             double z,
             double bend,
             double strip,
-            std::vector<int> tps);
+            const std::vector<int>& tps);
 
     ~L1TStub() = default;
 

@@ -1,5 +1,5 @@
 #include "L1Trigger/TrackFindingTracklet/test/INTERNAL/HistImp.h"
-#include "L1Trigger/TrackFindingTracklet/interface/slhcevent.h"
+#include "L1Trigger/TrackFindingTracklet/interface/SLHCevent.h"
 #include "L1Trigger/TrackFindingTracklet/interface/Globals.h"
 
 using namespace std;

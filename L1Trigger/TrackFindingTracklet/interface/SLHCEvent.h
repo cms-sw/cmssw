@@ -31,10 +31,10 @@ namespace trklet {
     void addL1SimTrack(
         int eventid, int trackid, int type, double pt, double eta, double phi, double vx, double vy, double vz);
 
-    bool addStub(std::string DTClink,
+    bool addStub(const std::string& DTClink,
                  int region,
                  int layerdisk,
-                 std::string stubword,
+                 const std::string& stubword,
                  int isPSmodule,
                  int isFlipped,
                  bool tiltedBarrel,
@@ -46,7 +46,7 @@ namespace trklet {
                  double z,
                  double bend,
                  double strip,
-                 std::vector<int> tpstt,
+                 const std::vector<int>& tpstt,
                  int stubindex);
 
     const L1TStub& lastStub() const { return stubs_.back(); }

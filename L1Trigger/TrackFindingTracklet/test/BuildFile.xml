@@ -2,20 +2,15 @@
   <flags   EDM_PLUGIN="1"/>
   <flags   SKIP_FILES="fpga.cc"/>
   <flags   CXXFLAGS="-DUSEHYBRID"/>
-  <use name="heppdt"/>
   <use name="CommonTools/UtilAlgos"/>
-  <use name="CondFormats/Alignment"/>
   <use name="DataFormats/Common"/>
   <use name="FWCore/ServiceRegistry"/>
-  <use name="PhysicsTools/UtilAlgos"/>
-  <use name="SimTracker/TrackerHitAssociation"/>
-  <use name="RecoLocalTracker/SiPixelRecHits"/>
   <use name="SimDataFormats/Associations"/>
-  <use name="SimDataFormats/Vertex"/>
-  <use name="SimDataFormats/TrackingHit"/>
-  <use name="SimDataFormats/CrossingFrame"/>
   <use name="SimTracker/TrackTriggerAssociation"/>
-  <use name="TrackingTools/TrackAssociator"/>
-  <use name="TrackingTools/TrajectoryState"/>
   <use name="L1Trigger/TrackFindingTracklet"/>
+  <use name="L1Trigger/TrackerTFP"/>
 </library>
+<test name="L1TKRunTest" command="L1TKRunTest.sh -e 10 -j 1"/>
+<!-- For IB / heavy runs, replace the line above with:
+<test name="L1TKRunTest" command="L1TKRunTest.sh -e 750 -j 1 -i ${CMSSW_BASE}/src/L1Trigger/TrackFindingTracklet/test/unit_test_IB_output"/>
+     and point -i at the directory holding the IB's <ALGO>/results.out files (750+ events). -->

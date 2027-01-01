@@ -7,13 +7,13 @@
 using namespace std;
 using namespace trklet;
 
-Track::Track(TrackPars<int> ipars,
+Track::Track(const TrackPars<int>& ipars,
              int ichisqrphi,
              int ichisqrz,
              double chisqrphi,
              double chisqrz,
              int hitpattern,
-             std::map<int, int> stubID,
+             const std::map<int, int>& stubID,
              const std::vector<L1TStub>& l1stub,
              int seed) {
   ipars_ = ipars;
