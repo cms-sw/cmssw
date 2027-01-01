@@ -262,6 +262,15 @@ namespace {
       HitBasedDomain<RECO> && TruthAssociationTraits<RECO>::metric == truth::BranchHitAssociator::Metric::SharedEnergy;
 }  // namespace
 
+// The product, or an empty one when skipMissing is set and it is absent.
+template <typename T>
+T const& getOrEmpty(edm::Event const& event, edm::EDGetTokenT<T> const& token, bool skipMissing, T const& empty) {
+  if (!skipMissing)
+    return event.get(token);
+  auto const handle = event.getHandle(token);
+  return handle.isValid() ? *handle : empty;
+}
+
 template <typename RECO>
   requires(AdaptableToTruthHits<RECO> || ConstituentBasedDomain<RECO>)
 class AllRecoToTruthBranchAssociatorsProducer : public edm::global::EDProducer<> {
@@ -301,6 +310,7 @@ private:
   // configuration, so one truth branch is scored against the same denominator in every
   // event and in an event where the collection is empty.
   uint32_t denominatorDetectors_ = truth::BranchHitAssociator::kAllDetectors;
+  const bool skipMissingInputs_;
   const bool truthToRecoSignalOnly_;
   const bool heavyFlavorOnly_;
   // Composite domains only: the worst score a constituent's best match may have and
@@ -328,6 +338,7 @@ template <typename RECO>
 AllRecoToTruthBranchAssociatorsProducer<RECO>::AllRecoToTruthBranchAssociatorsProducer(edm::ParameterSet const& cfg)
     : graphToken_(consumes<truth::Graph>(cfg.getParameter<edm::InputTag>("src"))),
       hitIndexToken_(consumes<truth::LogicalGraphHitIndex>(cfg.getParameter<edm::InputTag>("hitIndex"))),
+      skipMissingInputs_(cfg.getParameter<bool>("skipMissingInputs")),
       truthToRecoSignalOnly_(cfg.getParameter<bool>("truthToRecoSignalOnly")),
       heavyFlavorOnly_(cfg.getParameter<bool>("heavyFlavorOnly")) {
   if constexpr (LayerClusterBackedRecoHits<RECO>) {
@@ -454,21 +465,24 @@ void AllRecoToTruthBranchAssociatorsProducer<RECO>::produce(edm::StreamID,
   }
 
   std::vector<reco::CaloCluster> const* layerClusters = nullptr;
+  std::vector<reco::CaloCluster> const emptyLayerClusters;
   // The rechit energy of every cell, the weight of the shared-energy metric. Every
   // configured collection is required. The barrel PFRecHits (DetId detectors 3 and 4) go
   // in before the HGCAL rechits (8 to 10), and each collection is sorted by DetId, so the
   // table is built in order and finalize() does not sort.
   truth::CellEnergyTable recHitEnergies;
+  reco::PFRecHitCollection const emptyPFRecHits;
+  HGCRecHitCollection const emptyHGCRecHits;
   truth::CellEnergyTable const* recHitEnergiesPtr = nullptr;
   if constexpr (RecHitWeightedDomain<RECO>) {
     for (auto const& token : pfRecHitTokens_) {
-      auto const& hits = event.get(token);
+      auto const& hits = getOrEmpty(event, token, skipMissingInputs_, emptyPFRecHits);
       recHitEnergies.reserve(recHitEnergies.size() + hits.size());
       for (auto const& hit : hits)
         recHitEnergies.add(hit.detId(), hit.energy());
     }
     for (auto const& token : hgcalRecHitTokens_) {
-      auto const& hits = event.get(token);
+      auto const& hits = getOrEmpty(event, token, skipMissingInputs_, emptyHGCRecHits);
       recHitEnergies.reserve(recHitEnergies.size() + hits.size());
       for (auto const& hit : hits)
         recHitEnergies.add(hit.id().rawId(), hit.energy());
@@ -478,7 +492,7 @@ void AllRecoToTruthBranchAssociatorsProducer<RECO>::produce(edm::StreamID,
       recHitEnergiesPtr = &recHitEnergies;
   }
   if constexpr (LayerClusterBackedRecoHits<RECO>) {
-    layerClusters = &event.get(layerClustersToken_);
+    layerClusters = &getOrEmpty(event, layerClustersToken_, skipMissingInputs_, emptyLayerClusters);
   }
 
   const unsigned int nBranches = graph.nParticles();
@@ -651,9 +665,10 @@ void AllRecoToTruthBranchAssociatorsProducer<RECO>::produce(edm::StreamID,
   // made for the first collection that has an object.
   std::optional<truth::BranchHitAssociator> sharedHitAssociator;
 
+  std::vector<RECO> const emptyCollection;
   for (std::size_t collectionIndex = 0; collectionIndex < recoTokens_.size(); ++collectionIndex) {
     auto const& [key, token] = recoTokens_[collectionIndex];
-    auto const& collection = event.get(token);
+    auto const& collection = getOrEmpty(event, token, skipMissingInputs_, emptyCollection);
     const unsigned int nReco = collection.size();
 
     // Truth-driven direction, built ONCE: the truth target is fixed a priori, so the
@@ -899,6 +914,10 @@ void AllRecoToTruthBranchAssociatorsProducer<RECO>::fillDescriptions(edm::Config
   desc.add<edm::InputTag>("src", edm::InputTag("truthLogicalGraphProducer"));
   desc.add<edm::InputTag>("hitIndex", edm::InputTag("truthLogicalGraphHitIndexProducer"));
   desc.add<std::vector<edm::InputTag>>("recoCollections", {});
+  desc.add<bool>("skipMissingInputs", false)
+      ->setComment(
+          "Treat an absent reco collection, rechit collection or layer cluster collection as empty, so the products "
+          "are still put. By default every one is required");
   desc.add<edm::InputTag>("assignableTargetsSrc", edm::InputTag("truthBranchTargets", "assignableRoots"))
       ->setComment(
           "The roots an adaptive working point may answer with. The barred ones stay in targetsSrc and in the "

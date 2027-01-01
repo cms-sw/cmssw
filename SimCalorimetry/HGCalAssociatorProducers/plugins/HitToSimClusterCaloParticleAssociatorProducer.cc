@@ -108,7 +108,7 @@ void HitToSimClusterCaloParticleAssociatorProducerT<HIT>::fillDescriptions(
     desc.add<edm::InputTag>("hits", edm::InputTag("recHitMapProducer", "RefProdVectorHGCRecHitCollection"));
     descriptions.add("hitToSimClusterCaloParticleAssociator", desc);
   } else if constexpr (std::is_same_v<HIT, reco::PFRecHit>) {
-    desc.add<edm::InputTag>("hitMap", edm::InputTag("recHitMapProducer", "barrelRecHitMap"));
+    desc.add<edm::InputTag>("hitMap", edm::InputTag("recHitMapProducer", "pfRecHitMap"));
     desc.add<edm::InputTag>("hits", edm::InputTag("recHitMapProducer", "RefProdVectorPFRecHitCollection"));
     descriptions.add("barrelHitToSimClusterCaloParticleAssociator", desc);
   }

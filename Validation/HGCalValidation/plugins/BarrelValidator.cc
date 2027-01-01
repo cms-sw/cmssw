@@ -740,7 +740,7 @@ void BarrelValidator::fillDescriptions(edm::ConfigurationDescriptions& descripti
   }
   desc.add<edm::InputTag>("hits", edm::InputTag("recHitMapProducer", "RefProdVectorPFRecHitCollection"));
   desc.add<edm::InputTag>("lclTag", edm::InputTag("hgcalMergeLayerClusters"));
-  desc.add<edm::InputTag>("rechitmapTag", edm::InputTag("recHitMapProducer", "barrelRecHitMap"));
+  desc.add<edm::InputTag>("rechitmapTag", edm::InputTag("recHitMapProducer", "pfRecHitMap"));
   desc.add<std::vector<edm::InputTag>>("label_tst",
                                        {
                                            edm::InputTag("ticlTrackstersCLUE3DBarrel"),

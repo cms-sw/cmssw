@@ -57,7 +57,9 @@ namespace ticlgeom {
       // The facade reproduces geometry-type-1 (v9+) layer semantics only;
       // the v8 DetId::Forward and HcalEndcap branches of RecHitTools are
       // deliberately not modelled. Fail loudly if fed a v8 geometry.
-      assert(geom_.geometryType() == 1 && "TICLGeom facade supports only geometry type 1 (v9+)");
+      // no HGCal (e.g. Run-3, barrel cells only) has type 0 and no layers
+      assert((geom_.geometryType() == 1 || geom_.lastLayerEE() == 0) &&
+             "TICLGeom facade supports only geometry type 1 (v9+)");
     }
 
     int32_t denseId(const DetId& id) const { return cell(id).index(); }
