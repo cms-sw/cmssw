@@ -281,71 +281,71 @@ def customizeHLTforL1P2GTv0p0_2026(process):
           -s L1P2GT:v0p0_2026,HLT:75e33
         - it is NOT part of customizeHLTforCMSSW: it has to be requested explicitly via --customise
         All the step1_2024 seeds are mapped, including those not (yet) used by the HLT menu,
-        to their v0p0_2026 counterpart (pDoubleDispMu, pDoublePFJet8_dEtaMax and pSinglePfJet8
+        to their v0p0_2026 counterpart (L1T_DoubleDispMu, L1T_DoublePFJet8_dEtaMax and L1T_SinglePfJet8
         keep their name):
         - same / retuned: same objects and multiplicity, new thresholds
         - closest: nearest analogue with a different topology, the objects a filter
           expects from the seed may need to be adapted when it starts using it
         Seeds without a v0p0_2026 counterpart are dropped from the L1 filters that use them:
-        - pIsoTkEleEGEle22_12: dropped from the OR of the isolated double-electron L1 filter
-        - pPuppiHT400_pQuadJet70_55_40_40: no quad-jet algo in v0p0_2026, the
-          HT + quad-jet + 3b paths fall back to pHTSum alone
+        - L1T_IsoTkEleEGEle22_12: dropped from the OR of the isolated double-electron L1 filter
+        - L1T_PuppiHT400_QuadJet70_55_40_40: no quad-jet algo in v0p0_2026, the
+          HT + quad-jet + 3b paths fall back to L1T_HTSum alone
     """
 
     seedMap = {
         # same
-        'pSingleEGEle51'                                 : 'pSingleEGEle',
+        'L1T_SingleEGEle51'                                 : 'L1T_SingleEGEle',
         # retuned
-        'pDoubleEGEle37_24'                              : 'pDoubleEGEle',
-        'pDoubleIsoTkPho22_12'                           : 'pDoubleTkPhoIso',
-        'pDoublePuppiJet112_112'                         : 'pDoubleJet_dEta_Max1p6',
-        'pDoublePuppiTau52_52'                           : 'pDoubleIsoTau',
-        'pDoubleTkEle25_12'                              : 'pDoubleTkEle',
-        'pDoubleTkElePuppiHT_8_8_390'                    : 'pDoubleTkEle_HTSum',
-        'pDoubleTkMuPuppiHT_3_3_300'                     : 'pDoubleTkMu_HTSum',
-        'pDoubleTkMuon15_7'                              : 'pDoubleTkMu',
-        'pDoubleTkMuonTkEle5_5_9'                        : 'pDoubleTkMu_TkEle',
-        'pDoubleTkMuon_OS_Er1p5_Dr1p4'                   : 'pDoubleTkMu0er1p4_SQ_OS_dR_Max1p4',
-        'pPuppiHT400'                                    : 'pHTSum',
-        'pPuppiHT450'                                    : 'pHTSum',
-        'pPuppiMET200'                                   : 'pMETSum',
-        'pPuppiTauTkIsoEle45_22'                         : 'pTkEleIso_IsoTau',
-        'pPuppiTauTkMuon42_18'                           : 'pTkMu_IsoTau',
-        'pSingleIsoTkEle28'                              : 'pSingleTkEleIso',
-        'pSingleIsoTkPho36'                              : 'pSingleTkIsoPhoton',
-        'pSinglePuppiJet230'                             : 'pSingleJet',
-        'pSingleTkEle36'                                 : 'pSingleTkEle',
-        'pSingleTkMuon22'                                : 'pSingleTkMu',
-        'pTkEleIsoPuppiHT_26_190'                        : 'pTkEleIso_HTSum',
-        'pTkEleTkMuon10_20'                              : 'pTkMu20_TkEle10',
-        'pTkMuPuppiJetPuppiMet_3_110_120'                : 'pTkMu_Jet_METSum',
-        'pTkMuonDoubleTkEle6_17_17'                      : 'pTkMu_DoubleTkEle',
-        'pTkMuonPuppiHT6_320'                            : 'pTkMu6_HTSum240',
-        'pTkMuonTkEle7_23'                               : 'pTkMu7_TkEle20',
-        'pTripleTkMuon5_3_3'                             : 'pTripleTkMu',
+        'L1T_DoubleEGEle37_24'                              : 'L1T_DoubleEGEle',
+        'L1T_DoubleIsoTkPho22_12'                           : 'L1T_DoubleTkPhoIso',
+        'L1T_DoublePuppiJet112_112'                         : 'L1T_DoubleJet_dEta_Max1p6',
+        'L1T_DoublePuppiTau52_52'                           : 'L1T_DoubleIsoTau',
+        'L1T_DoubleTkEle25_12'                              : 'L1T_DoubleTkEle',
+        'L1T_DoubleTkElePuppiHT_8_8_390'                    : 'L1T_DoubleTkEle_HTSum',
+        'L1T_DoubleTkMuPuppiHT_3_3_300'                     : 'L1T_DoubleTkMu_HTSum',
+        'L1T_DoubleTkMuon15_7'                              : 'L1T_DoubleTkMu',
+        'L1T_DoubleTkMuonTkEle5_5_9'                        : 'L1T_DoubleTkMu_TkEle',
+        'L1T_DoubleTkMuon_OS_Er1p5_Dr1p4'                   : 'L1T_DoubleTkMu0er1p4_SQ_OS_dR_Max1p4',
+        'L1T_PuppiHT400'                                    : 'L1T_HTSum',
+        'L1T_PuppiHT450'                                    : 'L1T_HTSum',
+        'L1T_PuppiMET200'                                   : 'L1T_METSum',
+        'L1T_PuppiTauTkIsoEle45_22'                         : 'L1T_TkEleIso_IsoTau',
+        'L1T_PuppiTauTkMuon42_18'                           : 'L1T_TkMu_IsoTau',
+        'L1T_SingleIsoTkEle28'                              : 'L1T_SingleTkEleIso',
+        'L1T_SingleIsoTkPho36'                              : 'L1T_SingleTkIsoPhoton',
+        'L1T_SinglePuppiJet230'                             : 'L1T_SingleJet',
+        'L1T_SingleTkEle36'                                 : 'L1T_SingleTkEle',
+        'L1T_SingleTkMuon22'                                : 'L1T_SingleTkMu',
+        'L1T_TkEleIsoPuppiHT_26_190'                        : 'L1T_TkEleIso_HTSum',
+        'L1T_TkEleTkMuon10_20'                              : 'L1T_TkMu20_TkEle10',
+        'L1T_TkMuPuppiJetPuppiMet_3_110_120'                : 'L1T_TkMu_Jet_METSum',
+        'L1T_TkMuonDoubleTkEle6_17_17'                      : 'L1T_TkMu_DoubleTkEle',
+        'L1T_TkMuonPuppiHT6_320'                            : 'L1T_TkMu6_HTSum240',
+        'L1T_TkMuonTkEle7_23'                               : 'L1T_TkMu7_TkEle20',
+        'L1T_TripleTkMuon5_3_3'                             : 'L1T_TripleTkMu',
         # closest
-        'pDoublePuppiJet160_35_mass620'                  : 'pDoubleJet_Mass_Min1000',
-        'pDoubleTkMuPuppiJetPuppiMet_3_3_60_130'         : 'pDoubleTkMu_METSum_HTSum',
-        'pDoubleTkMuon_4_4_OS_Dr1p2'                     : 'pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6',
-        'pDoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18'         : 'pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6',
-        'pSingleDispMu'                                  : 'pSingleDispMu_BMTF',
-        'pTkMuonTkIsoEle7_20'                            : 'pTkMu7_TkEle20',
-        'pTripleTkMuon_5_3_0_DoubleTkMuon_5_3_OS_MassTo9': 'pTripleTkMu_4_2p5_0_OS_Mass_Max12',
-        'pTripleTkMuon_5_3p5_2p5_OS_Mass5to17'           : 'pTripleTkMu_4_2p5_0_OS_Mass_Max12',
+        'L1T_DoublePuppiJet160_35_mass620'                  : 'L1T_DoubleJet_Mass_Min1000',
+        'L1T_DoubleTkMuPuppiJetPuppiMet_3_3_60_130'         : 'L1T_DoubleTkMu_METSum_HTSum',
+        'L1T_DoubleTkMuon_4_4_OS_Dr1p2'                     : 'L1T_DoubleTkMu4er2p0_SQ_OS_dR_Max1p6',
+        'L1T_DoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18'         : 'L1T_DoubleTkMu4er2p0_SQ_OS_dR_Max1p6',
+        'L1T_SingleDispMu'                                  : 'L1T_SingleDispMu_BMTF',
+        'L1T_TkMuonTkIsoEle7_20'                            : 'L1T_TkMu7_TkEle20',
+        'L1T_TripleTkMuon_5_3_0_DoubleTkMuon_5_3_OS_MassTo9': 'L1T_TripleTkMu_4_2p5_0_OS_Mass_Max12',
+        'L1T_TripleTkMuon_5_3p5_2p5_OS_Mass5to17'           : 'L1T_TripleTkMu_4_2p5_0_OS_Mass_Max12',
         # no counterpart, HT leg only (see above)
-        'pPuppiHT400_pQuadJet70_55_40_40'                : 'pHTSum',
+        'L1T_PuppiHT400_QuadJet70_55_40_40'                : 'L1T_HTSum',
     }
     # no counterpart
     droppedSeeds = [
-        'pIsoTkEleEGEle22_12',
-        'pNNPuppiTauPuppiMet_55_190',
-        'pPuppiMHT140',
-        'pQuadJet70_55_40_40',
-        'pTkElePuppiJet_28_40_MinDR',
-        'pTkMuTriPuppiJet_12_40_dRMax_DoubleJet_dEtaMax',
+        'L1T_IsoTkEleEGEle22_12',
+        'L1T_NNPuppiTauPuppiMet_55_190',
+        'L1T_PuppiMHT140',
+        'L1T_QuadJet70_55_40_40',
+        'L1T_TkElePuppiJet_28_40_MinDR',
+        'L1T_TkMuTriPuppiJet_12_40_dRMax_DoubleJet_dEtaMax',
     ]
 
-    # drop the quad-jet leg of the HT + quad-jet seed, the HT leg is re-wired to pHTSum below
+    # drop the quad-jet leg of the HT + quad-jet seed, the HT leg is re-wired to L1T_HTSum below
     if hasattr(process, 'hltL1QuadJet70554040'):
         quadJetFilter = process.hltL1QuadJet70554040
         for seq in [*process.paths_().values(), *process.endpaths_().values(), *process.sequences_().values()]:
@@ -366,15 +366,15 @@ def customizeHLTforL1P2GTv0p0_2026(process):
                 setattr(module, par, seedMap.get(name, name))
 
     # VBF paths: step1_2024 has a single VBF seed, so in that menu all the VBF paths share the
-    # same inclusive seed (pDoublePuppiJet160_35_mass620, mapped above to pDoubleJet_Mass_Min1000).
+    # same inclusive seed (L1T_DoublePuppiJet160_35_mass620, mapped above to L1T_DoubleJet_Mass_Min1000).
     # v0p0_2026 has dedicated seeds for some of them, and these need to be added below.
     vbfSeedLabel = 'hltL1SeedsForVBFDiPFPuppiJetFilter'
     vbfSeedOverrides = {
         # path name                                                   : (seed suffix, v0p0_2026 seeds (OR))
-        'HLT_VBF_DiPFPuppiJet118_83_Mjj600_PFPuppiMETTypeOne176'       : ('MET', ['pDoubleJet_METSum']),
-        'HLT_VBF_DiPFPuppiJet93_Mjj600_MediumPFPuppiParTTauh61_eta2p1'  : ('Tau', ['pDoubleJet_IsoTau', 'pDoubleJet_IsoTau_Ext']),
-        'HLT_VBF_DiPFPuppiJet93_Mjj550_Ele24_eta2p1_WPTight_L1Seeded'  : ('Ele', ['pDoubleJet_TkEleIso']),
-        'HLT_VBF_DiPFPuppiJet133_83_Mjj700_Mu5_TrkIsoVVL'              : ('Mu',  ['pDoubleJet_TkMu']),
+        'HLT_VBF_DiPFPuppiJet118_83_Mjj600_PFPuppiMETTypeOne176'       : ('MET', ['L1T_DoubleJet_METSum']),
+        'HLT_VBF_DiPFPuppiJet93_Mjj600_MediumPFPuppiParTTauh61_eta2p1'  : ('Tau', ['L1T_DoubleJet_IsoTau', 'L1T_DoubleJet_IsoTau_Ext']),
+        'HLT_VBF_DiPFPuppiJet93_Mjj550_Ele24_eta2p1_WPTight_L1Seeded'  : ('Ele', ['L1T_DoubleJet_TkEleIso']),
+        'HLT_VBF_DiPFPuppiJet133_83_Mjj700_Mu5_TrkIsoVVL'              : ('Mu',  ['L1T_DoubleJet_TkMu']),
     }
     # Cross seeds (two jets + one other L1 object): as for the other cross triggers, the gate is an
     # HLTP2GTTripleObjectFilter that saves the seed's jets and its third object.

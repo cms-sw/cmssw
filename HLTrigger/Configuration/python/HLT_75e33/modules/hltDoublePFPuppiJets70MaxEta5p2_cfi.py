@@ -1,7 +1,7 @@
 import FWCore.ParameterSet.Config as cms
 
 # For now, thresholds aligned to the v0p0_2026
-# L1 seed pDoubleJet_Mass_Min1000.
+# L1 seed L1T_DoubleJet_Mass_Min1000.
 hltDoublePFPuppiJets70MaxEta5p2 = cms.EDFilter("HLT1PFJet",
     MaxEta = cms.double(5.2),
     MaxMass = cms.double(-1.0),

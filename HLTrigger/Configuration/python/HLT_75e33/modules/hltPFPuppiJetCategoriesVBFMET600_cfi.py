@@ -6,7 +6,7 @@ import FWCore.ParameterSet.Config as cms
 #   - either its harder jet with pT >= minPt1 (2-jet category);
 #   - or a third jet with pT > minPt3 (3-jet category).
 # For now, thresholds aligned to the v0p0_2026
-# L1 seed pDoubleJet_METSum.
+# L1 seed L1T_DoubleJet_METSum.
 hltPFPuppiJetCategoriesVBFMET600 = cms.EDFilter("HLTL1TMatchedPFJetsVBFFilter",
     algorithm = cms.string('VBF'),
     l1tJetRefs = cms.InputTag("hltL1SeedsForVBFDiPFPuppiJetFilter"),

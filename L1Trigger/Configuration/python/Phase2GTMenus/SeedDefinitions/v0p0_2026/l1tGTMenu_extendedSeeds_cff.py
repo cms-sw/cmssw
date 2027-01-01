@@ -24,7 +24,7 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.v0p0_2026.l1tGTMenuOb
 
 ####### PUPPI TAU SEEDS, |eta| < 2.4 ###########
 
-DoubleIsoTauExt = l1tGTDoubleObjectCond.clone(
+l1tDoubleIsoTauExt = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTnnTauExt.clone(
         regionsMinPt = get_object_thrs(58, "CL2Taus", "extended"),
     ),
@@ -32,10 +32,10 @@ DoubleIsoTauExt = l1tGTDoubleObjectCond.clone(
         regionsMinPt = get_object_thrs(58, "CL2Taus", "extended"),
     ),
 )
-pDoubleIsoTau_Ext = cms.Path(DoubleIsoTauExt)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleIsoTau_Ext")))
+L1T_DoubleIsoTau_Ext = cms.Path(l1tDoubleIsoTauExt)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleIsoTau_Ext")))
 
-TkMuIsoTauExt = l1tGTDoubleObjectCond.clone(
+l1tTkMuIsoTauExt = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         minEta = cms.double(-2.1),
         maxEta = cms.double(2.1),
@@ -47,10 +47,10 @@ TkMuIsoTauExt = l1tGTDoubleObjectCond.clone(
         regionsMinPt = get_object_thrs(55, "CL2Taus", "extended"),
     ),
 )
-pTkMu_IsoTau_Ext = cms.Path(TkMuIsoTauExt)
-algorithms.append(cms.PSet(expression = cms.string("pTkMu_IsoTau_Ext")))
+L1T_TkMu_IsoTau_Ext = cms.Path(l1tTkMuIsoTauExt)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMu_IsoTau_Ext")))
 
-TkEleIsoIsoTauExt = l1tGTDoubleObjectCond.clone(
+l1tTkEleIsoIsoTauExt = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkIsoElectron.clone(
         minEta = cms.double(-2.1),
         maxEta = cms.double(2.1),
@@ -63,10 +63,10 @@ TkEleIsoIsoTauExt = l1tGTDoubleObjectCond.clone(
     ),
     minDR = cms.double(0.3),
 )
-pTkEleIso_IsoTau_Ext = cms.Path(TkEleIsoIsoTauExt)
-algorithms.append(cms.PSet(expression = cms.string("pTkEleIso_IsoTau_Ext")))
+L1T_TkEleIso_IsoTau_Ext = cms.Path(l1tTkEleIsoIsoTauExt)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkEleIso_IsoTau_Ext")))
 
-DoubleIsoTauExtJet = l1tGTTripleObjectCond.clone(
+l1tDoubleIsoTauExtJet = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTnnTauExt.clone(
         regionsMinPt = get_object_thrs(58, "CL2Taus", "extended"),
     ),
@@ -83,10 +83,10 @@ DoubleIsoTauExtJet = l1tGTTripleObjectCond.clone(
         minDR = cms.double(0.5),
     ),
 )
-pDoubleIsoTau_Ext_Jet = cms.Path(DoubleIsoTauExtJet)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleIsoTau_Ext_Jet")))
+L1T_DoubleIsoTau_Ext_Jet = cms.Path(l1tDoubleIsoTauExtJet)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleIsoTau_Ext_Jet")))
 
-DoubleJetIsoTauExt = l1tGTTripleObjectCond.clone(
+l1tDoubleJetIsoTauExt = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTsc4Jet_er5.clone(
         regionsMinPt = get_object_thrs(93, "CL2JetsSC4", "default"),
     ),
@@ -106,21 +106,21 @@ DoubleJetIsoTauExt = l1tGTTripleObjectCond.clone(
         minDR = cms.double(0.5),
     ),
 )
-pDoubleJet_IsoTau_Ext = cms.Path(DoubleJetIsoTauExt)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet_IsoTau_Ext")))
+L1T_DoubleJet_IsoTau_Ext = cms.Path(l1tDoubleJetIsoTauExt)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet_IsoTau_Ext")))
 
 ####### STANDALONE EG SEEDS, |eta| < 3.0 ###########
-# As for SingleEGEle/DoubleEGEle: CL2 photons without isolation stand in for standalone EG,
+# As for l1tSingleEGEle/l1tDoubleEGEle: CL2 photons without isolation stand in for standalone EG,
 # with the L1EG scalings.
 
-SingleEGEleExt = l1tGTSingleObjectCond.clone(
+l1tSingleEGEleExt = l1tGTSingleObjectCond.clone(
     l1tGTtkPhotonExt.clone(),
     regionsMinPt = get_object_thrs(51, "L1EG", "extended"),
 )
-pSingleEGEle_Ext = cms.Path(SingleEGEleExt)
-algorithms.append(cms.PSet(expression = cms.string("pSingleEGEle_Ext")))
+L1T_SingleEGEle_Ext = cms.Path(l1tSingleEGEleExt)
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleEGEle_Ext")))
 
-DoubleEGEleExt = l1tGTDoubleObjectCond.clone(
+l1tDoubleEGEleExt = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkPhotonExt.clone(
         regionsMinPt = get_object_thrs(37, "L1EG", "extended"),
     ),
@@ -128,5 +128,5 @@ DoubleEGEleExt = l1tGTDoubleObjectCond.clone(
         regionsMinPt = get_object_thrs(24, "L1EG", "extended"),
     ),
 )
-pDoubleEGEle_Ext = cms.Path(DoubleEGEleExt)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleEGEle_Ext")))
+L1T_DoubleEGEle_Ext = cms.Path(l1tDoubleEGEleExt)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleEGEle_Ext")))

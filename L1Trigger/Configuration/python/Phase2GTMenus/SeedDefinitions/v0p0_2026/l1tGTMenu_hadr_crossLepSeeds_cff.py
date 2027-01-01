@@ -23,7 +23,7 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.v0p0_2026.l1tGTMenuOb
 
 ####### CROSS LEPTON-HADRONIC SEEDS ###########
 
-TkMu6HTSum240 = l1tGTDoubleObjectCond.clone(
+l1tTkMu6HTSum240 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(8, "GMTTkMuons", "VLoose"),
         maxPrimVertDz = cms.double(1), # in cm
@@ -33,10 +33,10 @@ TkMu6HTSum240 = l1tGTDoubleObjectCond.clone(
         minScalarSumPt = get_object_thrs(329, "CL2HtSum", "HT"),
     ),
 )
-pTkMu6_HTSum240 = cms.Path(TkMu6HTSum240)
-algorithms.append(cms.PSet(expression = cms.string("pTkMu6_HTSum240")))
+L1T_TkMu6_HTSum240 = cms.Path(l1tTkMu6HTSum240)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMu6_HTSum240")))
 
-TkMu12HTSum150 = l1tGTDoubleObjectCond.clone(
+l1tTkMu12HTSum150 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(15, "GMTTkMuons", "VLoose"),
         maxPrimVertDz = cms.double(1), # in cm
@@ -46,10 +46,10 @@ TkMu12HTSum150 = l1tGTDoubleObjectCond.clone(
         minScalarSumPt = get_object_thrs(219, "CL2HtSum", "HT"),
     ),
 )
-pTkMu12_HTSum150 = cms.Path(TkMu12HTSum150)
-algorithms.append(cms.PSet(expression = cms.string("pTkMu12_HTSum150")))
+L1T_TkMu12_HTSum150 = cms.Path(l1tTkMu12HTSum150)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMu12_HTSum150")))
 
-DoubleTkMuHTSum = l1tGTTripleObjectCond.clone(
+l1tDoubleTkMuHTSum = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(5, "GMTTkMuons", "VLoose"),
         maxPrimVertDz = cms.double(1), # in cm
@@ -67,10 +67,10 @@ DoubleTkMuHTSum = l1tGTTripleObjectCond.clone(
         minDR = cms.double(0),
     ),
 )
-pDoubleTkMu_HTSum = cms.Path(DoubleTkMuHTSum)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleTkMu_HTSum")))
+L1T_DoubleTkMu_HTSum = cms.Path(l1tDoubleTkMuHTSum)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleTkMu_HTSum")))
 
-TkMuIsoTau = l1tGTDoubleObjectCond.clone(
+l1tTkMuIsoTau = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         minEta = cms.double(-2.1),
         maxEta = cms.double(2.1),
@@ -84,10 +84,10 @@ TkMuIsoTau = l1tGTDoubleObjectCond.clone(
         regionsMinPt = get_object_thrs(55, "CL2Taus", "default"),
     ),
 )
-pTkMu_IsoTau = cms.Path(TkMuIsoTau)
-algorithms.append(cms.PSet(expression = cms.string("pTkMu_IsoTau")))
+L1T_TkMu_IsoTau = cms.Path(l1tTkMuIsoTau)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMu_IsoTau")))
 
-TkMuJetMETSum = l1tGTTripleObjectCond.clone(
+l1tTkMuJetMETSum = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         minEta = cms.double(-1.5),
         maxEta = cms.double(1.5),
@@ -104,10 +104,10 @@ TkMuJetMETSum = l1tGTTripleObjectCond.clone(
         minPt = get_object_thrs(143, "CL2EtSum", "default"),
     ),
 )
-pTkMu_Jet_METSum = cms.Path(TkMuJetMETSum)
-algorithms.append(cms.PSet(expression = cms.string("pTkMu_Jet_METSum")))
+L1T_TkMu_Jet_METSum = cms.Path(l1tTkMuJetMETSum)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMu_Jet_METSum")))
 
-DoubleTkMuMETSumHTSum = l1tGTQuadObjectCond.clone(
+l1tDoubleTkMuMETSumHTSum = l1tGTQuadObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(5, "GMTTkMuons", "VLoose"),
         maxPrimVertDz = cms.double(1), # in cm
@@ -128,11 +128,11 @@ DoubleTkMuMETSumHTSum = l1tGTQuadObjectCond.clone(
         minDR = cms.double(0),
     ),
 )
-pDoubleTkMu_METSum_HTSum = cms.Path(DoubleTkMuMETSumHTSum)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleTkMu_METSum_HTSum")))
+L1T_DoubleTkMu_METSum_HTSum = cms.Path(l1tDoubleTkMuMETSumHTSum)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleTkMu_METSum_HTSum")))
 
 # The jet must be within dR < 0.8 of either muon: OR of two conditions
-DoubleTkMuJetMu1 = l1tGTTripleObjectCond.clone(
+l1tDoubleTkMuJetMu1 = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(1, "GMTTkMuons", "VLoose"),
         maxPrimVertDz = cms.double(1), # in cm
@@ -156,20 +156,20 @@ DoubleTkMuJetMu1 = l1tGTTripleObjectCond.clone(
         maxDR = cms.double(0.8),
     ),
 )
-DoubleTkMuJetMu2 = DoubleTkMuJetMu1.clone(
+l1tDoubleTkMuJetMu2 = l1tDoubleTkMuJetMu1.clone(
     correl13 = cms.PSet(),
     correl23 = cms.PSet(
         maxDR = cms.double(0.8),
     ),
 )
-pDoubleTkMu_Jet_Mu1 = cms.Path(DoubleTkMuJetMu1)
-pDoubleTkMu_Jet_Mu2 = cms.Path(DoubleTkMuJetMu2)
+L1T_DoubleTkMu_Jet_Mu1 = cms.Path(l1tDoubleTkMuJetMu1)
+L1T_DoubleTkMu_Jet_Mu2 = cms.Path(l1tDoubleTkMuJetMu2)
 algorithms.append(cms.PSet(
-    name = cms.string("pDoubleTkMu_Jet"),
-    expression = cms.string("pDoubleTkMu_Jet_Mu1 or pDoubleTkMu_Jet_Mu2"),
+    name = cms.string("L1T_DoubleTkMu_Jet"),
+    expression = cms.string("L1T_DoubleTkMu_Jet_Mu1 or L1T_DoubleTkMu_Jet_Mu2"),
 ))
 
-DoubleTkEleHTSum = l1tGTTripleObjectCond.clone(
+l1tDoubleTkEleHTSum = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTtkElectron.clone(
         regionsMinPt = get_object_thrs(11, "CL2Electrons", "NoIso"),
         maxPrimVertDz = cms.double(1), # in cm
@@ -187,10 +187,10 @@ DoubleTkEleHTSum = l1tGTTripleObjectCond.clone(
         minDR = cms.double(0),
     ),
 )
-pDoubleTkEle_HTSum = cms.Path(DoubleTkEleHTSum)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleTkEle_HTSum")))
+L1T_DoubleTkEle_HTSum = cms.Path(l1tDoubleTkEleHTSum)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleTkEle_HTSum")))
 
-TkEleIsoIsoTau = l1tGTDoubleObjectCond.clone(
+l1tTkEleIsoIsoTau = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkIsoElectron.clone(
         minEta = cms.double(-2.1),
         maxEta = cms.double(2.1),
@@ -205,10 +205,10 @@ TkEleIsoIsoTau = l1tGTDoubleObjectCond.clone(
     ),
     minDR = cms.double(0.3),
 )
-pTkEleIso_IsoTau = cms.Path(TkEleIsoIsoTau)
-algorithms.append(cms.PSet(expression = cms.string("pTkEleIso_IsoTau")))
+L1T_TkEleIso_IsoTau = cms.Path(l1tTkEleIsoIsoTau)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkEleIso_IsoTau")))
 
-TkEleIsoHTSum = l1tGTDoubleObjectCond.clone(
+l1tTkEleIsoHTSum = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkIsoElectron.clone(
         regionsMinPt = get_object_thrs(17, "CL2Electrons", "Iso"),
         maxPrimVertDz = cms.double(1), # in cm
@@ -218,12 +218,12 @@ TkEleIsoHTSum = l1tGTDoubleObjectCond.clone(
         minScalarSumPt = get_object_thrs(280, "CL2HtSum", "HT"),
     ),
 )
-pTkEleIso_HTSum = cms.Path(TkEleIsoHTSum)
-algorithms.append(cms.PSet(expression = cms.string("pTkEleIso_HTSum")))
+L1T_TkEleIso_HTSum = cms.Path(l1tTkEleIsoHTSum)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkEleIso_HTSum")))
 
 ####### CROSS HADRONIC SEEDS ###########
 
-DoubleIsoTauJet = l1tGTTripleObjectCond.clone(
+l1tDoubleIsoTauJet = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTnnTau.clone(
         minEta = cms.double(-2.1),
         maxEta = cms.double(2.1),
@@ -244,5 +244,5 @@ DoubleIsoTauJet = l1tGTTripleObjectCond.clone(
         minDR = cms.double(0.5),
     ),
 )
-pDoubleIsoTau_Jet = cms.Path(DoubleIsoTauJet)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleIsoTau_Jet")))
+L1T_DoubleIsoTau_Jet = cms.Path(l1tDoubleIsoTauJet)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleIsoTau_Jet")))

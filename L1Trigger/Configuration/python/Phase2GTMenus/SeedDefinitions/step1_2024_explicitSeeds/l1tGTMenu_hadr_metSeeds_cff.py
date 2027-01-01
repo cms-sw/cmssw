@@ -19,17 +19,17 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.step1_2024_explicitSe
 
 ####### JET, MET, HT ###########
 
-SinglePuppiJet230 = l1tGTSingleObjectCond.clone(
+l1tSinglePuppiJet230 = l1tGTSingleObjectCond.clone(
     tag =  cms.InputTag("l1tGTProducer", "CL2JetsSC4"),
     minEta = cms.double(-2.4),
     maxEta = cms.double(2.4),
     regionsAbsEtaLowerBounds = get_object_etalowbounds("CL2JetsSC4"),
     regionsMinPt = get_object_thrs(230, "CL2JetsSC4", "default"),
 )
-pSinglePuppiJet230 = cms.Path(SinglePuppiJet230)
-algorithms.append(cms.PSet(expression = cms.string("pSinglePuppiJet230")))
+L1T_SinglePuppiJet230 = cms.Path(l1tSinglePuppiJet230)
+algorithms.append(cms.PSet(expression = cms.string("L1T_SinglePuppiJet230")))
 
-DoublePuppiJet112112 = l1tGTDoubleObjectCond.clone(
+l1tDoublePuppiJet112112 = l1tGTDoubleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2JetsSC4"),
         minEta = cms.double(-2.4),
@@ -46,10 +46,10 @@ DoublePuppiJet112112 = l1tGTDoubleObjectCond.clone(
     ),
     maxDEta = cms.double(1.6),
 )
-pDoublePuppiJet112_112 = cms.Path(DoublePuppiJet112112)
-algorithms.append(cms.PSet(expression = cms.string("pDoublePuppiJet112_112")))
+L1T_DoublePuppiJet112_112 = cms.Path(l1tDoublePuppiJet112112)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoublePuppiJet112_112")))
 
-DoublePuppiJet16035Mass620 = l1tGTDoubleObjectCond.clone(
+l1tDoublePuppiJet16035Mass620 = l1tGTDoubleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2JetsSC4"),
         minEta = cms.double(-5),
@@ -66,32 +66,32 @@ DoublePuppiJet16035Mass620 = l1tGTDoubleObjectCond.clone(
     ),
     minInvMass = cms.double(620),
 )
-pDoublePuppiJet160_35_mass620 = cms.Path(DoublePuppiJet16035Mass620)
-algorithms.append(cms.PSet(expression = cms.string("pDoublePuppiJet160_35_mass620")))
+L1T_DoublePuppiJet160_35_mass620 = cms.Path(l1tDoublePuppiJet16035Mass620)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoublePuppiJet160_35_mass620")))
 
 
-PuppiHT450 = l1tGTSingleObjectCond.clone(
+l1tPuppiHT450 = l1tGTSingleObjectCond.clone(
     tag = cms.InputTag("l1tGTProducer", "CL2HtSum"),
     minScalarSumPt = get_object_thrs(450, "CL2HtSum", "HT"),
 )
-pPuppiHT450 = cms.Path(PuppiHT450)
-algorithms.append(cms.PSet(expression = cms.string("pPuppiHT450")))
+L1T_PuppiHT450 = cms.Path(l1tPuppiHT450)
+algorithms.append(cms.PSet(expression = cms.string("L1T_PuppiHT450")))
 
-PuppiMHT140 = l1tGTSingleObjectCond.clone(
+l1tPuppiMHT140 = l1tGTSingleObjectCond.clone(
     tag = cms.InputTag("l1tGTProducer", "CL2HtSum"),
     minPt = get_object_thrs(140, "CL2HtSum", "MHT"),
 )
-pPuppiMHT140 = cms.Path(PuppiMHT140)
-algorithms.append(cms.PSet(expression = cms.string("pPuppiMHT140")))
+L1T_PuppiMHT140 = cms.Path(l1tPuppiMHT140)
+algorithms.append(cms.PSet(expression = cms.string("L1T_PuppiMHT140")))
 
-PuppiMET200 = l1tGTSingleObjectCond.clone(
+l1tPuppiMET200 = l1tGTSingleObjectCond.clone(
     tag = cms.InputTag("l1tGTProducer", "CL2EtSum"),
     minPt = get_object_thrs(200, "CL2EtSum", "default"),
 )
-pPuppiMET200 = cms.Path(PuppiMET200)
-algorithms.append(cms.PSet(expression = cms.string("pPuppiMET200")))
+L1T_PuppiMET200 = cms.Path(l1tPuppiMET200)
+algorithms.append(cms.PSet(expression = cms.string("L1T_PuppiMET200")))
 
-QuadJet70554040 = l1tGTQuadObjectCond.clone(
+l1tQuadJet70554040 = l1tGTQuadObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2JetsSC4"),
         minEta = cms.double(-2.4),
@@ -122,15 +122,15 @@ QuadJet70554040 = l1tGTQuadObjectCond.clone(
     ),
 
 )
-pQuadJet70_55_40_40 = cms.Path(QuadJet70554040)
+L1T_QuadJet70_55_40_40 = cms.Path(l1tQuadJet70554040)
 
-PuppiHT400 = l1tGTSingleObjectCond.clone(
+l1tPuppiHT400 = l1tGTSingleObjectCond.clone(
     tag = cms.InputTag("l1tGTProducer", "CL2HtSum"),
     minScalarSumPt = get_object_thrs(400, "CL2HtSum", "HT"),
 )
-pPuppiHT400 = cms.Path(PuppiHT400)
+L1T_PuppiHT400 = cms.Path(l1tPuppiHT400)
 
 
-algorithms.append(cms.PSet(name=cms.string("pPuppiHT400_pQuadJet70_55_40_40"),
-                       expression=cms.string("pPuppiHT400 and pQuadJet70_55_40_40")))
+algorithms.append(cms.PSet(name=cms.string("L1T_PuppiHT400_QuadJet70_55_40_40"),
+                       expression=cms.string("L1T_PuppiHT400 and L1T_QuadJet70_55_40_40")))
 

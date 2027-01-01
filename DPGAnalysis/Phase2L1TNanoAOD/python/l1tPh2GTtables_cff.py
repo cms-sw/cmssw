@@ -13,7 +13,7 @@ l1GTObjVars = cms.PSet(
 ### P2GT Algo Block - trigger decisions
 l1tP2GTTrigConvert = cms.EDProducer("P2GTTriggerResultsConverter",
     src = cms.InputTag("l1tGTAlgoBlockProducer"),
-    prefix = cms.string("L1_"),     # can be anything or omitted, default: "L1_" 
+    prefix = cms.string(""),        # the seed path names already carry the L1T_ prefix
     decision = cms.string("final"), # can be "beforeBxMaskAndPrescale", "beforePrescale", "final" or omitted, default: "final"
 )
 

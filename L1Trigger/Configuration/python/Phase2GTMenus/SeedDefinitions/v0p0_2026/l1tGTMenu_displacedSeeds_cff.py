@@ -24,17 +24,17 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.v0p0_2026.l1tGTMenuOb
 from L1Trigger.Phase2L1GT.l1tGTScales import scale_parameter
 _ptLSB = scale_parameter.pT_lsb.value()
 
-SingleDispMuBMTF = l1tGTSingleObjectCond.clone(
+l1tSingleDispMuBMTF = l1tGTSingleObjectCond.clone(
     l1tGTsaDisplacedMuon.clone(
         minEta = cms.double(-0.83),
         maxEta = cms.double(0.83),
     ),
     minPt = cms.double(15 - _ptLSB),
 )
-pSingleDispMu_BMTF = cms.Path(SingleDispMuBMTF)
-algorithms.append(cms.PSet(expression = cms.string("pSingleDispMu_BMTF")))
+L1T_SingleDispMu_BMTF = cms.Path(l1tSingleDispMuBMTF)
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleDispMu_BMTF")))
 
-DoubleDispMu = l1tGTDoubleObjectCond.clone(
+l1tDoubleDispMu = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTsaDisplacedMuon.clone(
         minEta = cms.double(-2.0),
         maxEta = cms.double(2.0),
@@ -46,5 +46,5 @@ DoubleDispMu = l1tGTDoubleObjectCond.clone(
         minPt = cms.double(6 - _ptLSB),
     ),
 )
-pDoubleDispMu = cms.Path(DoubleDispMu)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleDispMu")))
+L1T_DoubleDispMu = cms.Path(l1tDoubleDispMu)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleDispMu")))

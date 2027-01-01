@@ -12,11 +12,11 @@ is found, making it a hard failure in scram b runtests.
 
 Seeds exercised
 ---------------
-  Single  : SingleTkMuon22     (pSingleTkMuon22)     GMTTkMuons, pT >= 22 GeV
+  Single  : SingleTkMuon22     (L1T_SingleTkMuon22)     GMTTkMuons, pT >= 22 GeV
   Single  : PuppiHT450         (PuppiHT450)          CL2HtSum, HT>450GeV
-  Double  : IsoTkEleEGEle22_12 (pIsoTkEleEGEle22_12) CL2Electrons x CL2Photons
-  Triple  : TripleTkMuon5_3_3  (pTripleTkMuon5_3_3)  GMTTkMuons x3, thresholds 5/3/3
-  Quad    : QuadJet70_55_40_40 (pQuadJet70_55_40_40) CL2JetsSC4 x4, thresholds 70/55/40/40
+  Double  : IsoTkEleEGEle22_12 (L1T_IsoTkEleEGEle22_12) CL2Electrons x CL2Photons
+  Triple  : TripleTkMuon5_3_3  (L1T_TripleTkMuon5_3_3)  GMTTkMuons x3, thresholds 5/3/3
+  Quad    : QuadJet70_55_40_40 (L1T_QuadJet70_55_40_40) CL2JetsSC4 x4, thresholds 70/55/40/40
 
 Run with:
   cmsRun HLTrigger/HLTfilters/test/HLTP2GTFilterTest_cfg.py
@@ -72,20 +72,20 @@ process.MessageLogger.cerr.HLTP2GTUtilities = cms.untracked.PSet(
 process.l1tGTAlgoBlockProducer = cms.EDProducer("L1GTAlgoBlockProducer",
     algorithms = cms.VPSet(
         cms.PSet(
-            expression = cms.string('pIsoTkEleEGEle22_12')
+            expression = cms.string('L1T_IsoTkEleEGEle22_12')
         ),        
         cms.PSet(
-            expression = cms.string('pTripleTkMuon5_3_3')
+            expression = cms.string('L1T_TripleTkMuon5_3_3')
         ),
         cms.PSet(
-            expression = cms.string('pSingleTkMuon22')
+            expression = cms.string('L1T_SingleTkMuon22')
         ),        
         cms.PSet(
-            expression = cms.string('pPuppiHT400 and pQuadJet70_55_40_40'),
-            name = cms.string('pPuppiHT400_pQuadJet70_55_40_40')
+            expression = cms.string('L1T_PuppiHT400 and L1T_QuadJet70_55_40_40'),
+            name = cms.string('L1T_PuppiHT400_QuadJet70_55_40_40')
         ),
         cms.PSet(
-            expression = cms.string('pPuppiHT450')
+            expression = cms.string('L1T_PuppiHT450')
         ),
     )
 )
@@ -106,13 +106,13 @@ def _noPairCuts():
 
 # ===========================================================================
 #       1. SINGLE OBJECT : SingleTkMuon22 
-#       Reference L1 path: pSingleTkMuon22
+#       Reference L1 path: L1T_SingleTkMuon22
 #       L1 condition: l1tGTSingleObjectCond on GMTTkMuons
 # ===========================================================================
 
 # Reference: gate on the L1 path decision
 process.refSingleTkMuon22Filt = cms.EDFilter("PathStatusFilter",
-    logicalExpression = cms.string("pSingleTkMuon22"),
+    logicalExpression = cms.string("L1T_SingleTkMuon22"),
 )
 
 # Under test: HLTP2GTSingleObjectFilter
@@ -123,7 +123,7 @@ process.testSingleTkMuon22Filt = cms.EDFilter("HLTP2GTSingleObjectFilter",
     debugAccepts     = cms.bool(False),
     l1GTAlgos = cms.VPSet(
         cms.PSet(
-            name       = cms.string("pSingleTkMuon22"),
+            name       = cms.string("L1T_SingleTkMuon22"),
             collection = cms.PSet(
                 objectType = cms.string("GMTTkMuons"),
                 minPt      = cms.double(0.),
@@ -135,13 +135,13 @@ process.testSingleTkMuon22Filt = cms.EDFilter("HLTP2GTSingleObjectFilter",
 
 # ===========================================================================
 #       1. SINGLE OBJECT : PuppiHT450
-#       Reference L1 path: pPuppiHT450
+#       Reference L1 path: L1T_PuppiHT450
 #       L1 condition: l1tGTSingleObjectCond on CL2HtSum, minScalarSumPt=400
 # ===========================================================================
  
 # Reference: gate on the L1 path decision
 process.refSinglePuppiHT450Filt = cms.EDFilter("PathStatusFilter",
-    logicalExpression = cms.string("pPuppiHT450"),
+    logicalExpression = cms.string("L1T_PuppiHT450"),
 )
  
 # Under test: HLTP2GTSingleObjectFilter
@@ -152,7 +152,7 @@ process.testSinglePuppiHT450Filt = cms.EDFilter("HLTP2GTSingleObjectFilter",
     debugAccepts     = cms.bool(False),
     l1GTAlgos = cms.VPSet(
         cms.PSet(
-            name       = cms.string("pPuppiHT450"),
+            name       = cms.string("L1T_PuppiHT450"),
             collection = cms.PSet(
                 objectType = cms.string("CL2HtSum"),
                 minPt      = cms.double(0.),
@@ -164,7 +164,7 @@ process.testSinglePuppiHT450Filt = cms.EDFilter("HLTP2GTSingleObjectFilter",
 
 # ===========================================================================
 #       2. DOUBLE OBJECT : IsoTkEleEGEle22_12
-#       Reference L1 path: pIsoTkEleEGEle22_12
+#       Reference L1 path: L1T_IsoTkEleEGEle22_12
 #       L1 condition: l1tGTDoubleObjectCond
 #         collection1: CL2Electrons >= 22 GeV
 #         collection2: CL2Photons   >= 12 GeV   (L1EG/"default" in menu)
@@ -172,7 +172,7 @@ process.testSinglePuppiHT450Filt = cms.EDFilter("HLTP2GTSingleObjectFilter",
 # ===========================================================================
 
 process.refDoubleIsoTkEleEGEle2212Filt = cms.EDFilter("PathStatusFilter",
-    logicalExpression = cms.string("pIsoTkEleEGEle22_12"),
+    logicalExpression = cms.string("L1T_IsoTkEleEGEle22_12"),
 )
 
 process.testDoubleIsoTkEleEGEle2212Filt = cms.EDFilter("HLTP2GTDoubleObjectFilter",
@@ -180,7 +180,7 @@ process.testDoubleIsoTkEleEGEle2212Filt = cms.EDFilter("HLTP2GTDoubleObjectFilte
     l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
     l1GTAlgos = cms.VPSet(
         cms.PSet(
-            name = cms.string("pIsoTkEleEGEle22_12"),
+            name = cms.string("L1T_IsoTkEleEGEle22_12"),
             collection1 = cms.PSet(
                 objectType = cms.string("CL2Electrons"),
                 minPt      = cms.double(0.),
@@ -203,7 +203,7 @@ process.testDoubleIsoTkEleEGEle2212Filt = cms.EDFilter("HLTP2GTDoubleObjectFilte
 
 # ===========================================================================
 #       3. TRIPLE OBJECT : TripleTkMuon5_3_3
-#       Reference L1 path: pTripleTkMuon5_3_3
+#       Reference L1 path: L1T_TripleTkMuon5_3_3
 #       L1 condition: l1tGTTripleObjectCond on GMTTkMuons
 #         collection1: pT >= 5 GeV, |eta| <= 2.4
 #         collection2: pT >= 3 GeV, |eta| <= 2.4
@@ -212,7 +212,7 @@ process.testDoubleIsoTkEleEGEle2212Filt = cms.EDFilter("HLTP2GTDoubleObjectFilte
 # ===========================================================================
 
 process.refTripleTkMuon533Filt = cms.EDFilter("PathStatusFilter",
-    logicalExpression = cms.string("pTripleTkMuon5_3_3"),
+    logicalExpression = cms.string("L1T_TripleTkMuon5_3_3"),
 )
 
 process.testTripleTkMuon533Filt = cms.EDFilter("HLTP2GTTripleObjectFilter",
@@ -220,7 +220,7 @@ process.testTripleTkMuon533Filt = cms.EDFilter("HLTP2GTTripleObjectFilter",
     l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
     l1GTAlgos = cms.VPSet(
         cms.PSet(
-            name = cms.string("pTripleTkMuon5_3_3"),
+            name = cms.string("L1T_TripleTkMuon5_3_3"),
             collection1 = cms.PSet(
                 objectType = cms.string("GMTTkMuons"),
                 minPt      = cms.double(0.),
@@ -245,7 +245,7 @@ process.testTripleTkMuon533Filt = cms.EDFilter("HLTP2GTTripleObjectFilter",
 
 # ===========================================================================
 #       4. QUAD OBJECT : QuadJet70_55_40_40
-#       Reference L1 path: pQuadJet70_55_40_40
+#       Reference L1 path: L1T_QuadJet70_55_40_40
 #       L1 condition: l1tGTQuadObjectCond on CL2JetsSC4
 #         collection1: pT >= 70, |eta| <= 2.4
 #         collection2: pT >= 55, |eta| <= 2.4
@@ -255,7 +255,7 @@ process.testTripleTkMuon533Filt = cms.EDFilter("HLTP2GTTripleObjectFilter",
 # ===========================================================================
 
 process.refQuadJet70554040Filt = cms.EDFilter("PathStatusFilter",
-    logicalExpression = cms.string("pPuppiHT400 and pQuadJet70_55_40_40"),
+    logicalExpression = cms.string("L1T_PuppiHT400 and L1T_QuadJet70_55_40_40"),
 )
 
 process.testQuadJet70554040Filt = cms.EDFilter("HLTP2GTQuadObjectFilter",
@@ -263,7 +263,7 @@ process.testQuadJet70554040Filt = cms.EDFilter("HLTP2GTQuadObjectFilter",
     l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
     l1GTAlgos = cms.VPSet(
         cms.PSet(
-            name = cms.string("pPuppiHT400_pQuadJet70_55_40_40"),
+            name = cms.string("L1T_PuppiHT400_QuadJet70_55_40_40"),
             collection1 = cms.PSet(
                 objectType = cms.string("CL2JetsSC4"),
                 minPt      = cms.double(0.),
@@ -342,12 +342,12 @@ process.Phase2L1GTAlgoBlockProducer = cms.Path(process.l1tGTAlgoBlockProducerSeq
 # Each reference path must have the upstream L1 paths already in the schedule
 # so that PathStatusFilter can read their decisions from TriggerResults.
 # We therefore include the four relevant L1 paths explicitly:
-process.pSingleTkMuon22     = cms.Path(process.SingleTkMuon22)
-process.pIsoTkEleEGEle22_12 = cms.Path(process.IsoTkEleEGEle2212)
-process.pTripleTkMuon5_3_3  = cms.Path(process.TripleTkMuon533)
-process.pPuppiHT400         = cms.Path(process.PuppiHT400)
-process.pPuppiHT450         = cms.Path(process.PuppiHT450)
-process.pQuadJet70_55_40_40 = cms.Path(process.QuadJet70554040)
+process.L1T_SingleTkMuon22     = cms.Path(process.SingleTkMuon22)
+process.L1T_IsoTkEleEGEle22_12 = cms.Path(process.IsoTkEleEGEle2212)
+process.L1T_TripleTkMuon5_3_3  = cms.Path(process.TripleTkMuon533)
+process.L1T_PuppiHT400         = cms.Path(process.PuppiHT400)
+process.L1T_PuppiHT450         = cms.Path(process.PuppiHT450)
+process.L1T_QuadJet70_55_40_40 = cms.Path(process.QuadJet70554040)
 
 # Reference paths (PathStatusFilter)
 process.refSinglePuppiHT450        = cms.Path(process.refSinglePuppiHT450Filt)
@@ -378,12 +378,12 @@ process.endjob = cms.EndPath(process.endOfProcess)
 
 # ── Schedule: L1 emulation first, then L1 paths, then filter paths, then cmp
 process.schedule = cms.Schedule(
-    process.pPuppiHT400,
-    process.pPuppiHT450,
-    process.pSingleTkMuon22,
-    process.pIsoTkEleEGEle22_12, 
-    process.pTripleTkMuon5_3_3, 
-    process.pQuadJet70_55_40_40,    
+    process.L1T_PuppiHT400,
+    process.L1T_PuppiHT450,
+    process.L1T_SingleTkMuon22,
+    process.L1T_IsoTkEleEGEle22_12, 
+    process.L1T_TripleTkMuon5_3_3, 
+    process.L1T_QuadJet70_55_40_40,    
     # L1 emulation
     process.Phase2L1GTProducer,
     process.Phase2L1GTAlgoBlockProducer,

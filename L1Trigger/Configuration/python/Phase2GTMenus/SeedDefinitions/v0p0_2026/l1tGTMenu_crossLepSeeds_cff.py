@@ -20,7 +20,7 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.v0p0_2026.l1tGTMenuOb
 
 ####### CROSS LEPTON SEEDS ###########
 
-TkMu7TkEle20 = l1tGTDoubleObjectCond.clone(
+l1tTkMu7TkEle20 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(9, "GMTTkMuons", "VLoose"),
     ),
@@ -29,10 +29,10 @@ TkMu7TkEle20 = l1tGTDoubleObjectCond.clone(
     ),
     maxDz = cms.double(1),
 )
-pTkMu7_TkEle20 = cms.Path(TkMu7TkEle20)
-algorithms.append(cms.PSet(expression = cms.string("pTkMu7_TkEle20")))
+L1T_TkMu7_TkEle20 = cms.Path(l1tTkMu7TkEle20)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMu7_TkEle20")))
 
-TkMu20TkEle10 = l1tGTDoubleObjectCond.clone(
+l1tTkMu20TkEle10 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(23, "GMTTkMuons", "VLoose"),
     ),
@@ -41,10 +41,10 @@ TkMu20TkEle10 = l1tGTDoubleObjectCond.clone(
     ),
     maxDz = cms.double(1),
 )
-pTkMu20_TkEle10 = cms.Path(TkMu20TkEle10)
-algorithms.append(cms.PSet(expression = cms.string("pTkMu20_TkEle10")))
+L1T_TkMu20_TkEle10 = cms.Path(l1tTkMu20TkEle10)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMu20_TkEle10")))
 
-TkMuDoubleTkEle = l1tGTTripleObjectCond.clone(
+l1tTkMuDoubleTkEle = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(8, "GMTTkMuons", "VLoose"),
     ),
@@ -61,10 +61,10 @@ TkMuDoubleTkEle = l1tGTTripleObjectCond.clone(
         maxDz = cms.double(1),
     ),
 )
-pTkMu_DoubleTkEle = cms.Path(TkMuDoubleTkEle)
-algorithms.append(cms.PSet(expression = cms.string("pTkMu_DoubleTkEle")))
+L1T_TkMu_DoubleTkEle = cms.Path(l1tTkMuDoubleTkEle)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TkMu_DoubleTkEle")))
 
-DoubleTkMuTkEle = l1tGTTripleObjectCond.clone(
+l1tDoubleTkMuTkEle = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         regionsMinPt = get_object_thrs(7, "GMTTkMuons", "VLoose"),
     ),
@@ -82,10 +82,10 @@ DoubleTkMuTkEle = l1tGTTripleObjectCond.clone(
         maxDz = cms.double(1),
     ),
 )
-pDoubleTkMu_TkEle = cms.Path(DoubleTkMuTkEle)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleTkMu_TkEle")))
+L1T_DoubleTkMu_TkEle = cms.Path(l1tDoubleTkMuTkEle)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleTkMu_TkEle")))
 
-DoubleTkMuDoubleTkEle = l1tGTQuadObjectCond.clone(
+l1tDoubleTkMuDoubleTkEle = l1tGTQuadObjectCond.clone(
     collection1 = l1tGTtkMuonVLoose.clone(
         minEta = cms.double(-2.3),
         maxEta = cms.double(2.3),
@@ -117,5 +117,5 @@ DoubleTkMuDoubleTkEle = l1tGTQuadObjectCond.clone(
         maxInvMass = cms.double(20),
     ),
 )
-pDoubleTkMu_DoubleTkEle = cms.Path(DoubleTkMuDoubleTkEle)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleTkMu_DoubleTkEle")))
+L1T_DoubleTkMu_DoubleTkEle = cms.Path(l1tDoubleTkMuDoubleTkEle)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleTkMu_DoubleTkEle")))

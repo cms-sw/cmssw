@@ -6,7 +6,7 @@ hltL1SeedsForPuppiMETFilter = cms.EDFilter("HLTP2GTSingleObjectFilter",
                                            minN = cms.uint32(1),
                                            l1GTAlgos = cms.VPSet(
                                                cms.PSet(
-                                                   name = cms.string('pPuppiMET200'),
+                                                   name = cms.string('L1T_PuppiMET200'),
                                                    collection = cms.PSet(
                                                        objectType = cms.string('CL2EtSum'),
                                                        minPt = cms.double(0),

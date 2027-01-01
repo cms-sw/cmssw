@@ -6,7 +6,7 @@ hltL1P2GTTau = cms.EDFilter("HLTP2GTSingleObjectFilter",
                             minN = cms.uint32(1),
                             l1GTAlgos = cms.VPSet(
                                 cms.PSet(
-                                    name = cms.string('pDoublePuppiTau52_52'),
+                                    name = cms.string('L1T_DoublePuppiTau52_52'),
                                     collection = cms.PSet(
                                         objectType = cms.string('CL2Taus'),
                                         minPt = cms.double(0),

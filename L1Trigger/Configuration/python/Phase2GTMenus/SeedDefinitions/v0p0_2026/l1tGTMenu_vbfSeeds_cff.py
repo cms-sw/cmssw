@@ -20,7 +20,7 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.v0p0_2026.l1tGTMenuOb
 
 ####### VBF SEEDS ###########
 
-DoubleJetMassMin1000 = l1tGTDoubleObjectCond.clone(
+l1tDoubleJetMassMin1000 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTsc4Jet_er5.clone(
         regionsMinPt = get_object_thrs(145, "CL2JetsSC4", "default"),
     ),
@@ -29,10 +29,10 @@ DoubleJetMassMin1000 = l1tGTDoubleObjectCond.clone(
     ),
     minInvMass = cms.double(1000),
 )
-pDoubleJet_Mass_Min1000 = cms.Path(DoubleJetMassMin1000)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet_Mass_Min1000")))
+L1T_DoubleJet_Mass_Min1000 = cms.Path(l1tDoubleJetMassMin1000)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet_Mass_Min1000")))
 
-DoubleJetIsoTau = l1tGTTripleObjectCond.clone(
+l1tDoubleJetIsoTau = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTsc4Jet_er5.clone(
         regionsMinPt = get_object_thrs(93, "CL2JetsSC4", "default"),
     ),
@@ -54,10 +54,10 @@ DoubleJetIsoTau = l1tGTTripleObjectCond.clone(
         minDR = cms.double(0.5),
     ),
 )
-pDoubleJet_IsoTau = cms.Path(DoubleJetIsoTau)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet_IsoTau")))
+L1T_DoubleJet_IsoTau = cms.Path(l1tDoubleJetIsoTau)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet_IsoTau")))
 
-DoubleJetTkEleIso = l1tGTTripleObjectCond.clone(
+l1tDoubleJetTkEleIso = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTsc4Jet_er5.clone(
         regionsMinPt = get_object_thrs(93, "CL2JetsSC4", "default"),
     ),
@@ -75,10 +75,10 @@ DoubleJetTkEleIso = l1tGTTripleObjectCond.clone(
         minInvMass = cms.double(550),
     ),
 )
-pDoubleJet_TkEleIso = cms.Path(DoubleJetTkEleIso)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet_TkEleIso")))
+L1T_DoubleJet_TkEleIso = cms.Path(l1tDoubleJetTkEleIso)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet_TkEleIso")))
 
-DoubleJetTkMu = l1tGTTripleObjectCond.clone(
+l1tDoubleJetTkMu = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTsc4Jet_er5.clone(
         regionsMinPt = get_object_thrs(133, "CL2JetsSC4", "default"),
     ),
@@ -94,10 +94,10 @@ DoubleJetTkMu = l1tGTTripleObjectCond.clone(
         minInvMass = cms.double(700),
     ),
 )
-pDoubleJet_TkMu = cms.Path(DoubleJetTkMu)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet_TkMu")))
+L1T_DoubleJet_TkMu = cms.Path(l1tDoubleJetTkMu)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet_TkMu")))
 
-DoubleJetMETSum = l1tGTTripleObjectCond.clone(
+l1tDoubleJetMETSum = l1tGTTripleObjectCond.clone(
     collection1 = l1tGTsc4Jet_er5.clone(
         regionsMinPt = get_object_thrs(118, "CL2JetsSC4", "default"),
     ),
@@ -111,5 +111,5 @@ DoubleJetMETSum = l1tGTTripleObjectCond.clone(
         minInvMass = cms.double(600),
     ),
 )
-pDoubleJet_METSum = cms.Path(DoubleJetMETSum)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet_METSum")))
+L1T_DoubleJet_METSum = cms.Path(l1tDoubleJetMETSum)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet_METSum")))

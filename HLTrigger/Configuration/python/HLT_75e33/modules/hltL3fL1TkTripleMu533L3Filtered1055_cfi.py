@@ -11,6 +11,6 @@ hltL3fL1TkTripleMu533L3Filtered1055 = cms.EDFilter("HLTMuonTrkL1TkMuFilter",
     minPt = cms.double(10.0),
     minTrkHits = cms.int32(-1),
     l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
-    l1GTAlgoNames = cms.vstring("pTripleTkMuon5_3_3"),
+    l1GTAlgoNames = cms.vstring("L1T_TripleTkMuon5_3_3"),
     saveTags = cms.bool(True)
 )

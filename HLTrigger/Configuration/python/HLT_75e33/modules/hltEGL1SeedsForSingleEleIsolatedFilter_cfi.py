@@ -6,7 +6,7 @@ hltEGL1SeedsForSingleEleIsolatedFilter = cms.EDFilter("HLTP2GTSingleObjectFilter
                                                       minN = cms.uint32(1),
                                                       l1GTAlgos = cms.VPSet(
                                                           cms.PSet(
-                                                              name = cms.string('pSingleEGEle51'),
+                                                              name = cms.string('L1T_SingleEGEle51'),
                                                               collection = cms.PSet(
                                                                   objectType = cms.string('CL2Photons'),
                                                                   minPt = cms.double(0),
@@ -14,7 +14,7 @@ hltEGL1SeedsForSingleEleIsolatedFilter = cms.EDFilter("HLTP2GTSingleObjectFilter
                                                               )
                                                           ),
                                                           cms.PSet(
-                                                              name = cms.string('pSingleTkEle36'),
+                                                              name = cms.string('L1T_SingleTkEle36'),
                                                               collection = cms.PSet(
                                                                   objectType = cms.string('CL2Electrons'),
                                                                   minPt = cms.double(0),
@@ -22,7 +22,7 @@ hltEGL1SeedsForSingleEleIsolatedFilter = cms.EDFilter("HLTP2GTSingleObjectFilter
                                                               )
                                                           ),
                                                           cms.PSet(
-                                                              name = cms.string('pSingleIsoTkEle28'),
+                                                              name = cms.string('L1T_SingleIsoTkEle28'),
                                                               collection = cms.PSet(
                                                                   objectType = cms.string('CL2Electrons'),
                                                                   minPt = cms.double(0),

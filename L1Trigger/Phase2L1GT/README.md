@@ -32,7 +32,7 @@ One can utilize the standard definitions by invoking the `clone` function and sp
 A condition can have any number of cuts. Cuts omitted  from the configuration are regarded as disabled. They can either be applied to single objects of a collection or to topological correlations within one or between multiple collections. In general the configuration follows an ambiguity scheme, as long as there are no ambiguities the configuration should be specified in the top level `PSet`. If there are ambiguities the configuration requires either a `collectionX` sub `PSet` for single object cuts or a `correlXY`/`correlXYZ` sub `PSet` for correlations. For illustration the following shows some examples:
 
 ```python
-process.SingleTkMuon22 = l1tGTSingleObjectCond.clone(
+process.l1tSingleTkMuon22 = l1tGTSingleObjectCond.clone(
     # No ambiguities, thus everything in the top level PSet
     tag = cms.InputTag("l1tGTProducer", "GMTTkMuons"),
     maxAbsEta = cms.double(2.4),
@@ -42,7 +42,7 @@ process.SingleTkMuon22 = l1tGTSingleObjectCond.clone(
 ```
 
 ```python
-process.DoubleTkEle2512 = l1tGTDoubleObjectCond.clone(
+process.l1tDoubleTkEle2512 = l1tGTDoubleObjectCond.clone(
     # 2 single cuts, thus cuts are ambiguous and require collectionX PSets.
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2Electrons"),
@@ -167,7 +167,7 @@ FakeDiMuSeed = l1tGTDoubleObjectCond.clone(
 
 For single object conditions using pre-defined objects requires to first clone the condition and then extend it with the objects PSet as shown below:
 ```python
-SingleTkMuon22 = l1tGTSingleObjectCond.clone(
+l1tSingleTkMuon22 = l1tGTSingleObjectCond.clone(
     l1tGTtkMuonVLoose.clone(),
 )    
 ```
@@ -286,10 +286,10 @@ Utilizing the examples from the [Conditions section](#conditions) one could defi
 ```python
 from L1Trigger.Phase2L1GT.l1tGTAlgoBlockProducer_cff import algorithms
 
-process.pSingleTkMuon22 = cms.Path(process.SingleTkMuon22)
-process.pDoubleTkEle25_12 = cms.Path(process.DoubleTkEle2512)
+process.L1T_SingleTkMuon22 = cms.Path(process.l1tSingleTkMuon22)
+process.L1T_DoubleTkEle25_12 = cms.Path(process.l1tDoubleTkEle2512)
 
-algorithms.append(cms.PSet(expression = cms.string("pSingleTkMuon22 or pDoubleTkEle25_12")))
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleTkMuon22 or L1T_DoubleTkEle25_12")))
 ```
 
 ## Firmware pattern writers

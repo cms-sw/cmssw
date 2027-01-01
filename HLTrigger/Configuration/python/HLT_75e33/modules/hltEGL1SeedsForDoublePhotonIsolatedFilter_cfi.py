@@ -6,7 +6,7 @@ hltEGL1SeedsForDoublePhotonIsolatedFilter = cms.EDFilter("HLTP2GTSingleObjectFil
                                                          minN = cms.uint32(2),
                                                          l1GTAlgos = cms.VPSet(
                                                              cms.PSet(
-                                                                 name = cms.string('pDoubleEGEle37_24'),
+                                                                 name = cms.string('L1T_DoubleEGEle37_24'),
                                                                  collection = cms.PSet(
                                                                      objectType = cms.string('CL2Photons'),
                                                                      minPt = cms.double(0),
@@ -14,7 +14,7 @@ hltEGL1SeedsForDoublePhotonIsolatedFilter = cms.EDFilter("HLTP2GTSingleObjectFil
                                                                  )
                                                              ),
                                                              cms.PSet(
-                                                                 name = cms.string('pDoubleIsoTkPho22_12'),
+                                                                 name = cms.string('L1T_DoubleIsoTkPho22_12'),
                                                                  collection = cms.PSet(
                                                                      objectType = cms.string('CL2Photons'),
                                                                      minPt = cms.double(0),

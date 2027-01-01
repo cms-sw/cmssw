@@ -5,7 +5,7 @@ hltTkMuonTkEle723orTkMuTkIsoEle720orTkMu20TkEle10 =  cms.EDFilter("HLTP2GTDouble
                                                  l1GTAlgoBlockTag = cms.InputTag('l1tGTAlgoBlockProducer'),
                                                  l1GTAlgos = cms.VPSet(
                                                      cms.PSet(
-                                                         name = cms.string('pTkMuonTkEle7_23'),
+                                                         name = cms.string('L1T_TkMuonTkEle7_23'),
                                                          collection1 = cms.PSet(
                                                              objectType = cms.string('GMTTkMuons'),
                                                              minPt = cms.double(0),
@@ -24,7 +24,7 @@ hltTkMuonTkEle723orTkMuTkIsoEle720orTkMu20TkEle10 =  cms.EDFilter("HLTP2GTDouble
                                                          minInvMass = cms.double(0.0),
                                                      ),
                                                      cms.PSet(
-                                                         name = cms.string('pTkMuonTkIsoEle7_20'),
+                                                         name = cms.string('L1T_TkMuonTkIsoEle7_20'),
                                                          collection1 = cms.PSet(
                                                              objectType = cms.string('GMTTkMuons'),
                                                              minPt = cms.double(0),
@@ -43,7 +43,7 @@ hltTkMuonTkEle723orTkMuTkIsoEle720orTkMu20TkEle10 =  cms.EDFilter("HLTP2GTDouble
                                                          minInvMass = cms.double(0.0),
                                                      ),
                                                      cms.PSet(
-                                                         name = cms.string('pTkMu20_TkEle10'),
+                                                         name = cms.string('L1T_TkMu20_TkEle10'),
                                                          collection1 = cms.PSet(
                                                              objectType = cms.string('GMTTkMuons'),
                                                              minPt = cms.double(0),

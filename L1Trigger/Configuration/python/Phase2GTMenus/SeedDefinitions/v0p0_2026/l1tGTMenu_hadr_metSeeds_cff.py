@@ -20,14 +20,14 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.v0p0_2026.l1tGTMenuOb
 
 ####### JET, MET, HT ###########
 
-SingleJet = l1tGTSingleObjectCond.clone(
+l1tSingleJet = l1tGTSingleObjectCond.clone(
     l1tGTsc4Jet_er5.clone(),
     regionsMinPt = get_object_thrs(228, "CL2JetsSC4", "default"),
 )
-pSingleJet = cms.Path(SingleJet)
-algorithms.append(cms.PSet(expression = cms.string("pSingleJet")))
+L1T_SingleJet = cms.Path(l1tSingleJet)
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleJet")))
 
-DoubleJetMassMin250dEtaMax1p5 = l1tGTDoubleObjectCond.clone(
+l1tDoubleJetMassMin250dEtaMax1p5 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTsc4Jet.clone(
         minEta = cms.double(-2.5),
         maxEta = cms.double(2.5),
@@ -41,10 +41,10 @@ DoubleJetMassMin250dEtaMax1p5 = l1tGTDoubleObjectCond.clone(
     minInvMass = cms.double(250),
     maxDEta = cms.double(1.5),
 )
-pDoubleJet_Mass_Min250_dEta_Max1p5 = cms.Path(DoubleJetMassMin250dEtaMax1p5)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet_Mass_Min250_dEta_Max1p5")))
+L1T_DoubleJet_Mass_Min250_dEta_Max1p5 = cms.Path(l1tDoubleJetMassMin250dEtaMax1p5)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet_Mass_Min250_dEta_Max1p5")))
 
-DoubleJetdEtaMax1p6 = l1tGTDoubleObjectCond.clone(
+l1tDoubleJetdEtaMax1p6 = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTsc4Jet.clone(
         minEta = cms.double(-2.3),
         maxEta = cms.double(2.3),
@@ -57,10 +57,10 @@ DoubleJetdEtaMax1p6 = l1tGTDoubleObjectCond.clone(
     ),
     maxDEta = cms.double(1.6),
 )
-pDoubleJet_dEta_Max1p6 = cms.Path(DoubleJetdEtaMax1p6)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet_dEta_Max1p6")))
+L1T_DoubleJet_dEta_Max1p6 = cms.Path(l1tDoubleJetdEtaMax1p6)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet_dEta_Max1p6")))
 
-DoubleJet = l1tGTDoubleObjectCond.clone(
+l1tDoubleJet = l1tGTDoubleObjectCond.clone(
     collection1 = l1tGTsc4Jet.clone(
         minEta = cms.double(-2.5),
         maxEta = cms.double(2.5),
@@ -72,19 +72,19 @@ DoubleJet = l1tGTDoubleObjectCond.clone(
         regionsMinPt = get_object_thrs(198, "CL2JetsSC4", "default"),
     ),
 )
-pDoubleJet = cms.Path(DoubleJet)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleJet")))
+L1T_DoubleJet = cms.Path(l1tDoubleJet)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleJet")))
 
-HTSum = l1tGTSingleObjectCond.clone(
+l1tHTSum = l1tGTSingleObjectCond.clone(
     l1tGTHtSum.clone(),
     minScalarSumPt = get_object_thrs(378, "CL2HtSum", "HT"),
 )
-pHTSum = cms.Path(HTSum)
-algorithms.append(cms.PSet(expression = cms.string("pHTSum")))
+L1T_HTSum = cms.Path(l1tHTSum)
+algorithms.append(cms.PSet(expression = cms.string("L1T_HTSum")))
 
-METSum = l1tGTSingleObjectCond.clone(
+l1tMETSum = l1tGTSingleObjectCond.clone(
     l1tGTEtSum.clone(),
     minPt = get_object_thrs(210, "CL2EtSum", "default"),
 )
-pMETSum = cms.Path(METSum)
-algorithms.append(cms.PSet(expression = cms.string("pMETSum")))
+L1T_METSum = cms.Path(l1tMETSum)
+algorithms.append(cms.PSet(expression = cms.string("L1T_METSum")))

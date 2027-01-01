@@ -14,6 +14,6 @@ hltL3fL1DoubleTkMuonUpsilonPreFiltered0 = cms.EDFilter("HLTMuonTrkL1TkMuFilter",
     minPt = cms.double(0.0),
     minTrkHits = cms.int32(-1),
     l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
-    l1GTAlgoNames = cms.vstring("pDoubleTkMuon_OS_Er1p5_Dr1p4", "pDoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18"),
+    l1GTAlgoNames = cms.vstring("L1T_DoubleTkMuon_OS_Er1p5_Dr1p4", "L1T_DoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18"),
     saveTags = cms.bool(True)
 )

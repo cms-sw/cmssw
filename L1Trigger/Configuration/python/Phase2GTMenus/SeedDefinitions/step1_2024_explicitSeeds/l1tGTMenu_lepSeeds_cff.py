@@ -23,7 +23,7 @@ from L1Trigger.Configuration.Phase2GTMenus.SeedDefinitions.step1_2024_explicitSe
 #        regionsMinPt=cms.vdouble(12,14,15)
 
 
-SingleTkMuon22 = l1tGTSingleObjectCond.clone(
+l1tSingleTkMuon22 = l1tGTSingleObjectCond.clone(
     tag =  cms.InputTag("l1tGTProducer", "GMTTkMuons"),
     minEta = cms.double(-2.4),
     maxEta = cms.double(2.4),
@@ -31,10 +31,10 @@ SingleTkMuon22 = l1tGTSingleObjectCond.clone(
     regionsMinPt = get_object_thrs(22, "GMTTkMuons","VLoose"),
     qualityFlags = get_object_ids("GMTTkMuons","VLoose"),
 )
-pSingleTkMuon22 = cms.Path(SingleTkMuon22)
-algorithms.append(cms.PSet(expression = cms.string("pSingleTkMuon22")))
+L1T_SingleTkMuon22 = cms.Path(l1tSingleTkMuon22)
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleTkMuon22")))
 
-DoubleTkMuon157 = l1tGTDoubleObjectCond.clone(
+l1tDoubleTkMuon157 = l1tGTDoubleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "GMTTkMuons"),
         minEta = cms.double(-2.4),
@@ -54,10 +54,10 @@ DoubleTkMuon157 = l1tGTDoubleObjectCond.clone(
     maxDz = cms.double(1),
     minDR = cms.double(0),
 )
-pDoubleTkMuon15_7 = cms.Path(DoubleTkMuon157)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleTkMuon15_7")))
+L1T_DoubleTkMuon15_7 = cms.Path(l1tDoubleTkMuon157)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleTkMuon15_7")))
 
-TripleTkMuon533 = l1tGTTripleObjectCond.clone(
+l1tTripleTkMuon533 = l1tGTTripleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "GMTTkMuons"),
         minPt = cms.double(5), # no scaling used below 8 GeV
@@ -91,12 +91,12 @@ TripleTkMuon533 = l1tGTTripleObjectCond.clone(
         minDR = cms.double(0),
     )
 )
-pTripleTkMuon5_3_3 = cms.Path(TripleTkMuon533)
-algorithms.append(cms.PSet(expression = cms.string("pTripleTkMuon5_3_3")))
+L1T_TripleTkMuon5_3_3 = cms.Path(l1tTripleTkMuon533)
+algorithms.append(cms.PSet(expression = cms.string("L1T_TripleTkMuon5_3_3")))
 
 ####### EG and PHO seeds ###########
 
-SingleEGEle51 = l1tGTSingleObjectCond.clone(
+l1tSingleEGEle51 = l1tGTSingleObjectCond.clone(
     tag = cms.InputTag("l1tGTProducer", "CL2Photons"),
     minEta = cms.double(-2.4),
     maxEta = cms.double(2.4),
@@ -104,10 +104,10 @@ SingleEGEle51 = l1tGTSingleObjectCond.clone(
     regionsMinPt = get_object_thrs(51, "CL2Photons","Iso"),
     regionsQualityFlags = get_object_ids("CL2Photons","Iso"),
 )
-pSingleEGEle51 = cms.Path(SingleEGEle51) 
-algorithms.append(cms.PSet(expression = cms.string("pSingleEGEle51")))
+L1T_SingleEGEle51 = cms.Path(l1tSingleEGEle51) 
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleEGEle51")))
 
-DoubleEGEle3724 = l1tGTDoubleObjectCond.clone(
+l1tDoubleEGEle3724 = l1tGTDoubleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2Photons"),
         minEta = cms.double(-2.4),
@@ -126,10 +126,10 @@ DoubleEGEle3724 = l1tGTDoubleObjectCond.clone(
     ),
     minDR = cms.double(0.1),
 )
-pDoubleEGEle37_24 = cms.Path(DoubleEGEle3724)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleEGEle37_24")))
+L1T_DoubleEGEle37_24 = cms.Path(l1tDoubleEGEle3724)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleEGEle37_24")))
 
-IsoTkEleEGEle2212 = l1tGTDoubleObjectCond.clone(
+l1tIsoTkEleEGEle2212 = l1tGTDoubleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2Electrons"),
         minEta = cms.double(-2.4),
@@ -148,10 +148,10 @@ IsoTkEleEGEle2212 = l1tGTDoubleObjectCond.clone(
     ),
     minDR = cms.double(0.1),
 )
-pIsoTkEleEGEle22_12 = cms.Path(IsoTkEleEGEle2212)
-algorithms.append(cms.PSet(expression = cms.string("pIsoTkEleEGEle22_12")))
+L1T_IsoTkEleEGEle22_12 = cms.Path(l1tIsoTkEleEGEle2212)
+algorithms.append(cms.PSet(expression = cms.string("L1T_IsoTkEleEGEle22_12")))
 
-SingleTkEle36 = l1tGTSingleObjectCond.clone(
+l1tSingleTkEle36 = l1tGTSingleObjectCond.clone(
     tag = cms.InputTag("l1tGTProducer", "CL2Electrons"),
     minEta = cms.double(-2.4),
     maxEta = cms.double(2.4),
@@ -161,10 +161,10 @@ SingleTkEle36 = l1tGTSingleObjectCond.clone(
     # regionsMaxRelIsolationPt = get_object_isos("CL2Electrons","NoIso"),
 
 )
-pSingleTkEle36 = cms.Path(SingleTkEle36) 
-algorithms.append(cms.PSet(expression = cms.string("pSingleTkEle36")))
+L1T_SingleTkEle36 = cms.Path(l1tSingleTkEle36) 
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleTkEle36")))
 
-SingleIsoTkEle28 = l1tGTSingleObjectCond.clone(
+l1tSingleIsoTkEle28 = l1tGTSingleObjectCond.clone(
     tag = cms.InputTag("l1tGTProducer", "CL2Electrons"),
     minEta = cms.double(-2.4),
     maxEta = cms.double(2.4),
@@ -173,10 +173,10 @@ SingleIsoTkEle28 = l1tGTSingleObjectCond.clone(
     # regionsQualityFlags = get_object_ids("CL2Electrons","Iso"),
     regionsMaxRelIsolationPt = get_object_isos("CL2Electrons","Iso"),
 )
-pSingleIsoTkEle28 = cms.Path(SingleIsoTkEle28) 
-algorithms.append(cms.PSet(expression = cms.string("pSingleIsoTkEle28")))
+L1T_SingleIsoTkEle28 = cms.Path(l1tSingleIsoTkEle28) 
+algorithms.append(cms.PSet(expression = cms.string("L1T_SingleIsoTkEle28")))
 
-SingleIsoTkPho36 = l1tGTSingleObjectCond.clone(
+l1tSingleIsoTkPho36 = l1tGTSingleObjectCond.clone(
     tag = cms.InputTag("l1tGTProducer", "CL2Photons"),
     minEta = cms.double(-2.4),
     maxEta = cms.double(2.4),
@@ -185,11 +185,11 @@ SingleIsoTkPho36 = l1tGTSingleObjectCond.clone(
     regionsQualityFlags = get_object_ids("CL2Photons","Iso"),
     regionsMaxRelIsolationPt = get_object_isos("CL2Photons","Iso"),
 )
-pSingleIsoTkPho36 = cms.Path(SingleIsoTkPho36) 
+L1T_SingleIsoTkPho36 = cms.Path(l1tSingleIsoTkPho36) 
 
-algorithms.append(cms.PSet(expression=cms.string("pSingleIsoTkPho36")))
+algorithms.append(cms.PSet(expression=cms.string("L1T_SingleIsoTkPho36")))
 
-DoubleTkEle2512 = l1tGTDoubleObjectCond.clone(
+l1tDoubleTkEle2512 = l1tGTDoubleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2Electrons"),
         minEta = cms.double(-2.4),
@@ -208,10 +208,10 @@ DoubleTkEle2512 = l1tGTDoubleObjectCond.clone(
     ),
     maxDz = cms.double(1),
 )
-pDoubleTkEle25_12 = cms.Path(DoubleTkEle2512)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleTkEle25_12")))
+L1T_DoubleTkEle25_12 = cms.Path(l1tDoubleTkEle2512)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleTkEle25_12")))
 
-DoubleIsoTkPho2212 = l1tGTDoubleObjectCond.clone(
+l1tDoubleIsoTkPho2212 = l1tGTDoubleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2Photons"),
         minEta = cms.double(-2.4),
@@ -233,10 +233,10 @@ DoubleIsoTkPho2212 = l1tGTDoubleObjectCond.clone(
         regionsMaxRelIsolationPt = get_object_isos("CL2Photons","Iso")
     ),
 )
-pDoubleIsoTkPho22_12 = cms.Path(DoubleIsoTkPho2212)
-algorithms.append(cms.PSet(expression = cms.string("pDoubleIsoTkPho22_12")))
+L1T_DoubleIsoTkPho22_12 = cms.Path(l1tDoubleIsoTkPho2212)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoubleIsoTkPho22_12")))
 
-DoublePuppiTau5252 = l1tGTDoubleObjectCond.clone(
+l1tDoublePuppiTau5252 = l1tGTDoubleObjectCond.clone(
     collection1 = cms.PSet(
         tag = cms.InputTag("l1tGTProducer", "CL2Taus"),
         minEta = cms.double(-2.172),
@@ -255,6 +255,6 @@ DoublePuppiTau5252 = l1tGTDoubleObjectCond.clone(
     ),
     minDR = cms.double(0.5),
 )
-pDoublePuppiTau52_52 = cms.Path(DoublePuppiTau5252)
-algorithms.append(cms.PSet(expression = cms.string("pDoublePuppiTau52_52")))
+L1T_DoublePuppiTau52_52 = cms.Path(l1tDoublePuppiTau5252)
+algorithms.append(cms.PSet(expression = cms.string("L1T_DoublePuppiTau52_52")))
 

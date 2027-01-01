@@ -8,7 +8,7 @@
 //       l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
 //       l1GTAlgos = cms.VPSet(
 //           cms.PSet(
-//               name = cms.string("pIsoTkEleEGEle22_12"),
+//               name = cms.string("L1T_IsoTkEleEGEle22_12"),
 //               collection1 = cms.PSet(
 //                   objectType = cms.string("CL2Electrons"),
 //                   minPt      = cms.double(22.0),

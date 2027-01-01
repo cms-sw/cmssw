@@ -4,7 +4,7 @@ import FWCore.ParameterSet.Config as cms
 # Replacement for:
 #
 #   hltL1SeedsForQuadPuppiJetTripleBtagFilter = cms.EDFilter("PathStatusFilter",
-#       logicalExpression = cms.string('pPuppiHT400 and pQuadJet70_55_40_40')
+#       logicalExpression = cms.string('L1T_PuppiHT400 and L1T_QuadJet70_55_40_40')
 #   )
 #
 # The original gates on two independent L1 paths firing simultaneously:
@@ -43,7 +43,7 @@ hltL1PuppiHT400 = cms.EDFilter("HLTP2GTSingleObjectFilter",
     minN             = cms.uint32(1),
     l1GTAlgos = cms.VPSet(
         cms.PSet(
-            name       = cms.string("pPuppiHT400_pQuadJet70_55_40_40"),
+            name       = cms.string("L1T_PuppiHT400_QuadJet70_55_40_40"),
             collection = cms.PSet(
                 objectType = cms.string("CL2HtSum"),
                 minPt      = cms.double(0.),
@@ -69,7 +69,7 @@ hltL1QuadJet70554040 = cms.EDFilter("HLTP2GTQuadObjectFilter",
     l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
     l1GTAlgos = cms.VPSet(
         cms.PSet(
-            name = cms.string("pPuppiHT400_pQuadJet70_55_40_40"),
+            name = cms.string("L1T_PuppiHT400_QuadJet70_55_40_40"),
             collection1 = cms.PSet(
                 objectType = cms.string("CL2JetsSC4"),
                 minPt      = cms.double(0.),
