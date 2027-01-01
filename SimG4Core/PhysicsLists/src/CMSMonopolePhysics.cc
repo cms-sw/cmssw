@@ -106,6 +106,8 @@ void CMSMonopolePhysics::ConstructProcess() {
           ph->RegisterProcess(hmsc, mpl);
         }
         G4hIonisation* hioni = new G4hIonisation();
+        // own ionisation tables: with a scaled base particle Geant4 11 gives heavy particles wrong delta rays
+        hioni->SetBaseParticle(mpl);
         ph->RegisterProcess(hioni, mpl);
       }
       if (magn != 0.0) {
