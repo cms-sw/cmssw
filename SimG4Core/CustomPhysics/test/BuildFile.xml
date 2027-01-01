@@ -3,3 +3,6 @@
   <use name="SimG4Core/CustomPhysics"/>
   <use name="geant4core"/>
 </bin>
+<bin file="testHeavyParticleIonisation.cpp" name="testHeavyParticleIonisation">
+  <use name="geant4core"/>
+</bin>
