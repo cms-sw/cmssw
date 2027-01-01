@@ -63,7 +63,10 @@ void CustomPhysicsListSS::ConstructProcess() {
       if (pmanager) {
         if (particle->GetPDGCharge() != 0.0) {
           ph->RegisterProcess(new G4CoulombScattering, particle);
-          ph->RegisterProcess(new G4hIonisation, particle);
+          // own ionisation tables: with a scaled base particle Geant4 11 gives heavy particles wrong delta rays
+          auto* ionisation = new G4hIonisation;
+          ionisation->SetBaseParticle(particle);
+          ph->RegisterProcess(ionisation, particle);
         }
         if (cp->GetCloud() && fHadronicInteraction &&
             (CustomPDGParser::s_isgluinoHadron(particle->GetPDGEncoding()) ||
