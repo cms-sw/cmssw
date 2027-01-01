@@ -43,9 +43,6 @@ def customise(process):
         # add verbosity
         process.g4SimHits.Physics.Verbosity = cms.untracked.int32(0)
         #process.g4SimHits.G4Commands = cms.vstring("/control/cout/ignoreThreadsExcept 0")
-        # slow, highly charged particles take 1e5 to 1e6 steps, the default limit kills them inside the tracker
-        if hasattr(process.g4SimHits, 'SteppingAction') and hasattr(process.g4SimHits.SteppingAction, 'MaxNumberOfSteps'):
-            process.g4SimHits.SteppingAction.MaxNumberOfSteps = max(2000000, process.g4SimHits.SteppingAction.MaxNumberOfSteps.value())
         # check flavor of exotics and choose exotica Physics List
         if FLAVOR=="gluino" or FLAVOR=="stop":
             process.customPhysicsSetup.processesDef = PROCESS_FILE
