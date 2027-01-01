@@ -7,7 +7,7 @@ options = VarParsing.VarParsing('analysis')
 options.register('inputDQM', 'file:slink_all.root',
                  VarParsing.VarParsing.multiplicity.singleton,
                  VarParsing.VarParsing.varType.string,
-                 'DQMIO file produced by ValidateSLink_cfg.py')
+                 'DQMIO file produced by MonitorSLink_cfg.py')
 options.register('plotDir', 'pdf_slink_all',
                  VarParsing.VarParsing.multiplicity.singleton,
                  VarParsing.VarParsing.varType.string,
@@ -23,7 +23,7 @@ process.maxEvents = cms.untracked.PSet(input=cms.untracked.int32(-1))
 process.source = cms.Source('DQMRootSource', fileNames=cms.untracked.vstring(options.inputDQM))
 
 process.slinkOccupancyHarvester = cms.EDProducer('SlinkOccupancyHarvester',
-    TopFolder        = cms.string('InnerTrackerV/SLink'),
+    TopFolder        = cms.string('InnerTracker/SLink'),
     OccupancyMapName = cms.string('slinkOccupancyMap'),
     savePlots     = cms.untracked.bool(True),
     plotDir       = cms.untracked.string(options.plotDir),
