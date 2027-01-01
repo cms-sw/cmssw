@@ -10,12 +10,17 @@
 <use name="DataFormats/HepMCCandidate"/>
 <use name="DataFormats/Common"/>
 <use name="DataFormats/HLTReco"/>
+<use name="DataFormats/HGCalReco"/>
+<use name="DataFormats/ParticleFlowCandidate"/>
 <use name="DataFormats/Math"/>
 <use name="HLTrigger/HLTcore"/>
 <use name="CommonTools/UtilAlgos"/>
 <use name="PhysicsTools/JetMCUtils"/>
 <use name="RecoTauTag/RecoTau"/>
 <use name="DataFormats/PatCandidates"/>
+<use name="SimDataFormats/CaloAnalysis"/>
+<use name="SimDataFormats/Associations"/>
+<use name="SimDataFormats/TrackingAnalysis"/>
 <library file="*.cc" name="ValidationRecoTauPlugin">
   <flags EDM_PLUGIN="1"/>
 </library>

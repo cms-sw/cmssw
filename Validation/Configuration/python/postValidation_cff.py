@@ -24,6 +24,7 @@ from Validation.L1T.postProcessorL1Gen_cff import *
 from Validation.SiPixelPhase1ConfigV.SiPixelPhase1OfflineDQM_harvestingV_cff import *
 from DQMOffline.RecoB.dqmCollector_cff import *
 from Validation.SiTrackerPhase2V.Phase2TrackerMCHarvesting_cff import *
+from Validation.RecoTau.ticlTauPostValidation_cff import *
 
 postValidationTracking = cms.Sequence(
       postProcessorTrackSequence
@@ -159,12 +160,14 @@ _run3_postValidation += MuonGEMRecHitsPostProcessors
 
 _phase2_postValidation = _run3_postValidation.copy()
 _phase2_postValidation += hgcalPostProcessor
+_phase2_postValidation += ticlTauHarvesting
 _phase2_postValidation += MuonME0DigisPostProcessors
 _phase2_postValidation += MuonME0SegPostProcessors
 _phase2_postValidation += trackerphase2ValidationHarvesting
 
 _phase2_ge0_postValidation = _run3_postValidation.copy()
 _phase2_ge0_postValidation += hgcalPostProcessor
+_phase2_ge0_postValidation += ticlTauHarvesting
 _phase2_ge0_postValidation += trackerphase2ValidationHarvesting
 
 _phase2_ticl_barrel_postValidation = _phase2_postValidation.copy()
