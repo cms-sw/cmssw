@@ -1,11 +1,13 @@
 #include <algorithm>
 #include <map>
+#include <mutex>
 #include "PhysicsTools/NanoAOD/interface/SimpleFlatTableProducer.h"
 #include "DataFormats/HGCalReco/interface/TICLCandidate.h"
 #include "DataFormats/HGCalReco/interface/Trackster.h"
 #include "DataFormats/TrackReco/interface/Track.h"
 #include "DataFormats/TrackReco/interface/TrackFwd.h"
 #include "DataFormats/GeometrySurface/interface/BoundDisk.h"
+#include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/Utilities/interface/ESGetToken.h"
 #include "Geometry/HGCalCommonData/interface/HGCalDDDConstants.h"
 #include "Geometry/Records/interface/IdealGeometryRecord.h"
@@ -24,6 +26,9 @@ class TICLCandidateExtraTableProducer : public SimpleFlatTableProducerBase<TICLC
 public:
   using TProd = edm::Ptr<ticl::Trackster>;
   static constexpr float kInvalidBoundaryValue = -999.f;
+  static constexpr const char* kTracksterIndexDoc =
+      "Index of the trackster in the product that the candidate points to: the configured tracksters, or a trackster "
+      "product made for the candidates";
 
   TICLCandidateExtraTableProducer(edm::ParameterSet const& params)
       : SimpleFlatTableProducerBase<TICLCandidate, std::vector<TICLCandidate>>(params),
@@ -110,7 +115,7 @@ public:
       std::vector<float> emptyBoundaryX, emptyBoundaryY, emptyBoundaryZ;
       std::vector<float> emptyBoundaryEta, emptyBoundaryPhi;
       std::vector<float> emptyBoundaryPx, emptyBoundaryPy, emptyBoundaryPz;
-      outcoltable->addColumn<uint32_t>("tracksterIndex", emptyTracksterKeys, "Index of associated Trackster");
+      outcoltable->addColumn<uint32_t>("tracksterIndex", emptyTracksterKeys, kTracksterIndexDoc);
       outcoltable->addColumn<float>("track_boundaryX", emptyBoundaryX, "Track X position at HGCal boundary");
       outcoltable->addColumn<float>("track_boundaryY", emptyBoundaryY, "Track Y position at HGCal boundary");
       outcoltable->addColumn<float>("track_boundaryZ", emptyBoundaryZ, "Track Z position at HGCal boundary");
@@ -305,6 +310,21 @@ public:
       isPU.reserve(table_size);
     }
 
+    // The trackster of a candidate Ptr, from the configured tracksters or from the product of the Ptr; nullptr when
+    // that product is not in the event, with a warning once per job.
+    auto tracksterOf = [&](const TProd& t) -> const ticl::Trackster* {
+      if (t.id() == tracksters_h.id())
+        return &tracksters.at(t.key());
+      if (t.isAvailable())
+        return t.get();
+      std::call_once(missingTracksterWarned_, [&]() {
+        edm::LogWarning("TICLCandidateExtraTableProducer")
+            << this->name_ << ": the trackster product " << t.id()
+            << " of a candidate is not in the event: its track boundary columns are invalid and isPU is -1.";
+      });
+      return nullptr;
+    };
+
     for (size_t i = 0; i < candidates.size(); ++i) {
       const auto& cand = candidates[i];
       const auto& children = cand.tracksters();
@@ -314,13 +334,10 @@ public:
       for (const auto& t : children) {
         tracksterKeys.push_back(t.key());
 
-        // get the trackster and its track indices
-        const auto& trackster = tracksters.at(t.key());
-        const auto& trackIdxs = trackster.trackIdxs();
-
-        if (!trackIdxs.empty()) {
+        const auto* trackster = tracksterOf(t);
+        if (trackster != nullptr && !trackster->trackIdxs().empty()) {
           // for now, only one track
-          const auto trackIdx = trackIdxs[0];
+          const auto trackIdx = trackster->trackIdxs()[0];
           const auto& track = tracks.at(trackIdx);
 
           int iSide = int(track.eta() > 0);
@@ -349,7 +366,7 @@ public:
             track_boundaryPz.push_back(kInvalidBoundaryValue);
           }
         } else {
-          // no tracks associated with this trackster
+          // no trackster in the event, or no track associated with this trackster
           track_boundaryX.push_back(kInvalidBoundaryValue);
           track_boundaryY.push_back(kInvalidBoundaryValue);
           track_boundaryZ.push_back(kInvalidBoundaryValue);
@@ -393,8 +410,9 @@ public:
       // seedID/seedIndex, then read its g4Track eventId/bunchCrossing
       if (hasPUInfo_) {
         int puFlag = -1;
-        if (caloParticles_h.isValid() && cpToSCMap_h.isValid() && !children.empty()) {
-          const auto& firstTrackster = tracksters[children[0].key()];
+        const auto* firstTracksterPtr = children.empty() ? nullptr : tracksterOf(children[0]);
+        if (caloParticles_h.isValid() && cpToSCMap_h.isValid() && firstTracksterPtr != nullptr) {
+          const auto& firstTrackster = *firstTracksterPtr;
           const auto& caloParticles = *caloParticles_h;
           const auto& cpToSCMap = *cpToSCMap_h;
 
@@ -443,7 +461,7 @@ public:
 
       auto outcoltable = std::make_unique<nanoaod::FlatTable>(coltablesize, coltable.name, false, false);
 
-      outcoltable->addColumn<uint32_t>("tracksterIndex", tracksterKeys, "Index of associated Trackster");
+      outcoltable->addColumn<uint32_t>("tracksterIndex", tracksterKeys, kTracksterIndexDoc);
       outcoltable->addColumn<float>("track_boundaryX", track_boundaryX, "Track X position at HGCal boundary");
       outcoltable->addColumn<float>("track_boundaryY", track_boundaryY, "Track Y position at HGCal boundary");
       outcoltable->addColumn<float>("track_boundaryZ", track_boundaryZ, "Track Z position at HGCal boundary");
@@ -578,6 +596,8 @@ protected:
   const edm::ESGetToken<MagneticField, IdealMagneticFieldRecord> bfield_token_;
   const edm::ESGetToken<Propagator, TrackingComponentsRecord> propagator_token_;
   const edm::ESGetToken<HGCalDDDConstants, IdealGeometryRecord> hdc_token_;
+  // Shared by all streams and module instances.
+  static inline std::once_flag missingTracksterWarned_;
 };
 
 #include "FWCore/Framework/interface/MakerMacros.h"

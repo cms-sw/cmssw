@@ -35,6 +35,7 @@ struct TICLCandidateValidatorHistograms {
   dqm::reco::MonitorElement* h_candidate_charge;
   dqm::reco::MonitorElement* h_candidate_pdgId;
   dqm::reco::MonitorElement* h_candidate_partType;
+  dqm::reco::MonitorElement* h_candidate_raw_energy_notValidated;
 
   std::vector<dqm::reco::MonitorElement*> h_den_chg_energy_candidate;
   std::vector<dqm::reco::MonitorElement*> h_num_chg_energy_candidate_track;
