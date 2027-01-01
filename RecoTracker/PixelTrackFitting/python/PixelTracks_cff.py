@@ -132,7 +132,7 @@ from Configuration.ProcessModifiers.phase2CAExtension_cff import phase2CAExtensi
 from RecoTracker.PixelTrackFitting.pixelTracksExtended_cfg import pixelTracksExtendedSoA as _pixelTracksExtendedSoA
 phase2CAExtension.toReplaceWith(pixelTracksAlpaka,_pixelTracksExtendedSoA.clone(
     pixelRecHitSrc = "siPixelRecHitsPreSplittingAlpaka",
-    trackerRecHitsSoA = "phase2OTRecHitsSoAConverter",
+    trackerRecHitsSoA = "phase2OtCAHitsSoA",
     hitMask = "",
 ))
 
@@ -165,7 +165,7 @@ pixelTracksAlpakaSerial = makeSerialClone(pixelTracksAlpaka,
 )
 
 phase2CAExtension.toModify(pixelTracksAlpakaSerial,
-                           pixelRecHitSrc = 'siPixelRecHitsPreSplittingAlpakaSerial'
+                           trackerRecHitsSoA = 'phase2OtCAHitsSoASerial'
                            )
 
 phase2CAVectorHits.toModify(pixelTracksAlpakaSerial,
@@ -197,7 +197,7 @@ phase2CAExtension.toReplaceWith(pixelTracks, _pixelTrackProducerFromSoAAlpaka.cl
     minQuality = cms.string('tight'),
     trackSrc = cms.InputTag("pixelTracksAlpaka"),
     outerTrackerRecHitSrc = cms.InputTag("siPhase2RecHits"),
-    outerTrackerRecHitSoAConverterSrc = cms.InputTag("phase2OTRecHitsSoAConverter"),
+    outerTrackerRecHitSoAConverterSrc = cms.InputTag("phase2OtCAHitsSoA"),
     useOTExtension = cms.bool(True),
     requireQuadsFromConsecutiveLayers = cms.bool(False)
 ))
@@ -236,21 +236,21 @@ alpaka.toReplaceWith(pixelTracksTask, cms.Task(
 from Configuration.ProcessModifiers.caTwoIterations_cff import caTwoIterations
 pixelTracksHighPtAlpaka = _pixelTracksExtendedSoA.clone(
     pixelRecHitSrc = "siPixelRecHitsPreSplittingAlpaka",
-    trackerRecHitsSoA = "phase2OTRecHitsSoAConverter",
+    trackerRecHitsSoA = "phase2OtCAHitsSoA",
     iterationName = "promptHighPt",
 )
 
 # pixel tracks SoA producer on the cpu, for validation
 pixelTracksHighPtAlpakaSerial = makeSerialClone(pixelTracksHighPtAlpaka,
     pixelRecHitSrc = 'siPixelRecHitsPreSplittingAlpakaSerial',
-    trackerRecHitsSoA = 'phase2OTRecHitsSoAConverterSerial'
+    trackerRecHitsSoA = 'phase2OtCAHitsSoASerial'
 )
 
 # pixel tracks SoA Mask
 from RecoTracker.PixelSeeding.caMaskSoAProducer_cfi import caMaskSoAProducer as _caMaskSoAProducer
 
 pixelTracksHighPtMaskingSoA = _caMaskSoAProducer.clone(
-    hitSoAs = cms.VInputTag(["siPixelRecHitsPreSplittingAlpaka","phase2OTRecHitsSoAConverter"]),
+    hitSoAs = cms.VInputTag(["siPixelRecHitsPreSplittingAlpaka","phase2OtCAHitsSoA"]),
     minQuality = "tight",
     trackSoA = cms.InputTag("pixelTracksHighPtAlpaka"),
 )
@@ -260,7 +260,7 @@ lowPtPtMinCut = 0.3
 pixelTracksLowPtAlpakaPhase2Extended = _pixelTracksAlpakaPhase2Extended.clone(
     hitMask = "pixelTracksHighPtMaskingSoA",
     pixelRecHitSrc = "siPixelRecHitsPreSplittingAlpaka",
-    trackerRecHitsSoA = 'phase2OTRecHitsSoAConverter',
+    trackerRecHitsSoA = 'phase2OtCAHitsSoA',
     ptmin = lowPtPtMinCut + 0.05,
     maxNumberOfDoublets = str("max(23.16*x - 1.866e6,50000)"),
     maxNumberOfTuples   = str("max(0.0000052*pow(x,2) - 0.1705*x - 41790,2000)"),
@@ -326,7 +326,7 @@ pixelTracksAlpakaPostDNN = cms.EDProducer('PixelTrackTorchHighPuritySelector@alp
     minQuality = cms.string('tight'),
     trackSrc = cms.InputTag("pixelTracksHighPtAlpaka"),
     outerTrackerRecHitSrc = cms.InputTag("siPhase2RecHits"),
-    outerTrackerRecHitSoAConverterSrc = cms.InputTag("phase2OTRecHitsSoAConverter"),
+    outerTrackerRecHitSoAConverterSrc = cms.InputTag("phase2OtCAHitsSoA"),
     useOTExtension = cms.bool(True),
     requireQuadsFromConsecutiveLayers = cms.bool(True)
 ))
@@ -338,7 +338,7 @@ pixelTracksAlpakaPostDNN = cms.EDProducer('PixelTrackTorchHighPuritySelector@alp
     minQuality = cms.string('tight'),
     trackSrc = cms.InputTag("pixelTracksLowPtAlpaka"),
     outerTrackerRecHitSrc = cms.InputTag("siPhase2RecHits"),
-    outerTrackerRecHitSoAConverterSrc = cms.InputTag("phase2OTRecHitsSoAConverter"),
+    outerTrackerRecHitSoAConverterSrc = cms.InputTag("phase2OtCAHitsSoA"),
     useOTExtension = cms.bool(True),
     requireQuadsFromConsecutiveLayers = cms.bool(True)
 ))
@@ -350,7 +350,7 @@ pixelTracksAlpakaPostDNN = cms.EDProducer('PixelTrackTorchHighPuritySelector@alp
     minQuality = cms.string('tight'),
     trackSrc = cms.InputTag("pixelTracksAlpaka"),
     outerTrackerRecHitSrc = cms.InputTag("siPhase2RecHits"),
-    outerTrackerRecHitSoAConverterSrc = cms.InputTag("phase2OTRecHitsSoAConverter"),
+    outerTrackerRecHitSoAConverterSrc = cms.InputTag("phase2OtCAHitsSoA"),
     useOTExtension = cms.bool(True),
     requireQuadsFromConsecutiveLayers = cms.bool(True)
 ))

@@ -1,4 +1,5 @@
 #include "Geometry/TrackerGeometryBuilder/interface/RectangularPixelPhase2Topology.h"
+#include "Geometry/TrackerGeometryBuilder/interface/RectangularPixelPhase2LocalCoordinate.h"
 
 /**
    * Topology for rectangular pixel detector with BIG pixels.
@@ -176,69 +177,27 @@ LocalPoint RectangularPixelPhase2Topology::localPosition(const MeasurementPoint&
 // measurement to local transformation for X coordinate
 // X coordinate is in the ROC row number direction
 float RectangularPixelPhase2Topology::localX(const float mpx) const {
-  float lpX = localCoordinate(
-      mpx, m_ROWS_PER_ROC, m_ROCS_X, m_xoffset, m_pitchx, m_BIG_PIX_PER_ROC_X, m_BIG_PIX_PITCH_X, m_BIG_PIX_TWOEDGES_X);
+  float lpX = rectangularPixelPhase2Topology::localCoordinate(
+      mpx, m_ROWS_PER_ROC, m_xoffset, m_pitchx, m_BIG_PIX_PER_ROC_X, m_BIG_PIX_PITCH_X, m_BIG_PIX_TWOEDGES_X);
+#ifdef EDM_ML_DEBUG
+  if (lpX < m_xoffset || lpX > (-m_xoffset)) {
+    LogDebug("RectangularPixelPhase2Topology") << " bad lp x " << lpX << "\n" << mpx << " " << m_xoffset;
+  }
+#endif  // EDM_ML_DEBUG
   return lpX;
 }
 
 // measurement to local transformation for Y coordinate
 // Y is in the ROC column number direction
 float RectangularPixelPhase2Topology::localY(const float mpy) const {
-  float lpY = localCoordinate(
-      mpy, m_COLS_PER_ROC, m_ROCS_Y, m_yoffset, m_pitchy, m_BIG_PIX_PER_ROC_Y, m_BIG_PIX_PITCH_Y, m_BIG_PIX_TWOEDGES_Y);
-  return lpY;
-}
-
-float RectangularPixelPhase2Topology::localCoordinate(const float mp_pos,
-                                                      const int n_rocrowsorcols,
-                                                      const int nroc,
-                                                      const float m_offset,
-                                                      const float pitch,
-                                                      const int big_pix_per_roc,
-                                                      const float big_pix_pitch,
-                                                      const bool big_pix_twoedges) const {
-  float roc_size = (n_rocrowsorcols - big_pix_per_roc) * pitch + big_pix_per_roc * big_pix_pitch;
-
-  int index_roc = (int)(mp_pos / n_rocrowsorcols);          // roc number (strating from 0)
-  float mp_pos_roc = mp_pos - index_roc * n_rocrowsorcols;  // pixel index in the individual ROC
-
-  int big_pix_1 = 0;
-  int big_pix_2 = 0;
-
-  if (!big_pix_twoedges) {
-    // Big Pixels on one edge of the ROC only
-    if (index_roc % 2 == 0) {
-      big_pix_2 = big_pix_per_roc;
-    } else {
-      big_pix_1 = big_pix_per_roc;
-    }
-  } else {
-    big_pix_1 = big_pix_per_roc / 2;
-    big_pix_2 = big_pix_per_roc / 2;
-  }
-
-  float lp_pos = index_roc * roc_size;
-  if (mp_pos_roc > n_rocrowsorcols - big_pix_2) {
-    // big pixel
-    lp_pos += (mp_pos_roc - (n_rocrowsorcols - big_pix_2)) * big_pix_pitch +
-              (n_rocrowsorcols - big_pix_per_roc) * pitch + big_pix_1 * big_pix_pitch;
-  } else if (mp_pos_roc > big_pix_1) {
-    // standard pixel
-    lp_pos += (mp_pos_roc - big_pix_1) * pitch + big_pix_1 * big_pix_pitch;
-  } else {
-    // big pixel
-    lp_pos += mp_pos_roc * big_pix_pitch;
-  }
-
-  lp_pos += m_offset;
-
+  float lpY = rectangularPixelPhase2Topology::localCoordinate(
+      mpy, m_COLS_PER_ROC, m_yoffset, m_pitchy, m_BIG_PIX_PER_ROC_Y, m_BIG_PIX_PITCH_Y, m_BIG_PIX_TWOEDGES_Y);
 #ifdef EDM_ML_DEBUG
-  if (lp_pos < m_offset || lp_pos > (-m_offset)) {
-    LogDebug("RectangularPixelPhase2Topology") << " bad lp x " << lp_pos << "\n" << mp_pos << " " << m_offset;
+  if (lpY < m_yoffset || lpY > (-m_yoffset)) {
+    LogDebug("RectangularPixelPhase2Topology") << " bad lp y " << lpY << "\n" << mpy << " " << m_yoffset;
   }
 #endif  // EDM_ML_DEBUG
-
-  return lp_pos;
+  return lpY;
 }
 ///////////////////////////////////////////////////////////////////
 // Get hit errors in LocalPoint coordinates (cm)
