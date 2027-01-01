@@ -161,11 +161,11 @@ void SUSY_HLT_VBF_Mu::analyze(edm::Event const &e, edm::EventSetup const &eSetup
     const trigger::Keys &keys = triggerSummary->filterKeys(filterIndexMu);
     for (size_t j = 0; j < keys.size(); ++j) {
       trigger::TriggerObject foundObject = triggerObjects[keys[j]];
-      if (fabs(foundObject.id()) == 13) {  // It's a muon
+      if (std::abs(foundObject.id()) == 13) {  // It's a muon
 
         bool same = false;
         for (unsigned int x = 0; x < ptMuon.size(); x++) {
-          if (fabs(ptMuon[x] - foundObject.pt()) < 0.01)
+          if (std::fabs(ptMuon[x] - foundObject.pt()) < 0.01)
             same = true;
         }
 
@@ -205,13 +205,13 @@ void SUSY_HLT_VBF_Mu::analyze(edm::Event const &e, edm::EventSetup const &eSetup
 
     for (size_t i = 0; i < nK; i++) {
       const trigger::TriggerObject &TO1(TOC[KEYS[i]]);
-      if (TO1.pt() > ptThrJetTrig_ && fabs(TO1.eta()) < etaThrJetTrig_) {
+      if (TO1.pt() > ptThrJetTrig_ && std::fabs(TO1.eta()) < etaThrJetTrig_) {
         // for dijet part
         for (size_t j = i; j < nK; j++) {
           if (i < j) {
             const trigger::TriggerObject &TO2(TOC[KEYS[j]]);
-            if (TO2.pt() > ptThrJetTrig_ && fabs(TO2.eta()) < etaThrJetTrig_) {
-              double tmpdeta = fabs(TO1.eta() - TO2.eta());
+            if (TO2.pt() > ptThrJetTrig_ && std::fabs(TO2.eta()) < etaThrJetTrig_) {
+              double tmpdeta = std::fabs(TO1.eta() - TO2.eta());
               double tmpopposite = TO1.eta() * TO2.eta();
               if (tmpdeta > deltaetaVBFJets && tmpopposite < 0) {
                 TLorentzVector j1(TO1.px(), TO1.py(), TO1.pz(), TO1.energy());
@@ -277,7 +277,7 @@ void SUSY_HLT_VBF_Mu::analyze(edm::Event const &e, edm::EventSetup const &eSetup
        ++i_pfjet) {
     if (i_pfjet->pt() < ptThrJet_)
       continue;
-    if (fabs(i_pfjet->eta()) > etaThrJet_)
+    if (std::fabs(i_pfjet->eta()) > etaThrJet_)
       continue;
     pfHT += i_pfjet->pt();
   }
@@ -289,11 +289,11 @@ void SUSY_HLT_VBF_Mu::analyze(edm::Event const &e, edm::EventSetup const &eSetup
   size_t jetCol = pfJetCollection->size();
 
   for (size_t i = 0; i < jetCol; i++) {
-    if (pfJetCollection->at(i).pt() > ptThrJetTrig_ && fabs(pfJetCollection->at(i).eta()) < etaThrJetTrig_) {
+    if (pfJetCollection->at(i).pt() > ptThrJetTrig_ && std::fabs(pfJetCollection->at(i).eta()) < etaThrJetTrig_) {
       for (size_t j = i; j < jetCol; j++) {
         if (i < j) {
-          if (pfJetCollection->at(j).pt() > ptThrJetTrig_ && fabs(pfJetCollection->at(j).eta()) < etaThrJetTrig_) {
-            double tmpdetaOff = fabs(pfJetCollection->at(i).eta() - pfJetCollection->at(j).eta());
+          if (pfJetCollection->at(j).pt() > ptThrJetTrig_ && std::fabs(pfJetCollection->at(j).eta()) < etaThrJetTrig_) {
+            double tmpdetaOff = std::fabs(pfJetCollection->at(i).eta() - pfJetCollection->at(j).eta());
             double tmpoppositeOff = pfJetCollection->at(i).eta() * pfJetCollection->at(j).eta();
             if (tmpdetaOff > deltaetaVBFJets && tmpoppositeOff < 0) {
               TLorentzVector j1Off(pfJetCollection->at(i).px(),

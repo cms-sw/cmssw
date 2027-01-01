@@ -47,7 +47,7 @@ l1t::MuonStub L1TPhase2GMTEndcapStubProcessor::buildCSCOnlyStub(const CSCDetId& 
   else if (ring == 1)
     wheel = sign * 5;
 
-  int sector = fabs(chamber);
+  int sector = std::abs(chamber);
 
   int bx = digi.getBX() - 8;
   int quality = 1;
@@ -122,8 +122,8 @@ l1t::MuonStubCollection L1TPhase2GMTEndcapStubProcessor::combineStubs(const l1t:
     l1t::MuonStubCollection freeCSC;
     for (uint i = 1; i < allCSC.size(); ++i) {
       if ((stub.etaRegion() == allCSC[i].etaRegion()) && (stub.depthRegion() == allCSC[i].depthRegion()) &&
-          (fabs(deltaPhi(stub.offline_coord1(), allCSC[i].offline_coord1())) < 0.001)) {
-        if (fabs(stub.offline_eta1() - allCSC[i].offline_eta1()) > 0.001) {
+          (std::fabs(deltaPhi(stub.offline_coord1(), allCSC[i].offline_coord1())) < 0.001)) {
+        if (std::fabs(stub.offline_eta1() - allCSC[i].offline_eta1()) > 0.001) {
           stub.setEta(stub.eta1(), allCSC[i].eta1(), 3);
           stub.setOfflineQuantities(stub.offline_coord1(), 0.0, stub.offline_eta1(), allCSC[i].offline_eta1());
         }
@@ -144,8 +144,8 @@ l1t::MuonStubCollection L1TPhase2GMTEndcapStubProcessor::combineStubs(const l1t:
     for (const auto& rpc : rpcStubs) {
       if (csc.depthRegion() != rpc.depthRegion())
         continue;
-      if (fabs(deltaPhi(csc.offline_coord1(), rpc.offline_coord2())) < phiMatch_ &&
-          fabs(csc.offline_eta1() - rpc.offline_eta2()) < etaMatch_ && csc.bxNum() == rpc.bxNum()) {
+      if (std::fabs(deltaPhi(csc.offline_coord1(), rpc.offline_coord2())) < phiMatch_ &&
+          std::fabs(csc.offline_eta1() - rpc.offline_eta2()) < etaMatch_ && csc.bxNum() == rpc.bxNum()) {
         phiF += rpc.offline_coord2();
         etaF += rpc.offline_eta2();
         phi += rpc.coord2();
@@ -208,9 +208,9 @@ l1t::MuonStubCollection L1TPhase2GMTEndcapStubProcessor::combineStubs(const l1t:
     int eta = cleanedRPC[0].eta2();
 
     for (unsigned i = 1; i < cleanedRPC.size(); ++i) {
-      if (fabs(deltaPhi(cleanedRPC[0].offline_coord2(), cleanedRPC[i].offline_coord2())) < phiMatch_ &&
+      if (std::fabs(deltaPhi(cleanedRPC[0].offline_coord2(), cleanedRPC[i].offline_coord2())) < phiMatch_ &&
           cleanedRPC[0].depthRegion() == cleanedRPC[i].depthRegion() &&
-          fabs(cleanedRPC[0].offline_eta2() - cleanedRPC[i].offline_eta2()) < etaMatch_ &&
+          std::fabs(cleanedRPC[0].offline_eta2() - cleanedRPC[i].offline_eta2()) < etaMatch_ &&
           cleanedRPC[0].bxNum() == cleanedRPC[i].bxNum()) {
         phiF += cleanedRPC[i].offline_coord2();
         etaF += cleanedRPC[i].offline_eta2();

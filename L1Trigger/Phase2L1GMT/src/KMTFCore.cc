@@ -93,14 +93,14 @@ std::pair<l1t::KMTFTrack, l1t::KMTFTrack> KMTFCore::chain(const l1t::MuonStubRef
     if (phiB == 0)
       charge = 0;
     else
-      charge = phiB / fabs(phiB);
+      charge = phiB / std::abs(phiB);
 
     int address = phiB;
-    if (track.step() == 4 && (fabs(seed->coord2()) > 15))
+    if (track.step() == 4 && (std::abs(seed->coord2()) > 15))
       address = charge * 15 * ap_ufixed<PHIBSCALE, PHIBSCALE_INT>(28.5205658);
-    if (track.step() == 3 && (fabs(seed->coord2()) > 100))
+    if (track.step() == 3 && (std::abs(seed->coord2()) > 100))
       address = charge * 100 * ap_ufixed<PHIBSCALE, PHIBSCALE_INT>(28.5205658);
-    if (track.step() == 2 && (fabs(seed->coord2()) > 250))
+    if (track.step() == 2 && (std::abs(seed->coord2()) > 250))
       address = charge * 250 * ap_ufixed<PHIBSCALE, PHIBSCALE_INT>(28.5205658);
     int initialK =
         int(initK_[seed->depthRegion() - 1] * address / (1 + initK2_[seed->depthRegion() - 1] * charge * address));
@@ -479,7 +479,7 @@ std::pair<bool, uint> KMTFCore::match(const l1t::MuonStubRef& seed, const l1t::M
     if (verbose_)
       edm::LogInfo("KMTFCore") << "Passed";
 
-    uint distance = fabs(wrapAround((seed->coord1() - stub->coord1()) >> 3, 32768));
+    uint distance = std::abs(wrapAround((seed->coord1() - stub->coord1()) >> 3, 32768));
     //if the wheels are not adjacent make this huge
     if (!((stub->etaRegion() == wheel) || (stub->etaRegion() == innerWheel)))
       distance = 60000;
@@ -544,7 +544,7 @@ void KMTFCore::propagate(l1t::KMTFTrack& track) {
   int charge = 1;
 
   if (K != 0)
-    charge = K / fabs(K);
+    charge = K / std::abs(K);
 
   int KBound = K;
   if (KBound > pow(2, BITSCURV - 3) - 1)
@@ -787,10 +787,10 @@ bool KMTFCore::updateOffline(l1t::KMTFTrack& track, const l1t::MuonStubRef& stub
   const Matrix54 Gain = cov * ROOT::Math::Transpose(H) * S;
 
   //track.setKalmanGain(
-  //track.step(), fabs(trackK), Gain(0, 0), Gain(0, 1), 1, 0, Gain(2, 0), Gain(2, 1));
+  //track.step(), std::fabs(trackK), Gain(0, 0), Gain(0, 1), 1, 0, Gain(2, 0), Gain(2, 1));
 
   int KNew = (trackK + int(Gain(0, 0) * residual(0) + Gain(0, 1) * residual(1)));
-  if (fabs(KNew) > pow(2, BITSCURV - 1))
+  if (std::abs(KNew) > pow(2, BITSCURV - 1))
     return false;
   int phiNew = wrapAround(trackPhi + residual(0), pow(2, BITSPHI - 1));
   int phiBNew = wrapAround(trackPhiB + int(Gain(2, 0) * residual(0) + Gain(2, 1) * residual(1)), pow(2, BITSPHIB - 1));
@@ -808,8 +808,9 @@ bool KMTFCore::updateOffline(l1t::KMTFTrack& track, const l1t::MuonStubRef& stub
     return false;
   }
 
-  track.setResidual(stub->depthRegion() - 1,
-                    fabs(phi - phiNew) + fabs(phiB - phiBNew) + fabs(z - zNew) + fabs(kSlope - kSlopeNew));
+  track.setResidual(
+      stub->depthRegion() - 1,
+      std::abs(phi - phiNew) + std::abs(phiB - phiBNew) + std::abs(z - zNew) + std::abs(kSlope - kSlopeNew));
 
   if (verbose_) {
     edm::LogInfo("KMTFCore") << "residual(0): " << phi << "-" << trackPhi << " = " << residual(0) << "\n";
@@ -850,7 +851,7 @@ bool KMTFCore::updateOffline(l1t::KMTFTrack& track, const l1t::MuonStubRef& stub
   track.setHitPattern(hitPattern(track));
   track.setThetaDigiPattern(thetaDigiPattern(track));
   track.setThetaGain(track.step(),
-                     fabs(trackK),
+                     std::abs(trackK),
                      priorThetaPattern,
                      seedStation,
                      priorPhiPattern,
@@ -861,7 +862,7 @@ bool KMTFCore::updateOffline(l1t::KMTFTrack& track, const l1t::MuonStubRef& stub
 
   if (verbose_) {
     edm::LogInfo("KMTFCore") << "step: " << track.step() << "\n";
-    edm::LogInfo("KMTFCore") << "|K|: " << fabs(trackK) << "\n";
+    edm::LogInfo("KMTFCore") << "|K|: " << std::abs(trackK) << "\n";
     edm::LogInfo("KMTFCore") << "priorThetaPattern: " << priorThetaPattern << "\n";
     edm::LogInfo("KMTFCore") << "priorPhiPattern: " << priorPhiPattern << "\n";
     edm::LogInfo("KMTFCore") << "seed Station: " << seedStation << "\n";
@@ -927,7 +928,7 @@ bool KMTFCore::updateOffline1D(l1t::KMTFTrack& track, const l1t::MuonStubRef& st
     return false;
   Matrix53 Gain = cov * ROOT::Math::Transpose(H) * S;
 
-  //track.setKalmanGain(track.step(), fabs(trackK), Gain(0, 0), 0.0, 1, 0, Gain(2, 0), 0.0);
+  //track.setKalmanGain(track.step(), std::fabs(trackK), Gain(0, 0), 0.0, 1, 0, Gain(2, 0), 0.0);
 
   int KNew = wrapAround(trackK + int(Gain(0, 0) * residual(0)), pow(2, BITSCURV - 1));
   int phiNew = wrapAround(trackPhi + residual(0), pow(2, BITSPHI - 1));
@@ -970,7 +971,7 @@ bool KMTFCore::updateOffline1D(l1t::KMTFTrack& track, const l1t::MuonStubRef& st
   track.setHitPattern(hitPattern(track));
   track.setThetaDigiPattern(thetaDigiPattern(track));
   track.setThetaGain1D(track.step(),
-                       fabs(trackK),
+                       std::abs(trackK),
                        priorThetaPattern,
                        seedStation,
                        priorPhiPattern,
@@ -1004,7 +1005,7 @@ bool KMTFCore::updateLUT(l1t::KMTFTrack& track, const l1t::MuonStubRef& stub, in
     edm::LogInfo("KMTFCore") << "residual " << phi << " - " << trackPhi << " = " << residualPhi.to_int() << " " << phiB
                              << " - " << trackPhiB << " = " << residualPhiB.to_int();
 
-  uint absK = fabs(trackK);
+  uint absK = std::abs(trackK);
   if (absK > pow(2, BITSCURV - 2) - 1)
     absK = pow(2, BITSCURV - 2) - 1;
 
@@ -1147,7 +1148,7 @@ void KMTFCore::vertexConstraintOffline(l1t::KMTFTrack& track) {
   double S = (ROOT::Math::Similarity(H, cov))(0, 0) + pointResolutionVertex_;
   S = 1.0 / S;
   Matrix51 Gain = cov * (ROOT::Math::Transpose(H)) * S;
-  track.setKalmanGain(track.step(), fabs(track.curvature()), Gain(0, 0), Gain(1, 0), Gain(2, 0));
+  track.setKalmanGain(track.step(), std::abs(track.curvature()), Gain(0, 0), Gain(1, 0), Gain(2, 0));
 
   if (verbose_) {
     edm::LogInfo("KMTFCore") << "sigma3=" << cov(0, 3) << " sigma6=" << cov(3, 3);
@@ -1192,20 +1193,20 @@ void KMTFCore::vertexConstraintOffline(l1t::KMTFTrack& track) {
 
 void KMTFCore::vertexConstraintLUT(l1t::KMTFTrack& track) {
   double residual = -track.dxy();
-  uint absK = fabs(track.curvature());
+  uint absK = std::fabs(track.curvature());
   if (absK > pow(2, BITSCURV - 4) - 1)
     absK = pow(2, BITSCURV - 4) - 1;
 
   std::pair<float, float> GAIN = lutService_->vertexGain(track.hitPattern(), absK / 4);
-  track.setKalmanGain(track.step(), fabs(track.curvature()), GAIN.first, GAIN.second, -1);
+  track.setKalmanGain(track.step(), std::abs(track.curvature()), GAIN.first, GAIN.second, -1);
 
   ap_fixed<BITSCURV, BITSCURV> k_0 =
-      -(ap_ufixed<GAIN_V0, GAIN_V0INT>(fabs(GAIN.first))) * ap_fixed<BITSPHIB, BITSPHIB>(residual);
+      -(ap_ufixed<GAIN_V0, GAIN_V0INT>(std::fabs(GAIN.first))) * ap_fixed<BITSPHIB, BITSPHIB>(residual);
   int KNew = ap_fixed<BITSCURV, BITSCURV>(k_0 + ap_fixed<BITSCURV, BITSCURV>(track.curvature()));
 
   if (verbose_) {
     edm::LogInfo("KMTFCore") << "VERTEX GAIN(" << absK / 4 << ")= -"
-                             << ap_ufixed<GAIN_V0, GAIN_V0INT>(fabs(GAIN.first)).to_float() << " * "
+                             << ap_ufixed<GAIN_V0, GAIN_V0INT>(std::fabs(GAIN.first)).to_float() << " * "
                              << ap_fixed<BITSPHIB, BITSPHIB>(residual).to_int() << " = " << k_0.to_int();
   }
 
@@ -1499,7 +1500,7 @@ void KMTFCore::calculateEta(l1t::KMTFTrack& track) {
   uint mask = 0;
 
   for (unsigned int i = 0; i < track.stubs().size(); ++i) {
-    mask = mask | ((uint(fabs(track.stubs()[i]->etaRegion()) + 1) << (2 * (track.stubs()[i]->depthRegion() - 1))));
+    mask = mask | ((uint(std::abs(track.stubs()[i]->etaRegion()) + 1) << (2 * (track.stubs()[i]->depthRegion() - 1))));
   }
   if (verbose_)
     edm::LogInfo("KMTFCore") << "Mask  = " << mask;
@@ -1519,7 +1520,7 @@ uint KMTFCore::matchAbs(std::map<uint, uint>& info, uint i, uint j) {
 
 int KMTFCore::ptLUT(int K) {
   float lsb = 1.25 / float(1 << (BITSCURV - 1));
-  float FK = fabs(K);
+  float FK = std::abs(K);
   int pt = 0;
   if (FK > 8191)
     FK = 8191;

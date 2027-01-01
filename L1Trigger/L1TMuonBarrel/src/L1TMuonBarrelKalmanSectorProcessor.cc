@@ -194,7 +194,7 @@ void L1TMuonBarrelKalmanSectorProcessor::verbose(L1TMuonBarrelKalmanAlgo* algo, 
 //       if (track1.rank()<track2.rank())
 // 	keep=false;
 
-//       if ((track1.rank()==track2.rank()) && (fabs(track1.stubs()[0]->whNum())<fabs(track2.stubs()[0]->whNum())))
+//       if ((track1.rank()==track2.rank()) && (std::fabs(track1.stubs()[0]->whNum())<fabs(track2.stubs()[0]->whNum())))
 // 	keep=false;
 //     }
 //     if (keep)
@@ -249,7 +249,8 @@ L1MuKBMTrackCollection L1TMuonBarrelKalmanSectorProcessor::cleanNeighbor(const L
       if (track1.rank() < track2.rank())
         keep = false;
 
-      if ((track1.rank() == track2.rank()) && (fabs(track1.stubs()[0]->whNum()) < fabs(track2.stubs()[0]->whNum())))
+      if ((track1.rank() == track2.rank()) &&
+          (std::abs(track1.stubs()[0]->whNum()) < std::abs(track2.stubs()[0]->whNum())))
         keep = false;
     }
     if (keep)
@@ -282,7 +283,8 @@ L1MuKBMTrackCollection L1TMuonBarrelKalmanSectorProcessor::cleanNeighbors(const 
       if (track1.rank() < track2.rank())
         keep = false;
 
-      if ((track1.rank() == track2.rank()) && (fabs(track1.stubs()[0]->whNum()) < fabs(track2.stubs()[0]->whNum())))
+      if ((track1.rank() == track2.rank()) &&
+          (std::abs(track1.stubs()[0]->whNum()) < std::abs(track2.stubs()[0]->whNum())))
         keep = false;
     }
 
@@ -293,7 +295,8 @@ L1MuKBMTrackCollection L1TMuonBarrelKalmanSectorProcessor::cleanNeighbors(const 
       if (track1.rank() < track2.rank())
         keep = false;
 
-      if ((track1.rank() == track2.rank()) && (fabs(track1.stubs()[0]->whNum()) < fabs(track2.stubs()[0]->whNum())))
+      if ((track1.rank() == track2.rank()) &&
+          (std::abs(track1.stubs()[0]->whNum()) < std::abs(track2.stubs()[0]->whNum())))
         keep = false;
     }
 

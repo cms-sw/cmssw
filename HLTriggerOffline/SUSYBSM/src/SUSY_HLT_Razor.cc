@@ -143,7 +143,7 @@ void SUSY_HLT_Razor::analyze(edm::Event const &e, edm::EventSetup const &eSetup)
   // for (reco::PFJetCollection::const_iterator i_jet = jetCollection->begin();
   // i_jet != jetCollection->end(); ++i_jet){
   //    if (i_pfjet->pt() < 40) continue;
-  //    if (fabs(i_pfjet->eta()) > 3.0) continue;
+  //    if (std::fabs(i_pfjet->eta()) > 3.0) continue;
   //    pfHT += i_pfjet->pt();
   //}
   float MET = (inputMet->front()).pt();

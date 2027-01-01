@@ -140,8 +140,9 @@ void SUSY_HLT_MuEle_Hadronic::analyze(edm::Event const &e, edm::EventSetup const
 
         bool same = false;
         for (unsigned int x = 0; x < ptElectron.size(); x++) {
-          if (fabs(ptElectron[x] - foundObject.pt()) < 0.01 || fabs(etaElectron[x] - foundObject.eta()) < 0.001 ||
-              fabs(phiElectron[x] - foundObject.phi()) < 0.001)
+          if (std::fabs(ptElectron[x] - foundObject.pt()) < 0.01 ||
+              std::fabs(etaElectron[x] - foundObject.eta()) < 0.001 ||
+              std::fabs(phiElectron[x] - foundObject.phi()) < 0.001)
             same = true;
         }
 
@@ -158,7 +159,7 @@ void SUSY_HLT_MuEle_Hadronic::analyze(edm::Event const &e, edm::EventSetup const
 
         bool same = false;
         for (unsigned int x = 0; x < ptMuon.size(); x++) {
-          if (fabs(ptMuon[x] - foundObject.pt()) < 0.01)
+          if (std::fabs(ptMuon[x] - foundObject.pt()) < 0.01)
             same = true;
         }
 
@@ -241,7 +242,7 @@ void SUSY_HLT_MuEle_Hadronic::analyze(edm::Event const &e, edm::EventSetup const
          ++i_pfjet) {
       if (i_pfjet->pt() < ptThrJet_)
         continue;
-      if (fabs(i_pfjet->eta()) > etaThrJet_)
+      if (std::fabs(i_pfjet->eta()) > etaThrJet_)
         continue;
       pfHT += i_pfjet->pt();
     }
@@ -250,7 +251,7 @@ void SUSY_HLT_MuEle_Hadronic::analyze(edm::Event const &e, edm::EventSetup const
          ++i_calojet) {
       if (i_calojet->pt() < ptThrJet_)
         continue;
-      if (fabs(i_calojet->eta()) > etaThrJet_)
+      if (std::fabs(i_calojet->eta()) > etaThrJet_)
         continue;
     }
 

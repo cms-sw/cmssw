@@ -255,8 +255,8 @@ id_score_t l1ct::TkEgCID_EE_v1::compute_score(const CompositeCandidate &cand,
   bdt_feature_t cl_multiClassEmIdScore = calo.floatEmProb();
   bdt_feature_t tk_ptFrac = pftk->pt() / sumTkPt;
   bdt_feature_t cltk_ptRatio = calo.floatPt() / pftk->pt();
-  bdt_feature_t cltk_absDeta = fabs(cl3d->eta() - pftk->caloEta());
-  bdt_feature_t cltk_absDphi = fabs(cl3d->phi() - pftk->caloPhi());
+  bdt_feature_t cltk_absDeta = std::fabs(cl3d->eta() - pftk->caloEta());
+  bdt_feature_t cltk_absDphi = std::fabs(cl3d->phi() - pftk->caloPhi());
 
   // Run BDT inference
   std::vector<bdt_feature_t> inputs = {cl_coreshowerlength,
@@ -324,8 +324,8 @@ id_score_t l1ct::TkEgCID_EB_v0::compute_score(const CompositeCandidate &cand,
   bdt_feature_t tk_ptFrac = tk.hwPt * sumTk_invPt;
   bdt_feature_t cltk_ptRatio = calo.hwPt * tk_invPt;
   bdt_feature_t cltk_nTkMatch = nTkMatch;
-  bdt_feature_t cltk_absDeta = fabs(tk.floatEta() - calo.floatEta());
-  bdt_feature_t cltk_absDphi = fabs(tk.floatPhi() - calo.floatPhi());
+  bdt_feature_t cltk_absDeta = std::fabs(tk.floatEta() - calo.floatEta());
+  bdt_feature_t cltk_absDphi = std::fabs(tk.floatPhi() - calo.floatPhi());
 
   // Run BDT inference
   std::vector<bdt_feature_t> inputs = {cl_pt,
@@ -389,8 +389,8 @@ id_score_t l1ct::TkEgCID_EB_v1::compute_score(const CompositeCandidate &cand,
   float tk_ptFrac = sumTkPt * tk_invPt.to_float();
   float cltk_ptRatio = calo.hwPt * tk_invPt;
   float cltk_nTkMatch = nTkMatch;
-  float cltk_absDeta = fabs(tk.hwEta.to_int() - calo.hwEta.to_int());
-  float cltk_absDphi = fabs(tk.hwPhi.to_int() - calo.hwPhi.to_int());
+  float cltk_absDeta = std::abs(tk.hwEta.to_int() - calo.hwEta.to_int());
+  float cltk_absDphi = std::abs(tk.hwPhi.to_int() - calo.hwPhi.to_int());
 
   // Scaling
   bdt_feature_t scaled_cl_pt = scale(cl_pt, 1.5, 5);
@@ -507,8 +507,8 @@ void PFTkEGAlgoEmulator::link_emCalo2emCalo(const std::vector<EmCaloObjEmu> &emc
 
       auto &otherCalo = emcalo[jc];
 
-      if (fabs(otherCalo.floatEta() - calo.floatEta()) < cfg.dEtaMaxBrem &&
-          fabs(deltaPhi(otherCalo.floatPhi(), calo.floatPhi())) < cfg.dPhiMaxBrem) {
+      if (std::fabs(otherCalo.floatEta() - calo.floatEta()) < cfg.dEtaMaxBrem &&
+          std::fabs(deltaPhi(otherCalo.floatPhi(), calo.floatPhi())) < cfg.dPhiMaxBrem) {
         emCalo2emCalo[jc] = ic;
       }
     }
@@ -532,11 +532,11 @@ void PFTkEGAlgoEmulator::link_emCalo2tk_elliptic(const PFRegionEmu &r,
       float d_phi = deltaPhi(tk.floatPhi(), calo.floatPhi());
       float d_eta = tk.floatEta() - calo.floatEta();  // We only use it squared
 
-      auto eta_index =
-          std::distance(cfg.absEtaBoundaries.begin(),
-                        std::lower_bound(
-                            cfg.absEtaBoundaries.begin(), cfg.absEtaBoundaries.end(), abs(r.floatGlbEta(calo.hwEta)))) -
-          1;
+      auto eta_index = std::distance(cfg.absEtaBoundaries.begin(),
+                                     std::lower_bound(cfg.absEtaBoundaries.begin(),
+                                                      cfg.absEtaBoundaries.end(),
+                                                      std::abs(r.floatGlbEta(calo.hwEta)))) -
+                       1;
 
       float dEtaMax = cfg.dEtaValues[eta_index];
       float dPhiMax = cfg.dPhiValues[eta_index];
@@ -553,9 +553,9 @@ void PFTkEGAlgoEmulator::link_emCalo2tk_elliptic(const PFRegionEmu &r,
       }
       if ((((d_phi / dPhiMax) * (d_phi / dPhiMax)) + ((d_eta / dEtaMax) * (d_eta / dEtaMax))) < 1.) {
         // NOTE: for now we implement only best pt match. This is NOT what is done in the L1TkElectronTrackProducer
-        if (fabs(tk.floatPt() - calo.floatPt()) < dPtMin) {
+        if (std::fabs(tk.floatPt() - calo.floatPt()) < dPtMin) {
           emCalo2tk[ic] = itk;
-          dPtMin = fabs(tk.floatPt() - calo.floatPt());
+          dPtMin = std::fabs(tk.floatPt() - calo.floatPt());
         }
       }
     }
@@ -821,7 +821,7 @@ EGIsoEleObjEmu &PFTkEGAlgoEmulator::addEGIsoEleToPF(std::vector<EGIsoEleObjEmu> 
 
   egiso.hwQual = egHwQual;
   egiso.hwDEta = track.hwVtxEta() - egiso.hwEta;
-  egiso.hwDPhi = abs(track.hwVtxPhi() - egiso.hwPhi);
+  egiso.hwDPhi = std::abs(track.hwVtxPhi() - egiso.hwPhi);
   egiso.hwZ0 = track.hwZ0;
   egiso.hwCharge = track.hwCharge;
   egiso.srcCluster = calo.src;
@@ -829,7 +829,7 @@ EGIsoEleObjEmu &PFTkEGAlgoEmulator::addEGIsoEleToPF(std::vector<EGIsoEleObjEmu> 
   egiso.hwIDScore = bdtScore;
   // additional variables for pt regression on layer-2
   egiso.hwTkRedChi2RPhi = track.hwRedChi2RPhi;
-  egiso.hwTkCaloDphi = abs(track.hwPhi - calo.hwPhi);
+  egiso.hwTkCaloDphi = std::abs(track.hwPhi - calo.hwPhi);
   egiso.hwCaloShowerShape = calo.hwShowerShape;
 
   ap_ufixed<16, 0> tk_invPt = l1ct::invert_with_shift<pt_t, ap_ufixed<16, 0>, 1024>(track.hwPt);
