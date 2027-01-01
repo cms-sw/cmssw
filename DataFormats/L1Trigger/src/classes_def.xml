@@ -304,4 +304,10 @@
   <class name="edm::Wrapper<l1t::TkJetWordCollection>"/>
   <class name="std::bitset<70>"/>
 
+  <class name="l1t::IsoTTWord" ClassVersion="3">
+   <version ClassVersion="3" checksum="2576683393"/>
+  </class>
+  <class name="std::vector<l1t::IsoTTWord>"/>
+  <class name="edm::Wrapper<std::vector<l1t::IsoTTWord> >"/>
+
 </lcgdict>
