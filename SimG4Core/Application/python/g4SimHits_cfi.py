@@ -368,7 +368,8 @@ g4SimHits = cms.EDProducer("OscarMTProducer",
     SteppingAction = cms.PSet(
         common_maximum_time,
         CMStoZDCtransport       = cms.bool(False),
-        MaxNumberOfSteps        = cms.int32(20000),
+        MaxNumberOfSteps        = cms.int32(20000),     # e+-
+        MaxNumberOfStepsOther   = cms.int32(100000000), # all other particles
         CMSName                 = cms.string('CMSE'),
         TrackerName             = cms.string('Tracker'),
         CaloName                = cms.string('CALO'),

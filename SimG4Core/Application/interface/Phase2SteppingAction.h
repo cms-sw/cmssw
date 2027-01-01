@@ -51,7 +51,8 @@ private:
   unsigned int numberPart;
   unsigned int ndeadRegions;
   unsigned int nWarnings{0};
-  G4int maxNumberOfSteps;
+  G4int maxNumberOfSteps;       // e+-
+  G4int maxNumberOfStepsOther;  // all other particles
 
   bool initialized{false};
   bool killBeamPipe{false};
