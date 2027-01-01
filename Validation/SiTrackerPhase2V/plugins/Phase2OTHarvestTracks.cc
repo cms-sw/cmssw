@@ -6,13 +6,13 @@
  * the harvesting step for L1 tracks validation. It processes histograms
  * created during the earlier validation steps to calculate resolutions for
  * tracking performance. Specifically it extracts standard deviations from
- * resolution ingredients for Nominal, Extended Prompt, and Extended Displaced
+ * resolution ingredients for Nominal, Extended PromptParticles, and Extended DisplacedParticles
  * L1 tracks.
  * 
  * It also forms the track-level rate plots from the ingredients booked by the
- * analyzer: the fake fraction (trk_fake_vspt / trk_all_vspt) and duplicate
- * fraction (trk_duplicate_vspt / trk_all_vspt) with binomial errors, and the
- * per-event track rate (trk_all_vspt / nEvents), for both the nominal and
+ * analyzer: the fake fraction (trk_fake_vs_pt / trk_all_vs_pt) and duplicate
+ * fraction (trk_duplicate_vs_pt / trk_all_vs_pt) with binomial errors, and the
+ * per-event track rate (trk_all_vs_pt / nEvents), for both the nominal and
  * extended L1 track collections. Definitions follow
  * L1Trigger/TrackFindingTracklet/test/L1TrackNtuplePlot.C.
  *
@@ -63,8 +63,7 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
 
   // nominal collection
   std::vector<MonitorElement *> respt_pt2to3(6, nullptr), respt_pt3to8(6, nullptr), respt_pt8toInf(6, nullptr);
-  std::vector<MonitorElement *> mereseta_vect(6, nullptr), meresphi_vect(6, nullptr), meresz0_vect(6, nullptr),
-      meresd0_vect(6, nullptr);
+  std::vector<MonitorElement *> mereseta_vect(6, nullptr), meresphi_vect(6, nullptr), meresz0_vect(6, nullptr);
 
   std::vector<MonitorElement *> prompt_respt_pt2to3(6, nullptr), prompt_respt_pt3to8(6, nullptr),
       prompt_respt_pt8toInf(6, nullptr);
@@ -77,16 +76,15 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
       displaced_meresz0_vect(6, nullptr), displaced_meresd0_vect(6, nullptr);
 
   for (int i = 0; i < 6; i++) {
-    std::string resIng = topFolderName_ + "/Nominal_L1TF/ResolutionIngredients/";
+    std::string resIng = topFolderName_ + "/Nominal_L1TF/Resolution/Ingredients/";
     respt_pt2to3[i] = igetter.get(resIng + "respt_" + eta_ranges[i] + "_pt2to3");
     respt_pt3to8[i] = igetter.get(resIng + "respt_" + eta_ranges[i] + "_pt3to8");
     respt_pt8toInf[i] = igetter.get(resIng + "respt_" + eta_ranges[i] + "_pt8toInf");
     mereseta_vect[i] = igetter.get(resIng + "reseta_" + eta_ranges[i]);
     meresphi_vect[i] = igetter.get(resIng + "resphi_" + eta_ranges[i]);
     meresz0_vect[i] = igetter.get(resIng + "resz0_" + eta_ranges[i]);
-    meresd0_vect[i] = igetter.get(resIng + "resd0_" + eta_ranges[i]);
 
-    std::string promptIng = topFolderName_ + "/Extended_L1TF/Prompt/ResolutionIngredients/";
+    std::string promptIng = topFolderName_ + "/Extended_L1TF/PromptParticles/Resolution/Ingredients/";
     prompt_respt_pt2to3[i] = igetter.get(promptIng + "respt_prompt_" + eta_ranges[i] + "_pt2to3");
     prompt_respt_pt3to8[i] = igetter.get(promptIng + "respt_prompt_" + eta_ranges[i] + "_pt3to8");
     prompt_respt_pt8toInf[i] = igetter.get(promptIng + "respt_prompt_" + eta_ranges[i] + "_pt8toInf");
@@ -95,7 +93,7 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
     prompt_meresz0_vect[i] = igetter.get(promptIng + "resz0_prompt_" + eta_ranges[i]);
     prompt_meresd0_vect[i] = igetter.get(promptIng + "resd0_prompt_" + eta_ranges[i]);
 
-    std::string dispIng = topFolderName_ + "/Extended_L1TF/Displaced/ResolutionIngredients/";
+    std::string dispIng = topFolderName_ + "/Extended_L1TF/DisplacedParticles/Resolution/Ingredients/";
     displaced_respt_pt2to3[i] = igetter.get(dispIng + "respt_displaced_" + eta_ranges[i] + "_pt2to3");
     displaced_respt_pt3to8[i] = igetter.get(dispIng + "respt_displaced_" + eta_ranges[i] + "_pt3to8");
     displaced_respt_pt8toInf[i] = igetter.get(dispIng + "respt_displaced_" + eta_ranges[i] + "_pt8toInf");
@@ -105,132 +103,151 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
     displaced_meresd0_vect[i] = igetter.get(dispIng + "resd0_displaced_" + eta_ranges[i]);
   }
 
-  // Final Resolutions - Nominal
-  ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/FinalResolution");
+  // Resolutions - Nominal
+  ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/Resolution");
   phase2tkutil::fillResolutionFromVec(
       respt_pt2to3,
-      ibooker.book1D(
-          "pTResVsEta_2-3", "pT resolution vs |#eta| (2-3 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})", eta_binnum, eta_bins),
+      ibooker.book1D("pTResVsEta_2-3",
+                     "Nominal L1 tracks p_{T} resolution vs |#eta| (2-3 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     eta_binnum,
+                     eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       respt_pt3to8,
-      ibooker.book1D(
-          "pTResVsEta_3-8", "pT resolution vs |#eta| (3-8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})", eta_binnum, eta_bins),
+      ibooker.book1D("pTResVsEta_3-8",
+                     "Nominal L1 tracks p_{T} resolution vs |#eta| (3-8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     eta_binnum,
+                     eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       respt_pt8toInf,
       ibooker.book1D("pTResVsEta_8-inf",
-                     "pT resolution vs |#eta| (8-inf GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     "Nominal L1 tracks p_{T} resolution vs |#eta| (> 8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
                      eta_binnum,
                      eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       mereseta_vect,
-      ibooker.book1D("EtaResolution", "#eta resolution vs |#eta|;|#eta|;#sigma(#Delta#eta)", eta_binnum, eta_bins),
+      ibooker.book1D("EtaResolution",
+                     "Nominal L1 tracks #eta resolution vs |#eta|;|#eta|;#sigma(#Delta#eta)",
+                     eta_binnum,
+                     eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       meresphi_vect,
-      ibooker.book1D("PhiResolution", "#phi resolution vs |#eta|;|#eta|;#sigma(#Delta#phi)", eta_binnum, eta_bins),
+      ibooker.book1D("PhiResolution",
+                     "Nominal L1 tracks #phi resolution vs |#eta|;|#eta|;#sigma(#Delta#phi)",
+                     eta_binnum,
+                     eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       meresz0_vect,
-      ibooker.book1D("z0Resolution", "z0 resolution vs |#eta|;|#eta|;#sigma(#Deltaz0) [cm]", eta_binnum, eta_bins),
-      "");
-  phase2tkutil::fillResolutionFromVec(
-      meresd0_vect,
-      ibooker.book1D("d0Resolution", "d0 resolution vs |#eta|;|#eta|;#sigma(#Deltad_{0}) [cm]", eta_binnum, eta_bins),
+      ibooker.book1D("z0Resolution",
+                     "Nominal L1 tracks z_{0} resolution vs |#eta|;|#eta|;#sigma(#Deltaz_{0}) [cm]",
+                     eta_binnum,
+                     eta_bins),
       "");
 
-  // Final Resolutions - Prompt
-  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/Prompt/FinalResolution");
+  // Resolutions - PromptParticles
+  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/PromptParticles/Resolution");
   phase2tkutil::fillResolutionFromVec(
       prompt_respt_pt2to3,
       ibooker.book1D("pTResVsEta_2-3_prompt",
-                     "Prompt pT resolution vs |#eta| (2-3 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     "Prompt particles p_{T} resolution vs |#eta| (2-3 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
                      eta_binnum,
                      eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       prompt_respt_pt3to8,
       ibooker.book1D("pTResVsEta_3-8_prompt",
-                     "Prompt pT resolution vs |#eta| (3-8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     "Prompt particles p_{T} resolution vs |#eta| (3-8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
                      eta_binnum,
                      eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       prompt_respt_pt8toInf,
       ibooker.book1D("pTResVsEta_8-inf_prompt",
-                     "Prompt pT resolution vs |#eta| (8-inf GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     "Prompt particles p_{T} resolution vs |#eta| (> 8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
                      eta_binnum,
                      eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       prompt_mereseta_vect,
-      ibooker.book1D(
-          "EtaResolution_prompt", "Prompt #eta resolution vs |#eta|;|#eta|;#sigma(#Delta#eta)", eta_binnum, eta_bins),
+      ibooker.book1D("EtaResolution_prompt",
+                     "Prompt particles #eta resolution vs |#eta|;|#eta|;#sigma(#Delta#eta)",
+                     eta_binnum,
+                     eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       prompt_meresphi_vect,
-      ibooker.book1D(
-          "PhiResolution_prompt", "Prompt #phi resolution vs |#eta|;|#eta|;#sigma(#Delta#phi)", eta_binnum, eta_bins),
+      ibooker.book1D("PhiResolution_prompt",
+                     "Prompt particles #phi resolution vs |#eta|;|#eta|;#sigma(#Delta#phi)",
+                     eta_binnum,
+                     eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       prompt_meresz0_vect,
-      ibooker.book1D(
-          "z0Resolution_prompt", "Prompt z0 resolution vs |#eta|;|#eta|;#sigma(#Deltaz0) [cm]", eta_binnum, eta_bins),
+      ibooker.book1D("z0Resolution_prompt",
+                     "Prompt particles z_{0} resolution vs |#eta|;|#eta|;#sigma(#Deltaz_{0}) [cm]",
+                     eta_binnum,
+                     eta_bins),
       "");
-  phase2tkutil::fillResolutionFromVec(prompt_meresd0_vect,
-                                      ibooker.book1D("d0Resolution_prompt",
-                                                     "Prompt d0 resolution vs |#eta|;|#eta|;#sigma(#Deltad_{0}) [cm]",
-                                                     eta_binnum,
-                                                     eta_bins),
-                                      "");
+  phase2tkutil::fillResolutionFromVec(
+      prompt_meresd0_vect,
+      ibooker.book1D("d0Resolution_prompt",
+                     "Prompt particles d_{0} resolution vs |#eta|;|#eta|;#sigma(#Deltad_{0}) [cm]",
+                     eta_binnum,
+                     eta_bins),
+      "");
 
-  // Final Resolutions - Displaced
-  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/Displaced/FinalResolution");
+  // Resolutions - DisplacedParticles
+  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/DisplacedParticles/Resolution");
   phase2tkutil::fillResolutionFromVec(
       displaced_respt_pt2to3,
       ibooker.book1D("pTResVsEta_2-3_displaced",
-                     "Displaced pT resolution vs |#eta| (2-3 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     "Displaced particles p_{T} resolution vs |#eta| (2-3 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
                      eta_binnum,
                      eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       displaced_respt_pt3to8,
       ibooker.book1D("pTResVsEta_3-8_displaced",
-                     "Displaced pT resolution vs |#eta| (3-8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     "Displaced particles p_{T} resolution vs |#eta| (3-8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
                      eta_binnum,
                      eta_bins),
       "");
   phase2tkutil::fillResolutionFromVec(
       displaced_respt_pt8toInf,
       ibooker.book1D("pTResVsEta_8-inf_displaced",
-                     "Displaced pT resolution vs |#eta| (8-inf GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
+                     "Displaced particles p_{T} resolution vs |#eta| (> 8 GeV);|#eta|;#sigma(#Delta p_{T}/p_{T})",
                      eta_binnum,
                      eta_bins),
       "");
-  phase2tkutil::fillResolutionFromVec(displaced_mereseta_vect,
-                                      ibooker.book1D("EtaResolution_displaced",
-                                                     "Displaced #eta resolution vs |#eta|;|#eta|;#sigma(#Delta#eta)",
-                                                     eta_binnum,
-                                                     eta_bins),
-                                      "");
-  phase2tkutil::fillResolutionFromVec(displaced_meresphi_vect,
-                                      ibooker.book1D("PhiResolution_displaced",
-                                                     "Displaced #phi resolution vs |#eta|;|#eta|;#sigma(#Delta#phi)",
-                                                     eta_binnum,
-                                                     eta_bins),
-                                      "");
-  phase2tkutil::fillResolutionFromVec(displaced_meresz0_vect,
-                                      ibooker.book1D("z0Resolution_displaced",
-                                                     "Displaced z0 resolution vs |#eta|;|#eta|;#sigma(#Deltaz0) [cm]",
-                                                     eta_binnum,
-                                                     eta_bins),
-                                      "");
+  phase2tkutil::fillResolutionFromVec(
+      displaced_mereseta_vect,
+      ibooker.book1D("EtaResolution_displaced",
+                     "Displaced particles #eta resolution vs |#eta|;|#eta|;#sigma(#Delta#eta)",
+                     eta_binnum,
+                     eta_bins),
+      "");
+  phase2tkutil::fillResolutionFromVec(
+      displaced_meresphi_vect,
+      ibooker.book1D("PhiResolution_displaced",
+                     "Displaced particles #phi resolution vs |#eta|;|#eta|;#sigma(#Delta#phi)",
+                     eta_binnum,
+                     eta_bins),
+      "");
+  phase2tkutil::fillResolutionFromVec(
+      displaced_meresz0_vect,
+      ibooker.book1D("z0Resolution_displaced",
+                     "Displaced particles z_{0} resolution vs |#eta|;|#eta|;#sigma(#Deltaz_{0}) [cm]",
+                     eta_binnum,
+                     eta_bins),
+      "");
   phase2tkutil::fillResolutionFromVec(
       displaced_meresd0_vect,
       ibooker.book1D("d0Resolution_displaced",
-                     "Displaced d0 resolution vs |#eta|;|#eta|;#sigma(#Deltad_{0}) [cm]",
+                     "Displaced particles d_{0} resolution vs |#eta|;|#eta|;#sigma(#Deltad_{0}) [cm]",
                      eta_binnum,
                      eta_bins),
       "");
@@ -240,51 +257,51 @@ void Phase2OTHarvestTracks::dqmEndJob(DQMStore::IBooker &ibooker, DQMStore::IGet
   // (ingredients filled in Phase2OTValidateTracks; definitions follow
   //  L1Trigger/TrackFindingTracklet/test/L1TrackNtuplePlot.C)
 
-  // number of processed events, from the once-per-event TP multiplicity histogram
+  // number of processed events: ntrk_pt2 is filled once per event
   double nEvents = 0;
-  if (MonitorElement *meNevt = igetter.get(topFolderName_ + "/trackParticles/trackParts_Num"))
+  if (MonitorElement *meNevt = igetter.get(topFolderName_ + "/Nominal_L1TF/Rates/Ingredients/ntrk_pt2"))
     nEvents = meNevt->getTH1F()->GetEntries();
 
-  std::string ratesNom = topFolderName_ + "/Nominal_L1TF/TrackRateIngredients/";
-  ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/FinalRates");
+  std::string ratesNom = topFolderName_ + "/Nominal_L1TF/Rates/Ingredients/";
+  ibooker.setCurrentFolder(topFolderName_ + "/Nominal_L1TF/Rates");
   phase2tkutil::bookFraction(ibooker,
                              igetter,
-                             ratesNom + "trk_fake_vspt",
-                             ratesNom + "trk_all_vspt",
-                             "fakeFraction_vspt",
-                             "Fake fraction;track p_{T} [GeV];fake fraction");
+                             ratesNom + "trk_fake_vs_pt",
+                             ratesNom + "trk_all_vs_pt",
+                             "fakeFraction_vs_pt",
+                             "Nominal L1 tracks fake fraction;track p_{T} [GeV];fake fraction");
   phase2tkutil::bookFraction(ibooker,
                              igetter,
-                             ratesNom + "trk_duplicate_vspt",
-                             ratesNom + "trk_all_vspt",
-                             "duplicateFraction_vspt",
-                             "Duplicate fraction;track p_{T} [GeV];duplicate fraction");
+                             ratesNom + "trk_duplicate_vs_pt",
+                             ratesNom + "trk_all_vs_pt",
+                             "duplicateFraction_vs_pt",
+                             "Nominal L1 tracks duplicate fraction;track p_{T} [GeV];duplicate fraction");
   phase2tkutil::bookPerEventRate(ibooker,
                                  igetter,
-                                 ratesNom + "trk_all_vspt",
-                                 "trackRate_vspt",
-                                 "L1 tracks per event;track p_{T} [GeV];tracks / event",
+                                 ratesNom + "trk_all_vs_pt",
+                                 "trackRate_vs_pt",
+                                 "Nominal L1 tracks per event;track p_{T} [GeV];tracks / event",
                                  nEvents);
 
-  std::string ratesExt = topFolderName_ + "/Extended_L1TF/TrackRateIngredients/";
-  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/FinalRates");
+  std::string ratesExt = topFolderName_ + "/Extended_L1TF/Rates/Ingredients/";
+  ibooker.setCurrentFolder(topFolderName_ + "/Extended_L1TF/Rates");
   phase2tkutil::bookFraction(ibooker,
                              igetter,
-                             ratesExt + "trk_fake_vspt_extended",
-                             ratesExt + "trk_all_vspt_extended",
-                             "fakeFraction_vspt",
-                             "Fake fraction;track p_{T} [GeV];fake fraction");
+                             ratesExt + "trk_fake_vs_pt_extended",
+                             ratesExt + "trk_all_vs_pt_extended",
+                             "fakeFraction_vs_pt",
+                             "Extended L1 tracks fake fraction;track p_{T} [GeV];fake fraction");
   phase2tkutil::bookFraction(ibooker,
                              igetter,
-                             ratesExt + "trk_duplicate_vspt_extended",
-                             ratesExt + "trk_all_vspt_extended",
-                             "duplicateFraction_vspt",
-                             "Duplicate fraction;track p_{T} [GeV];duplicate fraction");
+                             ratesExt + "trk_duplicate_vs_pt_extended",
+                             ratesExt + "trk_all_vs_pt_extended",
+                             "duplicateFraction_vs_pt",
+                             "Extended L1 tracks duplicate fraction;track p_{T} [GeV];duplicate fraction");
   phase2tkutil::bookPerEventRate(ibooker,
                                  igetter,
-                                 ratesExt + "trk_all_vspt_extended",
-                                 "trackRate_vspt",
-                                 "L1 tracks per event;track p_{T} [GeV];tracks / event",
+                                 ratesExt + "trk_all_vs_pt_extended",
+                                 "trackRate_vs_pt",
+                                 "Extended L1 tracks per event;track p_{T} [GeV];tracks / event",
                                  nEvents);
 }  // end dqmEndJob
 
