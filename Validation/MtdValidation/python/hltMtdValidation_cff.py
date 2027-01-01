@@ -58,6 +58,10 @@ hltMtdTracksValid = _mtdTracksValid.clone(
     sigmaTofPi = cms.InputTag('hltTrackExtenderWithMTD', 'generalTrackSigmaTofPi'),
     sigmaTofK = cms.InputTag('hltTrackExtenderWithMTD', 'generalTrackSigmaTofK'),
     sigmaTofP = cms.InputTag('hltTrackExtenderWithMTD', 'generalTrackSigmaTofP'),
+    tofPi = cms.InputTag('hltTrackExtenderWithMTD', 'generalTrackTofPi'),
+    tofK = cms.InputTag('hltTrackExtenderWithMTD', 'generalTrackTofK'),
+    tofP = cms.InputTag('hltTrackExtenderWithMTD', 'generalTrackTofP'),
+    momentumSrc = cms.InputTag('hltTrackExtenderWithMTD', 'generalTrackp'),
     trackMVAQual = cms.InputTag('hltMtdTrackQualityMVA', 'mtdQualMVA'),
     outermostHitPositionSrc = cms.InputTag('hltTrackExtenderWithMTD', 'generalTrackOutermostHitPosition'),
 )

@@ -1,0 +1,5 @@
+<lcgdict>
+  <!-- transient: only exchanged between TrackExtenderWithMTDPortable and the modules that read it, never written out -->
+  <class name="reco::MtdTrackExtenderHostCollection" persistent="false"/>
+  <class name="edm::Wrapper<reco::MtdTrackExtenderHostCollection>" persistent="false"/>
+</lcgdict>

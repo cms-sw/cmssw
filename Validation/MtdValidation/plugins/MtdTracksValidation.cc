@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <array>
+#include <iterator>
 #include <string>
 
 #include "FWCore/Framework/interface/Frameworkfwd.h"
@@ -148,6 +151,19 @@ private:
   static constexpr double etaMatchCut_ = 0.05;
   static constexpr double cluDRradius_ = 0.05;  // to cluster rechits around extrapolated track
   static constexpr double c_cm_ns = geant_units::operators::convertMmToCm(CLHEP::c_light);  // [mm/ns] -> [cm/ns]
+  // time of flight and momentum vs truth, per detector and true species (pion, kaon, proton)
+  static constexpr int kNumTofDetectors = 2;  // 0 BTL, 1 ETL
+  static constexpr int kNumSpecies = 3;
+  static constexpr std::array<int, kNumSpecies> kSpeciesPdgId = {{211, 321, 2212}};
+  static constexpr double nsToPs_ = 1e3;
+  static constexpr double tofResRange_ = 100.;  // [ps]
+  static constexpr int tofResBins_ = 200;
+  static constexpr double tofPullRange_ = 20.;
+  static constexpr int tofPullBins_ = 100;
+  static constexpr double momResRange_ = 0.1;  // relative
+  static constexpr int momResBins_ = 100;
+  static constexpr double momPullRange_ = 6.;
+  static constexpr int momPullBins_ = 120;
 
   const reco::RecoToSimCollection* r2s_;
 
@@ -185,6 +201,10 @@ private:
   edm::EDGetTokenT<edm::ValueMap<float>> SigmaTofPiToken_;
   edm::EDGetTokenT<edm::ValueMap<float>> SigmaTofKToken_;
   edm::EDGetTokenT<edm::ValueMap<float>> SigmaTofPToken_;
+  edm::EDGetTokenT<edm::ValueMap<float>> tofPiToken_;
+  edm::EDGetTokenT<edm::ValueMap<float>> tofKToken_;
+  edm::EDGetTokenT<edm::ValueMap<float>> tofPToken_;
+  edm::EDGetTokenT<edm::ValueMap<float>> momentumToken_;
   edm::EDGetTokenT<edm::ValueMap<float>> trackMVAQualToken_;
   edm::EDGetTokenT<edm::ValueMap<float>> outermostHitPositionToken_;
 
@@ -248,6 +268,11 @@ private:
 
   MonitorElement* meTrackSigmaTof_[3];
   MonitorElement* meTrackSigmaTofvsP_[3];
+  MonitorElement* meTrackTofRes_[kNumTofDetectors][kNumSpecies];
+  MonitorElement* meTrackTofPull_[kNumTofDetectors][kNumSpecies];
+  MonitorElement* meTrackMomRes_[kNumSpecies];
+  MonitorElement* meTrackMomPull_[kNumSpecies];
+  MonitorElement* meTrackMtdMomRes_[kNumSpecies];
 
   // Track path length residuals
   MonitorElement* meBTLTrackPLRes_;
@@ -563,6 +588,10 @@ MtdTracksValidation::MtdTracksValidation(const edm::ParameterSet& iConfig)
   SigmaTofPiToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("sigmaTofPi"));
   SigmaTofKToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("sigmaTofK"));
   SigmaTofPToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("sigmaTofP"));
+  tofPiToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("tofPi"));
+  tofKToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("tofK"));
+  tofPToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("tofP"));
+  momentumToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("momentumSrc"));
   trackMVAQualToken_ = consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("trackMVAQual"));
   outermostHitPositionToken_ =
       consumes<edm::ValueMap<float>>(iConfig.getParameter<edm::InputTag>("outermostHitPositionSrc"));
@@ -608,6 +637,10 @@ void MtdTracksValidation::analyze(const edm::Event& iEvent, const edm::EventSetu
   const auto& SigmaTofPiHandle = iEvent.getHandle(SigmaTofPiToken_);
   const auto& SigmaTofKHandle = iEvent.getHandle(SigmaTofKToken_);
   const auto& SigmaTofPHandle = iEvent.getHandle(SigmaTofPToken_);
+  const auto& tofPiHandle = iEvent.getHandle(tofPiToken_);
+  const auto& tofKHandle = iEvent.getHandle(tofKToken_);
+  const auto& tofPHandle = iEvent.getHandle(tofPToken_);
+  const auto& momentumHandle = iEvent.getHandle(momentumToken_);
   const auto& mtdQualMVAHandle = iEvent.getHandle(trackMVAQualToken_);
   const auto& trackAssocHandle = iEvent.getHandle(trackAssocToken_);
   const auto& pathLengthHandle = iEvent.getHandle(pathLengthToken_);
@@ -627,6 +660,10 @@ void MtdTracksValidation::analyze(const edm::Event& iEvent, const edm::EventSetu
                           SigmaTofPiHandle.isValid(),
                           SigmaTofKHandle.isValid(),
                           SigmaTofPHandle.isValid(),
+                          tofPiHandle.isValid(),
+                          tofKHandle.isValid(),
+                          tofPHandle.isValid(),
+                          momentumHandle.isValid(),
                           mtdQualMVAHandle.isValid(),
                           trackAssocHandle.isValid(),
                           pathLengthHandle.isValid(),
@@ -654,6 +691,9 @@ void MtdTracksValidation::analyze(const edm::Event& iEvent, const edm::EventSetu
   const auto& SigmaTofPi = *SigmaTofPiHandle;
   const auto& SigmaTofK = *SigmaTofKHandle;
   const auto& SigmaTofP = *SigmaTofPHandle;
+  const std::array<const edm::ValueMap<float>*, kNumSpecies> tofOf = {{&*tofPiHandle, &*tofKHandle, &*tofPHandle}};
+  const std::array<const edm::ValueMap<float>*, kNumSpecies> sigmaTofOf = {{&SigmaTofPi, &SigmaTofK, &SigmaTofP}};
+  const auto& momentum = *momentumHandle;
   const auto& mtdQualMVA = *mtdQualMVAHandle;
   const auto& trackAssoc = *trackAssocHandle;
   const auto& pathLength = *pathLengthHandle;
@@ -1085,6 +1125,27 @@ void MtdTracksValidation::analyze(const edm::Event& iEvent, const edm::EventSetu
                                 std::sqrt((*tp_info)->massSqr() + (*tp_info)->p() * (*tp_info)->p()) * c_cm_ns;
           };
 
+          // time of flight (true mass hypothesis) and momentum vs truth, tracks with the correct MTD hit;
+          // simulated TOF = time of the sim cluster - production time
+          auto fillTofAndMomentum = [&](int detector, float simSCTime) {
+            auto const species = std::find(kSpeciesPdgId.begin(), kSpeciesPdgId.end(), std::abs((*tp_info)->pdgId()));
+            if (species == kSpeciesPdgId.end())
+              return;
+            int const ispecies = std::distance(kSpeciesPdgId.begin(), species);
+            float const tofRes = (*tofOf[ispecies])[trackref] - (simSCTime - tsim);
+            meTrackTofRes_[detector][ispecies]->Fill(tofRes * nsToPs_);
+            float const sigmaTof = (*sigmaTofOf[ispecies])[trackref];
+            if (sigmaTof > 0.f)
+              meTrackTofPull_[detector][ispecies]->Fill(tofRes / sigmaTof);
+            double const simP = (*tp_info)->p();
+            double const sigmaP = std::sqrt(trackGen.covariance(reco::TrackBase::i_qoverp, reco::TrackBase::i_qoverp)) *
+                                  trackGen.p() * trackGen.p();
+            meTrackMomRes_[ispecies]->Fill((trackGen.p() - simP) / simP);
+            if (sigmaP > 0.)
+              meTrackMomPull_[ispecies]->Fill((trackGen.p() - simP) / sigmaP);
+            meTrackMtdMomRes_[ispecies]->Fill((momentum[trackref] - simP) / simP);
+          };
+
           // == BTL
           if (std::abs(trackGen.eta()) < trackMaxBtlEta_) {
             // -- Track matched to TP with sim hit in MTD
@@ -1108,6 +1169,7 @@ void MtdTracksValidation::analyze(const edm::Event& iEvent, const edm::EventSetu
                   meBTLTrackPLResvsRecoP_->Fill(trackGen.p(), PLres);
                   meBTLTrackPLResvsRecoPL_->Fill(pathLength[trackref], PLres);
                   meBTLTrackPLResvsSigmadsz_->Fill(std::sqrt(trackGen.covariance(4, 4)), PLres);
+                  fillTofAndMomentum(0, simClusterEarliestTime_correctAssoc);
 
                   if (optionalPlots_) {
                     meBTLTrackMatchedTPmtdDirectCorrectAssocSimClusSize_->Fill(simClusSize);
@@ -1329,6 +1391,7 @@ void MtdTracksValidation::analyze(const edm::Event& iEvent, const edm::EventSetu
               meETLTrackPLResvsRecoP_->Fill(trackGen.p(), PLres);
               meETLTrackPLResvsRecoPL_->Fill(pathLength[trackref], PLres);
               meETLTrackPLResvsSigmadsz_->Fill(std::sqrt(trackGen.covariance(4, 4)), PLres);
+              fillTofAndMomentum(1, simClusterEarliestTime_correctAssoc);
             }
             // -- Track matched to TP with sim hit in one etl layer
             if (isTPmtdETLD1 || isTPmtdETLD2) {  // at least one hit (D1 or D2 or both)
@@ -2036,6 +2099,43 @@ void MtdTracksValidation::bookHistograms(DQMStore::IBooker& ibook, edm::Run cons
                                              0,
                                              50.,
                                              "S");
+  const std::array<std::string, kNumTofDetectors> tofDetectorName = {{"BTL", "ETL"}};
+  const std::array<std::string, kNumSpecies> speciesName = {{"Pion", "Kaon", "Proton"}};
+  const std::array<std::string, kNumSpecies> speciesLabel = {{"pions", "kaons", "protons"}};
+  for (int idet = 0; idet < kNumTofDetectors; ++idet) {
+    for (int isp = 0; isp < kNumSpecies; ++isp) {
+      std::string const what = tofDetectorName[idet] + " tracks, true " + speciesLabel[isp] + ", correct reco match";
+      meTrackTofRes_[idet][isp] = ibook.book1D(tofDetectorName[idet] + "TrackTofRes_" + speciesName[isp],
+                                               "TOF_{rec}-TOF_{sim}, " + what + "; TOF_{rec}-TOF_{sim} [ps]; Tracks",
+                                               tofResBins_,
+                                               -tofResRange_,
+                                               tofResRange_);
+      meTrackTofPull_[idet][isp] = ibook.book1D(tofDetectorName[idet] + "TrackTofPull_" + speciesName[isp],
+                                                "TOF pull, " + what + "; (TOF_{rec}-TOF_{sim})/#sigma_{TOF}; Tracks",
+                                                tofPullBins_,
+                                                -tofPullRange_,
+                                                tofPullRange_);
+    }
+  }
+  for (int isp = 0; isp < kNumSpecies; ++isp) {
+    std::string const what = "tracks with the correct MTD hit, true " + speciesLabel[isp];
+    meTrackMomRes_[isp] = ibook.book1D("TrackMomRes_" + speciesName[isp],
+                                       "Track p residual, " + what + "; (p_{rec}-p_{sim})/p_{sim}; Tracks",
+                                       momResBins_,
+                                       -momResRange_,
+                                       momResRange_);
+    meTrackMomPull_[isp] = ibook.book1D("TrackMomPull_" + speciesName[isp],
+                                        "Track p pull, " + what + "; (p_{rec}-p_{sim})/#sigma_{p}; Tracks",
+                                        momPullBins_,
+                                        -momPullRange_,
+                                        momPullRange_);
+    meTrackMtdMomRes_[isp] =
+        ibook.book1D("TrackMtdMomRes_" + speciesName[isp],
+                     "p used for the TOF (generalTrackp) residual, " + what + "; (p_{TOF}-p_{sim})/p_{sim}; Tracks",
+                     momResBins_,
+                     -momResRange_,
+                     momResRange_);
+  }
 
   meExtraPtMtd_ =
       ibook.book1D("ExtraPtMtd", "Pt of tracks associated to LV extrapolated to hits; track pt [GeV] ", 110, 0., 11.);
@@ -3423,6 +3523,10 @@ void MtdTracksValidation::fillDescriptions(edm::ConfigurationDescriptions& descr
   desc.add<edm::InputTag>("sigmaTofPi", edm::InputTag("trackExtenderWithMTD:generalTrackSigmaTofPi"));
   desc.add<edm::InputTag>("sigmaTofK", edm::InputTag("trackExtenderWithMTD:generalTrackSigmaTofK"));
   desc.add<edm::InputTag>("sigmaTofP", edm::InputTag("trackExtenderWithMTD:generalTrackSigmaTofP"));
+  desc.add<edm::InputTag>("tofPi", edm::InputTag("trackExtenderWithMTD:generalTrackTofPi"));
+  desc.add<edm::InputTag>("tofK", edm::InputTag("trackExtenderWithMTD:generalTrackTofK"));
+  desc.add<edm::InputTag>("tofP", edm::InputTag("trackExtenderWithMTD:generalTrackTofP"));
+  desc.add<edm::InputTag>("momentumSrc", edm::InputTag("trackExtenderWithMTD:generalTrackp"));
   desc.add<edm::InputTag>("trackMVAQual", edm::InputTag("mtdTrackQualityMVA:mtdQualMVA"));
   desc.add<edm::InputTag>("outermostHitPositionSrc",
                           edm::InputTag("trackExtenderWithMTD:generalTrackOutermostHitPosition"));

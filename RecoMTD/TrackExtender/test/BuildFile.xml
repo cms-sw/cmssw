@@ -1,0 +1,9 @@
+<bin file="testMtdTrackExtenderMath.cpp" name="testMtdTrackExtenderMath">
+  <use name="alpaka"/>
+  <use name="DataFormats/GeometrySurface"/>
+  <use name="MagneticField/Engine"/>
+  <use name="TrackingTools/AnalyticalJacobians"/>
+  <use name="TrackingTools/GeomPropagators"/>
+  <use name="TrackingTools/TrajectoryParametrization"/>
+  <use name="TrackingTools/TrajectoryState"/>
+</bin>

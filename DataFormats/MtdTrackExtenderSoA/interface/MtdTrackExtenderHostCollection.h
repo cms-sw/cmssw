@@ -1,0 +1,11 @@
+#ifndef DataFormats_MtdTrackExtenderSoA_interface_MtdTrackExtenderHostCollection_h
+#define DataFormats_MtdTrackExtenderSoA_interface_MtdTrackExtenderHostCollection_h
+
+#include "DataFormats/MtdTrackExtenderSoA/interface/MtdTrackExtenderSoA.h"
+#include "DataFormats/Portable/interface/PortableHostCollection.h"
+
+namespace reco {
+  using MtdTrackExtenderHostCollection = PortableHostCollection<MtdTrackExtenderSoA>;
+}
+
+#endif  // DataFormats_MtdTrackExtenderSoA_interface_MtdTrackExtenderHostCollection_h
