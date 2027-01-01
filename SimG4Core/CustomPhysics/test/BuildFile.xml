@@ -1,1 +1,4 @@
 <test name="TestSimG4CoreCustomPhysicsQuirkPairGun" command="runQuirkUnitTest.sh"/>
+<bin file="testHeavyParticleIonisation.cpp" name="testHeavyParticleIonisation">
+  <use name="geant4core"/>
+</bin>
