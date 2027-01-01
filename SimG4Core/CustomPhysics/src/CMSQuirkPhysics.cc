@@ -111,7 +111,10 @@ void CMSQuirkPhysics::ConstructProcess() {
     transport->SetThresholdTrials(m_looperTrials);
     pmanager->AddProcess(transport, -1, 0, 0);
     pmanager->AddProcess(new G4hMultipleScattering, -1, 1, -1);
-    pmanager->AddProcess(new G4hIonisation, -1, 2, 2);
+    // own ionisation tables, see CustomPhysicsList.cc
+    auto* ionisation = new G4hIonisation;
+    ionisation->SetBaseParticle(q);
+    pmanager->AddProcess(ionisation, -1, 2, 2);
     pmanager->AddProcess(new G4hBremsstrahlung, -1, -1, 3);
     if (m_pairProduction) {
       pmanager->AddProcess(new G4hPairProduction, -1, -1, 4);
