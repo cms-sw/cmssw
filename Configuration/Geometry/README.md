@@ -137,6 +137,7 @@ Fast Timing system:
 * I20: BTL I18/v4, ETL v10 with 2024 1.7 layout
 * I21: BTL I18/v4, ETL v11 with 2024 full layout, same as v9 with additional level and id for service hybrids
 * I22: BTL I18/v4, ETL v12 with 2024 1.7 layout, same as v10 with additional level and id for service hybrids
+* I23: BTL v4_1, passive material budget updated wrt I18/v4, same sensor layout, ETL v11
 
 The script also handles the common and forward elements of the geometry:
 *  O9: detailed cavern description, changes for modified CALO region for endcap part, no overlaps inside the Muon System, new support structure, newer definition of calorimeter boundaries, support the additional notch in ETL
