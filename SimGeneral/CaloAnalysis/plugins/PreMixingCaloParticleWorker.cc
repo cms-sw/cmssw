@@ -130,10 +130,11 @@ void PreMixingCaloParticleWorker::put(edm::Event &iEvent,
                                       edm::EventSetup const &iSetup,
                                       std::vector<PileupSummaryInfo> const &ps,
                                       int bunchSpacing) {
-  for (auto &sc : *newClusters_) {
-    auto hitsAndEnergies = sc.hits_and_fractions();
-    sc.clearHitsAndFractions();
-    for (auto &hAndE : hitsAndEnergies) {
+  // Pre-CMSSW_20_1 premix libraries (energies in fractions_) are unsupported.
+  const auto normalize = [this](auto &obj) {
+    const auto hitsAndEnergies = obj.hits_and_energies();
+    obj.clearFractions();
+    for (auto const &hAndE : hitsAndEnergies) {
       const float totalenergy = totalEnergy_[hAndE.first];
       float fraction = 0.;
       if (totalenergy > 0)
@@ -141,9 +142,15 @@ void PreMixingCaloParticleWorker::put(edm::Event &iEvent,
       else
         edm::LogWarning("PreMixingParticleWorker")
             << "TotalSimEnergy for hit " << hAndE.first << " is 0! The fraction for this hit cannot be computed.";
-      sc.addRecHitAndFraction(hAndE.first, fraction);
+      obj.addHitFraction(fraction);
     }
+  };
+  for (auto &sc : *newClusters_) {
+    normalize(sc);
+    sc.sortHits();
   }
+  for (auto &cp : *newParticles_)
+    normalize(cp);
 
   // clear memory
   std::unordered_map<unsigned, float>{}.swap(totalEnergy_);

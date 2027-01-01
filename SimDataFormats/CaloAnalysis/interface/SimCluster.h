@@ -1,20 +1,29 @@
 #ifndef SimDataFormats_SimCluster_h
 #define SimDataFormats_SimCluster_h
 
-#include "SimDataFormats/EncodedEventId/interface/EncodedEventId.h"
+#include <algorithm>
+#include <cassert>
+#include <cstdint>
+#include <cmath>
+#include <functional>
+#include <iosfwd>
+#include <numeric>
+#include <ranges>
+#include <span>
+#include <tuple>
+#include <utility>
+#include <vector>
+#include <unordered_map>
+
+#include "FWCore/Utilities/interface/EDMException.h"
+#include "DataFormats/DetId/interface/DetId.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
 #include "DataFormats/Math/interface/LorentzVector.h"
 #include "DataFormats/Math/interface/Point3D.h"
 #include "DataFormats/Math/interface/Vector3D.h"
-#include "DataFormats/DetId/interface/DetId.h"
 #include "SimDataFormats/CaloHit/interface/PCaloHit.h"
 #include "SimDataFormats/EncodedEventId/interface/EncodedEventId.h"
 #include "SimDataFormats/Track/interface/SimTrack.h"
-
-#include <vector>
-#include <unordered_map>
-#include <functional>
-#include <ranges>
 
 namespace io_v1 {
   /** @brief Monte Carlo truth information used for calorimeter reco validation
@@ -42,13 +51,93 @@ namespace io_v1 {
     typedef reco::GenParticleRefVector::iterator genp_iterator;
     typedef std::vector<SimTrack>::const_iterator g4t_iterator;
 
-    SimCluster() = default;
+    // Parallel hit/values span view.
+    struct HitsAndValuesViewBase {
+      std::span<const uint32_t> hits;
+      std::span<const float> values;
 
+      struct iterator {
+        using iterator_category = std::random_access_iterator_tag;
+        using value_type = std::pair<uint32_t, float>;
+        using difference_type = std::ptrdiff_t;
+        using reference = value_type;  // returned by value
+        using pointer = void;
+
+        const uint32_t *h = nullptr;
+        const float *v = nullptr;
+
+        reference operator*() const { return {*h, *v}; }
+
+        iterator &operator++() {
+          ++h;
+          ++v;
+          return *this;
+        }
+        iterator operator++(int) {
+          auto tmp = *this;
+          ++(*this);
+          return tmp;
+        }
+        iterator &operator--() {
+          --h;
+          --v;
+          return *this;
+        }
+        iterator operator--(int) {
+          auto tmp = *this;
+          --(*this);
+          return tmp;
+        }
+
+        iterator &operator+=(difference_type n) {
+          h += n;
+          v += n;
+          return *this;
+        }
+        iterator &operator-=(difference_type n) { return (*this) += (-n); }
+
+        friend iterator operator+(iterator it, difference_type n) { return it += n; }
+        friend iterator operator-(iterator it, difference_type n) { return it -= n; }
+        friend difference_type operator-(iterator a, iterator b) { return a.h - b.h; }
+
+        friend bool operator==(iterator a, iterator b) { return a.h == b.h; }
+        friend bool operator!=(iterator a, iterator b) { return !(a == b); }
+        friend bool operator<(iterator a, iterator b) { return a.h < b.h; }
+      };
+
+      iterator begin() const { return iterator{hits.data(), values.data()}; }
+      iterator end() const {
+        return iterator{hits.data() + static_cast<std::ptrdiff_t>(hits.size()),
+                        values.data() + static_cast<std::ptrdiff_t>(values.size())};
+      }
+
+      iterator::value_type operator[](size_t n) const {
+        assert(n < values.size());
+        return {hits[n], values[n]};
+      }
+
+      size_t size() const { return hits.size(); }
+      bool empty() const { return hits.empty(); }
+    };
+
+    // Accessor avoids dangling references in copied views.
+    struct HitsAndFractionsView : HitsAndValuesViewBase {
+      std::span<const float> fractions() const { return values; }
+    };
+    struct HitsAndEnergiesView : HitsAndValuesViewBase {
+      std::span<const float> energies() const { return values; }
+    };
+
+    SimCluster() = default;
     SimCluster(const SimTrack &simtrk);
     SimCluster(EncodedEventId eventID, uint32_t particleID);  // for PU
-    /** Build a SimCluster from a collection of SimCluster. Hits&fractions are merged, SimTracks are all added in g4Tracks_ */
+
+    ~SimCluster() = default;
+
+    /** Merge hits/energies and SimTracks from a SimCluster range; fractions stay empty. */
     template <typename R>
-      requires std::ranges::input_range<R> && std::same_as<std::ranges::range_value_t<R>, SimCluster>
+      requires std::ranges::random_access_range<const R> && std::ranges::sized_range<const R> &&
+               std::same_as<std::ranges::range_value_t<R>, SimCluster>
     static SimCluster mergeHitsFromCollection(R const &);
 
     /** @brief PDG ID.
@@ -56,9 +145,10 @@ namespace io_v1 {
    * Returns the PDG ID of the first associated gen particle. If there are no
    * gen particles associated then it returns type() from the first SimTrack. */
     int pdgId() const {
-      if (genParticles_.empty())
+      if (genParticles_.empty()) {
+        assert(!g4Tracks_.empty());
         return g4Tracks_[0].type();
-      else
+      } else
         return (*genParticles_.begin())->pdgId();
     }
 
@@ -85,7 +175,10 @@ namespace io_v1 {
     const std::vector<SimTrack> &g4Tracks() const { return g4Tracks_; }
 
     /// @brief Electric charge. Note this is taken from the first SimTrack only.
-    float charge() const { return g4Tracks_[0].charge(); }
+    float charge() const {
+      assert(!g4Tracks_.empty());
+      return g4Tracks_[0].charge();
+    }
     /// Gives charge in unit of quark charge (should be 3 times "charge()")
     int threeCharge() const { return lrintf(3.f * charge()); }
 
@@ -174,17 +267,18 @@ namespace io_v1 {
     /** @brief Gives the total number of SimHits, in the cluster */
     int numberOfRecHits() const { return hits_.size(); }
 
-    /** @brief add rechit with fraction */
-    void addRecHitAndFraction(uint32_t hit, float fraction) {
+    /** @brief add rechit with energy */
+    void addRecHitAndEnergy(uint32_t hit, float energy) {
       hits_.emplace_back(hit);
-      fractions_.emplace_back(fraction);
+      energies_.emplace_back(energy);
     }
 
-    /** @brief add rechit energy */
-    void addHitEnergy(float energy) { energies_.emplace_back(energy); }
+    /** @brief add rechit fraction */
+    void addHitFraction(float fraction) { fractions_.emplace_back(fraction); }
 
-    /** @brief Returns list of rechit IDs and fractions for this SimCluster */
+    /** @brief Copy of hits and fractions. */
     std::vector<std::pair<uint32_t, float>> hits_and_fractions() const {
+      assertFractions_();
       std::vector<std::pair<uint32_t, float>> result;
       result.reserve(hits_.size());
       for (size_t i = 0; i < hits_.size(); ++i) {
@@ -193,38 +287,38 @@ namespace io_v1 {
       return result;
     }
 
-    /** @brief Returns filtered list of rechit IDs and fractions for this SimCluster based on a predicate */
+    /** @brief Predicate-filtered copy of hits and fractions. */
     std::vector<std::pair<uint32_t, float>> filtered_hits_and_fractions(
         const std::function<bool(const DetId &)> &predicate) const {
+      assertFractions_();
       std::vector<std::pair<uint32_t, float>> result;
       for (size_t i = 0; i < hits_.size(); ++i) {
         DetId detid(hits_[i]);
-        if (predicate(detid)) {
+        if (predicate(detid))
           result.emplace_back(hits_[i], fractions_[i]);
-        }
       }
       return result;
     }
 
-    /** @brief Returns list of rechit IDs and energies for this SimCluster */
+    /** @brief True if per-hit energies are stored (false for pre-CMSSW_20_1 files). */
+    bool hasHitEnergies() const { return energies_.size() == hits_.size(); }
+
+    /** @brief Copy of hits and energies; throws if energies are missing. */
     std::vector<std::pair<uint32_t, float>> hits_and_energies() const {
-      assert(hits_.size() == energies_.size());
+      assertEnergies_();
       std::vector<std::pair<uint32_t, float>> result;
       result.reserve(hits_.size());
-      for (size_t i = 0; i < hits_.size(); ++i) {
+      for (size_t i = 0; i < hits_.size(); ++i)
         result.emplace_back(hits_[i], energies_[i]);
-      }
       return result;
     }
 
-    /** @brief clear the hits and fractions list */
-    void clearHitsAndFractions() {
+    void clearHitsAndEnergies() {
       std::vector<uint32_t>().swap(hits_);
-      std::vector<float>().swap(fractions_);
+      std::vector<float>().swap(energies_);
     }
 
-    /** @brief clear the energies list */
-    void clearHitsEnergy() { std::vector<float>().swap(energies_); }
+    void clearFractions() { std::vector<float>().swap(fractions_); }
 
     /** @brief returns the accumulated sim energy in the cluster */
     float simEnergy() const { return simhit_energy_; }
@@ -233,6 +327,81 @@ namespace io_v1 {
     void addSimHit(const PCaloHit &hit) {
       simhit_energy_ += hit.energy();
       ++nsimhits_;
+    }
+
+    /// Sort hits by (det, subdet, rawId) and permute energies/fractions.
+    void sortHits() {
+      const auto hitKey = [](uint32_t rawid) {
+        const DetId id(rawid);
+        return std::tuple<int, int, uint32_t>(static_cast<int>(id.det()), id.subdetId(), rawid);
+      };
+      if (std::is_sorted(hits_.begin(), hits_.end(), [&](uint32_t a, uint32_t b) { return hitKey(a) < hitKey(b); }))
+        return;
+
+      if (!energies_.empty())
+        assertEnergies_();
+      if (!fractions_.empty())
+        assertFractions_();
+
+      std::vector<size_t> order(hits_.size());
+      std::iota(order.begin(), order.end(), 0);
+
+      std::sort(order.begin(), order.end(), [&](size_t a, size_t b) { return hitKey(hits_[a]) < hitKey(hits_[b]); });
+
+      applyPermutation_(hits_, order);
+      if (!energies_.empty())
+        applyPermutation_(energies_, order);
+      if (!fractions_.empty())
+        applyPermutation_(fractions_, order);
+    }
+
+    // Views require sorted hits (see sortHits()).
+    HitsAndFractionsView hits_and_fractions_view() const {
+      assertFractions_();
+      return HitsAndFractionsView{{hits_, fractions_}};
+    }
+
+    HitsAndFractionsView hits_and_fractions_view(DetId::Detector det) const {
+      assertFractions_();
+      auto [b, e] = detRange_(det);
+      return HitsAndFractionsView{{{hits_.data() + b, e - b}, {fractions_.data() + b, e - b}}};
+    }
+
+    HitsAndFractionsView hits_and_fractions_view(DetId::Detector det, int subdetId) const {
+      assertFractions_();
+      auto [bb, ee] = subdetRange_(det, subdetId);
+      return HitsAndFractionsView{{{hits_.data() + bb, ee - bb}, {fractions_.data() + bb, ee - bb}}};
+    }
+
+    HitsAndEnergiesView hits_and_energies_view() const {
+      assertEnergies_();
+      return HitsAndEnergiesView{{hits_, energies_}};
+    }
+
+    HitsAndEnergiesView hits_and_energies_view(DetId::Detector det) const {
+      assertEnergies_();
+      auto [b, e] = detRange_(det);
+      return HitsAndEnergiesView{{{hits_.data() + b, e - b}, {energies_.data() + b, e - b}}};
+    }
+
+    HitsAndEnergiesView hits_and_energies_view(DetId::Detector det, int subdetId) const {
+      assertEnergies_();
+      auto [bb, ee] = subdetRange_(det, subdetId);
+      return HitsAndEnergiesView{{{hits_.data() + bb, ee - bb}, {energies_.data() + bb, ee - bb}}};
+    }
+
+    /// Call f(hitId, fraction) for hits of dets (all hits if empty).
+    template <typename F>
+    void forEachHitAndFraction(const std::vector<DetId::Detector> &dets, F &&f) const {
+      assertFractions_();
+      forEachHitIndex_(dets, [&](size_t i) { f(hits_[i], fractions_[i]); });
+    }
+
+    /// Call f(hitId, energy); same detector semantics as forEachHitAndFraction().
+    template <typename F>
+    void forEachHitAndEnergy(const std::vector<DetId::Detector> &dets, F &&f) const {
+      assertEnergies_();
+      forEachHitIndex_(dets, [&](size_t i) { f(hits_[i], energies_[i]); });
     }
 
   protected:
@@ -250,10 +419,78 @@ namespace io_v1 {
     std::vector<SimTrack> g4Tracks_;  ///< Copies of SimTrack used to build SimCluster (usually there is only one)
     /// Ref to GenParticle (in case the SimCluster is created from the entire GenParticle). Usually either empty or length 1
     reco::GenParticleRefVector genParticles_;
+
+  private:
+    void assertEnergies_() const {
+      if (hits_.size() != energies_.size()) {
+        throw edm::Exception(edm::errors::LogicError)
+            << "SimCluster hit energies are not available: energies (" << energies_.size() << ") and hits ("
+            << hits_.size() << ") must have the same size. Files written before CMSSW_20_1 (ClassVersion 3) do not "
+            << "store hit energies; check hasHitEnergies() and use hits_and_fractions() for those files.";
+      }
+    }
+
+    void assertFractions_() const {
+      if (hits_.size() != fractions_.size()) {
+        throw edm::Exception(edm::errors::LogicError) << "SimCluster fractions (" << fractions_.size() << ") and hits ("
+                                                      << hits_.size() << ") must have the same size.";
+      }
+    }
+
+    // Sorted hits group each detector/subdetector into a contiguous range.
+
+    // [begin, end) hit indices for one detector.
+    std::pair<size_t, size_t> detRange_(DetId::Detector det) const {
+      const auto lo = std::lower_bound(
+          hits_.begin(), hits_.end(), det, [](uint32_t rawid, DetId::Detector d) { return DetId(rawid).det() < d; });
+      const auto hi = std::upper_bound(
+          hits_.begin(), hits_.end(), det, [](DetId::Detector d, uint32_t rawid) { return d < DetId(rawid).det(); });
+      return {static_cast<size_t>(std::distance(hits_.begin(), lo)),
+              static_cast<size_t>(std::distance(hits_.begin(), hi))};
+    }
+
+    // [begin, end) hit indices for one subdetector.
+    std::pair<size_t, size_t> subdetRange_(DetId::Detector det, int subdetId) const {
+      const auto less = [](uint32_t rawid, const std::pair<DetId::Detector, int> &key) {
+        const DetId id(rawid);
+        return std::make_pair(id.det(), id.subdetId()) < key;
+      };
+      const std::pair<DetId::Detector, int> loKey{det, subdetId};
+      const std::pair<DetId::Detector, int> hiKey{det, subdetId + 1};
+      const auto lo = std::lower_bound(hits_.begin(), hits_.end(), loKey, less);
+      const auto hi = std::lower_bound(hits_.begin(), hits_.end(), hiKey, less);
+      return {static_cast<size_t>(std::distance(hits_.begin(), lo)),
+              static_cast<size_t>(std::distance(hits_.begin(), hi))};
+    }
+
+    // Call f(index) for hits of dets (all if empty).
+    template <typename F>
+    void forEachHitIndex_(const std::vector<DetId::Detector> &dets, F &&f) const {
+      if (dets.empty()) {
+        for (size_t i = 0; i < hits_.size(); ++i)
+          f(i);
+        return;
+      }
+      for (auto det : dets) {
+        auto [b, e] = detRange_(det);
+        for (size_t i = b; i < e; ++i)
+          f(i);
+      }
+    }
+
+    template <typename T>
+    static void applyPermutation_(std::vector<T> &v, const std::vector<size_t> &order) {
+      std::vector<T> tmp;
+      tmp.reserve(v.size());
+      for (size_t idx : order)
+        tmp.push_back(v[idx]);
+      v.swap(tmp);
+    }
   };
 
   template <typename R>
-    requires std::ranges::input_range<R> && std::same_as<std::ranges::range_value_t<R>, SimCluster>
+    requires std::ranges::random_access_range<const R> && std::ranges::sized_range<const R> &&
+             std::same_as<std::ranges::range_value_t<R>, SimCluster>
   SimCluster SimCluster::mergeHitsFromCollection(R const &inputs) {
     assert(!std::ranges::empty(inputs));
     SimCluster ret;
@@ -261,24 +498,26 @@ namespace io_v1 {
     ret.particleId_ = inputs[0].particleId_;
 
     ret.g4Tracks_.reserve(inputs.size());
-    std::unordered_map<uint32_t, float> acc_fractions;  ///< Map DetId->(fraction)
+    std::unordered_map<uint32_t, float> acc_energies;
     for (SimCluster const &other : inputs) {
       ret.simhit_energy_ += other.simhit_energy_;
 
-      assert(other.hits_.size() == other.fractions_.size());
+      assert(other.hits_.size() == other.energies_.size());
       for (std::size_t i = 0; i < other.hits_.size(); i++) {
-        acc_fractions[other.hits_[i]] += other.fractions_[i];
+        acc_energies[other.hits_[i]] += other.energies_[i];
       }
 
+      assert(!other.g4Tracks_.empty());
       ret.g4Tracks_.insert(ret.g4Tracks_.end(), other.g4Tracks_.begin(), other.g4Tracks_.end());
     }
 
-    ret.hits_.reserve(acc_fractions.size());
-    ret.fractions_.reserve(acc_fractions.size());
-    for (const auto &hit_and_fraction : acc_fractions) {
-      ret.hits_.push_back(hit_and_fraction.first);
-      ret.fractions_.push_back(hit_and_fraction.second);
+    ret.hits_.reserve(acc_energies.size());
+    ret.energies_.reserve(acc_energies.size());
+    for (auto const &[detId, energy] : acc_energies) {
+      ret.hits_.push_back(detId);
+      ret.energies_.push_back(energy);
     }
+
     ret.nsimhits_ = ret.hits_.size();
 
     return ret;

@@ -119,6 +119,14 @@ theDigitizers.mergedtruth.select.signalOnlyTP = True
 #No calo clustering for fastsim phase2
 (fastSim & phase2_timing_layer).toModify(theDigitizersValid, MC_fastTimingLayer = None)
 
+from Configuration.ProcessModifiers.premix_stage1_cff import premix_stage1
+
+# Validation-only Run-3 calo truth
+from Configuration.ProcessModifiers.fastSimPU_cff import fastSimPU
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+(run3_common & ~phase2_common & ~fastSim & ~fastSimPU & ~premix_stage1 & ~premix_stage2).toModify(theDigitizersValid,
+    calotruth = cms.PSet(caloParticlesRun3))
+
 from Configuration.ProcessModifiers.run3_ecalclustering_cff import run3_ecalclustering
 run3_ecalclustering.toModify( theDigitizersValid, 
                               calotruth = cms.PSet( caloParticles ) )
@@ -126,7 +134,6 @@ run3_ecalclustering.toModify( theDigitizersValid,
 phase2_timing.toModify( theDigitizersValid.mergedtruth,
                         createInitialVertexCollection = cms.bool(True) )
 
-from Configuration.ProcessModifiers.premix_stage1_cff import premix_stage1
 def _customizePremixStage1(mod):
     # To avoid this if-else structure we'd need an "_InverseModifier"
     # to customize pixel/strip for everything else than fastSim.

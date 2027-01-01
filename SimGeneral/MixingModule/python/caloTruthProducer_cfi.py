@@ -37,6 +37,17 @@ caloParticles = cms.PSet(
     )
 )
 
+# Run-3 ECAL validation
+caloParticlesRun3 = caloParticles.clone(
+    doHGCAL = False,
+    simHitCollections = cms.PSet(
+        ecal = cms.VInputTag(
+            cms.InputTag('g4SimHits','EcalHitsEB'),
+            cms.InputTag('g4SimHits','EcalHitsEE')
+        )
+    )
+)
+
 from Configuration.ProcessModifiers.premix_stage1_cff import premix_stage1
 premix_stage1.toModify(caloParticles, premixStage1 = True)
 
