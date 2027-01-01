@@ -36,7 +36,8 @@ namespace mkfit {
                           const int N_proc,
                           int nFoundHits,
                           std::vector<std::vector<int>> indices_R2Z,
-                          float *chi2);
+                          float *chi2,
+                          float *chi2comb = nullptr);
     void reFitOutputTracks(TrackVec &cands, std::vector<int> inds, int beg, int end, int nFoundHits, bool bkw = false);
     void storeHitStates(const int h,
                         const int nFoundHits,
@@ -87,6 +88,16 @@ namespace mkfit {
     std::vector<MPlex5S> m_fwdLocErr;
     std::vector<MPlexQI> m_fwdPzSign;
     MPlexQF m_fwdChi2Outer;
+
+    // Outlier test (MkBuilder::fit_tracks): with m_combinedChi2 the forward pass keeps its predicted state at each
+    // hit, and the backward pass computes each hit's chi2 against the combined prediction, as KFTrajectorySmoother.
+    bool m_combinedChi2 = false;
+    std::vector<MPlex5V> m_fwdPredPar;
+    std::vector<MPlex5S> m_fwdPredErr;
+
+    // Start state of the fit, before the error scaling; restored after a failed backward pass.
+    MPlexLV m_startPar;
+    MPlexLS m_startErr;
   };
 
 }  // end namespace mkfit

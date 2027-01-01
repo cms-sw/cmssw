@@ -486,8 +486,9 @@ _InitialStepTask_trackingPhase2_LST = InitialStepTask.copyAndExclude([initialSte
 (trackingMkFitInitialStep & trackingPhase2PU140).toModify(initialStepTrackCandidates, mkFitStripHits=cms.InputTag('mkFitSiPhase2Hits'))
 (trackingMkFitInitialStep & trackingPhase2PU140).toModify(initialStepTrackCandidatesMkFitConfig, config='RecoTracker/MkFit/data/mkfit-phase2-initialStep.json')
 
-# mkFit final fit in place of the CKF fit (Phase 2); the per-hit smoothed states give the TrackExtras and Trajectories
-from Configuration.ProcessModifiers.trackingMkFitFit_cff import trackingMkFitFit
+# Phase 2: mkFit final fit instead of the CKF fit (trackingCKFFit switches back); the per-hit states are used for
+# the TrackExtras and Trajectories
+from Configuration.ProcessModifiers.trackingCKFFit_cff import trackingCKFFit
 from RecoTracker.MkFit.MkFitFitProducerDefault_cfi import MkFitFitProducerDefault as _mkFitFitProducer
 from RecoTracker.MkFit.mkFitOutputTrackConverter_cfi import mkFitOutputTrackConverter as _mkFitOutputTrackConverter
 initialStepTrackCandidatesMkFitFit = _mkFitFitProducer.clone(
@@ -502,7 +503,7 @@ _initialStepTracksMkFitFit = _mkFitOutputTrackConverter.clone(
     src = 'initialStepTrackCandidatesMkFitFit',
     seeds = 'initialStepSeeds',
 )
-_trackingMkFitFitPhase2 = trackingMkFitFit & trackingMkFitInitialStep & trackingPhase2PU140
+_trackingMkFitFitPhase2 = trackingMkFitInitialStep & trackingPhase2PU140 & ~trackingCKFFit & ~fastSim
 _trackingMkFitFitPhase2.toReplaceWith(initialStepTracks, _initialStepTracksMkFitFit)
 (_trackingMkFitFitPhase2 & phase2_timing_layer).toModify(initialStepTracks, trajectoryInEvent = True)
 _InitialStepTask_trackingMkFitFit = InitialStepTask.copy()
