@@ -16,12 +16,13 @@ DATASET="/RelValTTbar_14TeV/CMSSW_20_1_0_pre4-PU_200X_mcRun4_realistic_v1_STD_D1
 EVENTS=1000
 THREADS=4
 
-# all the menus run on the v0p0_2026 L1 menu, as some of the development menu's paths
-# (e.g. HLT_Mu9_Barrel_IP6_FromL1TkMuon) are seeded by v0p0_2026-only algorithms;
-# the customisation re-wires the step1_2024 L1 seeds of the HLT menus to v0p0_2026
-# (same setup as the HLTDev75e33 relval workflow, .7504)
-L1_STEP="L1P2GT:v0p0_2026"
-L1_CUSTOMISE="HLTrigger/Configuration/customizeHLTforCMSSW.customizeHLTforL1P2GTv0p0_2026"
+# all the menus run on the default (v0p0_2026) L1 menu, which the HLT menus are seeded with;
+# some of the development menu's paths (e.g. HLT_Mu9_Barrel_IP6_FromL1TkMuon) are seeded by
+# v0p0_2026-only algorithms. To run on the step1_2024 L1 menu instead, use
+#   L1_STEP="L1P2GT:step1_2024"
+#   L1_CUSTOMISE="--customise HLTrigger/Configuration/customizeHLTforCMSSW.customizeHLTforL1P2GTstep1_2024"
+L1_STEP="L1P2GT"
+L1_CUSTOMISE=""
 
 ############################
 # Utility functions
@@ -122,7 +123,7 @@ run_cmsdriver() {
         --geometry ExtendedRun4D128 \
         --era Phase2C26I13M9 \
         --customise SLHCUpgradeSimulations/Configuration/aging.customise_aging_1000 \
-        --customise ${L1_CUSTOMISE} \
+        ${L1_CUSTOMISE} \
         --eventcontent FEVTDEBUGHLT \
         --filein="${ALL_FILES}" \
         --mc \

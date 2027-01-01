@@ -4,7 +4,7 @@ import FWCore.ParameterSet.Config as cms
 # For now, thresholds aligned to the v0p0_2026
 # L1 seed pDoubleJet_TkMu.
 
-from ..modules.hltL1SeedsForVBFDiPFPuppiJetFilter_cfi import *
+from ..modules.hltL1SeedsForVBFDiPFPuppiJetMuFilter_cfi import *
 from ..sequences.HLTRawToDigiSequence_cfi import *
 from ..sequences.HLTLocalrecoSequence_cfi import *
 from ..sequences.HLTTICLLocalRecoSequence_cfi import *
@@ -25,7 +25,7 @@ from ..sequences.HLTEndSequence_cfi import *
 
 HLT_VBF_DiPFPuppiJet133_83_Mjj700_Mu5_TrkIsoVVL = cms.Path(
     HLTBeginSequence
-    + hltL1SeedsForVBFDiPFPuppiJetFilter
+    + hltL1SeedsForVBFDiPFPuppiJetMuFilter
     + HLTRawToDigiSequence
     + HLTLocalrecoSequence
     + HLTTICLLocalRecoSequence

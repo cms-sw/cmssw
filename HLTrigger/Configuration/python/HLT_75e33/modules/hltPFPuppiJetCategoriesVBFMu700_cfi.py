@@ -9,7 +9,7 @@ import FWCore.ParameterSet.Config as cms
 # L1 seed pDoubleJet_TkMu.
 hltPFPuppiJetCategoriesVBFMu700 = cms.EDFilter("HLTL1TMatchedPFJetsVBFFilter",
     algorithm = cms.string('VBF'),
-    l1tJetRefs = cms.InputTag("hltL1SeedsForVBFDiPFPuppiJetFilter"),
+    l1tJetRefs = cms.InputTag("hltL1SeedsForVBFDiPFPuppiJetMuFilter"),
     matchJetsByDeltaR = cms.bool(False),
     maxJetDeltaR = cms.double(0.5),
     maxNJets = cms.int32(-1),

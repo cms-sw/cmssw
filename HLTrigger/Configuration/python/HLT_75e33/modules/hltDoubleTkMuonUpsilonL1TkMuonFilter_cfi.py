@@ -3,9 +3,8 @@ import FWCore.ParameterSet.Config as cms
 # L1 gate of the HLT_Dimuon0_Upsilon_FromL1TkMuon path: two GMTTkMuons from one of the opposite-sign
 # double-muon seeds closest to the Run-3 L1_DoubleMu0er2p0_SQ_OS_dEta_Max1p5 OR
 # L1_DoubleMu4p5er2p0_SQ_OS_Mass_Min7 OR L1_DoubleMu4p5er2p0_SQ_OS_Mass_7to18 seeds.
-# The seeds are named as in the step1_2024 L1 menu, like all the other HLT_75e33 gates;
-# customizeHLTforL1P2GTv0p0_2026 re-wires them to pDoubleTkMu0er1p4_SQ_OS_dR_Max1p4 and
-# pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6 for the v0p0_2026 menu.
+# The seeds are named as in the v0p0_2026 L1 menu; customizeHLTforL1P2GTstep1_2024 re-wires them
+# to pDoubleTkMuon_OS_Er1p5_Dr1p4 and pDoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18 for the step1_2024 menu.
 # NB: v0p0_2026 has no double-muon seed with a mass window, and both its seeds above cut at
 # dR < 1.4-1.6: the wide-angle muon pairs of low-pT Upsilons are lost at L1 (in a generator-level
 # toy, no acceptance below pT(Upsilon) ~ 10 GeV), while step1_2024 keeps them through the 7-18 GeV
@@ -17,7 +16,7 @@ hltDoubleTkMuonUpsilonL1TkMuonFilter = cms.EDFilter("HLTP2GTSingleObjectFilter",
     minN = cms.uint32(2),
     l1GTAlgos = cms.VPSet(
         cms.PSet(
-            name = cms.string("pDoubleTkMuon_OS_Er1p5_Dr1p4"),
+            name = cms.string("pDoubleTkMu0er1p4_SQ_OS_dR_Max1p4"),
             collection = cms.PSet(
                 objectType = cms.string("GMTTkMuons"),
                 minPt = cms.double(0),
@@ -25,7 +24,7 @@ hltDoubleTkMuonUpsilonL1TkMuonFilter = cms.EDFilter("HLTP2GTSingleObjectFilter",
             )
         ),
         cms.PSet(
-            name = cms.string("pDoubleTkMuon_4p5_4p5_OS_Er2_Mass7to18"),
+            name = cms.string("pDoubleTkMu4er2p0_SQ_OS_dR_Max1p6"),
             collection = cms.PSet(
                 objectType = cms.string("GMTTkMuons"),
                 minPt = cms.double(0),

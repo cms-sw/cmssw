@@ -4,7 +4,7 @@ hltPuppiTauTkIsoEle45and22L1TkFilter = cms.EDFilter("HLTP2GTDoubleObjectFilter",
                                                     l1GTAlgoBlockTag = cms.InputTag("l1tGTAlgoBlockProducer"),
                                                     l1GTAlgos = cms.VPSet(
                                                         cms.PSet(
-                                                            name = cms.string("pPuppiTauTkIsoEle45_22"),
+                                                            name = cms.string("pTkEleIso_IsoTau"),
                                                             collection1 = cms.PSet(
                                                                 objectType = cms.string("CL2Electrons"),
                                                                 minPt      = cms.double(0.),
