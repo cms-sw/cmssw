@@ -490,7 +490,7 @@ void MtdTruthAccumulator::finalizeEvent(edm::Event &event, edm::EventSetup const
         continue;
       DetId id(hAndR[ind].first);
       if (geomTools_.isETL(id) != geomTools_.isETL(prevId) or geomTools_.layer(id) != geomTools_.layer(prevId) or
-          geomTools_.module(id) != geomTools_.module(prevId) or
+          geomTools_.sensorModuleId(id) != geomTools_.sensorModuleId(prevId) or
           ((hAndR[ind].second).first == (hAndR[prev].second).first and
            (hAndR[ind].second).second != (hAndR[prev].second).second + 1) or
           ((hAndR[ind].second).second == (hAndR[prev].second).second and
