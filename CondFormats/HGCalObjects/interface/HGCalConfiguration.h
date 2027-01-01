@@ -1,22 +1,27 @@
 // Authors: Izaak Neutelings (May 2024)
-// Sources: https://docs.google.com/spreadsheets/d/13G7sOjssqw4B5AtOcQV3g0W01oZUOMM6Hm_DduxBEPU
+// Sources:
+// https://docs.google.com/spreadsheets/d/13G7sOjssqw4B5AtOcQV3g0W01oZUOMM6Hm_DduxBEPU
 #ifndef CondFormats_HGCalObjects_HGCalConfiguraton_h
 #define CondFormats_HGCalObjects_HGCalConfiguraton_h
-#include "CondFormats/Serialization/interface/Serializable.h"
-#include "CondFormats/HGCalObjects/interface/HGCalMappingModuleIndexer.h"
 #include <map>
 #include <vector>
 
+#include "CondFormats/HGCalObjects/interface/HGCalMappingModuleIndexer.h"
+#include "CondFormats/Serialization/interface/Serializable.h"
+
 // @short configuration for ECON eRX (one half of HGROC)
 struct HGCalROCConfig {
-  uint32_t charMode;  // characterization mode; determines data fields in ROC dataframe
-  int32_t muxMode;    // multiplexing mode; determines routing of eRx between the ROCs and ECON-Ds
+  uint32_t charMode;  // characterization mode; determines data fields in ROC
+                      // dataframe
+  int32_t muxMode;    // multiplexing mode; determines routing of eRx between the
+                      // ROCs and ECON-Ds
   COND_SERIALIZABLE;
 };
 
 // @short configuration for ECON-D module
 struct HGCalECONDConfig {
-  //std::string typecode;
+  // std::string typecode;
+  bool passthrough;
   uint32_t headerMarker;  // begin of event marker/identifier for ECON-D
   uint16_t enabledErx;
   std::vector<HGCalROCConfig> rocs;

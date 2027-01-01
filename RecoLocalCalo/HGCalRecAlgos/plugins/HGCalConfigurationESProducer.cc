@@ -1,23 +1,22 @@
-#include "FWCore/Framework/interface/MakerMacros.h"
-#include "FWCore/Framework/interface/SourceFactory.h"
+#include <fstream>  // needed to read json file with std::ifstream
+#include <string>   // for std::to_string
+
+#include "CondFormats/DataRecord/interface/HGCalElectronicsMappingRcd.h"
+#include "CondFormats/DataRecord/interface/HGCalModuleConfigurationRcd.h"  // depends on HGCalElectronicsMappingRcd
+#include "CondFormats/HGCalObjects/interface/HGCalConfiguration.h"
+#include "CondFormats/HGCalObjects/interface/HGCalMappingModuleIndexer.h"
 #include "FWCore/Framework/interface/ESHandle.h"
 #include "FWCore/Framework/interface/ESProducer.h"
-#include "FWCore/Framework/interface/EventSetupRecordInfiniteIntervalFinder.h"
 #include "FWCore/Framework/interface/ESProducts.h"
-#include "FWCore/Utilities/interface/ESGetToken.h"
-#include "FWCore/Utilities/interface/do_nothing_deleter.h"
+#include "FWCore/Framework/interface/EventSetupRecordInfiniteIntervalFinder.h"
+#include "FWCore/Framework/interface/MakerMacros.h"
+#include "FWCore/Framework/interface/SourceFactory.h"
 #include "FWCore/MessageLogger/interface/MessageLogger.h"
 #include "FWCore/ParameterSet/interface/FileInPath.h"
 #include "FWCore/ParameterSet/interface/ParameterSet.h"
-
-#include "CondFormats/HGCalObjects/interface/HGCalConfiguration.h"
-#include "CondFormats/HGCalObjects/interface/HGCalMappingModuleIndexer.h"
-#include "CondFormats/DataRecord/interface/HGCalElectronicsMappingRcd.h"
-#include "CondFormats/DataRecord/interface/HGCalModuleConfigurationRcd.h"  // depends on HGCalElectronicsMappingRcd
-#include "RecoLocalCalo/HGCalRecAlgos/interface/HGCalESProducerTools.h"    // for json, search_modkey, search_fedkey
-
-#include <string>   // for std::to_string
-#include <fstream>  // needed to read json file with std::ifstream
+#include "FWCore/Utilities/interface/ESGetToken.h"
+#include "FWCore/Utilities/interface/do_nothing_deleter.h"
+#include "RecoLocalCalo/HGCalRecAlgos/interface/HGCalESProducerTools.h"  // for json, search_modkey, search_fedkey
 
 /**
  * @short ESProducer to parse HGCAL electronics configuration from JSON file
@@ -25,7 +24,7 @@
 class HGCalConfigurationESProducer : public edm::ESProducer, public edm::EventSetupRecordInfiniteIntervalFinder {
 public:
   explicit HGCalConfigurationESProducer(const edm::ParameterSet& iConfig)
-      :  //edm::ESProducer(iConfig),
+      :  // edm::ESProducer(iConfig),
         fedjson_(iConfig.getParameter<edm::FileInPath>("fedjson")),
         modjson_(iConfig.getParameter<edm::FileInPath>("modjson")) {
     if (iConfig.exists("bePassthroughMode"))
@@ -36,6 +35,7 @@ public:
       slinkHeaderMarker_ = iConfig.getParameter<int32_t>("slinkHeaderMarker");
     if (iConfig.exists("econdHeaderMarker"))
       econdHeaderMarker_ = iConfig.getParameter<int32_t>("econdHeaderMarker");
+
     if (iConfig.exists("charMode"))
       charMode_ = iConfig.getParameter<int32_t>("charMode");
     auto cc = setWhatProduced(this);
@@ -56,6 +56,9 @@ public:
         ->setComment("Manual override for S-link header marker (BEO, e.g 0x55)");
     desc.addOptional<int32_t>("econdHeaderMarker", -1)
         ->setComment("Manual override for ECON-D header marker (BEO, e.g 0x154)");
+
+    desc.addOptional<bool>("passthrough", false)->setComment("Manual override for ECON-D Passthrough mode");
+
     desc.addOptional<int32_t>("charMode", -1)->setComment("Manual override for ROC characterization mode");
     descriptions.addWithDefaultLabel(desc);
   }
@@ -93,9 +96,9 @@ public:
           << "Total number of FEDs found in JSON file " << fedjsonurl << " (" << fed_config_data.size()
           << ") does not match indexer (" << nfeds << ")";
 
-    // loop over FEDs in indexer & fill configuration structs: FED > ECON-D > eRx
-    // follow indexing by HGCalMappingModuleIndexer
-    // HGCalConfiguration = container class holding FED structs of ECON-D structs of eRx structs
+    // loop over FEDs in indexer & fill configuration structs: FED > ECON-D >
+    // eRx follow indexing by HGCalMappingModuleIndexer HGCalConfiguration =
+    // container class holding FED structs of ECON-D structs of eRx structs
     std::unique_ptr<HGCalConfiguration> config_ = std::make_unique<HGCalConfiguration>();
     config_->feds.resize(moduleMap.maxFEDSize());
     for (std::size_t fedid = 0; fedid < moduleMap.maxFEDSize(); ++fedid) {
@@ -103,15 +106,18 @@ public:
       if (moduleMap.fedReadoutSequences()[fedid].readoutTypes_.empty())              // check if FED exists (non-empty)
         continue;                                                                    // skip non-existent FED
       const auto fedkey = hgcal::search_fedkey(fedid, fed_config_data, fedjsonurl);  // search matching key
-      hgcal::check_keys(
-          fed_config_data, fedkey, fedkeys, fedjsonurl);  // check required keys are in the JSON, warn otherwise
+      hgcal::check_keys(fed_config_data,
+                        fedkey,
+                        fedkeys,
+                        fedjsonurl);  // check required keys are in the JSON, warn otherwise
 
       // fill FED configurations
       HGCalFedConfig fed;
       fed.mismatchPassthroughMode = getint(fed_config_data[fedkey]["mismatchPassthroughMode"],
                                            bePassthroughMode_);  // ignore ECON-D packet mismatches
       fed.cbHeaderMarker = gethex(fed_config_data[fedkey]["cbHeaderMarker"],
-                                  cbHeaderMarker_);  // begin of event marker/identifier for capture block
+                                  cbHeaderMarker_);  // begin of event marker/identifier for
+                                                     // capture block
       fed.slinkHeaderMarker = gethex(fed_config_data[fedkey]["slinkHeaderMarker"],
                                      slinkHeaderMarker_);  // begin of event marker/identifier for S-link
 
@@ -124,8 +130,10 @@ public:
         // sanity checks for ECON-Ds
         ntot_mods++;
         const auto modkey = hgcal::search_modkey(typecode, mod_config_data, modjsonurl);  // search matching key
-        hgcal::check_keys(
-            mod_config_data, modkey, modkeys, modjsonurl);  // check required keys are in the JSON, warn otherwise
+        hgcal::check_keys(mod_config_data,
+                          modkey,
+                          modkeys,
+                          modjsonurl);  // check required keys are in the JSON, warn otherwise
 
         if (mod_config_data[modkey].count("MultiPlex") == 0) {
           edm::LogWarning("HGCalConfigurationESProducer") << "Missing MultiPlex key for module " << typecode << " in "
@@ -139,6 +147,10 @@ public:
         // headerMarker: begin of event marker/identifier for capture block
         HGCalECONDConfig mod;
         mod.headerMarker = gethex(mod_config_data[modkey]["headerMarker"], econdHeaderMarker_);
+        mod.passthrough = false;
+        if (mod_config_data[modkey].count("passthrough") > 0) {
+          mod.passthrough = (mod_config_data[modkey]["passthrough"].get<uint8_t>() != 0);
+        }
 
         // sanity checks for eRx half-ROCs
         uint32_t nrocs = moduleMap.getNumERxs(fedid, imod);
@@ -150,7 +162,7 @@ public:
               << ")!";
         mod.rocs.resize(nrocs);
 
-        //by default are enabled except if configured otherwise
+        // by default are enabled except if configured otherwise
         mod.enabledErx = (0b1 << nrocs) - 0b1;
         if (mod_config_data[modkey].count("enabledErx") > 0) {
           mod.enabledErx = gethex(mod_config_data[modkey]["enabledErx"], -1);
@@ -196,7 +208,8 @@ private:
   int32_t cbHeaderMarker_ = -1;     // for manual override
   int32_t slinkHeaderMarker_ = -1;  // for manual override
   int32_t econdHeaderMarker_ = -1;  // for manual override
-  int32_t charMode_ = -1;           // for manual override
+  // bool passThrough_ = false;
+  int32_t charMode_ = -1;  // for manual override
 };
 
 DEFINE_FWK_EVENTSETUP_SOURCE(HGCalConfigurationESProducer);
