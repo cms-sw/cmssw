@@ -9,5 +9,6 @@
 <use name="L1Trigger/DemonstratorTools"/>
 <use name="L1Trigger/Phase2L1GT"/>
 <use name="DataFormats/L1TMuonPhase2"/>
+<use name="L1Trigger/L1TML"/>
 <use name="hls"/>
 <flags EDM_PLUGIN="1"/>
