@@ -30,6 +30,7 @@ SteppingAction::SteppingAction(const CMSSteppingVerbose* sv, const edm::Paramete
   maxTimeNames = p.getParameter<std::vector<std::string> >("MaxTimeNames");
   deadRegionNames = p.getParameter<std::vector<std::string> >("DeadRegions");
   maxNumberOfSteps = p.getParameter<int>("MaxNumberOfSteps");
+  maxNumberOfStepsOther = p.getParameter<int>("MaxNumberOfStepsOther");
   ekinMins = p.getParameter<std::vector<double> >("EkinThresholds");
   ekinNames = p.getParameter<std::vector<std::string> >("EkinNames");
   ekinParticles = p.getParameter<std::vector<std::string> >("EkinParticles");
@@ -44,7 +45,8 @@ SteppingAction::SteppingAction(const CMSSteppingVerbose* sv, const edm::Paramete
       << " MaxTrackTime = " << maxTrackTime / CLHEP::ns << " ns;"
       << " MaxZCentralCMS = " << maxZCentralCMS / CLHEP::m << " m"
       << " MaxTrackTimeForward = " << maxTrackTimeForward / CLHEP::ns << " ns"
-      << " MaxNumberOfSteps = " << maxNumberOfSteps << " ZDC: " << m_CMStoZDCtransport << "\n"
+      << " MaxNumberOfSteps = " << maxNumberOfSteps << " (e+-), " << maxNumberOfStepsOther << " (other)"
+      << " ZDC: " << m_CMStoZDCtransport << "\n"
       << "                 Names of special volumes: " << trackerName_ << "  " << caloName_;
 
   numberTimes = maxTrackTimes.size();
@@ -115,7 +117,10 @@ void SteppingAction::UserSteppingAction(const G4Step* aStep) {
 
   const G4StepPoint* preStep = aStep->GetPreStepPoint();
   const G4StepPoint* postStep = aStep->GetPostStepPoint();
-  if (sAlive == tstat && theTrack->GetCurrentStepNumber() > maxNumberOfSteps) {
+  // e+- can spiral in air or vacuum; heavy highly charged particles and monopoles need up to 1e7 steps
+  const bool isElectron = std::abs(theTrack->GetDefinition()->GetPDGEncoding()) == 11;
+  const G4int stepLimit = isElectron ? maxNumberOfSteps : maxNumberOfStepsOther;
+  if (sAlive == tstat && theTrack->GetCurrentStepNumber() > stepLimit) {
     tstat = sNumberOfSteps;
     if (nWarnings < 5) {
       ++nWarnings;
