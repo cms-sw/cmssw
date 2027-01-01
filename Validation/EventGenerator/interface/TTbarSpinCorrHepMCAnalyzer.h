@@ -72,5 +72,6 @@ private:
   edm::InputTag genEventInfoProductTag_, genParticlesTag_;
 
   edm::EDGetTokenT<GenEventInfoProduct> genEventInfoProductTagToken_;
+  edm::EDGetTokenT<GenEventInfoProduct> slimmedGenEventInfoToken_;
   edm::EDGetTokenT<reco::GenParticleCollection> genParticlesTagToken_;
 };

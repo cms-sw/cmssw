@@ -28,6 +28,8 @@
 
 #include "SimDataFormats/PileupSummaryInfo/interface/PileupSummaryInfo.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenEventInfoProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightProduct.h"
+#include "SimDataFormats/GeneratorProducts/interface/GenWeightInfoProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHEEventProduct.h"
 #include "SimDataFormats/GeneratorProducts/interface/GenLumiInfoHeader.h"
 #include "SimDataFormats/GeneratorProducts/interface/LHERunInfoProduct.h"
@@ -179,9 +181,15 @@ namespace tnp {
     WeightMode weightMode_;
     bool LHEinfo_;
     edm::EDGetTokenT<GenEventInfoProduct> weightSrcToken_;
+    edm::EDGetTokenT<GenEventInfoProduct> slimmedGenToken_;
+    edm::EDGetTokenT<GenWeightProduct> genWeightsToken_;
+    edm::EDGetTokenT<GenWeightInfoProduct, edm::LuminosityBlock> genWeightInfoToken_;
     edm::EDGetTokenT<LHEEventProduct> _LHECollection;
-    edm::EDGetTokenT<GenLumiInfoHeader> _genLumiInfoToken;
-    edm::EDGetTokenT<LHERunInfoProduct> _lheRunInfoToken;
+    edm::EDGetTokenT<LHEEventProduct> slimmedLheToken_;
+    edm::EDGetTokenT<GenWeightProduct> lheWeightsToken_;
+    edm::EDGetTokenT<GenWeightInfoProduct, edm::Run> lheWeightInfoToken_;
+    edm::EDGetTokenT<GenLumiInfoHeader, edm::LuminosityBlock> _genLumiInfoToken;
+    edm::EDGetTokenT<LHERunInfoProduct, edm::Run> _lheRunInfoToken;
     edm::EDGetTokenT<reco::GenParticleCollection> genParticlesToken_;
     edm::EDGetTokenT<double> PUweightSrcToken_;
     edm::EDGetTokenT<double> rhoToken_;

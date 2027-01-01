@@ -7,6 +7,8 @@ TTbarSpinCorrHepMCAnalyzer::TTbarSpinCorrHepMCAnalyzer(const edm::ParameterSet& 
     : genEventInfoProductTag_(iConfig.getParameter<edm::InputTag>("genEventInfoProductTag")),
       genParticlesTag_(iConfig.getParameter<edm::InputTag>("genParticlesTag")) {
   genEventInfoProductTagToken_ = consumes<GenEventInfoProduct>(genEventInfoProductTag_);
+  if (genEventInfoProductTag_ == edm::InputTag("generator"))
+    slimmedGenEventInfoToken_ = consumes<GenEventInfoProduct>(edm::InputTag("genWeights"));
   genParticlesTagToken_ = consumes<reco::GenParticleCollection>(genParticlesTag_);
 }
 
@@ -22,7 +24,8 @@ void TTbarSpinCorrHepMCAnalyzer::analyze(const edm::Event& iEvent, const edm::Ev
 
   // --- the MC weights ---
   Handle<GenEventInfoProduct> evt_info;
-  iEvent.getByToken(genEventInfoProductTagToken_, evt_info);
+  if (!iEvent.getByToken(genEventInfoProductTagToken_, evt_info) && !slimmedGenEventInfoToken_.isUninitialized())
+    iEvent.getByToken(slimmedGenEventInfoToken_, evt_info);
   if (evt_info.failedToGet())
     return;
 
