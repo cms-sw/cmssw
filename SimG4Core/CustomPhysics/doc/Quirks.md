@@ -188,7 +188,7 @@ electric charge e_Q and infracolor group SU(N_IC). A stopped pair de-excites and
 - **The quirks themselves are not limited by `MaxTrackTime`:** almost every quirk step ends with the quirk
   suspended (it has used up its string), and SteppingAction checks the time only of tracks that are still alive.
   In a test with a 100 µs limit and no stop test, pairs were still tracked at 200 µs. A pair ends when it stops,
-  leaves the envelope, or reaches `SteppingAction.MaxNumberOfSteps`.
+  leaves the envelope, or reaches `SteppingAction.MaxNumberOfStepsOther`.
 
 Not included, and their size: the transverse spin correlations of the τ, top and W/Z decays (azimuthal angles
 between the two decays); the off-diagonal top helicity terms; the Z mass in the matrix elements of Z +
