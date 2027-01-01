@@ -283,7 +283,7 @@ nanoDQMIO_perLSoutput = cms.PSet(
     "JetMET/Jet/Cleanedak4PFJetsCHS/Phi_Barrel",
     "JetMET/Jet/Cleanedak4PFJetsCHS/Phi_EndCap",
     "JetMET/Jet/Cleanedak4PFJetsCHS/Pt",
-    "JetMET/Jet/Cleanedak4PFJetsPuppi/Pt"
+    "JetMET/Jet/Cleanedak4PFJetsPuppi/Pt",
     "JetMET/Jet/Cleanedak4PFJetsPuppi/Phi",
     "JetMET/Jet/Cleanedak4PFJetsPuppi/Phi_Barrel",
     "JetMET/Jet/Cleanedak4PFJetsPuppi/Phi_EndCap",
