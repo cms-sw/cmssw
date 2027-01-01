@@ -960,3 +960,19 @@ default = cms.VPSet(
              )
     )
 
+
+# -----------------------------------------------------------------------
+# Phase-2 Inner Tracker: the same partitions plus the forward disks 4-12
+# per side (TFPX 4-8, TEPX 9-12), which for the time being take the
+# thresholds of disk 3 on the same side
+
+def _extendToPhase2(thresholds, maxDisk = 12):
+    out = cms.VPSet(*[p.clone() for p in thresholds])
+    for side in ("", "M"):
+        reference = [p for p in thresholds if p.alignableId.value() == "TPEPanelDisk%s3" % side]
+        for disk in range(4, maxDisk + 1):
+            for p in reference:
+                out.append(p.clone(alignableId = "TPEPanelDisk%s%d" % (side, disk)))
+    return out
+
+phase2 = _extendToPhase2(default)

@@ -374,6 +374,7 @@ ALCARECOTkAlHLTTracksTrackingDQM = ALCARECOTkAlZMuMuTrackingDQM.clone(
     TrackProducer = 'ALCARECO'+__selectionName,
     AlgoName = 'ALCARECO'+__selectionName,
     FolderName = "AlCaReco/"+__selectionName,
+    beamSpot = "hltOnlineBeamSpot",
     BSFolderName = "AlCaReco/"+__selectionName+"/BeamSpot",
     # margins and settings
     TkSizeBin = 71,
@@ -400,6 +401,11 @@ from Configuration.Eras.Modifier_pp_on_PbPb_run3_cff import pp_on_PbPb_run3
 pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTTracksTkAlDQM,
                          ReferenceTrackProducer= "hltMergedTracksPPOnAA")
 
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(ALCARECOTkAlHLTTracksTkAlDQM,
+                       runsOnReco = False,
+                       ReferenceTrackProducer= "hltGeneralTracks")
+
 ALCARECOTkAlHLTTracksDQM = cms.Sequence( ALCARECOTkAlHLTTracksTrackingDQM  + ALCARECOTkAlHLTTracksTkAlDQM )
 
 ########################################################
@@ -411,6 +417,7 @@ ALCARECOTkAlHLTTracksZMuMuTrackingDQM = ALCARECOTkAlZMuMuTrackingDQM.clone(
     TrackProducer = 'ALCARECO'+__selectionName,
     AlgoName = 'ALCARECO'+__selectionName,
     FolderName = "AlCaReco/"+__selectionName,
+    beamSpot = "hltOnlineBeamSpot",
     BSFolderName = "AlCaReco/"+__selectionName+"/BeamSpot",
     # margins and settings
     TkSizeBin = 71,
@@ -440,6 +447,10 @@ from Configuration.Eras.Modifier_pp_on_PbPb_run3_cff import pp_on_PbPb_run3
 pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTTracksZMuMuTkAlDQM,
                          ReferenceTrackProducer= "hltMergedTracksPPOnAA")
 
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMuTkAlDQM,
+                       runsOnReco = False,
+                       ReferenceTrackProducer= "hltGeneralTracks")
+
 ALCARECOTkAlHLTTracksZMuMuVtxDQM = ALCARECOTkAlDiMuonAndVertexVtxDQM.clone(
     muonTracks = 'ALCARECO'+__selectionName,
     vertices = 'hltPixelVertices',
@@ -449,10 +460,17 @@ ALCARECOTkAlHLTTracksZMuMuVtxDQM = ALCARECOTkAlDiMuonAndVertexVtxDQM.clone(
 pp_on_PbPb_run3.toModify(ALCARECOTkAlHLTTracksZMuMuVtxDQM,
                          vertices = 'hltPixelVerticesPPOnAA')
 
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMuVtxDQM,
+                       vertices = 'hltPhase2PixelVertices')
+
 ALCARECOTkAlHLTTracksZMuMuMassBiasDQM = ALCARECOTkAlDiMuonMassBiasDQM.clone(
     muonTracks = 'ALCARECO'+__selectionName,
     FolderName = "AlCaReco/"+__selectionName,
 )
+
+# no offline vertices on HLT-only input: use the HLT pixel vertices, as for the vertex monitor
+phase2_common.toModify(ALCARECOTkAlHLTTracksZMuMuMassBiasDQM,
+                       vertices = 'hltPhase2PixelVertices')
 
 ALCARECOTkAlHLTTracksZMuMuDQM = cms.Sequence( ALCARECOTkAlHLTTracksZMuMuTrackingDQM  + ALCARECOTkAlHLTTracksZMuMuTkAlDQM + ALCARECOTkAlHLTTracksZMuMuVtxDQM + ALCARECOTkAlHLTTracksZMuMuMassBiasDQM)
 

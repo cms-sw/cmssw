@@ -39,6 +39,9 @@ SiPixelAliPedeAlignmentProducerHLTHGCombined = AlignmentProducer.clone(
     trackerAlignmentRcdName = "TrackerAlignmentHLTHGCombinedRcd"
 )
 
+from Alignment.CommonAlignmentProducer.SiPixelAliHLTHGAlignParams_cff import setPhase2AlignParamsHLTHG
+setPhase2AlignParamsHLTHG(SiPixelAliPedeAlignmentProducerHLTHGCombined)
+
 SiPixelAliPedeAlignmentProducerHLTHGCombined.algoConfig = MillePedeAlignmentAlgorithm.clone(
     mode = 'pede',
     runAtPCL = True,

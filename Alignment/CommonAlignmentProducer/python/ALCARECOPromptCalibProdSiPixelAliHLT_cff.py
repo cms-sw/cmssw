@@ -18,17 +18,6 @@ onlineBeamSpot = RecoVertex.BeamSpotProducer.BeamSpotOnline_cfi.onlineBeamSpotPr
     timeThreshold = 999999 # for express allow >48h old payloads for replays. DO NOT CHANGE
 )
 
-# Ingredient: ALCARECOTkAlMinBiasHLT
-from  Alignment.CommonAlignmentProducer.ALCARECOTkAlMinBias_cff import ALCARECOTkAlMinBias
-ALCARECOTkAlMinBiasHLTTracks = ALCARECOTkAlMinBias.clone(
-    src = cms.InputTag("hltMergedTracks")
-)
-
-## modify input tracks for HLT Aligmment PCL during Heavy Ions
-from Configuration.Eras.Modifier_pp_on_PbPb_run3_cff import pp_on_PbPb_run3
-pp_on_PbPb_run3.toModify(ALCARECOTkAlMinBiasHLTTracks,
-                         src = "hltMergedTracksPPOnAA")
-
 # Ingredient: AlignmentTrackSelector
 # track selector for HighPurity tracks
 #-- AlignmentTrackSelector
@@ -36,7 +25,7 @@ from Alignment.CommonAlignmentProducer.AlignmentTrackSelector_cfi import Alignme
 SiPixelAliLooseSelectorHLT = AlignmentTrackSelector.clone(
     applyBasicCuts = True,
     #filter = True,
-    src = 'ALCARECOTkAlMinBiasHLTTracks',
+    src = 'ALCARECOTkAlHLTTracks', # output of pathALCARECOTkAlHLTTracks (same as the HG variant)
     trackQualities = ["loose"],
     pMin = 4.,
 )
@@ -45,6 +34,21 @@ SiPixelAliLooseSelectorHLT = AlignmentTrackSelector.clone(
 SiPixelAliTrackSelectorHLT = SiPixelAliTrackSelector.clone( 
 	src = 'SiPixelAliTrackFitterHLT',
 )
+
+# Phase-2: open the minimum-bias selection to the full Inner Tracker acceptance.
+# The Run-3 cuts (|eta| < 2.6 and p > 4 GeV before the refit, p > 8 GeV after it) select
+# mostly tracks at 2 < |eta| < 2.6, where p > 8 GeV is reached already at low pT, and
+# leave the TFPX/TEPX disks at |eta| > 2.6 without tracks. Select in pT instead of p.
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(SiPixelAliLooseSelectorHLT,
+                       etaMin = -4.0,
+                       etaMax = 4.0,
+                       pMin = 0.0)
+phase2_common.toModify(SiPixelAliTrackSelectorHLT,
+                       etaMin = -4.0,
+                       etaMax = 4.0,
+                       pMin = 0.0,
+                       ptMin = 2.0)
 
 # Ingredient: SiPixelAliTrackRefitter0
 # refitting
@@ -87,6 +91,16 @@ SiPixelAliMilleAlignmentProducerHLT = SiPixelAliMilleAlignmentProducer.clone(
 SiPixelAliTrackerTrackHitFilterHLT = SiPixelAliTrackerTrackHitFilter.clone(
 	src = 'SiPixelAliTrackRefitterHLT0'
 )
+
+# Phase-2:
+# - the HLT pixel CPE is the Generic one, which does not fill the template
+#   probabilities: the pixel quality cut would turn all the pixel hits into inactive hits
+# - the HLT initialStep tracks can carry the same Outer Tracker hit twice in a row, which
+#   gives zero-length steps in the alignment trajectories (and makes the GBL fit fail)
+from Configuration.Eras.Modifier_phase2_common_cff import phase2_common
+phase2_common.toModify(SiPixelAliTrackerTrackHitFilterHLT,
+                       usePixelQualityFlag = False,
+                       removeDuplicateHits = True)
 
 # Ingredient: SiPixelAliTrackFitterHLT
 import RecoTracker.TrackProducer.CTFFinalFitWithMaterial_cff as fitWithMaterial

@@ -1,0 +1,9 @@
+{
+    "destinationDatabase": "oracle://cms_orcon_prod/CMS_CONDITIONS",
+    "destinationTags": {
+        "SiPixelAliHLT_PCL_v0_hlt": {}
+    },
+    "inputTag": "SiPixelAliHLT_pcl",
+    "since": null,
+    "userText": "T0 PCL Upload for SiPixel LG Ali. for High Level Trigger (prod)"
+}
