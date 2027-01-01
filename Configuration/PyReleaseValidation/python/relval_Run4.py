@@ -44,6 +44,7 @@ numWFIB.extend([prefixDet+34.702]) #mkFit tracking (initialStep)
 numWFIB.extend([prefixDet+34.5])   #pixelTrackingOnly
 numWFIB.extend([prefixDet+34.9])   #vector hits
 numWFIB.extend([prefixDet+34.402]) #Alpaka local reconstruction offloaded on device (GPU if available)
+numWFIB.extend([prefixDet+34.32])  #BTL packer and Alpaka-based unpacker (mtdRawData)
 numWFIB.extend([prefixDet+34.711]) #LST+mkFit tracking on CPU (initialStep+HighPtTripletStep only)
 numWFIB.extend([prefixDet+34.714]) #LST+mkFit tracking on CPU (all iterations, full reco)
 numWFIB.extend([prefixDet+34.716]) #LST+mkFit tracking on CPU (all iterations including JetCore, full reco)
