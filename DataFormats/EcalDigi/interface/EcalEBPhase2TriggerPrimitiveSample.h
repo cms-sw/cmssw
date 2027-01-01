@@ -28,17 +28,17 @@ public:
   //
 
   /// get the raw word
-  uint16_t raw() const { return theSample_ & 0xffff; }
+  constexpr uint16_t raw() const { return theSample_ & 0xffff; }
 
   /// get the encoded Et (10 bits)
-  int encodedEt() const { return (raw()) & 0x3FF; }
+  constexpr int encodedEt() const { return theSample_ & 0x3FF; }
 
-  bool l1aSpike() const { return (raw() & 0x400) != 0; }
+  constexpr bool l1aSpike() const { return (theSample_ & 0x400) != 0; }
 
-  int time() const { return raw() >> 11; }
+  constexpr int time() const { return raw() >> 11; }
 
   /// for streaming
-  uint16_t operator()() { return raw(); }
+  constexpr uint16_t operator()() { return raw(); }
 
 private:
   uint16_t theSample_;

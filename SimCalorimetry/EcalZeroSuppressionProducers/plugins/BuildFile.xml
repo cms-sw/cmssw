@@ -1,0 +1,15 @@
+<use name="CondFormats/DataRecord"/>
+<use name="CondFormats/EcalObjects"/>
+<use name="DataFormats/EcalDigi"/>
+<use name="DataFormats/DetId"/>
+<use name="FWCore/Framework"/>
+<use name="FWCore/ParameterSet"/>
+<use name="FWCore/Utilities"/>
+
+<library file="alpaka/*.cc" name="SimCalorimetryEcalZeroSuppressionProducersPluginsPortable">
+  <use name="alpaka"/>    
+  <use name="HeterogeneousCore/AlpakaCore"/>
+  <use name="HeterogeneousCore/AlpakaInterface"/>
+  <flags ALPAKA_BACKENDS="1"/>
+  <flags EDM_PLUGIN="1"/>
+</library>

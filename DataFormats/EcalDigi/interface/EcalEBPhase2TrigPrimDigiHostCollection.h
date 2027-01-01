@@ -1,0 +1,10 @@
+#ifndef DataFormats_EcalDigi_EcalEBPhase2TrigPrimDigiHostCollection_h
+#define DataFormats_EcalDigi_EcalEBPhase2TrigPrimDigiHostCollection_h
+
+#include "DataFormats/Portable/interface/PortableHostCollection.h"
+#include "DataFormats/EcalDigi/interface/EcalEBPhase2TriggerPrimitiveDigiSoA.h"
+
+// EcalEBPhase2TriggerPrimitiveDigiSoA in host memory
+using EcalEBPhase2TrigPrimDigiHostCollection = PortableHostCollection<EcalEBPhase2TriggerPrimitiveDigiSoA>;
+
+#endif

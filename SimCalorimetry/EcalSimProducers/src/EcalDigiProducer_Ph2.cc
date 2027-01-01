@@ -139,6 +139,7 @@ EcalDigiProducer_Ph2::EcalDigiProducer_Ph2(const edm::ParameterSet& params, edm:
       m_PreMix1(params.getParameter<bool>("EcalPreMixStage1")),
       m_lowGainPreSamples(params.getParameter<unsigned int>("lowGainPreSamples")),
       m_lowGainPostSamples(params.getParameter<unsigned int>("lowGainPostSamples")),
+      m_sortCollections(params.getParameter<bool>("sortDigiCollections")),
       m_HitsEBToken(iC.consumes<std::vector<PCaloHit>>(edm::InputTag(m_hitsProducerTag, "EcalHitsEB"))),
 
       m_BarrelDigitizer(nullptr),
@@ -291,6 +292,17 @@ void EcalDigiProducer_Ph2::finalizeEvent(edm::Event& event, edm::EventSetup cons
   if (m_componentSeparateDigi) {
     m_ComponentDigitizer->run(*componentResult, randomEngine_);
     edm::LogInfo("DigiInfo") << "Component Digis: " << componentResult->size();
+  }
+
+  // sort output digi collections by det id
+  if (m_sortCollections) {
+    barrelResult->sort();
+    if (m_apdSeparateDigi) {
+      apdResult->sort();
+    }
+    if (m_componentSeparateDigi) {
+      componentResult->sort();
+    }
   }
 
   // Step D: Put outputs into event
