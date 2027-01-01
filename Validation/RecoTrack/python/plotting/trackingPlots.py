@@ -215,7 +215,9 @@ _common = {"ymin": 0, "ymax": _maxEff}
 _effandfakePos = PlotGroup("effandfakePos",
                            _makeEffFakeDupPlots("vertpos", "vert r", "cm", fakeopts=dict(xtitle="track ref. point r (cm)", ytitle="fake+duplicates vs. r"), common=dict(xlog=True)) +
                            _makeEffFakeDupPlots("zpos"   , "vert z", "cm", fakeopts=dict(xtitle="track ref. point z (cm)", ytitle="fake+duplicates vs. z")) +
-                           _makeEffFakeDupPlots("simpvz" , "Sim. PV z", "cm", common=dict(xtitle="Sim. PV z (cm)", xmin=_minZ, xmax=_maxZ))
+                           _makeEffFakeDupPlots("simpvz" , "Sim. PV z", "cm", common=dict(xtitle="Sim. PV z (cm)", xmin=_minZ, xmax=_maxZ)) +
+                           [Plot("effic_vs_vertpos_displaced", xtitle="TP vert r (cm), displaced", ytitle="efficiency vs vert r, displaced", ymax=_maxEff, xlog=True),
+                            Plot("effic_vs_zpos_displaced", xtitle="TP vert z (cm), displaced", ytitle="efficiency vs vert z, displaced", ymax=_maxEff)]
 )
 _effandfakeDeltaRPU = PlotGroup("effandfakeDeltaRPU",
                                 _makeEffFakeDupPlots("dr"     , "#DeltaR", effopts=dict(xtitle="TP min #DeltaR"), fakeopts=dict(xtitle="track min #DeltaR"), common=dict(xlog=True)) +
@@ -490,7 +492,9 @@ _extDistSimHitsLayers = PlotGroup("distsimHitsLayers",
 _extDistSimPos = PlotGroup("distsimPos",
                                  _makeDistSimPlots("vertpos", "vert r (cm)", common=dict(xlog=True)) +
                                  _makeDistSimPlots("zpos"   , "vert z (cm)") +
-                                 _makeDistSimPlots("simpvz" , "Sim. PV z (cm)", common=dict(xmin=_minZ, xmax=_maxZ)),
+                                 _makeDistSimPlots("simpvz" , "Sim. PV z (cm)", common=dict(xmin=_minZ, xmax=_maxZ)) +
+                                 _makeDistSimPlots("vertpos_displaced", "vert r (cm), displaced", common=dict(xlog=True)) +
+                                 _makeDistSimPlots("zpos_displaced", "vert z (cm), displaced"),
                                  ncols=3,
 )
 _extDistSimDeltaR = PlotGroup("distsimDeltaR",
