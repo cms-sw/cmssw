@@ -76,7 +76,6 @@
 #include "G4GDMLParser.hh"
 #include "G4Threading.hh"
 
-#include <algorithm>
 #include <atomic>
 #include <memory>
 #include <thread>
@@ -205,12 +204,6 @@ RunManagerMTWorker::RunManagerMTWorker(const edm::ParameterSet& p, edm::Consumes
     CurrentG4Track::setNumberOfWorkers(id + 1);
   }
   edm::LogVerbatim("SimG4CoreApplication") << "RunManagerMTWorker for the thread " << id;
-
-  // monopoles take 1e5 to 1e6 steps, the default limit stops them inside the tracker
-  if (p.getParameter<edm::ParameterSet>("Physics").getUntrackedParameter<double>("MonopoleMass", 0.) > 0.) {
-    const int maxSteps = std::max(2000000, m_pSteppingAction.getParameter<int>("MaxNumberOfSteps"));
-    m_pSteppingAction.addParameter<int>("MaxNumberOfSteps", maxSteps);
-  }
 
   // Initialize per-thread output
   CMSG4TrackInterface::instance()->setThreadID(id);
