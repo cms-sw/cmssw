@@ -1,20 +1,39 @@
-<use name="FWCore/MessageLogger"/>
-<use name="FWCore/ParameterSet"/>
-<use name="FWCore/Framework"/>
-<use name="FWCore/PluginManager"/>
-<use name="Geometry/Records"/>
-<use name="Geometry/HGCalMapping"/>
-<use name="RecoLocalCalo/HGCalRecAlgos"/>
-<use name="DataFormats/HGCalDigi"/>
-<use name="CondFormats/DataRecord"/>
-<use name="CondFormats/HGCalObjects"/>
-<flags EDM_PLUGIN="1"/>
 <library name="RecoLocalCaloHGCalRecAlgosTestPlugin" file="*.cc">
+  <use name="FWCore/MessageLogger"/>
+  <use name="FWCore/ParameterSet"/>
+  <use name="FWCore/Framework"/>
+  <use name="FWCore/PluginManager"/>
+  <use name="Geometry/Records"/>
+  <use name="Geometry/HGCalMapping"/>
+  <use name="RecoLocalCalo/HGCalRecAlgos"/>
+  <use name="DataFormats/HGCalDigi"/>
+  <use name="CondFormats/DataRecord"/>
+  <use name="CondFormats/HGCalObjects"/>
+  <flags EDM_PLUGIN="1"/>
 </library>
-<library name="RecoLocalCaloHGCalRecAlgosTestPluginAlpaka" file="alpaka/*.cc">
+
+<!-- FIXME!!! This stopped linking against libLLVMgold.so ?
+<library name="RecoLocalCaloHGCalRecAlgosTestPluginAlpaka" file="alpaka/HGCal*.cc">
   <use name="alpaka"/>
+  <use name="Geometry/Records"/>
+  <use name="Geometry/HGCalMapping"/>
+  <use name="RecoLocalCalo/HGCalRecAlgos"/>
+  <use name="DataFormats/HGCalDigi"/>
+  <use name="CondFormats/DataRecord"/>
+  <use name="CondFormats/HGCalObjects"/>
   <use name="HeterogeneousCore/AlpakaCore"/>
   <use name="HeterogeneousCore/AlpakaInterface"/>
   <flags ALPAKA_BACKENDS="1"/>
   <flags EDM_PLUGIN="1"/>
 </library>
+-->
+
+<bin file="alpaka/testPedestalAccumulators.dev.cc" name="testPedestalAccumulators">
+  <use name="alpaka"/>
+  <use name="catch2"/>
+  <use name="RecoLocalCalo/HGCalRecAlgos"/>
+  <use name="DataFormats/HGCalDigi"/>
+  <use name="HeterogeneousCore/AlpakaCore"/>
+  <use name="HeterogeneousCore/AlpakaInterface"/>
+  <flags ALPAKA_BACKENDS="1"/>
+</bin>

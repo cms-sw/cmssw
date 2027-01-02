@@ -224,7 +224,7 @@ void HGCalDigiDQM::analyze(const edm::Event& iEvent, const edm::EventSetup& iSet
     double tot = digi.tot();
     double toa = digi.toa();
     double adcm = digi.adcm1();
-    double cmsum = cmm(erx, 0) + cmm(erx, 1);
+    double cmsum = cmm(2 * erx) + cmm(2 * erx + 1);
     uint16_t flags = digi.flags();
     double deltaadc = adc - adcm;
 

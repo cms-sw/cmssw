@@ -100,7 +100,7 @@ void HGCalRawToDigi::produce(edm::Event& iEvent, const edm::EventSetup& iSetup) 
     econdPacketInfo.view()[i].cbFlag() = 0;
     econdPacketInfo.view()[i].econdFlag() = 0;
     econdPacketInfo.view()[i].exception() = 0;
-    econdPacketInfo.view()[i].cm() = hgcaldigi::CMMatrix::Zero();
+    econdPacketInfo.view()[i].cm() = hgcaldigi::VecCM::Zero();
   }
   hgcaldigi::HGCalFEDPacketInfoHost fedPacketInfo(cms::alpakatools::host(), moduleIndexer.fedCount());
 

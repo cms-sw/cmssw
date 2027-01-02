@@ -6,11 +6,10 @@
 
 #include "DataFormats/SoATemplate/interface/SoACommon.h"
 #include "DataFormats/SoATemplate/interface/SoALayout.h"
+#include "DataFormats/HGCalDigi/interface/HGCalDigiSoA.h"  //to re-use VecCM
 
 namespace hgcaldigi {
 
-  // use Matrix for common modes
-  using CMMatrix = Eigen::Matrix<uint16_t, 12, 2>;
   // enum for getting ECONDFlag
   namespace ECONDFlag {
     constexpr uint8_t BITT_POS = 0, BITM_POS = 1, EBO_POS = 2, EBO_MASK = 0b11, HT_POS = 4, HT_MASK = 0b11,
@@ -80,8 +79,8 @@ namespace hgcaldigi {
                       SOA_COLUMN(uint16_t, CBBX),
                       SOA_COLUMN(uint8_t, CBL1A),
                       SOA_COLUMN(uint8_t, CBOrbit),
-                      // Common modes
-                      SOA_EIGEN_COLUMN(CMMatrix, cm))
+                      // Common mode channels (each pair of consecutive indices corresponds to the same eRx/halfROC)
+                      SOA_EIGEN_COLUMN(VecCM, cm))
   using HGCalECONDPacketInfoSoA = HGCalECONDPacketInfoSoALayout<>;
 }  // namespace hgcaldigi
 
