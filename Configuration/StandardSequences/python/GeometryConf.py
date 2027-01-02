@@ -128,6 +128,10 @@ GeometryConf={
     'DD4hepExtendedRun4D129' : 'DD4hepExtendedRun4D129,DD4hepExtendedRun4D129Reco',
     'ExtendedRun4D130' : 'ExtendedRun4D130,ExtendedRun4D130Reco',
     'DD4hepExtendedRun4D130' : 'DD4hepExtendedRun4D130,DD4hepExtendedRun4D130Reco',
+    'ExtendedRun4D131' : 'ExtendedRun4D131,ExtendedRun4D131Reco',
+    'DD4hepExtendedRun4D131' : 'DD4hepExtendedRun4D131,DD4hepExtendedRun4D131Reco',
+    'ExtendedRun4D132' : 'ExtendedRun4D132,ExtendedRun4D132Reco',
+    'DD4hepExtendedRun4D132' : 'DD4hepExtendedRun4D132,DD4hepExtendedRun4D132Reco',
     'ExtendedRun4D500' : 'ExtendedRun4D500,ExtendedRun4D500Reco',
     'DD4hepExtendedRun4D500' : 'DD4hepExtendedRun4D500,DD4hepExtendedRun4D500Reco',
 }
