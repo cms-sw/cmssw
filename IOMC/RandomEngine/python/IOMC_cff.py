@@ -225,3 +225,6 @@ phase2_timing.toModify(
         engineName = FullSimEngine
         )
 )
+
+from Configuration.ProcessModifiers.eventSeededRandomNumbers_cff import eventSeededRandomNumbers
+eventSeededRandomNumbers.toModify(RandomNumberGeneratorService, seedingMode = cms.untracked.string("event"))

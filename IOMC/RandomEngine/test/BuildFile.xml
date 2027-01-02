@@ -9,4 +9,16 @@
   <flags EDM_PLUGIN="1"/>
 </library>
 
+<library file="TestEventSeededRandom.cc" name="IOMCRandomEngineTestEventSeededRandom">
+  <flags EDM_PLUGIN="1"/>
+</library>
+
 <test name="TestIOMCRandomEngineService" command="testRandomService.sh"/>
+<test name="TestIOMCRandomEngineEventSeeding" command="testEventSeeding.sh"/>
+
+<bin file="reseedCost.cc" name="IOMCRandomEngineReseedCost">
+  <use name="clhep"/>
+  <use name="FWCore/Utilities"/>
+  <use name="IOMC/RandomEngine"/>
+  <flags NO_TESTRUN="1"/>
+</bin>

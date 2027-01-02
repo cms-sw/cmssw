@@ -13,6 +13,7 @@
 
 #include "FWCore/AbstractServices/interface/RandomNumberGenerator.h"
 #include "FWCore/ServiceRegistry/interface/ServiceRegistryfwd.h"
+#include "DataFormats/Provenance/interface/EventID.h"
 #include "FWCore/Framework/interface/EDConsumerBase.h"
 #include "FWCore/Utilities/interface/InputTag.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
@@ -138,8 +139,10 @@ namespace edm {
         LabelAndEngine(std::string const& theLabel,
                        VUint32 const& theSeeds,
                        std::shared_ptr<CLHEP::HepRandomEngine> const& theEngine)
-            : label_(theLabel), seeds_(theSeeds), engine_(theEngine) {}
+            : label_(theLabel), initialSeeds_(theSeeds), seeds_(theSeeds), engine_(theEngine) {}
         std::string const& label() const { return label_; }
+        // The seeds of the configuration, without the offsets.
+        VUint32 const& initialSeeds() const { return initialSeeds_; }
         VUint32 const& seeds() const { return seeds_; }
         std::shared_ptr<CLHEP::HepRandomEngine const> engine() const { return get_underlying_safe(engine_); }
         std::shared_ptr<CLHEP::HepRandomEngine>& engine() { return get_underlying_safe(engine_); }
@@ -147,6 +150,7 @@ namespace edm {
 
       private:
         std::string label_;
+        VUint32 initialSeeds_;
         VUint32 seeds_;
         edm::propagate_const<std::shared_ptr<CLHEP::HepRandomEngine>> engine_;
       };
@@ -208,6 +212,9 @@ namespace edm {
                                  unsigned int seedOffset,
                                  unsigned int eventSeedOffset,
                                  std::vector<ModuleIDToEngine>& moduleIDVector);
+
+      // Seeds each engine from the MD5 digest of its initial seeds, eventSeedOffset and the EventID.
+      void seedEnginesFromEventID(std::vector<LabelAndEngine>& engines, EventID const& eventID);
 
       void resetEngineSeeds(LabelAndEngine& labelAndEngine,
                             std::string const& engineName,
@@ -282,6 +289,10 @@ namespace edm {
       bool enableChecking_;
 
       std::uint32_t eventSeedOffset_;
+
+      enum class SeedingMode { kStream, kEvent };
+      SeedingMode seedingMode_;
+
       bool beginJobEndJobActive_ = false;
 
       bool verbose_;
