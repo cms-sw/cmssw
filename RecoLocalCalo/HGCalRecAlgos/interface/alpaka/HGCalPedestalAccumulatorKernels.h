@@ -28,12 +28,13 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       //loop over ECON-D packets summaries and accumulate common mode related sums
       for (auto idx : uniform_elements(acc1d, econdPackets.metadata().size())) {
         //check if ECON-D packet is fully valid
-        auto cbflag = econdPackets[idx].cbFlag();
-        auto econdFlag = econdPackets[idx].econdFlag();
-        if (cbflag != 0 || econdFlag != 0)
+        auto econd = econdPackets[idx];
+        auto skipECOND = (econd.cbFlag() != 0);
+        if (skipECOND) {
           continue;
+        }
 
-        auto cm = econdPackets[idx].cm();
+        auto cm = econd.cm();
         VecCM cmd = VecCM::Zero();
         for (int cmIndex = 0; cmIndex < VecCM::SizeAtCompileTime; ++cmIndex) {
           cmd[cmIndex] = static_cast<float>(cm[cmIndex]);
@@ -63,17 +64,19 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
         //check first if chaannel is marked as invalid or isn't available
         auto flags = digi.flags();
-        bool isAvailable((flags != ::hgcal::DIGI_FLAG::Invalid) && (flags != ::hgcal::DIGI_FLAG::NotAvailable));
-        if (!isAvailable)
+        bool skipChannel((flags == ::hgcal::DIGI_FLAG::Invalid) || (flags == ::hgcal::DIGI_FLAG::NotAvailable));
+        if (skipChannel) {
           continue;
+        }
 
-        //check if ECON-D packet is fully valid
+        //check if ECON-D packet is valid
         auto info = index[idx];
         auto econd_idx = info.modInfoIdx();
-        auto cbflag = econdPackets[econd_idx].cbFlag();
-        auto econdFlag = econdPackets[econd_idx].econdFlag();
-        if (cbflag != 0 || econdFlag != 0)
+        auto econd = econdPackets[econd_idx];
+        auto skipECOND = (econd.cbFlag() != 0);
+        if (skipECOND) {
           continue;
+        }
 
         //accumulate
         auto acc = pedAccums[idx];
@@ -81,7 +84,7 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
         acc.N() += 1.;
         acc.A() += adc;
         acc.AA() += adc * adc;
-        auto cmm = econdPackets[econd_idx].cm();
+        auto cmm = econd.cm();
         for (auto cmi = 0; cmi < VecCM::SizeAtCompileTime; ++cmi)
           acc.AC()[cmi] += static_cast<float>(adc * cmm[cmi]);
 
