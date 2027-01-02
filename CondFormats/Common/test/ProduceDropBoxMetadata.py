@@ -81,6 +81,12 @@ SiPixelAliHLTHGCombRcd_prep_str = encodeJsonInString("SiPixelAliHLTHGCombRcd_pre
 EcalPedestalsRcd_prod_str = encodeJsonInString("EcalPedestal_prod.json")
 EcalPedestalsRcd_prep_str = encodeJsonInString("EcalPedestal_prep.json")
 
+#HcalPedestalsRcd and HcalPedestalWidthsRcd
+HcalPedestalsRcd_prod_str = encodeJsonInString("HcalPedestalsRcd_prod.json")
+HcalPedestalsRcd_prep_str = encodeJsonInString("HcalPedestalsRcd_prep.json")
+HcalPedestalWidthsRcd_prod_str = encodeJsonInString("HcalPedestalWidthsRcd_prod.json")
+HcalPedestalWidthsRcd_prep_str = encodeJsonInString("HcalPedestalWidthsRcd_prep.json")
+
 #LumiCorrectionsRcd
 LumiCorrectionsRcd_prod_str = encodeJsonInString("LumiCorrections_prod.json")
 LumiCorrectionsRcd_prep_str = encodeJsonInString("LumiCorrections_prep.json")
@@ -207,6 +213,18 @@ process.mywriter = cms.EDAnalyzer("ProduceDropBoxMetadata",
                                                                FileClass           = cms.untracked.string("ALCA"),
                                                                prodMetaData        = cms.untracked.string(EcalPedestalsRcd_prod_str),
                                                                prepMetaData        = cms.untracked.string(EcalPedestalsRcd_prep_str),
+                                                               ),
+                                                      cms.PSet(record              = cms.untracked.string('HcalPedestalsRcd'),
+                                                               Source              = cms.untracked.string("AlcaHarvesting"),
+                                                               FileClass           = cms.untracked.string("ALCA"),
+                                                               prodMetaData        = cms.untracked.string(HcalPedestalsRcd_prod_str),
+                                                               prepMetaData        = cms.untracked.string(HcalPedestalsRcd_prep_str),
+                                                               ),
+                                                      cms.PSet(record              = cms.untracked.string('HcalPedestalWidthsRcd'),
+                                                               Source              = cms.untracked.string("AlcaHarvesting"),
+                                                               FileClass           = cms.untracked.string("ALCA"),
+                                                               prodMetaData        = cms.untracked.string(HcalPedestalWidthsRcd_prod_str),
+                                                               prepMetaData        = cms.untracked.string(HcalPedestalWidthsRcd_prep_str),
                                                                ),
                                                       cms.PSet(record              = cms.untracked.string('LumiCorrectionsRcd'),
                                                                Source              = cms.untracked.string("AlcaHarvesting"),

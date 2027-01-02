@@ -1,0 +1,9 @@
+{
+    "destinationDatabase": "oracle://cms_orcon_prod/CMS_CONDITIONS",
+    "destinationTags": {
+        "HcalPedestals_PCL_byRun_v0_prompt": {}
+    },
+    "inputTag": "HcalPedestals_pcl",
+    "since": null,
+    "userText": "Tier0 PCL Upload for HCAL pedestals by run (prod)"
+}

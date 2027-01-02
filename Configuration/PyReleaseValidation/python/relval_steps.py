@@ -492,6 +492,9 @@ steps['RunRawPPS2022A']={'INPUT':InputInfo(dataSet='/AlCaPPS/Run2022A-v1/RAW',la
 steps['RunRawPPS2024D']={'INPUT':InputInfo(dataSet='/AlCaPPSPrompt/Run2024D-v1/RAW',label='2024D',events=100000,location='STD', ls={380470: [[1, 100]]})}
 steps['RunRawPPSReco2024E']={'INPUT':InputInfo(dataSet='/ZeroBias/Run2024E-v1/RAW',label='2024E',events=100000,location='STD', ls={381380: [[1, 100]]})}
 
+#### HCAL pedestals run3 2024F
+steps['TestEnablesEcalHcal2024F']={'INPUT':InputInfo(dataSet='/TestEnablesEcalHcal/Run2024F-Express-v1/RAW',label='2024F',events=100000,location='STD', ls={383173: [[151, 162]]})}
+
 # UL AOD
 steps['RunJetHT2018D_reminiaodUL']={'INPUT':InputInfo(dataSet='/JetHT/Run2018D-12Nov2019_UL2018-v4/AOD',label='2018DrmaodUL',events=100000,location='STD', ls=Run2018D)}
 
@@ -2502,6 +2505,17 @@ steps['TIER0EXPTE']={'-s': 'ALCAPRODUCER:EcalTestPulsesRaw',
                      #'--customise':'Configuration/DataProcessing/RecoTLR.customiseExpress',
                      }
 
+# the input was already processed by the express, with process name RECO
+steps['TIER0EXPHCALPED']={'-s': 'ALCAPRODUCER:HcalCalPedestalRaw',
+                          '--conditions': 'auto:run3_data_express',
+                          '--era': 'Run3_2024',
+                          '--datatier': 'ALCARECO',
+                          '--eventcontent': 'ALCARECO',
+                          '--data': '',
+                          '--process': 'ALCASKIM',
+                          '--scenario': 'pp',
+                          '-n': '-1'}
+
 steps['TIER0EXPLP']={'-s': 'ALCAPRODUCER:AlCaPCCRandom',
                         '--conditions': 'auto:run3_data_express',
                         '--era':'Run3',
@@ -3767,6 +3781,17 @@ steps['ALCAEXPTE']={'-s':'ALCA:PromptCalibProdEcalPedestals',
                     '--eventcontent':'ALCARECO',
                     '--triggerResultsProcess': 'RECO'}
 
+steps['ALCAEXPHCALPED']={'-s': 'ALCA:PromptCalibProdHcalPedestals',
+                         '--conditions': 'auto:run3_data_express',
+                         '--era': 'Run3_2024',
+                         '--scenario': 'pp',
+                         '--data': '',
+                         '--datatier': 'ALCARECO',
+                         '--eventcontent': 'ALCARECO',
+                         '--triggerResultsProcess': 'ALCASKIM',
+                         '--customise_commands': '"process.ALCARECOHcalPedestalsFilter.TriggerResultsTag.processName = \'ALCASKIM\'"',
+                         '-n': '-1'}
+
 steps['ALCARECOEXPR3']=merge([{'-s':'ALCAOUTPUT:SiPixelCalZeroBias+SiStripCalZeroBias+SiStripCalMinBias+SiStripCalMinBiasAAG+TkAlMinBias,ALCA:PromptCalibProd+PromptCalibProdSiStrip+PromptCalibProdSiPixelAli+PromptCalibProdSiPixelAliHG+PromptCalibProdSiPixelAliHGComb+PromptCalibProdSiStripGains+PromptCalibProdSiStripGainsAAG+PromptCalibProdSiPixel',
                                '--conditions':'auto:run3_data_express',
                                '--scenario':'pp',
@@ -3911,6 +3936,13 @@ steps['ALCAHARVDTE']={'-s':'ALCAHARVEST:%s'%(autoPCL['PromptCalibProdEcalPedesta
                      '--scenario':'pp',
                      '--data':'',
                      '--filein':'file:PromptCalibProdEcalPedestals.root'}
+
+steps['ALCAHARVDHCALPED']={'-s': 'ALCAHARVEST:%s'%(autoPCL['PromptCalibProdHcalPedestals']),
+                           '--conditions': 'auto:run3_data_express',
+                           '--era': 'Run3_2024',
+                           '--scenario': 'pp',
+                           '--data': '',
+                           '--filein': 'file:PromptCalibProdHcalPedestals.root'}
 
 steps['ALCAHARVDEXPRUN3']={'-s':'ALCAHARVEST:SiStripQuality+SiStripHitEff+SiStripGains+SiStripGainsAAG+SiPixelAli+SiPixelAliHG+SiPixelQuality+SiPixelLA+BeamSpotHPByRun+BeamSpotHPByLumi+BeamSpotHPLowPUByRun+BeamSpotHPLowPUByLumi',
                            '--customise':'Alignment/CommonAlignmentProducer/customizeLSNumberFilterForRelVals.lowerHitsPerStructure',

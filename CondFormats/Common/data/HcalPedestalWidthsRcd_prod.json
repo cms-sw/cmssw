@@ -1,0 +1,9 @@
+{
+    "destinationDatabase": "oracle://cms_orcon_prod/CMS_CONDITIONS",
+    "destinationTags": {
+        "HcalPedestalWidths_PCL_byRun_v0_prompt": {}
+    },
+    "inputTag": "HcalPedestalWidths_pcl",
+    "since": null,
+    "userText": "Tier0 PCL Upload for HCAL pedestal widths by run (prod)"
+}
