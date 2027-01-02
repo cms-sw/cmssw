@@ -275,8 +275,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
       //fill data of this module
       json moduleData;
-      moduleData["pedestal"] = json::array();
-      moduleData["noise"] = json::array();
+      moduleData["adc_ped"] = json::array();
+      moduleData["adc_rms"] = json::array();
       moduleData["beta"] = json::array();
       moduleData["cm_pedestal"] = json::array();
       moduleData["cm_noise"] = json::array();
@@ -284,8 +284,8 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
       //channel specific info
       for (std::size_t channel = 0; channel < nChannels; ++channel) {
         auto const pedestal = hostPedestals.view()[channelOffset + channel];
-        moduleData["pedestal"].push_back(pedestal.p());
-        moduleData["noise"].push_back(pedestal.n());
+        moduleData["adc_ped"].push_back(pedestal.p());
+        moduleData["adc_rms"].push_back(pedestal.n());
         json beta = json::array();
         for (Eigen::Index cmIndex = 0; cmIndex < hgcaldigi::VecCM::SizeAtCompileTime; ++cmIndex)
           beta.push_back(pedestal.beta()(cmIndex));

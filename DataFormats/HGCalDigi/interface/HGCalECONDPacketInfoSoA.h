@@ -6,11 +6,9 @@
 
 #include "DataFormats/SoATemplate/interface/SoACommon.h"
 #include "DataFormats/SoATemplate/interface/SoALayout.h"
+#include "DataFormats/HGCalDigi/interface/HGCalDigiSoA.h"  //to re-use VecCM
 
 namespace hgcaldigi {
-
-  // use Matrix for common modes
-  using VecCM = Eigen::Matrix<double, 24, 1>;
 
   // enum for getting ECONDFlag
   namespace ECONDFlag {

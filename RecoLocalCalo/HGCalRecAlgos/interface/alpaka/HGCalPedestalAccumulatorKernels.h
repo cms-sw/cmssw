@@ -10,6 +10,7 @@
 #include "CondFormats/HGCalObjects/interface/HGCalMappingParameterHost.h"
 #include "CondFormats/HGCalObjects/interface/alpaka/HGCalMappingParameterDevice.h"
 #include "HeterogeneousCore/AlpakaInterface/interface/config.h"
+#include "DataFormats/HGCalDigi/interface/HGCalRawDataDefinitions.h"
 
 namespace ALPAKA_ACCELERATOR_NAMESPACE {
 
@@ -26,10 +27,16 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                                   HGCalECONDPacketInfoDevice::ConstView econdPackets) const {
       //loop over ECON-D packets summaries and accumulate common mode related sums
       for (auto idx : uniform_elements(acc1d, econdPackets.metadata().size())) {
+        //check if ECON-D packet is fully valid
+        auto cbflag = econdPackets[idx].cbFlag();
+        auto econdFlag = econdPackets[idx].econdFlag();
+        if (cbflag != 0 || econdFlag != 0)
+          continue;
+
         auto cm = econdPackets[idx].cm();
         VecCM cmd = VecCM::Zero();
         for (int cmIndex = 0; cmIndex < VecCM::SizeAtCompileTime; ++cmIndex) {
-          cmd[cmIndex] = static_cast<double>(cm[cmIndex]);
+          cmd[cmIndex] = static_cast<float>(cm[cmIndex]);
         }
 
         auto cmAcc = cmAccums[idx];
@@ -52,19 +59,31 @@ namespace ALPAKA_ACCELERATOR_NAMESPACE {
                                   HGCalDenseIndexInfoDevice::ConstView index) const {
       //loop over channels
       for (auto idx : uniform_elements(acc1d, digis.metadata().size())) {
-        auto acc = pedAccums[idx];
         auto digi = digis[idx];
-        const double adc = digi.adc();
+
+        //check first if chaannel is marked as invalid or isn't available
+        auto flags = digi.flags();
+        bool isAvailable((flags != ::hgcal::DIGI_FLAG::Invalid) && (flags != ::hgcal::DIGI_FLAG::NotAvailable));
+        if (!isAvailable)
+          continue;
+
+        //check if ECON-D packet is fully valid
+        auto info = index[idx];
+        auto econd_idx = info.modInfoIdx();
+        auto cbflag = econdPackets[econd_idx].cbFlag();
+        auto econdFlag = econdPackets[econd_idx].econdFlag();
+        if (cbflag != 0 || econdFlag != 0)
+          continue;
+
+        //accumulate
+        auto acc = pedAccums[idx];
+        const float adc = static_cast<float>(digi.adc());
         acc.N() += 1.;
         acc.A() += adc;
         acc.AA() += adc * adc;
-
-        //get the ECON-D associated to this channel and compute the correlated sums
-        auto info = index[idx];
-        auto econd_idx = info.modInfoIdx();
         auto cmm = econdPackets[econd_idx].cm();
         for (auto cmi = 0; cmi < VecCM::SizeAtCompileTime; ++cmi)
-          acc.AC()[cmi] += static_cast<double>(adc * cmm[cmi]);
+          acc.AC()[cmi] += static_cast<float>(adc * cmm[cmi]);
 
       }  //end loop
     }  //end method

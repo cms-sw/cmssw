@@ -10,8 +10,8 @@
 
 namespace hgcaldigi {
 
-  using VecCM = Eigen::Matrix<double, 24, 1>;
-  using MatCM = Eigen::Matrix<double, 24, 24>;
+  using VecCM = Eigen::Matrix<float, 24, 1>;
+  using MatCM = Eigen::Matrix<float, 24, 24>;
 
   // Generate structure of arrays (SoA) layout with Digi dataformat
   GENERATE_SOA_LAYOUT(HGCalDigiSoALayout,
@@ -25,16 +25,16 @@ namespace hgcaldigi {
 
   // pedestal accumulators (need to do on per channel)
   GENERATE_SOA_LAYOUT(HGCalPedestalAccumulatorsSoALayout,
-                      SOA_COLUMN(double, N),       //channel normalization
-                      SOA_COLUMN(double, A),       //ADC sum
-                      SOA_COLUMN(double, AA),      //ADC x ADC sum
+                      SOA_COLUMN(float, N),        //channel normalization
+                      SOA_COLUMN(float, A),        //ADC sum
+                      SOA_COLUMN(float, AA),       //ADC x ADC sum
                       SOA_EIGEN_COLUMN(VecCM, AC)  //ADC x CM sum
   )
   using HGCalPedestalAccumulatorsSoA = HGCalPedestalAccumulatorsSoALayout<>;
 
   // CM accumulators (only need to do once per module)
   GENERATE_SOA_LAYOUT(HGCalCMAccumulatorsSoALayout,
-                      SOA_COLUMN(double, N),       //channel normalization
+                      SOA_COLUMN(float, N),        //channel normalization
                       SOA_EIGEN_COLUMN(VecCM, C),  //CM sum
                       SOA_EIGEN_COLUMN(MatCM, CC)  //CM x CM sum
   )
@@ -42,8 +42,8 @@ namespace hgcaldigi {
 
   // pedestal
   GENERATE_SOA_LAYOUT(HGCalPedestalsSoALayout,
-                      SOA_COLUMN(double, p),         //pedestal
-                      SOA_COLUMN(double, n),         //noise
+                      SOA_COLUMN(float, p),          //pedestal
+                      SOA_COLUMN(float, n),          //noise
                       SOA_EIGEN_COLUMN(VecCM, beta)  //pearson coefficient with respect to each CM channel
   )
   using HGCalPedestalsSoA = HGCalPedestalsSoALayout<>;
